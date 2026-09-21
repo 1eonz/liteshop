@@ -47,6 +47,7 @@ export async function loadSitePage(slug: string): Promise<SitePageSchema | null>
         next: { revalidate: 60, tags: [`site-page:${slug}`] },
       },
     );
+    if (response.status === 404) return null;
     if (!response.ok) return fallback;
     const page = unwrapPage((await response.json()) as unknown);
     return page ? applySiteChrome(normalizeSitePage(page)) : fallback;
@@ -71,7 +72,7 @@ export async function loadSitePageSlugs(): Promise<string[]> {
         return [];
       return [item.slug];
     });
-    return slugs.length ? slugs : fallback;
+    return slugs;
   } catch {
     return fallback;
   }

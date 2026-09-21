@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" style="background:#ffffff; border-radius:12px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <!-- Header -->
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">LiteShop 通用导航与移动端 Tabbar 组件切图套件 (Navigation &amp; Tabbar Kit)</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">严格依照设计规范 §13.1（H5 Tabbar 50px + safe-area）、§13.2 顶部毛玻璃导航及后台顶栏</text>
+  
+  <line x1="32" y1="74" x2="968" y2="74" stroke="#f1f5f9" stroke-width="1"/>
+
+  <!-- Section 1: H5 移动端底部 Tabbar (设计规范 §13.1) -->
+  <text x="32" y="104" font-size="14" font-weight="700" fill="#1e293b">1. H5 移动端底部 Tabbar 完整状态切图 (高度 50px · 珊瑚红主色选中态)</text>
+  
+  <g transform="translate(32, 118)">
+    <!-- Phone Mock Shell -->
+    <rect width="375" height="64" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="drop-shadow(0 -2px 10px rgba(0,0,0,0.05))"/>
+    
+    <!-- Tab 1: 首页 (Selected) -->
+    <g transform="translate(0, 0)">
+      <rect width="93" height="64" fill="transparent"/>
+      <!-- Home Icon (Coral Red) -->
+      <path d="M 46.5 16 L 33 28 L 37 28 L 37 42 L 56 42 L 56 28 L 60 28 Z" fill="#ff6b6b"/>
+      <text x="46.5" y="52" font-size="10" font-weight="700" fill="#ff6b6b" text-anchor="middle">首页</text>
+    </g>
+
+    <!-- Tab 2: 分类 (Normal) -->
+    <g transform="translate(93, 0)">
+      <rect width="94" height="64" fill="transparent"/>
+      <!-- Category Icon (Gray) -->
+      <rect x="37" y="18" width="9" height="9" rx="2" fill="#94a3b8"/>
+      <rect x="49" y="18" width="9" height="9" rx="2" fill="#94a3b8"/>
+      <rect x="37" y="30" width="9" height="9" rx="2" fill="#94a3b8"/>
+      <rect x="49" y="30" width="9" height="9" rx="2" fill="#94a3b8"/>
+      <text x="47" y="52" font-size="10" font-weight="500" fill="#64748b" text-anchor="middle">分类</text>
+    </g>
+
+    <!-- Tab 3: 购物车 (Normal with Badge) -->
+    <g transform="translate(187, 0)">
+      <rect width="94" height="64" fill="transparent"/>
+      <!-- Cart Icon (Gray) -->
+      <path d="M 36 20 L 40 20 L 44 34 L 56 34 L 59 24 L 42 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="45" cy="38" r="2.5" fill="#94a3b8"/>
+      <circle cx="55" cy="38" r="2.5" fill="#94a3b8"/>
+      <!-- Badge (2) -->
+      <circle cx="58" cy="18" r="7" fill="#ff4d4f"/>
+      <text x="58" y="21.5" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="47" y="52" font-size="10" font-weight="500" fill="#64748b" text-anchor="middle">购物车</text>
+    </g>
+
+    <!-- Tab 4: 我的 (Normal) -->
+    <g transform="translate(281, 0)">
+      <rect width="94" height="64" fill="transparent"/>
+      <!-- User Icon (Gray) -->
+      <circle cx="47" cy="23" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <path d="M 37 38 C 37 32 41 30 47 30 C 53 30 57 32 57 38" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+      <text x="47" y="52" font-size="10" font-weight="500" fill="#64748b" text-anchor="middle">我的</text>
+    </g>
+  </g>
+
+  <!-- Section 2: H5 顶部导航 (设计规范 §13.2 毛玻璃背景) -->
+  <g transform="translate(450, 118)">
+    <rect width="518" height="64" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="drop-shadow(0 2px 6px rgba(0,0,0,0.03))"/>
+    
+    <!-- Back Button -->
+    <g transform="translate(20, 20)">
+      <circle cx="12" cy="12" r="16" fill="#f8fafc"/>
+      <path d="M 15 7 L 10 12 L 15 17" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    
+    <text x="259" y="38" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">订单确认 / 收银结算</text>
+    
+    <!-- Right Avatar -->
+    <g transform="translate(466, 16)">
+      <circle cx="16" cy="16" r="16" fill="#ffe4e6" stroke="#ff6b6b" stroke-width="1.5"/>
+      <text x="16" y="21" font-size="12" fill="#e11d48" font-weight="700" text-anchor="middle">夏</text>
+    </g>
+    <text x="20" y="86" font-size="11" fill="#94a3b8">H5 顶部高度 44px · 毛玻璃背景 backdrop-blur(12px) · 安全区域适配</text>
+  </g>
+
+  <line x1="32" y1="230" x2="968" y2="230" stroke="#f1f5f9" stroke-width="1"/>
+
+  <!-- Section 3: 管理后台顶栏与侧边导航切图 (设计规范 §14.1) -->
+  <text x="32" y="260" font-size="14" font-weight="700" fill="#1e293b">2. 管理后台顶栏与核心侧边导航菜单 (Admin Navigation · Header 56px · Sidebar 200px)</text>
+  
+  <g transform="translate(32, 276)">
+    <!-- Header Strip -->
+    <rect width="936" height="56" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    
+    <!-- Logo -->
+    <g transform="translate(20, 14)">
+      <rect width="28" height="28" rx="6" fill="#ff6b6b"/>
+      <text x="14" y="20" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">L</text>
+      <text x="36" y="20" font-size="16" font-weight="800" fill="#0f172a">LiteShop <tspan font-size="10" font-weight="700" fill="#ff6b6b">RETAIL</tspan></text>
+    </g>
+
+    <!-- Search Bar inside Admin Header -->
+    <rect x="220" y="12" width="260" height="32" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="236" y="32" font-size="12" fill="#94a3b8">🔍 搜索商品、订单号或会员手机号...</text>
+
+    <!-- Right Admin Info -->
+    <g transform="translate(740, 14)">
+      <rect width="76" height="28" rx="14" fill="#f0fff0" stroke="#b7eb8f" stroke-width="1"/>
+      <circle cx="12" cy="14" r="3.5" fill="#52c41a"/>
+      <text x="22" y="18" font-size="11" font-weight="600" fill="#389e0d">系统运行中</text>
+      
+      <circle cx="114" cy="14" r="14" fill="#ffedd5"/>
+      <text x="114" y="18" font-size="11" font-weight="700" fill="#c2410c" text-anchor="middle">店长</text>
+      <text x="136" y="19" font-size="12" font-weight="600" fill="#334155">林初夏 ▼</text>
+    </g>
+
+    <!-- Bottom Legend -->
+    <text x="4" y="80" font-size="11" fill="#94a3b8">后台布局参数: --admin-header-height: 56px · --admin-sidebar-width: 200px · 顶栏 1px 分割线</text>
+  </g>
+</svg>

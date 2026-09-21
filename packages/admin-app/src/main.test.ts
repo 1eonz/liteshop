@@ -13,7 +13,11 @@ import {
 
 describe('后台看板指标', () => {
   it('指标标签符合累计统计口径，金额只由分转换一次', () => {
-    const data: DashboardData = { metrics: { salesAmount: 12345, orderCount: 12, productCount: 8, pendingShipmentCount: 0 }, trend: [], ranking: [] };
+    const data: DashboardData = {
+      metrics: { salesAmount: 12345, orderCount: 12, productCount: 8, pendingShipmentCount: 0 },
+      trend: [],
+      ranking: [],
+    };
     expect(buildDashboardMetrics(data, (value) => (value / 100).toFixed(2))).toEqual([
       { label: '累计销售额', value: '123.45', trend: '已支付订单金额' },
       { label: '累计支付订单', value: '12', trend: '实时聚合' },

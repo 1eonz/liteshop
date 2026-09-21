@@ -41,6 +41,8 @@ python -m mypy .
 python -m pytest -q --cov=app --cov-report=term-missing
 ```
 
+本机 2026-09-19 恢复的隔离解释器位于 `C:/Users/Administrator/AppData/Local/Temp/liteshop-backend-plan39/runtime/Scripts/python.exe`。这是临时环境，其他机器仍按 requirements 安装；不要把该绝对路径写进项目配置。既有缓存目录遇到权限错误时可用 `ruff --no-cache`、`mypy --cache-dir <可写临时目录>`，并将 `COVERAGE_FILE` 指向可写临时文件、pytest 加 `-p no:cacheprovider`。这只更换验证产物位置，不减少检查范围。
+
 真实集成只指向本地/隔离测试库；需要 PostgreSQL/Redis 和测试夹具。默认测试不会替代该检查。
 
 ```powershell

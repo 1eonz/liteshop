@@ -16,6 +16,7 @@
     "@liteshop/shared-types": "workspace:*",
     "@tanstack/react-query": "^5.90.16",
     "axios": "^1.13.2",
+    "lucide-react": "^1.47.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",

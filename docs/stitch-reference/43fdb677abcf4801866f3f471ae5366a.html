@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><title>Apply Return</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base {html, body {width: 100vw; margin: 0; padding: 0; min-height: 100%;}body {overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;}.pb-safe {padding-bottom: env(safe-area-inset-bottom, 0px);}.pt-safe {padding-top: env(safe-area-inset-top, 0px);}main > :first-child {margin-top: 0 !important;}main > :last-child {margin-bottom: 0 !important;}}::-webkit-scrollbar {display: none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {"colors": {"tertiary-fixed-dim": "#a5c8ff", "on-tertiary-fixed": "#001c3a", "primary-fixed": "#ffdad8", "surface-bright": "#effcff", "primary": "#ae2f34", "primary-fixed-dim": "#ffb3b0", "on-tertiary-container": "#003363", "secondary-fixed": "#7cf6ec", "secondary-fixed-dim": "#5dd9d0", "surface-tint": "#ae2f34", "secondary-container": "#79f3ea", "on-tertiary": "#ffffff", "error": "#ba1a1a", "on-primary": "#ffffff", "surface-variant": "#d2e6eb", "surface-container-lowest": "#ffffff", "inverse-primary": "#ffb3b0", "inverse-surface": "#213337", "surface-dim": "#cadee2", "surface-container-highest": "#d2e6eb", "on-secondary-fixed": "#00201e", "on-background": "#0c1e22", "surface": "#effcff", "background": "#effcff", "on-surface-variant": "#584140", "inverse-on-surface": "#e0f4f9", "surface-container-low": "#e3f7fc", "secondary": "#006a65", "on-tertiary-fixed-variant": "#004785", "on-surface": "#0c1e22", "surface-container-high": "#d8ecf1", "primary-container": "#ff6b6b", "on-primary-container": "#6d0010", "on-primary-fixed-variant": "#8c1520", "on-secondary-fixed-variant": "#00504c", "on-secondary-container": "#006f69", "on-error": "#ffffff", "error-container": "#ffdad6", "outline": "#8c706f", "on-error-container": "#93000a", "surface-container": "#ddf1f6", "outline-variant": "#e0bfbd", "tertiary-container": "#4b9dff", "tertiary-fixed": "#d4e3ff", "tertiary": "#005fae", "on-secondary": "#ffffff", "on-primary-fixed": "#410006"}, "borderRadius": {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"}, "spacing": {"gutter-mobile": "0.75rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "space-xl": "2rem", "margin-desktop": "1.5rem", "space-md": "1rem", "gutter-desktop": "1.5rem", "margin": "1rem", "space-xs": "0.25rem", "gutter": "1rem"}, "fontFamily": {"label-badge": ["Inter"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-numeric-lg": ["Space Grotesk"], "body-lg": ["Inter"], "display": ["Plus Jakarta Sans"], "body-md": ["Inter"], "title-md": ["Inter"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md-mobile": ["Plus Jakarta Sans"], "title-sm": ["Inter"], "body-sm": ["Inter"], "label-numeric-md": ["Space Grotesk"]}, "fontSize": {"label-badge": ["11px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600"}], "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "26px", "fontWeight": "600"}], "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}], "label-numeric-lg": ["28px", {"lineHeight": "32px", "fontWeight": "700"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "title-md": ["16px", {"lineHeight": "24px", "fontWeight": "600"}], "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}], "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "title-sm": ["14px", {"lineHeight": "20px", "fontWeight": "600"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}], "label-numeric-md": ["18px", {"lineHeight": "22px", "fontWeight": "700"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><div class="min-h-screen max-w-[480px] mx-auto flex flex-col relative bg-surface"><header class="fixed top-0 max-w-[480px] w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-11 px-margin-mobile flex items-center justify-between relative"><button aria-label="返回" class="w-11 h-11 -ml-space-sm flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><h1 class="absolute left-1/2 -translate-x-1/2 text-title-md font-title-md text-on-surface text-center pointer-events-none truncate max-w-[60%]">申请售后退款</h1><div class="flex items-center gap-space-xs"><button aria-label="联系客服" class="relative w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary transition-colors"><span class="material-symbols-outlined text-[22px]">support_agent</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 w-full pt-11 pb-safe px-margin-mobile flex flex-col bg-surface"><div class="flex flex-col w-full pb-24">
+<!-- 流程提示步骤条 -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-sm"><div class="flex items-center justify-between relative px-1"><div class="flex flex-col items-center z-10"><div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-badge text-label-badge shadow-[0_2px_6px_rgba(255,107,107,0.35)]">1</div><span class="font-title-sm text-[13px] text-primary font-bold mt-1.5 leading-none">提交申请</span></div><div class="h-0.5 flex-1 bg-surface-variant mx-1.5 -mt-3.5"></div><div class="flex flex-col items-center z-10 opacity-60"><div class="w-6 h-6 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-label-badge text-label-badge">2</div><span class="font-body-sm text-[12px] text-on-surface-variant mt-1.5 leading-none">商家审核</span></div><div class="h-0.5 flex-1 bg-surface-variant mx-1.5 -mt-3.5"></div><div class="flex flex-col items-center z-10 opacity-60"><div class="w-6 h-6 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-label-badge text-label-badge">3</div><span class="font-body-sm text-[12px] text-on-surface-variant mt-1.5 leading-none">寄回商品</span></div><div class="h-0.5 flex-1 bg-surface-variant mx-1.5 -mt-3.5"></div><div class="flex flex-col items-center z-10 opacity-60"><div class="w-6 h-6 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-label-badge text-label-badge">4</div><span class="font-body-sm text-[12px] text-on-surface-variant mt-1.5 leading-none">退款完成</span></div></div></div>
+<!-- 1. 顶部订单商品快照卡片 -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-sm">
+<div class="flex items-center justify-between pb-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">receipt_long</span>
+        订单号：LS202410298839
+      </span>
+<span class="text-on-surface-variant">2024-10-24 成交</span>
+</div>
+<div class="flex gap-space-sm pt-space-xs items-center">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Commercial studio product shot of premium minimalist matte space-gray over-ear noise-cancelling headphones resting softly on clean textured pedestal under diffused soft studio keylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJSlHh6dDKYa4_NJUKcjZeSNoUYXj5IknoTv8zFntZy6kplHv0CvoatwNqM6CzetoIwNlRFtNDQE17Z5i1FpD5nM7Yze1MTuurNCLIk3ZTHf7svz1aD0RT7S0MQOLCzi7gPeXfJWPdh3MnIHoC1szN-ntiIYWyCK0b_Cykr_xv5AT_N0S8IVsYCD3W-vjxvAlXe4EL4BTy_Ltavfww70fH8QNVP458JGHL96_bkpuDyPQxX4R9ofkuJA">
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between h-20">
+<div class="min-w-0">
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold truncate">
+            极简智能降噪头戴耳机 (Pro旗舰款)
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">
+            规格：星空灰 · 尊享版智能主动降噪
+          </p>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-numeric-md text-label-numeric-md text-primary-container">
+            ¥499.00
+          </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+            实付：<span class="font-title-sm text-title-sm font-semibold text-on-surface">¥499.00</span> × 1
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. 售后类型选择 (PRD D1.1.2 双卡片单选) -->
+<div class="w-full mb-space-sm">
+<div class="flex items-center gap-1 px-1 mb-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">published_with_changes</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">选择服务类型</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm" id="refund-type-group"><button class="flex flex-col text-left p-space-sm rounded-xl bg-surface-container-lowest border border-transparent transition-all shadow-sm relative group active:scale-[0.99]" id="btn-type-refund-only" onclick="selectRefundType('refund-only')" type="button"><div class="flex items-center justify-between w-full mb-1.5"><span class="material-symbols-outlined text-secondary text-[22px]">account_balance_wallet</span><div class="w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center" id="check-refund-only"></div></div><span class="font-title-sm text-title-sm text-on-surface font-semibold">仅退款</span><span class="font-body-sm text-[12px] text-on-surface-variant mt-1 line-clamp-2 leading-tight">未收到货，或与商家协商一致免退实物</span></button><button class="flex flex-col text-left p-space-sm rounded-xl bg-surface-container-lowest border border-primary-container/40 transition-all shadow-sm relative active:scale-[0.99]" id="btn-type-return-goods" onclick="selectRefundType('return-goods')" type="button"><div class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 bg-primary-container text-on-primary font-label-badge text-[10px] rounded-full shadow-sm leading-none">推荐</div><div class="flex items-center justify-between w-full mb-1.5"><span class="material-symbols-outlined text-primary text-[22px]">package_2</span><div class="w-4 h-4 rounded-full bg-primary-container flex items-center justify-center" id="check-return-goods"><span class="material-symbols-outlined text-on-primary text-[12px] font-bold">check</span></div></div><span class="font-title-sm text-title-sm text-primary font-semibold">退货退款</span><span class="font-body-sm text-[12px] text-on-surface-variant mt-1 line-clamp-2 leading-tight">已收到货，需寄回实物后办理全额退款</span></button></div>
+</div>
+<!-- 3. 申请原因与金额选择区 -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-sm space-y-space-md">
+<!-- 退款原因选择项 -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<label class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="">申请原因</span>
+<span class="text-primary">*</span>
+</label>
+</div>
+<div class="w-full min-h-[44px] py-2 px-space-md rounded-lg bg-surface-container-low flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform" id="trigger-reason-modal" onclick="toggleModal(true)">
+<span class="font-body-md text-body-md text-on-surface font-medium truncate" id="selected-reason-text">
+          七天无理由退货 / 材质外观与预期不符
+        </span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0 ml-1">chevron_right</span>
+</div>
+</div>
+<!-- 退款金额行 -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<label class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="">退款金额</span>
+<span class="text-primary">*</span>
+</label>
+</div>
+<div class="w-full h-11 px-space-md rounded-lg bg-surface-container-low flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">退款金额</span>
+<div class="flex items-center gap-0.5">
+<span class="font-title-sm text-title-sm text-primary-container font-semibold">¥</span>
+<input class="bg-transparent text-right font-label-numeric-lg text-label-numeric-lg text-primary-container w-28 focus:outline-none select-none font-bold" readonly="" type="text" value="499.00">
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">info</span>
+        最多可退金额 ¥499.00，审核通过后原路退回至微信支付
+      </p>
+</div>
+<!-- 详细问题描述文本框 -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<label class="font-title-sm text-title-sm text-on-surface font-semibold">
+          补充描述说明
+        </label>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="char-counter">
+          26/200
+        </span>
+</div>
+<div class="relative rounded-lg bg-surface-container-low p-2.5">
+<textarea class="w-full bg-transparent font-body-md text-body-md text-on-surface focus:outline-none resize-none placeholder:text-outline" id="reason-textarea" maxlength="200" oninput="updateCharCount(this)" placeholder="请详细描述商品存在的问题或退货原因，以便商家快速为您审核处理..." rows="3">耳机包装已拆封，外观完好无划痕，试听后感觉耳罩贴合度不够，特申请退货。</textarea>
+</div>
+</div>
+</div>
+<!-- 4. 上传凭证区域 -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-sm"><div class="flex items-center gap-1.5 mb-1.5 text-secondary"><span class="material-symbols-outlined text-[18px]">local_shipping</span><span class="font-title-sm text-title-sm font-semibold">商家退货收件信息 (预置)</span></div><p class="font-body-sm text-[12px] text-on-surface-variant mb-2">审核通过后，系统将为您生成退货流转码，请寄往以下售后网点：</p><div class="bg-surface-container-lowest rounded-lg p-2.5 flex items-start justify-between shadow-sm relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary-container via-secondary-fixed-dim to-tertiary-container"></div><div class="min-w-0 pr-2 pt-0.5"><p class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-1">LiteShop 华东售后质检中心 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">400-880-9988</span></p><p class="font-body-sm text-[12px] text-on-surface-variant mt-1 leading-relaxed">上海市浦东新区张江高科创智天地 售后质检组 A栋3层</p></div><button class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-badge text-label-badge active:scale-95 transition-transform mt-0.5 font-medium" id="btn-copy-address" onclick="copyAddress()" type="button">复制</button></div></div>
+<!-- 5. 商家退货收件信息预置提示卡 -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-md mb-space-sm shadow-sm">
+<div class="flex items-center gap-1.5 mb-1 text-secondary">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+<span class="font-title-sm text-title-sm font-semibold">商家退货收件信息 (预置)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-1">
+      审核通过后，系统将为您生成退货流转码，请寄往以下售后网点：
+    </p>
+<div class="bg-surface-container-lowest rounded-lg p-2.5 flex items-start justify-between">
+<div class="min-w-0 pr-2">
+<p class="font-title-sm text-title-sm text-on-surface font-medium">
+          LiteShop 华东售后质检中心 <span class="font-body-sm text-body-sm text-on-surface-variant ml-1">400-880-9988</span>
+</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          上海市浦东新区张江高科创智天地 售后质检组 A栋3层
+        </p>
+</div>
+<button class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-badge text-label-badge active:scale-95 transition-transform" id="btn-copy-address" onclick="copyAddress()" type="button">
+        复制
+      </button>
+</div>
+</div>
+<!-- 6. 底部固定吸底操作栏 (48px 胶囊珊瑚红按钮 + 防抖) -->
+<div class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-40 px-margin-mobile py-2 bg-surface-container-lowest/90 backdrop-blur-md shadow-md pb-safe">
+<div class="flex items-center gap-2">
+<div class="flex flex-col min-w-[70px]">
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-none">退款总额</span>
+<span class="font-headline-sm text-headline-sm text-primary-container font-bold leading-tight">¥499.00</span>
+</div>
+<button class="flex-1 h-12 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-semibold flex items-center justify-center gap-1 active:scale-[0.98] transition-transform shadow-[0_4px_12px_rgba(255,107,107,0.30)]" id="submit-btn" onclick="handleSubmitAction(event)" type="button">
+<span class="material-symbols-outlined text-[20px] animate-spin hidden" id="submit-spinner">progress_activity</span>
+<span id="submit-text" class="">提交售后申请</span>
+</button>
+</div>
+</div>
+<!-- 退款原因底部抽屉弹窗 (Bottom Sheet Modal) -->
+<div class="fixed inset-0 z-50 pointer-events-none opacity-0 transition-opacity duration-300" id="reason-drawer">
+<!-- 遮罩 -->
+<div class="absolute inset-0 bg-inverse-surface/40 backdrop-blur-sm" id="drawer-backdrop" onclick="toggleModal(false)"></div>
+<!-- 抽屉内容 -->
+<div class="absolute bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-surface-container-lowest rounded-t-2xl p-space-md transform translate-y-full transition-transform duration-300 ease-out flex flex-col max-h-[75vh]" id="drawer-panel">
+<div class="flex items-center justify-between pb-space-sm">
+<h3 class="font-headline-sm-mobile text-headline-sm-mobile text-on-surface font-bold">选择退款原因</h3>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface" onclick="toggleModal(false)" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="overflow-y-auto space-y-1 py-1 flex-1">
+<!-- 原因选项列表 -->
+<button class="w-full text-left py-3 px-space-sm rounded-lg hover:bg-surface-container flex items-center justify-between group" onclick="selectReason('七天无理由退货 / 材质外观与预期不符')" type="button">
+<span class="font-body-md text-body-md text-on-surface font-medium">七天无理由退货 / 材质外观与预期不符</span>
+<span class="material-symbols-outlined text-primary text-[20px] reason-check">check</span>
+</button>
+<button class="w-full text-left py-3 px-space-sm rounded-lg hover:bg-surface-container flex items-center justify-between group" onclick="selectReason('降噪效果不佳或存在底噪')" type="button">
+<span class="font-body-md text-body-md text-on-surface">降噪效果不佳或存在底噪</span>
+<span class="material-symbols-outlined text-transparent text-[20px] reason-check">check</span>
+</button>
+<button class="w-full text-left py-3 px-space-sm rounded-lg hover:bg-surface-container flex items-center justify-between group" onclick="selectReason('佩戴夹头或重量不适')" type="button">
+<span class="font-body-md text-body-md text-on-surface">佩戴夹头或重量不适</span>
+<span class="material-symbols-outlined text-transparent text-[20px] reason-check">check</span>
+</button>
+<button class="w-full text-left py-3 px-space-sm rounded-lg hover:bg-surface-container flex items-center justify-between group" onclick="selectReason('配件破损或随附线缆遗漏')" type="button">
+<span class="font-body-md text-body-md text-on-surface">配件破损或随附线缆遗漏</span>
+<span class="material-symbols-outlined text-transparent text-[20px] reason-check">check</span>
+</button>
+<button class="w-full text-left py-3 px-space-sm rounded-lg hover:bg-surface-container flex items-center justify-between group" onclick="selectReason('商家发错商品颜色/规格')" type="button">
+<span class="font-body-md text-body-md text-on-surface">商家发错商品颜色/规格</span>
+<span class="material-symbols-outlined text-transparent text-[20px] reason-check">check</span>
+</button>
+</div>
+<div class="pt-space-md pb-safe">
+<button class="w-full h-11 rounded-full bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold flex items-center justify-center active:scale-95 transition-transform" onclick="toggleModal(false)" type="button">
+          确认选择
+        </button>
+</div>
+</div>
+</div>
+<!-- 轻量级 Toast 提示 -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-inverse-surface/90 text-inverse-on-surface rounded-full font-body-sm text-body-sm pointer-events-none opacity-0 transition-opacity duration-200 shadow-md flex items-center gap-1.5" id="toast">
+<span class="material-symbols-outlined text-[16px]" id="toast-icon">check_circle</span>
+<span id="toast-msg" class="">已复制</span>
+</div>
+</div>
+<script>
+  // 1. 服务类型选择切换逻辑
+  let currentRefundType = 'return-goods';
+
+  function selectRefundType(type) {
+    currentRefundType = type;
+    const btnOnly = document.getElementById('btn-type-refund-only');
+    const btnReturn = document.getElementById('btn-type-return-goods');
+    const checkOnly = document.getElementById('check-refund-only');
+    const checkReturn = document.getElementById('check-return-goods');
+
+    if (type === 'return-goods') {
+      btnReturn.classList.add('bg-surface-container-lowest');
+      checkReturn.className = 'w-4 h-4 rounded-full bg-primary flex items-center justify-center';
+      checkReturn.innerHTML = '<span class="material-symbols-outlined text-on-primary text-[12px] font-bold">check</span>';
+      
+      checkOnly.className = 'w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center';
+      checkOnly.innerHTML = '';
+      showToast('已切换为：退货退款模式');
+    } else {
+      checkOnly.className = 'w-4 h-4 rounded-full bg-secondary flex items-center justify-center';
+      checkOnly.innerHTML = '<span class="material-symbols-outlined text-on-secondary text-[12px] font-bold">check</span>';
+      
+      checkReturn.className = 'w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center';
+      checkReturn.innerHTML = '';
+      showToast('已切换为：仅退款模式');
+    }
+  }
+
+  // 2. 字数统计实时监听
+  function updateCharCount(textarea) {
+    const count = textarea.value.length;
+    document.getElementById('char-counter').textContent = `${count}/200`;
+  }
+
+  // 3. 退款原因弹窗切换
+  function toggleModal(open) {
+    const drawer = document.getElementById('reason-drawer');
+    const panel = document.getElementById('drawer-panel');
+
+    if (open) {
+      drawer.classList.remove('pointer-events-none', 'opacity-0');
+      drawer.classList.add('pointer-events-auto', 'opacity-100');
+      panel.classList.remove('translate-y-full');
+      panel.classList.add('translate-y-0');
+    } else {
+      panel.classList.remove('translate-y-0');
+      panel.classList.add('translate-y-full');
+      drawer.classList.remove('pointer-events-auto', 'opacity-100');
+      drawer.classList.add('pointer-events-none', 'opacity-0');
+    }
+  }
+
+  function selectReason(reason) {
+    document.getElementById('selected-reason-text').textContent = reason;
+    toggleModal(false);
+    showToast('原因已更新');
+  }
+
+  // 4. 图片删除逻辑
+  function removeMedia(elementId) {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.remove();
+      const currentCards = document.querySelectorAll('#media-grid > div[id^="media-item-"]').length;
+      document.getElementById('upload-limit-tip').textContent = `已传 ${currentCards}/5 张`;
+      showToast('已移除凭证图片');
+    }
+  }
+
+  // 5. 模拟上传图片
+  function handleMockUpload(input) {
+    if (input.files && input.files[0]) {
+      showToast('凭证上传成功');
+      input.value = '';
+    }
+  }
+
+  // 6. 复制商家退货地址
+  function copyAddress() {
+    const addr = "上海市浦东新区张江高科创智天地 售后质检组 A栋3层 (400-880-9988)";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(() => {
+        showToast('退货地址已复制');
+      }).catch(() => {
+        showToast('地址已复制到剪贴板');
+      });
+    } else {
+      showToast('地址已复制到剪贴板');
+    }
+  }
+
+  // 7. 防抖保护提交 (PRD E16 useDebounceAction 机制)
+  let isSubmitting = false;
+
+  function handleSubmitAction(e) {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    isSubmitting = true;
+    const btn = document.getElementById('submit-btn');
+    const spinner = document.getElementById('submit-spinner');
+    const submitText = document.getElementById('submit-text');
+
+    // 加载态视觉
+    btn.classList.add('opacity-80', 'pointer-events-none');
+    spinner.classList.remove('hidden');
+    submitText.textContent = '提交审核中...';
+
+    setTimeout(() => {
+      spinner.classList.add('hidden');
+      submitText.textContent = '申请已提交';
+      showToast('售后服务单已受理！');
+
+      setTimeout(() => {
+        btn.classList.remove('opacity-80', 'pointer-events-none');
+        submitText.textContent = '提交售后申请';
+        isSubmitting = false;
+      }, 2000);
+    }, 1200);
+  }
+
+  // 通用微提示
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    toastMsg.textContent = msg;
+
+    clearTimeout(toastTimer);
+    toast.classList.remove('opacity-0');
+    toast.classList.add('opacity-100');
+
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0');
+    }, 2000);
+  }
+</script></main></div>
+
+</body></html>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { SiteRenderer } from '../src/components/SiteRenderer';
 import { loadSitePage } from '../src/site-data.server';
 
@@ -17,6 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage(): Promise<JSX.Element> {
   const page = await loadSitePage('home');
-  if (!page) return <main>页面不存在</main>;
+  if (!page) notFound();
   return <SiteRenderer page={page} />;
 }

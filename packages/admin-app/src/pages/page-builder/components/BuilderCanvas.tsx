@@ -1,21 +1,18 @@
-import type { DragEvent, JSX, KeyboardEvent } from 'react';
+import type { DragEvent, JSX } from 'react';
 import type { StoreComponentSchema, StorePageSchema } from '@liteshop/shared-types';
-import { componentLabel, openPagePreview, previewCopy } from '../model/page-builder-model';
-
-interface ManagedPage {
-  id: number;
-  slug: string;
-  name: string;
-  isHome: boolean;
-  channel?: 'store' | 'site';
-}
+import type { ManagedPageSummary } from '../../../service/pages';
+import { messages } from '../../../i18n/messages';
+import { componentLabel, pagePreviewUrl, previewCopy } from '../model/page-builder-model';
 
 interface BuilderCanvasProps {
   page: StorePageSchema;
-  pages: ManagedPage[];
+  pages: ManagedPageSummary[];
   selectedId: string | null;
   zoom: number;
   isSite: boolean;
+  busy: boolean;
+  canPersist: boolean;
+  isDirty: boolean;
   copyingPage: boolean;
   settingHome: boolean;
   componentTypes: StoreComponentSchema['type'][];
@@ -25,18 +22,22 @@ interface BuilderCanvasProps {
   onMove: (direction: -1 | 1) => void;
   onDuplicate: () => void;
   onRemove: () => void;
-  onPreviewNotice: (message: string) => void;
   onCopyPage: () => void;
   onSetHome: () => void;
 }
 
-/** 中间画布及其页面工具栏，负责拖放和组件排序交互。 */
+const copy = messages.builder;
+
+/** 结构预览保留选择、排序与拖放；按钮提供完整键盘替代路径。 */
 export function BuilderCanvas({
   page,
   pages,
   selectedId,
   zoom,
   isSite,
+  busy,
+  canPersist,
+  isDirty,
   copyingPage,
   settingHome,
   componentTypes,
@@ -46,33 +47,32 @@ export function BuilderCanvas({
   onMove,
   onDuplicate,
   onRemove,
-  onPreviewNotice,
   onCopyPage,
   onSetHome,
 }: BuilderCanvasProps): JSX.Element {
   const handleDrop = (event: DragEvent<HTMLElement>): void => {
     event.preventDefault();
+    if (busy) return;
     const type = event.dataTransfer.getData(
       'application/x-liteshop-component',
     ) as StoreComponentSchema['type'];
     if (componentTypes.includes(type)) onDropComponent(type);
   };
-
-  const handleItemKeyDown = (event: KeyboardEvent<HTMLElement>, id: string): void => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onSelect(id);
-    }
-  };
-
   return (
-    <main className="builder-canvas-wrap" aria-label="页面画布">
+    <section className="builder-canvas-wrap" aria-label={copy.canvas}>
       <div className="builder-canvas-wrap__bar">
         <label>
-          页面
-          <select value={page.id} onChange={(event) => onPageChange(Number(event.target.value))}>
+          {copy.page}
+          <select
+            value={canPersist ? page.id : ''}
+            disabled={busy}
+            onChange={(event) => event.target.value && onPageChange(Number(event.target.value))}
+          >
+            <option value="" disabled>
+              {copy.localDraft} · {page.name ?? page.slug}
+            </option>
             {pages
-              .filter((item) => item.channel === page.channel || !item.channel)
+              .filter((item) => (item.channel ?? 'store') === (page.channel ?? 'store'))
               .map((item) => (
                 <option value={item.id} key={item.id}>
                   {item.name} · /{item.slug}
@@ -80,104 +80,115 @@ export function BuilderCanvas({
               ))}
           </select>
         </label>
+        {isSite ? (
+          <span className="builder-hint">{copy.sitePreviewUnavailable}</span>
+        ) : (
+          <a
+            className="ghost-button builder-preview-link"
+            href={pagePreviewUrl(page)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {copy.preview}
+          </a>
+        )}
         <button
           className="ghost-button"
           type="button"
-          onClick={() =>
-            onPreviewNotice(
-              openPagePreview(page)
-                ? '已打开 H5 草稿预览'
-                : '浏览器阻止了预览窗口，请允许弹窗后重试',
-            )
-          }
+          disabled={busy || !canPersist || isDirty}
+          title={isDirty ? copy.saveFirst : undefined}
+          onClick={onCopyPage}
         >
-          预览
+          {copyingPage ? copy.copying : copy.copy}
         </button>
-        <button className="ghost-button" type="button" disabled={copyingPage} onClick={onCopyPage}>
-          {copyingPage ? '复制中…' : '复制页面'}
-        </button>
-        <button className="ghost-button" type="button" disabled={settingHome} onClick={onSetHome}>
-          {settingHome ? '设置中…' : '设为首页'}
+        <button
+          className="ghost-button"
+          type="button"
+          disabled={busy || !canPersist || isDirty || page.isHome}
+          title={isDirty ? copy.saveFirst : undefined}
+          onClick={onSetHome}
+        >
+          {settingHome ? copy.settingHome : copy.home}
         </button>
       </div>
-      <div
-        className={isSite ? 'builder-canvas builder-canvas--site' : 'builder-canvas'}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={handleDrop}
-        style={{ transform: `scale(${zoom})` }}
-      >
-        {page.components.length ? (
-          page.components.map((component, index) => (
-            <article
-              className={
-                component.id === selectedId ? 'builder-item builder-item--selected' : 'builder-item'
-              }
-              key={component.id}
-              tabIndex={0}
-              onClick={() => onSelect(component.id)}
-              onKeyDown={(event) => handleItemKeyDown(event, component.id)}
-              style={component.style}
-            >
-              <div className="builder-item__head">
-                <strong>{componentLabel(component.type)}</strong>
-                <span>{component.type}</span>
-              </div>
-              <p>{previewCopy(component)}</p>
-              {component.id === selectedId && (
-                <div className="builder-item__actions">
-                  <button
-                    className="ghost-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onMove(-1);
-                    }}
-                    disabled={index === 0}
-                  >
-                    上移
-                  </button>
-                  <button
-                    className="ghost-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onMove(1);
-                    }}
-                    disabled={index === page.components.length - 1}
-                  >
-                    下移
-                  </button>
-                  <button
-                    className="ghost-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onDuplicate();
-                    }}
-                  >
-                    复制
-                  </button>
-                  <button
-                    className="danger-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onRemove();
-                    }}
-                  >
-                    删除
-                  </button>
-                </div>
-              )}
-            </article>
-          ))
-        ) : (
-          <div className="builder-empty">
-            <strong>画布为空</strong>
-            <span>从左侧组件库添加模块，或拖拽到这里。</span>
-          </div>
-        )}
+      <p className="builder-hint">{copy.structureHint}</p>
+      <div className="builder-canvas-viewport">
+        <div
+          className={isSite ? 'builder-canvas builder-canvas--site' : 'builder-canvas'}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={handleDrop}
+          style={{ transform: 'scale(' + zoom + ')' }}
+        >
+          {page.components.length ? (
+            page.components.map((component, index) => (
+              <article
+                className={
+                  component.id === selectedId
+                    ? 'builder-item builder-item--selected'
+                    : 'builder-item'
+                }
+                key={component.id}
+                style={component.style}
+              >
+                <button
+                  className="builder-item__select"
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={component.id === selectedId}
+                  onClick={() => onSelect(component.id)}
+                >
+                  <span className="builder-item__head">
+                    <strong>{componentLabel(component.type)}</strong>
+                    <span>{index + 1}</span>
+                  </span>
+                  <span className="builder-item__copy">{previewCopy(component)}</span>
+                </button>
+                {component.id === selectedId && (
+                  <div className="builder-item__actions">
+                    <button
+                      className="ghost-button"
+                      type="button"
+                      onClick={() => onMove(-1)}
+                      disabled={busy || index === 0}
+                    >
+                      {copy.moveUp}
+                    </button>
+                    <button
+                      className="ghost-button"
+                      type="button"
+                      onClick={() => onMove(1)}
+                      disabled={busy || index === page.components.length - 1}
+                    >
+                      {copy.moveDown}
+                    </button>
+                    <button
+                      className="ghost-button"
+                      type="button"
+                      disabled={busy}
+                      onClick={onDuplicate}
+                    >
+                      {copy.duplicate}
+                    </button>
+                    <button
+                      className="danger-button"
+                      type="button"
+                      disabled={busy}
+                      onClick={onRemove}
+                    >
+                      {copy.remove}
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))
+          ) : (
+            <div className="builder-empty">
+              <strong>{copy.empty}</strong>
+              <span>{copy.emptyHint}</span>
+            </div>
+          )}
+        </div>
       </div>
-    </main>
+    </section>
   );
 }

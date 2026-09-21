@@ -1,21 +1,21 @@
 import type { CartItem } from '@liteshop/shared-types';
-
-export interface LocalCartLine {
-  skuId: number;
-  quantity: number;
-  priceCents: number;
-}
+import type { CartLine } from '../../../store/cart';
+import { messages } from '../../../i18n/messages';
 
 /** 把未登录用户的本地购物车行转换成统一展示模型。 */
-export function toLocalCartItem(line: LocalCartLine): CartItem {
+export function toLocalCartItem(line: CartLine): CartItem {
   return {
     id: line.skuId,
     skuId: line.skuId,
-    skuCode: `DEMO-${line.skuId}`,
-    name: `商品 ${line.skuId}`,
+    skuCode: '',
+    name: messages.skuName(line.skuId),
     priceCents: line.priceCents,
     quantity: line.quantity,
     specs: {},
     stale: false,
   };
+}
+
+export function cartItemName(item: CartItem): string {
+  return item.name || messages.skuName(item.skuId);
 }

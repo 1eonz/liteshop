@@ -1,8 +1,8 @@
 'use client';
 
-import type { CSSProperties, JSX } from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { createHero3DConfig, shouldUse3DFallback } from '@liteshop/shared-3d-components';
+import type { JSX } from 'react';
+import { useState } from 'react';
+import { messages } from '../i18n/messages';
 
 interface ThreeSceneProps {
   title?: string;
@@ -11,51 +11,35 @@ interface ThreeSceneProps {
   className?: string;
 }
 
-function useSceneCapability(): boolean {
-  const [fallback, setFallback] = useState(true);
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const navigatorWithMemory = navigator as Navigator & { deviceMemory?: number };
-    setFallback(
-      shouldUse3DFallback({
-        isMobile: window.matchMedia('(max-width: 720px)').matches,
-        hardwareConcurrency: navigator.hardwareConcurrency || 0,
-        deviceMemoryGb: navigatorWithMemory.deviceMemory ?? null,
-        reducedMotion: media.matches,
-      }),
-    );
-    const onMotionChange = (event: MediaQueryListEvent): void => setFallback(event.matches);
-    media.addEventListener?.('change', onMotionChange);
-    return () => media.removeEventListener?.('change', onMotionChange);
-  }, []);
-  return fallback;
+interface SceneImageProps {
+  url?: string;
+  alt: string;
+  className: string;
 }
 
-/** 轻量 Hero 3D 占位：未来可在不改变调用方的情况下替换为 R3F 实现。 */
+function SceneImage({ url, alt, className }: SceneImageProps): JSX.Element {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) {
+    return (
+      <p className={`${className} site-preview-empty`} role="status">
+        {failed ? messages.preview.imageFailed : messages.preview.imageMissing}
+      </p>
+    );
+  }
+  return <img className={className} src={url} alt={alt} onError={() => setFailed(true)} />;
+}
+
+/** 在真实场景渲染器接入前，各设备均展示配置的静态图片。 */
 export function Hero3DBackground({
-  title = '空间化展示',
-  description = '在支持的设备上呈现轻量动态背景。',
+  title = messages.preview.sceneTitle,
+  description = messages.preview.description,
   fallbackUrl,
   className = '',
 }: ThreeSceneProps): JSX.Element {
-  const fallback = useSceneCapability();
-  const config = useMemo(
-    () => createHero3DConfig({ mobileFallbackUrl: fallbackUrl }),
-    [fallbackUrl],
-  );
-  const style = {
-    '--scene-speed': `${config.speed}s`,
-    '--scene-opacity': config.opacity,
-  } as CSSProperties;
   return (
-    <section className={`site-scene-3d ${className}`} style={style} aria-label="3D 场景预览">
-      {fallback && fallbackUrl ? (
-        <img className="site-scene-3d__fallback" src={fallbackUrl} alt="" />
-      ) : (
-        <div className="site-scene-3d__mesh" aria-hidden="true" />
-      )}
+    <section className={`site-scene-3d ${className}`} aria-label={messages.preview.sceneTitle}>
+      <SceneImage key={fallbackUrl} url={fallbackUrl} className="site-scene-3d__fallback" alt="" />
       <div className="site-container site-scene-3d__content">
-        <p className="site-eyebrow">LITESHOP 3D</p>
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
@@ -63,25 +47,22 @@ export function Hero3DBackground({
   );
 }
 
-/** 产品 3D 预览：当前使用静态回退资源，不引入 Three.js，保证首屏预算。 */
+/** 产品模型到位前保留静态预览，不暗示旋转或缩放能力。 */
 export function Product3DViewer({
-  title = '产品空间预览',
-  description = '当前设备使用轻量化预览。',
+  title = messages.preview.productTitle,
+  description = messages.preview.description,
   fallbackUrl,
   className = '',
 }: ThreeSceneProps): JSX.Element {
-  const fallback = useSceneCapability();
   return (
-    <section className={`site-product-3d ${className}`} aria-label="产品 3D 预览">
-      {fallback && fallbackUrl ? (
-        <img src={fallbackUrl} alt="产品预览" />
-      ) : (
-        <div className="site-product-3d__placeholder" aria-hidden="true">
-          360°
-        </div>
-      )}
+    <section className={`site-product-3d ${className}`} aria-label={messages.preview.productTitle}>
+      <SceneImage
+        key={fallbackUrl}
+        url={fallbackUrl}
+        className="site-product-3d__preview"
+        alt={title || messages.preview.productTitle}
+      />
       <div>
-        <p className="site-eyebrow">PRODUCT VIEWER</p>
         <h2>{title}</h2>
         <p>{description}</p>
       </div>

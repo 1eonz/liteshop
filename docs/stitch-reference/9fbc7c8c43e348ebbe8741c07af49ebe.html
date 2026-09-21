@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary": "#ffffff", "inverse-on-surface": "#e0f4f9", "tertiary-fixed": "#d4e3ff", "surface": "#effcff", "on-background": "#0c1e22", "primary": "#ae2f34", "primary-fixed": "#ffdad8", "on-primary-fixed-variant": "#8c1520", "surface-container-high": "#d8ecf1", "on-surface": "#0c1e22", "tertiary-container": "#4b9dff", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#004785", "inverse-primary": "#ffb3b0", "error": "#ba1a1a", "surface-tint": "#ae2f34", "on-error-container": "#93000a", "background": "#effcff", "on-error": "#ffffff", "surface-container": "#ddf1f6", "secondary-container": "#79f3ea", "inverse-surface": "#213337", "on-primary-fixed": "#410006", "on-tertiary-fixed": "#001c3a", "on-tertiary-container": "#003363", "primary-fixed-dim": "#ffb3b0", "on-secondary-fixed": "#00201e", "primary-container": "#ff6b6b", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#5dd9d0", "on-primary-container": "#6d0010", "surface-bright": "#effcff", "secondary": "#006a65", "surface-container-lowest": "#ffffff", "surface-dim": "#cadee2", "outline-variant": "#e0bfbd", "secondary-fixed": "#7cf6ec", "surface-variant": "#d2e6eb", "surface-container-highest": "#d2e6eb", "surface-container-low": "#e3f7fc", "on-secondary-fixed-variant": "#00504c", "on-surface-variant": "#584140", "on-secondary-container": "#006f69", "outline": "#8c706f", "on-primary": "#ffffff", "tertiary-fixed-dim": "#a5c8ff", "tertiary": "#005fae" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-lg": "1.5rem", "gutter": "1rem", "space-sm": "0.5rem", "gutter-desktop": "1.5rem", "margin-mobile": "1rem", "space-xl": "2rem", "space-md": "1rem", "space-xs": "0.25rem", "gutter-mobile": "0.75rem", "margin-desktop": "1.5rem" }, "fontFamily": { "title-sm": ["Inter"], "title-md": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-md-mobile": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "label-numeric-lg": ["Space Grotesk"], "body-lg": ["Inter"], "label-numeric-md": ["Space Grotesk"], "label-badge": ["Inter"], "headline-sm": ["Plus Jakarta Sans"] }, "fontSize": { "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-numeric-lg": ["28px", { "lineHeight": "32px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-numeric-md": ["18px", { "lineHeight": "22px", "fontWeight": "700" }], "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 px-margin-mobile flex items-center justify-between max-w-[480px] mx-auto w-full"><div class="flex items-center gap-space-xs"><img alt="Brand logo. - Primary color: #ff6b6b
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uv1RerOCoSlRJW3-OfiAhGmqtT1iqRf9G3FhvroynLruTpF-mHVu1lytkVQJB5FDwHazGefk_EX-CPTJGIqs3_Om5cSWACiKzqPSN5tr_o8ZGBVdgA7Uj40NorpK-IRjNbueQdda_qv9ZpMrmysTeHst4QYQBBTnSHrMRFgcqrPZdrg-VweJXIYCtw3AB98zySGmp5hmrffQCBQZWTxgSZu_uH3fAgm_m9oF5ozJ1bcNyEDpaArMYSb-MW"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight ml-1">LiteShop</span></div><div class="flex items-center gap-space-xs"><h1 class="font-title-md text-title-md text-on-surface text-center flex-1">Category</h1></div><div class="flex items-center gap-space-xs"><a class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[22px]">notifications</span></a><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q"/></div></div></header><main class="flex-1 flex flex-col w-full max-w-[480px] mx-auto pt-14 pb-20 bg-surface px-margin-mobile"><div class="flex flex-col w-full -mx-margin-mobile">
+<!-- Search Bar Header Layer -->
+<div class="px-margin-mobile pb-space-sm pt-space-xs sticky top-14 z-30 bg-surface/90 backdrop-blur-md">
+<div class="flex items-center gap-space-xs">
+<div class="flex-1 flex items-center h-[44px] bg-surface-container-lowest rounded-full px-3 shadow-sm">
+<span class="material-symbols-outlined text-[20px] text-outline">search</span>
+<input class="flex-1 bg-transparent border-none outline-none px-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline" placeholder="搜索全部分类商品..." type="text"/>
+<button aria-label="扫码识别" class="flex items-center justify-center p-1 text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</button>
+</div>
+<button class="h-[44px] px-3 bg-secondary-container/20 text-on-secondary-container rounded-full flex items-center gap-1 font-label-badge text-label-badge font-semibold active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
+<span>筛选</span>
+</button>
+</div>
+</div>
+<!-- Main Category Layout: 88px Left Nav + Fluid Right Content -->
+<div class="flex w-full min-h-[calc(100vh-168px)]">
+<!-- Left Navigation Rail -->
+<aside class="w-[88px] shrink-0 bg-surface-container-low flex flex-col select-none py-1 sticky top-[118px] self-start max-h-[calc(100vh-168px)] overflow-y-auto no-scrollbar" id="category-rail">
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-surface-container-lowest text-on-surface font-title-sm text-title-sm font-bold text-center transition-all" data-category="digital" type="button">
+<span class="cat-indicator absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">数码科技</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="fashion" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">潮流服饰</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="beauty" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">个护美妆</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="home" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">居家生活</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="fresh" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">时令生鲜</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="kitchen" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">餐厨文具</span>
+</button>
+<button class="cat-tab relative w-full h-[54px] flex items-center justify-center px-2 bg-transparent text-on-surface-variant font-body-md text-body-md font-normal text-center hover:text-on-surface transition-all" data-category="outdoor" type="button">
+<span class="cat-indicator hidden absolute left-0 top-3 bottom-3 w-[3.5px] bg-primary-container rounded-r-full"></span>
+<span class="truncate">户外运动</span>
+</button>
+</aside>
+<!-- Right Detailed Display Canvas -->
+<main class="flex-1 bg-surface-container-lowest px-3 py-3 flex flex-col gap-4 min-w-0">
+<!-- Top Promo Featured Banner -->
+<section class="relative w-full rounded-xl overflow-hidden shadow-sm bg-gradient-to-r from-primary-fixed to-surface-container-high p-3 flex items-center justify-between">
+<div class="relative z-10 flex flex-col">
+<div class="inline-flex items-center gap-1 bg-primary-container text-on-primary font-label-badge text-[10px] px-1.5 py-0.5 rounded-full font-bold w-fit mb-1 shadow-sm">
+<span class="material-symbols-outlined text-[12px]">auto_awesome</span>
+<span>精选推荐</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">数码科技 · 灵感声学季</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">大牌好物抢先体验 直降¥200</p>
+</div>
+<div class="relative w-20 h-20 shrink-0">
+<img class="w-full h-full object-contain drop-shadow-md rounded-lg" data-alt="Minimalist high-end matte metallic wireless noise-canceling headphones resting on warm sand-toned textured pedestal with soft coral ambient light and sharp studio studio reflections, architectural gallery aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYH0TBbk-qEi3bjKqFNgJFe9No5M2uQJZfLaoxdIJ5ZaDZYr5xjF4htIFOxqVFUXe4Xl1MykwBYA_NXdHQxakuMIoM_nYD8l8zULHNwDhIOi2R9ZtrZZnnWU-_fxadnZUC93Kh1PMFaDZyrlQRpPtv2WKZuPMEl2GM8pQPWmXm74Bell1jLIJkvEnw4mjc4YUgRbRj7t8-rLHs5auts5UBIEO12jEEZK7v74XN65UVeQ4nef2La6olgg"/>
+</div>
+</section>
+<!-- Subcategories Grid -->
+<section class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">热门分类</span>
+<a class="font-body-sm text-body-sm text-outline hover:text-primary-container flex items-center gap-0.5 transition-colors" href="#">
+            全部 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<!-- Subcategory Item 1 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Premium modern studio over-ear headphone product shot against clean neutral studio lighting, aesthetic industrial design, pastel coral and mint subtle tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHdu8eNxADBuInKz73sy5sK_5gGDllN3e6viRc5Tiiyr9O3M9kqXko6rnfNrgnkfURS6HyChp8kOqmN32OgBvube0Oed8fmLKhDF_Z6rhWA4eaPqp77KMMq8GYPxcEarqxCWmQfHTp6hvpyQhBx6PNkYUqj-NVM42AtkcwSSpWfitOF85da1mZfZqjuyqIzX8iBurCCMMo-ukxkLLGJuu9MPKMbkMNVxH9CZxtAS-g6YGHtm0FPdCfOg"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">头戴耳机</span>
+</a>
+<!-- Subcategory Item 2 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Clean compact 84-key mechanical keyboard with custom dye-sub PBT keycaps in minimalist cream and coral accents, soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB29uEAhnTHpTh9ZnAZyCyH7zozRHIaOVfWRUXKQnTkGJKFFl-D1e-UK3YsB-Aa02aYRAOQDQ-NW9_EajcCU4Zzwwt2Ye5sI3XrfFqJkkA8aXsodUxaMUmAau7Z6qk63QYDTPJ9QfbpYGeTIA0qWOp0Be2OU0g5Ay8lVUFudk8dc2DxTXFpa7tqK5cRTXjZ_jmK7XFfCR8nZeDYmvecYnV8xlUtWzXYgtn6P5jMrknkWyHw-3Ek6r9JJA"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">机械键盘</span>
+</a>
+<!-- Subcategory Item 3 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Ergonomic minimalist vertical computer mouse in matte gray on serene clean background, studio product photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfx4d0HYeKJR6SyCTKyADDS0HUUBcyhS4MXJwmG-Lzw42KfJRkiNgb46mRxN71zC4aJrRdJUdmmvGblZyIDvN8jFLzXbI47q3yLQmweqhf3UB6GvKcyfWh3UDgFT1ZbUcuJ5mOkYUNayaZFZG4GL4rrw2xACLTxc7mjg1oFH1nWRPaLyj7_K2CGEy1j7WboNK8YnvdEM3-zTYMT6T52KI3QAhu84SazBioJ4E6Bhiw7I2_M0KzI5FtMA"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">无线鼠标</span>
+</a>
+<!-- Subcategory Item 4 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Modern fabric acoustic smart wireless desktop speaker with wooden base and gentle ambient ring illumination, clean Scandinavian styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQPliGczxMEDuASYwJN8EZzVhXHVR4GJz_SMibt28PsCnOdEnFvzUoKaE_I9iaG_tXaReYu--qYy2taR9AhsVnyRycXXyxQRH7FVra3xDWNC_B7miP-Zbr6yQiH6OeiQ8XzGYC8ovK-XNJw4kQoNMtgbUBfEo5Q2rdzzcGCrenCRiNIhlz2YypoMpERN9z0-Z6duM_3DtlMWS9u0Arv1cBg3hx6UtKfK8edC_Ro_839Ps6TGv8q5c9Ig"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">智能音箱</span>
+</a>
+<!-- Subcategory Item 5 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Compact GaN multi-port fast charger with braided colorful power cable neatly coiled on desk, premium aesthetic electronic product" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9V_qYllx7ZktzEX3nD-bHBeLaL4RrG64-l7IGgpFDrkftdW2w-ZysUAKuWw55Q6W6TBPHTWFnUhU2R4bpz3gPCiLOCEN_YHqGajpr6qJ8u5qWXmTbDTt2GTmW2VDsbzIZF9nIMms9Yuq8aZ5NBXOnoyjD5yEB4117rSChZDb_EoKYJ_172RO4IxF9teH6sAcPRipvsb9g7PLHx10XUNom-iBGZEZ_I7FyiBWoEKFyjgr5_a4i6Tmzng"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">充电配件</span>
+</a>
+<!-- Subcategory Item 6 -->
+<a class="group flex flex-col items-center bg-surface-container-low/60 hover:bg-surface-container rounded-lg p-2 transition-all" href="#">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center p-1 mb-1 shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-full h-full object-contain rounded" data-alt="Minimalist sleek camera neck strap and compact metallic lens filter set on architectural background, refined product still life" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBShrGuk6GACDBI9XEHnz4gHUIP3lYvAHXQaG-l7TAyt4JRP0MMJcDNRzAg54EtQ2SWO38tsFefXIYpQfny1Srak31g1lemZ1qbYL2Z-zB4It8u0_ArE7lJ7z_ky66Sp-jUdYd0DkPWVTVbzVvOU1U2_fVbsNUeFCSsUBEhqwdWSSB4lTZFeiPfp0Eq_Iz4ksLDqUuDGfWTtLegQQmZ49SGWZvvhIhDZANE_MI8gF9Q7cbqX4XIMb2hNw"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate w-full text-center">摄影周边</span>
+</a>
+</div>
+</section>
+<!-- Products Feed Section -->
+<section class="flex flex-col gap-3 pt-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">精选好物</span>
+<span class="font-label-badge text-label-badge text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">排序: 默认</span>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Product Card 1 -->
+<article class="flex gap-2.5 p-2.5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-low relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Flagship wireless active noise cancelling matte black headphone resting upright with sleek aluminum accents, high fidelity product photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCQcNS0c_bJpC_wunn9yHKMWH04cZIdeF8f_YxRHoiY72HyD6xCTpvN3SkpzScGF7xUxuTuJema3HpntXvBwVhqulq3QI5b4mtznjYxpqVVT6NwRfS2re4FojmMe9tj041QluMx7Oa_utkdqmuD7JF4ahDrYn6QFlZ0dE4cyCJ_sl3jYdswQ0wkcqZnoC35SViqazCaJ81DpVF748-ZTxYhPjFu-Uo4pQcfat2WwwDT43rjHLFT6p4ug"/>
+<span class="absolute top-1 left-1 bg-primary-container text-on-primary font-label-badge text-[10px] px-1 py-0.2 rounded font-semibold">热销</span>
+</div>
+<div class="flex-1 flex flex-col justify-between min-w-0">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold line-clamp-2 leading-snug">
+                  智能无线主动降噪头戴式耳机
+                </h3>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-body-sm text-body-sm text-outline">已售 860</span>
+<span class="font-label-badge text-[10px] text-secondary bg-secondary-container/30 px-1 rounded">官方正品</span>
+</div>
+</div>
+<div class="flex items-end justify-between mt-1">
+<div class="flex items-baseline gap-1">
+<span class="text-primary-container font-label-numeric-md text-label-numeric-md font-bold leading-none">¥499</span>
+<span class="text-outline text-[11px] line-through leading-none">¥699</span>
+</div>
+<button aria-label="加入购物车" class="add-to-cart-btn w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_8px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 2 -->
+<article class="flex gap-2.5 p-2.5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-low relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Compact retro-modern mechanical keyboard with 84 layout, subtle backlighting, custom switches, on clean desktop studio setup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmb8TBFYPgIIf-cDSkZNhOFq_Q3UtaAfD71i1WxVRdbp8UNAhq44u92fgfLTk2gbko0BCqy5nwO7YJmwG22yugfCerLgpuSeVDU96hKNZH_2aaeoU4E6NnK6MRtuZP-D02Y29q5zdVDFN72czRxV9mprrFfM2KzxDc6kR6M85lFka9tw-tV42-VhETSXKs9cVtCrtzhvngJwklbzJ3xAXOI_S8Be4aY6SshSAaG10zjNNUzea0Kop4gw"/>
+<span class="absolute top-1 left-1 bg-secondary text-on-secondary font-label-badge text-[10px] px-1 py-0.2 rounded font-semibold">三模</span>
+</div>
+<div class="flex-1 flex flex-col justify-between min-w-0">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold line-clamp-2 leading-snug">
+                  无线三模机械键盘 84键
+                </h3>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-body-sm text-body-sm text-outline">已售 890</span>
+<span class="font-label-badge text-[10px] text-tertiary bg-tertiary-fixed px-1 rounded">热插拔</span>
+</div>
+</div>
+<div class="flex items-end justify-between mt-1">
+<div class="flex items-baseline gap-1">
+<span class="text-primary-container font-label-numeric-md text-label-numeric-md font-bold leading-none">¥459</span>
+<span class="text-outline text-[11px] line-through leading-none">¥599</span>
+</div>
+<button aria-label="加入购物车" class="add-to-cart-btn w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_8px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 3 -->
+<article class="flex gap-2.5 p-2.5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-low relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Ergonomic vertical wireless computer mouse with sculpted palm rest, modern workspace aesthetic, soft shadows and clean minimalism" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmeuEdttFEwGARwTFHHGrsIQqpegTu1acpv9zUtkTEmqFh5QQUl2So7UBzdVgfqnDzvsBg98p3tXe3lv_paJ2QNBjeg9v5XuyNkQtiH9SF6Dev7UEAl5JSt_N2n1LgUTEDhrXgHxRXbqxoydotGv2H0O4P5h5NuIjo_7CB7-IWj-k_-G6CGcC-qGXDKmhhB3EX4Q_A0YRDzmz5Uw68_S3Axl8EHZRB2Tc4-2L5WZqPSJWOHpp_RkUSOw"/>
+</div>
+<div class="flex-1 flex flex-col justify-between min-w-0">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold line-clamp-2 leading-snug">
+                  人体工学垂直无线鼠标
+                </h3>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-body-sm text-body-sm text-outline">已售 430</span>
+<span class="font-label-badge text-[10px] text-on-secondary-fixed bg-secondary-fixed px-1 rounded">护腕设计</span>
+</div>
+</div>
+<div class="flex items-end justify-between mt-1">
+<div class="flex items-baseline gap-1">
+<span class="text-primary-container font-label-numeric-md text-label-numeric-md font-bold leading-none">¥259</span>
+<span class="text-outline text-[11px] line-through leading-none">¥336</span>
+</div>
+<button aria-label="加入购物车" class="add-to-cart-btn w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_8px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product Card 4 -->
+<article class="flex gap-2.5 p-2.5 rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-low relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Sleek Nordic pure titanium smart temperature display tumbler cup standing on modern slate surface, vapor steam, clean studio light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzD92pm8egOTdkuTqK00ZU6J9lvyoq5o9OKudFRETfZTeZ4N9OctmbbzHNWPd7g05Ct4bTYLw9QSsnlWj7FW7y47mZSxcKUdnmH4GM5isOgqCzds8snijl640mbDNa-wBYFSmu4qfJwO_ZMjxGnt22l2EM_TVLwYH9ZNXZb4FhbA56r-nPnvFTMcKGe4MmR16tbLbf0UYAE_HGdCN6BTVI5bV_Dsp3NXrVLE3TGHDmD4_URT_957EYZA"/>
+<span class="absolute top-1 left-1 bg-surface-variant text-on-surface font-label-badge text-[10px] px-1 py-0.2 rounded font-semibold">纯钛</span>
+</div>
+<div class="flex-1 flex flex-col justify-between min-w-0">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold line-clamp-2 leading-snug">
+                  北欧极简纯钛温控随行杯
+                </h3>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-body-sm text-body-sm text-outline">已售 620</span>
+<span class="font-label-badge text-[10px] text-primary bg-primary-fixed px-1 rounded">24H保温</span>
+</div>
+</div>
+<div class="flex items-end justify-between mt-1">
+<div class="flex items-baseline gap-1">
+<span class="text-primary-container font-label-numeric-md text-label-numeric-md font-bold leading-none">¥168</span>
+<span class="text-outline text-[11px] line-through leading-none">¥249</span>
+</div>
+<button aria-label="加入购物车" class="add-to-cart-btn w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_8px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Bottom Padding Cushion for Tab Bar -->
+<div class="h-4"></div>
+</main>
+</div>
+</div>
+<script>
+  (function initCategoryInteractions() {
+    // 1. Highlight Category Tabbar item in Bottom Nav
+    const categoryNavLink = document.querySelector('nav a[data-path="category"]');
+    if (categoryNavLink) {
+      categoryNavLink.classList.remove('text-on-surface-variant');
+      categoryNavLink.classList.add('text-primary-container');
+      const icon = categoryNavLink.querySelector('.material-symbols-outlined');
+      if (icon) {
+        icon.style.fontVariationSettings = "'FILL' 1";
+      }
+    }
+
+    // 2. Interactive Category Tabs Switching
+    const catTabs = document.querySelectorAll('.cat-tab');
+    catTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        catTabs.forEach(t => {
+          t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'font-title-sm', 'text-title-sm', 'font-bold');
+          t.classList.add('bg-transparent', 'text-on-surface-variant', 'font-body-md', 'text-body-md', 'font-normal');
+          const ind = t.querySelector('.cat-indicator');
+          if (ind) ind.classList.add('hidden');
+        });
+
+        tab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'font-title-sm', 'text-title-sm', 'font-bold');
+        tab.classList.remove('bg-transparent', 'text-on-surface-variant', 'font-body-md', 'text-body-md', 'font-normal');
+        const indicator = tab.querySelector('.cat-indicator');
+        if (indicator) indicator.classList.remove('hidden');
+      });
+    });
+
+    // 3. Add to Cart Micro-Delight Animation
+    const addButtons = document.querySelectorAll('.add-to-cart-btn');
+    const cartBadge = document.querySelector('nav a[data-path="cart"] .rounded-full');
+
+    addButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Button bounce feedback
+        btn.classList.add('scale-75');
+        setTimeout(() => btn.classList.remove('scale-75'), 180);
+
+        // Update badge if present
+        if (cartBadge) {
+          const currentCount = parseInt(cartBadge.textContent.trim(), 10) || 0;
+          cartBadge.textContent = currentCount + 1;
+          cartBadge.classList.add('scale-125');
+          setTimeout(() => cartBadge.classList.remove('scale-125'), 200);
+        }
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary-container fill-1"><div class="h-14 max-w-[480px] mx-auto flex items-center justify-around px-space-xs"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">storefront</span><span class="font-label-badge text-label-badge">Home</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 transition-colors text-primary-container fill-1" data-path="category" href="#"><span class="material-symbols-outlined text-[22px]">grid_view</span><span class="font-label-badge text-label-badge">Category</span></a><a class="relative flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="cart" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute -top-1 -right-2 bg-primary-container text-on-primary font-label-badge text-[10px] leading-none px-1.5 py-0.5 rounded-full font-bold shadow-[0_2px_6px_rgba(255,107,107,0.4)]">3</span></div><span class="font-label-badge text-label-badge">Cart</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-badge text-label-badge">Profile</span></a></div></nav></body></html>

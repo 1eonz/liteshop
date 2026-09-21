@@ -1,6 +1,9 @@
 import type { ChangeEvent, JSX } from 'react';
 import type { StoreComponentSchema, StorePageSchema } from '@liteshop/shared-types';
 import { componentLabel } from '../model/page-builder-model';
+import { messages } from '../../../i18n/messages';
+
+const copy = messages.builder.inspector;
 
 interface PropsPanelProps {
   page: StorePageSchema;
@@ -28,83 +31,81 @@ export function PropsPanel({
       : selected?.type === 'SearchBar'
         ? 'placeholder'
         : 'title';
-  const contentValue = selected
-    ? String(selected.props.title ?? selected.props.text ?? selected.props.placeholder ?? '')
-    : '';
+  const contentValue = selected ? String(selected.props[contentKey] ?? '') : '';
   const handleSeo =
     (key: 'title' | 'description') =>
     (event: ChangeEvent<HTMLInputElement>): void =>
       onSeoChange(key, event.target.value);
 
   return (
-    <aside className="panel builder-inspector" aria-label="属性面板">
+    <aside className="panel builder-inspector" aria-label={copy.panel}>
       <div className="panel-title">
-        <h2>属性</h2>
-        <span>{selected ? componentLabel(selected.type) : '未选择'}</span>
+        <h2>{copy.title}</h2>
+        <span>{selected ? componentLabel(selected.type) : copy.unselected}</span>
       </div>
       {selected ? (
         <>
           <label className="builder-field">
-            内容
+            {copy.content}
             <input
               value={contentValue}
               onChange={(event) => onPropChange(contentKey, event.target.value)}
             />
           </label>
           <label className="builder-field">
-            背景 Token
+            {copy.background}
             <select
               value={selected.style.backgroundColor ?? ''}
               onChange={(event) => onStyleChange('backgroundColor', event.target.value)}
             >
-              <option value="">默认背景</option>
-              <option value="var(--color-primary-50)">主色浅</option>
-              <option value="var(--color-warning-50)">警示浅</option>
-              <option value="var(--color-surface)">表面色</option>
+              <option value="">{copy.defaultBackground}</option>
+              <option value="var(--color-primary-50)">{copy.brandLight}</option>
+              <option value="var(--color-warning-50)">{copy.warningLight}</option>
+              <option value="var(--color-surface)">{copy.surface}</option>
             </select>
           </label>
           <label className="builder-field">
-            圆角 Token
+            {copy.radius}
             <select
               value={selected.style.borderRadius ?? ''}
               onChange={(event) => onStyleChange('borderRadius', event.target.value)}
             >
-              <option value="">默认圆角</option>
-              <option value="var(--radius-md)">中圆角</option>
-              <option value="var(--radius-lg)">大圆角</option>
-              <option value="var(--radius-full)">胶囊</option>
+              <option value="">{copy.defaultRadius}</option>
+              <option value="var(--radius-md)">{copy.mediumRadius}</option>
+              <option value="var(--radius-lg)">{copy.largeRadius}</option>
+              <option value="var(--radius-full)">{copy.pill}</option>
             </select>
           </label>
           <label className="builder-field">
-            内边距 Token
+            {copy.padding}
             <select
               value={selected.style.padding ?? ''}
               onChange={(event) => onStyleChange('padding', event.target.value)}
             >
-              <option value="">默认间距</option>
-              <option value="var(--spacing-3)">紧凑</option>
-              <option value="var(--spacing-4)">标准</option>
-              <option value="var(--spacing-5)">宽松</option>
+              <option value="">{copy.defaultPadding}</option>
+              <option value="var(--spacing-3)">{copy.compact}</option>
+              <option value="var(--spacing-4)">{copy.normal}</option>
+              <option value="var(--spacing-5)">{copy.spacious}</option>
             </select>
           </label>
           {isSite && (
             <>
               <label className="builder-field">
-                动画
+                {copy.motion}
                 <select
                   value={selected.animation?.type ?? 'none'}
                   onChange={(event) => onAnimationChange(event.target.value)}
                 >
-                  <option value="none">关闭</option>
-                  <option value="fade-up">向上淡入</option>
-                  <option value="fade-down">向下淡入</option>
-                  <option value="fade-left">向左淡入</option>
-                  <option value="fade-right">向右淡入</option>
-                  <option value="zoom-in">缩放进入</option>
+                  <option value="none">{copy.none}</option>
+                  <option value="fade-up">{copy.fadeUp}</option>
+                  <option value="fade-down">{copy.fadeDown}</option>
+                  <option value="fade-left">{copy.fadeLeft}</option>
+                  <option value="fade-right">{copy.fadeRight}</option>
+                  <option value="zoom-in">{copy.zoomIn}</option>
                 </select>
               </label>
               <label className="builder-field">
-                SEO 标题
+                {copy.seoTitle}
                 <input
                   value={String(page.seo?.title ?? '')}
                   maxLength={120}
@@ -112,7 +113,7 @@ export function PropsPanel({
                 />
               </label>
               <label className="builder-field">
-                SEO 描述
+                {copy.seoDescription}
                 <input
                   value={String(page.seo?.description ?? '')}
                   maxLength={300}
@@ -123,7 +124,7 @@ export function PropsPanel({
           )}
         </>
       ) : (
-        <p className="feedback">选择画布中的组件开始编辑。</p>
+        <p className="feedback">{copy.selectHint}</p>
       )}
     </aside>
   );

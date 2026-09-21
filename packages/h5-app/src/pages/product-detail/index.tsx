@@ -4,14 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
 import { useProductQuery, useProductsQuery } from '../../features/catalog/api/useProductsQuery';
-import { addCartItem } from '../../service/cart';
+import { runCartCommand } from '../../features/cart/api/cart-actions';
 import {
   listFavoriteProductIds,
   listServerFavoriteProductIds,
   toggleFavoriteProduct,
   toggleServerFavoriteProduct,
 } from '../../service/favorites';
-import { useCartStore } from '../../store/cart';
 import { formatPrice } from '@liteshop/shared-types';
 import { listProductReviews } from '../../service/reviews';
 import { useSessionStore } from '../../store/session';
@@ -43,7 +42,6 @@ export function ProductDetailPage(): JSX.Element {
     : [];
   const [selectedSkuId, setSelectedSkuId] = useState<number | null>(null);
   const [favorite, setFavorite] = useState(() => listFavoriteProductIds().includes(productId));
-  const addLine = useCartStore((state) => state.addLine);
   const authenticated = useSessionStore((state) => Boolean(state.accessToken));
   const favoritesQuery = useQuery({
     queryKey: ['favorites'],
@@ -84,33 +82,23 @@ export function ProductDetailPage(): JSX.Element {
     }
     setFavorite(listFavoriteProductIds().includes(productId));
   }, [authenticated, favoritesQuery.data, productId]);
-  const addAction = useCallback(async () => {
+  const addAction = useCallback(async (checkout: boolean) => {
     if (!selectedSku || selectedSku.quantity <= 0) return;
     setActionNotice('');
-    addLine({
-      skuId: selectedSku.skuId,
-      quantity: 1,
-      priceCents: selectedSku.priceCents,
-    });
-    if (authenticated) {
-      try {
-        await addCartItem({
+    try {
+      await runCartCommand(queryClient, { type: 'add', input: {
           skuId: selectedSku.skuId,
           quantity: 1,
           priceCents: selectedSku.priceCents,
-        });
-      } catch {
-        setActionNotice('已加入本地购物车，但云端同步失败，请稍后重试。');
-      }
+        } });
+      closeSkuDrawer();
+      setActionNotice(messages.addedToCart);
+      if (checkout) navigate('/order/confirm', { state: { selectedIds: [selectedSku.skuId] } });
+    } catch {
+      setActionNotice(messages.addError);
     }
-    closeSkuDrawer();
-    setActionNotice((current) => current || messages.addedToCart);
-  }, [addLine, authenticated, closeSkuDrawer, selectedSku]);
+  }, [queryClient, closeSkuDrawer, navigate, selectedSku]);
   const [addToCart, loading] = useDebounceAction(addAction, 300);
-  const [buyNow, buying] = useDebounceAction(async () => {
-    await addAction();
-    navigate('/cart');
-  }, 300);
   const [toggleFavorite, togglingFavorite] = useDebounceAction(async () => {
     const nextValue = authenticated
       ? await toggleServerFavoriteProduct(productId)
@@ -235,18 +223,18 @@ export function ProductDetailPage(): JSX.Element {
         <button
           className="primary-action"
           type="button"
-          onClick={() => void addToCart()}
-          disabled={loading || buying || !selectedSku || selectedSku.quantity <= 0}
+          onClick={() => void addToCart(false)}
+          disabled={loading || !selectedSku || selectedSku.quantity <= 0}
         >
           {loading ? '加入中…' : '加入购物车'}
         </button>
         <button
           className="buy-action"
           type="button"
-          onClick={() => void buyNow()}
-          disabled={loading || buying || !selectedSku || selectedSku.quantity <= 0}
+          onClick={() => void addToCart(true)}
+          disabled={loading || !selectedSku || selectedSku.quantity <= 0}
         >
-          {buying ? '处理中…' : '立即购买'}
+          {loading ? messages.processing : '立即购买'}
         </button>
       </div>
       <SkuDrawer
@@ -256,7 +244,7 @@ export function ProductDetailPage(): JSX.Element {
         loading={loading}
         onClose={closeSkuDrawer}
         onSelect={setSelectedSkuId}
-        onConfirm={() => void addToCart()}
+        onConfirm={() => void addToCart(false)}
       />
     </main>
   );

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" style="background:#ffffff; border-radius:12px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <!-- Grid Background -->
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="420" fill="url(#grid)" />
+  
+  <!-- Header -->
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1e293b">LiteShop UI System · 核心交互按钮规范切图 (Button Kit)</text>
+  <text x="32" y="68" font-size="13" font-weight="500" fill="#64748b">严格依照 LiteShop 设计规范 §七（7.1~7.3）· 覆盖 Primary / Secondary / Danger / Ghost / Small / Medium / Block 全尺寸状态</text>
+  
+  <line x1="32" y1="84" x2="968" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Row 1: Admin Desktop Buttons -->
+  <text x="32" y="116" font-size="14" font-weight="700" fill="#334155">1. 管理后台 ERP 规范按钮 (Desktop Admin · Radius 4px/6px)</text>
+  
+  <!-- Primary Admin Button (36px Medium) -->
+  <g transform="translate(32, 130)">
+    <rect width="112" height="36" rx="4" fill="#ff6b6b"/>
+    <text x="56" y="22" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">主操作按钮</text>
+    <text x="56" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Primary (Medium)</text>
+  </g>
+
+  <!-- Primary Hover -->
+  <g transform="translate(160, 130)">
+    <rect width="112" height="36" rx="4" fill="#e54545"/>
+    <text x="56" y="22" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">悬停态 Hover</text>
+    <text x="56" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Primary Hover</text>
+  </g>
+
+  <!-- Secondary Button -->
+  <g transform="translate(288, 130)">
+    <rect width="112" height="36" rx="4" fill="#ffffff" stroke="#ff6b6b" stroke-width="1"/>
+    <text x="56" y="22" font-size="13" font-weight="600" fill="#ff6b6b" text-anchor="middle">次级操作</text>
+    <text x="56" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Secondary Outline</text>
+  </g>
+
+  <!-- Default Admin Button -->
+  <g transform="translate(416, 130)">
+    <rect width="112" height="36" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="56" y="22" font-size="13" font-weight="500" fill="#334155" text-anchor="middle">默认线框</text>
+    <text x="56" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Default Border</text>
+  </g>
+
+  <!-- Small Admin Action Button (28px Table Row) -->
+  <g transform="translate(544, 134)">
+    <rect width="90" height="28" rx="4" fill="#ff6b6b"/>
+    <text x="45" y="18" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">立即发货</text>
+    <text x="45" y="48" font-size="11" fill="#94a3b8" text-anchor="middle">Table Small (28px)</text>
+  </g>
+
+  <!-- Danger Button -->
+  <g transform="translate(650, 134)">
+    <rect width="84" height="28" rx="4" fill="#ef4444"/>
+    <text x="42" y="18" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">删除/取消</text>
+    <text x="42" y="48" font-size="11" fill="#94a3b8" text-anchor="middle">Danger Action</text>
+  </g>
+
+  <!-- Disabled Button -->
+  <g transform="translate(750, 130)">
+    <rect width="100" height="36" rx="4" fill="#f1f5f9"/>
+    <text x="50" y="22" font-size="13" font-weight="500" fill="#94a3b8" text-anchor="middle">禁用状态</text>
+    <text x="50" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Disabled State</text>
+  </g>
+
+  <!-- Loading State -->
+  <g transform="translate(866, 130)">
+    <rect width="102" height="36" rx="4" fill="#ff6b6b" opacity="0.85"/>
+    <circle cx="34" cy="18" r="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="18 10"/>
+    <text x="64" y="22" font-size="12" font-weight="600" fill="#ffffff">提交中..</text>
+    <text x="51" y="52" font-size="11" fill="#94a3b8" text-anchor="middle">Loading (PRD E16)</text>
+  </g>
+
+  <line x1="32" y1="206" x2="968" y2="206" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Row 2: H5 Mobile Buttons -->
+  <text x="32" y="236" font-size="14" font-weight="700" fill="#334155">2. H5 移动端触控与结算按钮 (Mobile H5 · Radius 8px/24px · Block 48px)</text>
+
+  <!-- H5 Block CTA 48px -->
+  <g transform="translate(32, 252)">
+    <rect width="240" height="48" rx="24" fill="#ff6b6b" filter="drop-shadow(0 4px 10px rgba(255,107,107,0.28))"/>
+    <text x="120" y="29" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">提交订单 · ¥728.00</text>
+    <text x="120" y="66" font-size="11" fill="#94a3b8" text-anchor="middle">H5 全宽主结算 (Block 48px · Rounded-full)</text>
+  </g>
+
+  <!-- H5 Checkout Pay Button -->
+  <g transform="translate(296, 252)">
+    <rect width="220" height="48" rx="10" fill="#ff6b6b" filter="drop-shadow(0 3px 8px rgba(255,107,107,0.22))"/>
+    <!-- Lock Icon -->
+    <path d="M 80 20 L 80 18 C 80 15.5 82 13.5 84.5 13.5 C 87 13.5 89 15.5 89 18 L 89 20 M 77 20 L 92 20 L 92 29 L 77 29 Z" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="128" y="29" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">立即支付 ¥728.00</text>
+    <text x="110" y="66" font-size="11" fill="#94a3b8" text-anchor="middle">安全收银支付按钮 (Radius 10px)</text>
+  </g>
+
+  <!-- SKU Dual Buttons -->
+  <g transform="translate(538, 252)">
+    <rect width="120" height="44" rx="22" fill="#fff1f1" stroke="#ff8080" stroke-width="1"/>
+    <text x="60" y="27" font-size="14" font-weight="600" fill="#e54545" text-anchor="middle">加入购物车</text>
+    <rect x="128" width="120" height="44" rx="22" fill="#ff6b6b"/>
+    <text x="188" y="27" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">立即购买</text>
+    <text x="124" y="66" font-size="11" fill="#94a3b8" text-anchor="middle">SKU 抽屉双胶囊操作组合 (44px Capsule Pair)</text>
+  </g>
+
+  <!-- White Outlined Action (Return Home) -->
+  <g transform="translate(806, 252)">
+    <rect width="162" height="44" rx="22" fill="#ffffff" stroke="#ff6b6b" stroke-width="1"/>
+    <text x="81" y="27" font-size="14" font-weight="600" fill="#ff6b6b" text-anchor="middle">返回商城首页</text>
+    <text x="81" y="66" font-size="11" fill="#94a3b8" text-anchor="middle">次级引导胶囊 (Secondary)</text>
+  </g>
+
+  <!-- Bottom Legend Footer -->
+  <g transform="translate(32, 380)">
+    <rect width="936" height="24" rx="4" fill="#f8fafc"/>
+    <circle cx="16" cy="12" r="4" fill="#ff6b6b"/>
+    <text x="28" y="16" font-size="11" fill="#475569">Design Tokens: 主色 500 (#ff6b6b) · Hover 600 (#e54545) · 背景 50 (#fff1f1) · 边框 (#e2e8f0) · 防抖拦截支持（useDebounceAction · 500ms~800ms）</text>
+  </g>
+</svg>

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" style="background:#ffffff; border-radius:12px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <!-- Header -->
+  <text x="32" y="40" font-size="18" font-weight="700" fill="#0f172a">LiteShop 移动端与管理后台核心信息展示卡片切图套件 (Card Kits)</text>
+  <text x="32" y="62" font-size="12" fill="#64748b">包含：H5 标准商品卡、订单列表卡、地址快照卡以及管理后台 ERP 标准指标卡</text>
+  
+  <line x1="32" y1="78" x2="968" y2="78" stroke="#f1f5f9" stroke-width="1"/>
+
+  <!-- Card 1: H5 订单卡片规范 (设计规范 §9.2) -->
+  <g transform="translate(32, 96)">
+    <rect width="320" height="360" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="16" y="26" font-size="13" font-weight="700" fill="#1e293b">1. H5 订单列表卡片 (Order Card · §9.2)</text>
+    
+    <!-- Inner Card Container -->
+    <rect x="12" y="38" width="296" height="280" rx="8" fill="#ffffff" stroke="#f1f5f9" stroke-width="1" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.03))"/>
+    
+    <!-- Order Header -->
+    <text x="24" y="62" font-size="12" fill="#64748b">订单号: #ORD-2026083109</text>
+    <rect x="236" y="50" width="60" height="18" rx="3" fill="#fffbe6" stroke="#ffe58f" stroke-width="1"/>
+    <text x="266" y="63" font-size="10" font-weight="600" fill="#d48806" text-anchor="middle">待付款</text>
+    <line x1="24" y1="76" x2="296" y2="76" stroke="#f8fafc" stroke-width="1"/>
+
+    <!-- Order Item Row 1 -->
+    <rect x="24" y="86" width="48" height="48" rx="6" fill="#f1f5f9"/>
+    <text x="48" y="114" font-size="18" fill="#94a3b8" text-anchor="middle">🎧</text>
+    <text x="80" y="100" font-size="13" font-weight="600" fill="#1e293b">极简智能降噪头戴耳机</text>
+    <text x="80" y="118" font-size="11" fill="#94a3b8">规格: 星空灰 · 旗舰降噪</text>
+    <text x="80" y="132" font-size="13" font-weight="700" fill="#ff6b6b">¥499.00 <tspan font-size="11" fill="#94a3b8" font-weight="400">×1</tspan></text>
+
+    <!-- Order Item Row 2 -->
+    <rect x="24" y="146" width="48" height="48" rx="6" fill="#f1f5f9"/>
+    <text x="48" y="174" font-size="18" fill="#94a3b8" text-anchor="middle">⌨️</text>
+    <text x="80" y="160" font-size="13" font-weight="600" fill="#1e293b">LiteMech 无线三模机械键盘</text>
+    <text x="80" y="178" font-size="11" fill="#94a3b8">规格: 钛空灰 · 线性红轴</text>
+    <text x="80" y="192" font-size="13" font-weight="700" fill="#ff6b6b">¥229.00 <tspan font-size="11" fill="#94a3b8" font-weight="400">×1</tspan></text>
+
+    <!-- Subtotal -->
+    <line x1="24" y1="206" x2="296" y2="206" stroke="#f1f5f9" stroke-width="1"/>
+    <text x="24" y="228" font-size="12" fill="#64748b">共 2 件商品 · 实付款: <tspan font-size="15" font-weight="700" fill="#0f172a">¥728.00</tspan></text>
+
+    <!-- Buttons -->
+    <rect x="156" y="244" width="64" height="28" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="188" y="262" font-size="12" fill="#475569" text-anchor="middle">取消订单</text>
+    
+    <rect x="228" y="244" width="68" height="28" rx="14" fill="#ff6b6b"/>
+    <text x="262" y="262" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">立即支付</text>
+    
+    <text x="16" y="342" font-size="11" fill="#94a3b8">标准内边距 12px 16px · 投影 shadow-sm</text>
+  </g>
+
+  <!-- Card 2: H5 地址卡片快照 (PRD E3.4) -->
+  <g transform="translate(372, 96)">
+    <rect width="300" height="360" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="16" y="26" font-size="13" font-weight="700" fill="#1e293b">2. 收货地址快照卡片 (Address · E3.4)</text>
+
+    <rect x="12" y="38" width="276" height="150" rx="8" fill="#ffffff" stroke="#f1f5f9" stroke-width="1" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.03))"/>
+    
+    <!-- Top Mail Bar Indicator -->
+    <rect x="12" y="38" width="46" height="3" fill="#ff6b6b"/>
+    <rect x="58" y="38" width="46" height="3" fill="#0d9488"/>
+    <rect x="104" y="38" width="46" height="3" fill="#ff6b6b"/>
+    <rect x="150" y="38" width="46" height="3" fill="#0d9488"/>
+    <rect x="196" y="38" width="46" height="3" fill="#ff6b6b"/>
+    <rect x="242" y="38" width="46" height="3" fill="#0d9488"/>
+
+    <!-- Content -->
+    <circle cx="34" cy="74" r="14" fill="#fff1f1"/>
+    <path d="M 34 66 C 30 66 27 69 27 73 C 27 78 34 83 34 83 C 34 83 41 78 41 73 C 41 69 38 66 34 66 Z" fill="none" stroke="#ff6b6b" stroke-width="1.8"/>
+    <circle cx="34" cy="73" r="2" fill="#ff6b6b"/>
+
+    <text x="56" y="72" font-size="15" font-weight="700" fill="#0f172a">林初夏 (Chloe)</text>
+    <text x="168" y="72" font-size="13" font-weight="500" fill="#64748b">138****9201</text>
+    <rect x="236" y="58" width="36" height="18" rx="3" fill="#ff6b6b"/>
+    <text x="254" y="71" font-size="10" font-weight="600" fill="#ffffff" text-anchor="middle">默认</text>
+
+    <text x="56" y="98" font-size="12" fill="#475569">上海市浦东新区张江高科科苑路88号</text>
+    <text x="56" y="116" font-size="12" fill="#475569">创智天地2期3号楼802室</text>
+    
+    <!-- Right Arrow -->
+    <path d="M 270 96 L 275 101 L 270 106" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Bottom SF ETA Box -->
+    <rect x="12" y="200" width="276" height="118" rx="8" fill="#ffffff" stroke="#ccfbf1" stroke-width="1"/>
+    <text x="24" y="226" font-size="13" font-weight="700" fill="#0f766e">顺丰特快履约卡片 (ETA)</text>
+    <text x="24" y="250" font-size="12" fill="#334155">预计送达: <tspan font-weight="700" fill="#0f766e">明日 18:00 前送达</tspan></text>
+    <text x="24" y="272" font-size="11" fill="#64748b">保障: 100% 正品保障 · 顺丰全额保价</text>
+    <rect x="24" y="284" width="80" height="20" rx="4" fill="#f0fdfa"/>
+    <text x="64" y="298" font-size="10" font-weight="600" fill="#0d9488" text-anchor="middle">极速发货通道</text>
+
+    <text x="16" y="342" font-size="11" fill="#94a3b8">订单快照地址不可变 · 防篡改锁定</text>
+  </g>
+
+  <!-- Card 3: 管理后台 ERP 4大核心指标卡 (设计规范 §14.2) -->
+  <g transform="translate(692, 96)">
+    <rect width="276" height="360" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="16" y="26" font-size="13" font-weight="700" fill="#1e293b">3. 管理后台指标卡 (ERP Metrics · §14.2)</text>
+
+    <!-- GMV Metric Card -->
+    <rect x="12" y="38" width="252" height="136" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="drop-shadow(0 1px 3px rgba(0,0,0,0.02))"/>
+    <text x="24" y="64" font-size="13" font-weight="600" fill="#64748b">今日销售额 (GMV)</text>
+    <circle cx="236" cy="60" r="12" fill="#fff1f1"/>
+    <text x="236" y="65" font-size="12" fill="#ff6b6b" text-anchor="middle">¥</text>
+
+    <text x="24" y="104" font-size="26" font-weight="800" fill="#0f172a">¥128,450<tspan font-size="16">.00</tspan></text>
+    
+    <rect x="24" y="122" width="62" height="20" rx="3" fill="#f0fff0"/>
+    <text x="55" y="136" font-size="11" font-weight="600" fill="#389e0d" text-anchor="middle">↑ +18.4%</text>
+    <text x="96" y="136" font-size="11" fill="#94a3b8">较昨日 +¥19,980</text>
+
+    <!-- Order Volume Metric Card -->
+    <rect x="12" y="186" width="252" height="132" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="drop-shadow(0 1px 3px rgba(0,0,0,0.02))"/>
+    <text x="24" y="212" font-size="13" font-weight="600" fill="#64748b">今日订单总量 (Orders)</text>
+    <circle cx="236" cy="208" r="12" fill="#e6f7ff"/>
+    <text x="236" y="213" font-size="12" fill="#1890ff" text-anchor="middle">📦</text>
+
+    <text x="24" y="252" font-size="26" font-weight="800" fill="#0f172a">1,482 <tspan font-size="14" font-weight="500" fill="#64748b">笔</tspan></text>
+    
+    <rect x="24" y="270" width="62" height="20" rx="3" fill="#f0fff0"/>
+    <text x="55" y="284" font-size="11" font-weight="600" fill="#389e0d" text-anchor="middle">↑ +12.6%</text>
+    <text x="96" y="284" font-size="11" fill="#94a3b8">达成率 104.2%</text>
+
+    <text x="16" y="342" font-size="11" fill="#94a3b8">后台圆角 6px · 等宽数字字体栈 (DIN / SF Pro)</text>
+  </g>
+</svg>

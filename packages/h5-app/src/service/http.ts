@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { CanceledError, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiEnvelope } from '@liteshop/shared-types';
 import { getAccessToken } from '../store/session';
 import { useSessionStore } from '../store/session';
@@ -17,6 +17,12 @@ const refreshClient = axios.create({
 });
 
 let refreshPromise: Promise<string | null> | null = null;
+let refreshVersion = -1;
+
+interface SessionRequestConfig extends InternalAxiosRequestConfig {
+  _sessionVersion?: number;
+  _liteshopRetried?: boolean;
+}
 
 interface RefreshTokenPayload {
   accessToken: string;
@@ -40,21 +46,23 @@ function readRefreshTokenPayload(payload: unknown): RefreshTokenPayload {
   return { accessToken, expiresIn };
 }
 
-async function refreshAccessToken(): Promise<string | null> {
-  if (!refreshPromise) {
+async function refreshAccessToken(version: number): Promise<string | null> {
+  if (!refreshPromise || refreshVersion !== version) {
+    refreshVersion = version;
     refreshPromise = refreshClient
       .post<ApiEnvelope<{ accessToken: string }>>('/auth/refresh')
       .then((response) => {
+        if (useSessionStore.getState().version !== version) return null;
         const token = readRefreshTokenPayload(response.data);
         useSessionStore.getState().setAccessToken(token.accessToken, token.expiresIn);
         return token.accessToken;
       })
       .catch(() => {
-        useSessionStore.getState().clear();
+        if (useSessionStore.getState().version === version) useSessionStore.getState().clear();
         return null;
       })
       .finally(() => {
-        refreshPromise = null;
+        if (refreshVersion === version) refreshPromise = null;
       });
   }
   return refreshPromise;
@@ -68,6 +76,9 @@ export function isRecoverableApiError(error: unknown): boolean {
 }
 
 httpClient.interceptors.request.use((config) => {
+  const request = config as SessionRequestConfig;
+  request._sessionVersion ??= useSessionStore.getState().version;
+  if (request._sessionVersion !== useSessionStore.getState().version) throw new CanceledError();
   const accessToken = getAccessToken();
   if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`);
   if (!config.headers.get('X-Request-Id')) config.headers.set('X-Request-Id', crypto.randomUUID());
@@ -76,6 +87,9 @@ httpClient.interceptors.request.use((config) => {
 
 httpClient.interceptors.response.use(
   (response) => {
+    if ((response.config as SessionRequestConfig)._sessionVersion !== useSessionStore.getState().version) {
+      throw new CanceledError();
+    }
     const payload: unknown = response.data;
     if (
       typeof payload === 'string' ||
@@ -91,7 +105,10 @@ httpClient.interceptors.response.use(
     if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) {
       return Promise.reject(error);
     }
-    const requestConfig = error.config as typeof error.config & { _liteshopRetried?: boolean };
+    const requestConfig = error.config as SessionRequestConfig;
+    if (requestConfig._sessionVersion !== useSessionStore.getState().version) {
+      throw new CanceledError();
+    }
     const requestUrl = requestConfig.url ?? '';
     if (
       requestConfig._liteshopRetried ||
@@ -101,7 +118,7 @@ httpClient.interceptors.response.use(
     ) {
       return Promise.reject(error);
     }
-    const accessToken = await refreshAccessToken();
+    const accessToken = await refreshAccessToken(requestConfig._sessionVersion);
     if (!accessToken) return Promise.reject(error);
     requestConfig._liteshopRetried = true;
     requestConfig.headers.set('Authorization', `Bearer ${accessToken}`);

@@ -2,6 +2,9 @@ import type { JSX } from 'react';
 import type { StoreComponentType } from '@liteshop/shared-types';
 import type { ComponentGroup, PageTemplate } from '../model/page-builder-model';
 import { componentLabel } from '../model/page-builder-model';
+import { messages } from '../../../i18n/messages';
+
+const copy = messages.builder.palette;
 
 interface ComponentPaletteProps {
   channel: 'store' | 'site';
@@ -22,15 +25,15 @@ export function ComponentPalette({
   onApplyTemplate,
 }: ComponentPaletteProps): JSX.Element {
   return (
-    <aside className="panel builder-library" aria-label="组件库">
-      <div className="builder-mode-switch" role="group" aria-label="编辑模式">
+    <aside className="panel builder-library" aria-label={copy.library}>
+      <div className="builder-mode-switch" role="group" aria-label={copy.mode}>
         <button
           className={channel === 'store' ? 'selected' : ''}
           type="button"
           aria-pressed={channel === 'store'}
           onClick={() => onChannelChange('store')}
         >
-          商城 375px
+          {copy.store}
         </button>
         <button
           className={channel === 'site' ? 'selected' : ''}
@@ -38,12 +41,12 @@ export function ComponentPalette({
           aria-pressed={channel === 'site'}
           onClick={() => onChannelChange('site')}
         >
-          官网 1200px
+          {copy.site}
         </button>
       </div>
       <div className="panel-title">
-        <h2>组件库</h2>
-        <span>{componentGroups.flatMap((group) => group.types).length} 个组件</span>
+        <h2>{copy.library}</h2>
+        <span>{copy.count(componentGroups.flatMap((group) => group.types).length)}</span>
       </div>
       {componentGroups.map((group) => (
         <section className="builder-library__group" key={group.label}>
@@ -61,25 +64,26 @@ export function ComponentPalette({
                 onClick={() => onAddComponent(type)}
               >
                 <span>{componentLabel(type)}</span>
-                <small>{type}</small>
               </button>
             ))}
           </div>
         </section>
       ))}
-      <div className="builder-templates">
-        <h3>页面模板</h3>
-        {pageTemplates.map((template) => (
-          <button
-            className="ghost-button"
-            type="button"
-            key={template.key}
-            onClick={() => onApplyTemplate(template.components)}
-          >
-            {template.label}
-          </button>
-        ))}
-      </div>
+      {pageTemplates.length > 0 && (
+        <div className="builder-templates">
+          <h3>{copy.templates}</h3>
+          {pageTemplates.map((template) => (
+            <button
+              className="ghost-button"
+              type="button"
+              key={template.key}
+              onClick={() => onApplyTemplate(template.components)}
+            >
+              {template.label}
+            </button>
+          ))}
+        </div>
+      )}
     </aside>
   );
 }

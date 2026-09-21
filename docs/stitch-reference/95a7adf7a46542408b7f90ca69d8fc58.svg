@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" width="520" height="220" fill="none">
+  <rect width="520" height="220" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="32" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">全店类目销售营收分布 (Category Sales Donut Chart)</text>
+  <text x="24" y="52" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#64748b">遵循设计规范 §2.6 图表色板 (var(--chart-color-1 ~ 5))</text>
+
+  <!-- Donut Chart Representation -->
+  <g transform="translate(110, 130)">
+    <!-- Circumference approx 377 -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#f1f5f9" stroke-width="22"/>
+    <!-- 1: 潮流服饰 38% -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#ff6b6b" stroke-width="22" stroke-dasharray="143 234" stroke-dashoffset="0"/>
+    <!-- 2: 智能 3C 26% -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#1890ff" stroke-width="22" stroke-dasharray="98 279" stroke-dashoffset="-143"/>
+    <!-- 3: 精细美妆 18% -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#52c41a" stroke-width="22" stroke-dasharray="68 309" stroke-dashoffset="-241"/>
+    <!-- 4: 时令生鲜 12% -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#faad14" stroke-width="22" stroke-dasharray="45 332" stroke-dashoffset="-309"/>
+    <!-- 5: 居家文创 6% -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#722ed1" stroke-width="22" stroke-dasharray="23 354" stroke-dashoffset="-354"/>
+    <!-- Center Label -->
+    <text x="0" y="-8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">类目总营收</text>
+    <text x="0" y="14" font-family="-apple-system, sans-serif" font-size="18" font-weight="800" fill="#0f172a" text-anchor="middle">¥1.28M</text>
+  </g>
+
+  <!-- Chart Legends -->
+  <g transform="translate(260, 74)">
+    <!-- Legend 1 -->
+    <rect x="0" y="0" width="10" height="10" rx="2" fill="#ff6b6b"/>
+    <text x="18" y="9" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">潮流服饰鞋靴 (38.0%)</text>
+    <text x="210" y="9" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">¥486.4k</text>
+
+    <!-- Legend 2 -->
+    <rect x="0" y="24" width="10" height="10" rx="2" fill="#1890ff"/>
+    <text x="18" y="33" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">智能 3C 数码 (26.0%)</text>
+    <text x="210" y="33" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">¥332.8k</text>
+
+    <!-- Legend 3 -->
+    <rect x="0" y="48" width="10" height="10" rx="2" fill="#52c41a"/>
+    <text x="18" y="57" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">精细美妆护肤 (18.0%)</text>
+    <text x="210" y="57" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">¥230.4k</text>
+
+    <!-- Legend 4 -->
+    <rect x="0" y="72" width="10" height="10" rx="2" fill="#faad14"/>
+    <text x="18" y="81" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">时令生鲜茶饮 (12.0%)</text>
+    <text x="210" y="81" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">¥153.6k</text>
+
+    <!-- Legend 5 -->
+    <rect x="0" y="96" width="10" height="10" rx="2" fill="#722ed1"/>
+    <text x="18" y="105" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">居家生活文创 (6.0%)</text>
+    <text x="210" y="105" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">¥76.8k</text>
+  </g>
+</svg>

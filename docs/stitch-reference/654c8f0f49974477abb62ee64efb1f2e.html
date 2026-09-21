@@ -1,0 +1,733 @@
+<!DOCTYPE html><html lang="zh-CN" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>LiteShop ERP - 订单管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #f5f7fa;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f3f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .text-truncate-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#ff6b6b",
+            "primary-hover": "#fa5252",
+            "primary-light": "#fff0f0",
+            "secondary": "#006a65",
+            "secondary-light": "#e6f8f6",
+            "surface": "#ffffff",
+            "surface-ground": "#f5f7fa",
+            "surface-muted": "#f8fafc",
+            "border-color": "#e2e8f0",
+            "on-surface": "#1e293b",
+            "on-surface-variant": "#64748b"
+          },
+          borderRadius: {
+            "DEFAULT": "4px",
+            "md": "6px",
+            "lg": "8px",
+            "xl": "12px",
+            "full": "9999px"
+          },
+          fontFamily: {
+            "sans": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+            "numeric": ["Space Grotesk", "sans-serif"],
+            "title": ["Plus Jakarta Sans", "Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface-ground font-sans text-on-surface antialiased min-h-screen text-[13px] leading-relaxed">
+<!-- 顶栏 Header: 56px (h-14) -->
+<header class="fixed top-0 left-[200px] right-0 h-14 bg-surface z-40 flex items-center justify-between px-5 border-b border-border-color shadow-sm"><!-- 左侧：多门店选择器与 LIVE POS 同步指示器 -->
+<div class="flex items-center gap-3 min-w-[240px]">
+  <div class="relative">
+    <button id="storeSelectorBtn" class="flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-muted border border-border-color text-on-surface font-medium cursor-pointer hover:bg-slate-100 transition-colors" onclick="document.getElementById('storeDropdown').classList.toggle('hidden')">
+      <span class="material-symbols-outlined text-[16px] text-secondary">storefront</span>
+      <span class="text-xs whitespace-nowrap font-medium">官方旗舰总店 (华东仓)</span>
+      <span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_drop_down</span>
+    </button>
+    <!-- 店铺切换浮层 -->
+    <div id="storeDropdown" class="hidden absolute left-0 top-full mt-1.5 w-60 bg-surface rounded-md shadow-xl border border-border-color py-1 z-50">
+      <div class="px-3 py-1.5 text-[11px] font-semibold text-on-surface-variant bg-surface-muted border-b border-border-color flex items-center justify-between">
+        <span class="">切换所属门店/仓储</span>
+        <span class="text-[10px] text-primary cursor-pointer hover:underline">管理门店</span>
+      </div>
+      <div class="flex flex-col py-1">
+        <button class="flex items-center justify-between px-3 py-2 text-xs text-left hover:bg-primary-light hover:text-primary text-primary font-medium transition-colors">
+          <span class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">check</span>
+            <span class="">官方旗舰总店 (华东仓)</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 font-numeric">直营</span>
+        </button>
+        <button class="flex items-center justify-between px-3 py-2 text-xs text-left hover:bg-surface-muted text-on-surface transition-colors">
+          <span class="flex items-center gap-2 pl-6">
+            <span class="">北京三里屯线下体验店</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-on-surface-variant font-numeric">门店</span>
+        </button>
+        <button class="flex items-center justify-between px-3 py-2 text-xs text-left hover:bg-surface-muted text-on-surface transition-colors">
+          <span class="flex items-center gap-2 pl-6">
+            <span class="">深圳南山万象天地加盟店</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-on-surface-variant font-numeric">加盟</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE POS 同步指示器 -->
+  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium whitespace-nowrap">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+    <span class="font-numeric font-semibold tracking-wide">LIVE POS</span>
+    <span class="text-[10px] text-emerald-600">同步正常</span>
+  </div>
+</div>
+
+<!-- 中间：顶栏全局穿透搜索框 (56px 高度居中，包含搜索快捷键标识) -->
+<div class="flex-1 max-w-lg mx-6">
+  <div class="relative flex items-center w-full">
+    <span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
+    <input class="w-full h-8 pl-9 pr-14 rounded-md bg-surface-muted border border-border-color text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="全局穿透搜索 SPU / 订单号 / 用户名 / 手机号..." type="text">
+    <span class="absolute right-2 text-[10px] font-numeric text-on-surface-variant/70 border border-border-color rounded px-1.5 py-0.5 bg-surface select-none">⌘ K</span>
+  </div>
+</div>
+
+<!-- 右侧：快捷工具与完整个人中心交互浮层 -->
+<div class="flex items-center gap-3">
+  <!-- 快捷刷新 / 快捷通知小红点 -->
+  <div class="flex items-center gap-1">
+    <button title="刷新数据" class="flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface cursor-pointer transition-colors">
+      <span class="material-symbols-outlined text-[18px]">sync</span>
+    </button>
+    <div class="relative flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface cursor-pointer transition-colors" title="消息通知 (3 条新订单加急)">
+      <span class="material-symbols-outlined text-[20px]">notifications</span>
+      <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span>
+    </div>
+  </div>
+
+  <div class="h-4 w-px bg-border-color"></div>
+
+  <!-- 个人中心触发按钮及交互下拉浮层 -->
+  <div class="relative">
+    <button id="userProfileMenuBtn" class="flex items-center gap-2 pl-1 py-1 pr-2 rounded-md hover:bg-surface-muted transition-colors cursor-pointer text-left focus:outline-none" onclick="document.getElementById('userProfileDropdown').classList.toggle('hidden')">
+      <div class="relative">
+        <img alt="Profile" class="w-7 h-7 rounded-full object-cover ring-1 ring-border-color" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q">
+        <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-surface"></span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-on-surface leading-tight">总店长</span>
+        <span class="text-[10px] text-on-surface-variant leading-none mt-0.5">主账号管理员</span>
+      </div>
+      <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+    </button>
+
+    <!-- 个人中心下拉浮层菜单 -->
+    <div id="userProfileDropdown" class="hidden absolute right-0 top-full mt-1.5 w-72 bg-surface rounded-lg shadow-xl border border-border-color py-2 z-50"><div class="px-4 pb-3 border-b border-border-color flex items-center gap-3"><div class="relative"><img alt="Profile Large" class="w-10 h-10 rounded-full object-cover ring-1 ring-border-color flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-on-surface truncate">林楚言 (总店长)</span><span class="text-[10px] px-1.5 py-0.2 rounded bg-primary-light text-primary font-semibold">超级管理员</span></div><div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant font-numeric mt-0.5"><span class="text-slate-400">工号:</span><span class="">ERP-9082</span><span class="text-slate-300">|</span><span class="">138****9201</span></div><span class="text-[10px] text-on-surface-variant/70 font-numeric truncate">admin.lin@liteshop.com</span></div></div><div class="px-3 py-2 border-b border-border-color"><div class="text-[10px] font-semibold text-on-surface-variant mb-1.5 flex items-center justify-between"><span class="">当前所属门店仓储</span><span class="text-primary cursor-pointer hover:underline">切换</span></div><div class="flex flex-col gap-1"><div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-primary-light text-primary text-xs font-medium"><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">storefront</span><span class="">官方旗舰总店 (华东仓)</span></span><span class="material-symbols-outlined text-[15px]">check</span></div><div class="flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-surface-muted text-on-surface text-xs cursor-pointer"><span class="flex items-center gap-1.5 pl-5"><span class="text-on-surface-variant">北京三里屯体验店</span></span><span class="text-[10px] px-1 py-0.2 rounded bg-slate-100 text-on-surface-variant font-numeric">门店</span></div></div></div><div class="py-1 border-b border-border-color text-xs"><a class="flex items-center gap-2.5 px-3.5 py-2 text-on-surface hover:bg-surface-muted hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-[17px] text-on-surface-variant">badge</span><span class="">个人资料与履约权限</span></a><a class="flex items-center justify-between px-3.5 py-2 text-on-surface hover:bg-surface-muted hover:text-primary transition-colors" href="#"><span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[17px] text-on-surface-variant">security</span><span class="">快捷安全与二次验密</span></span><span class="text-[10px] text-emerald-600 font-medium bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">已启用</span></a><a class="flex items-center gap-2.5 px-3.5 py-2 text-on-surface hover:bg-surface-muted hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-[17px] text-on-surface-variant">tune</span><span class="">后台系统偏好设置</span></a></div><div class="pt-1 text-xs"><a class="flex items-center gap-2.5 px-3.5 py-2 text-rose-600 hover:bg-rose-100/50 transition-colors font-medium" href="#"><span class="material-symbols-outlined text-[17px] text-rose-600">logout</span><span class="">安全退出登录</span></a></div></div>
+  </div>
+</div></header>
+<!-- 侧边栏 Aside: 200px -->
+<aside class="fixed left-0 top-0 bottom-0 w-[200px] bg-surface z-50 flex flex-col border-r border-border-color">
+  <!-- Brand Header Logo -->
+  <div class="h-14 flex items-center px-4 gap-2.5 border-b border-border-color flex-shrink-0">
+    <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm flex-shrink-0">
+      <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+    </div>
+    <div class="flex flex-col min-w-0">
+      <span class="font-title font-bold text-sm tracking-tight text-on-surface leading-tight">LiteShop</span>
+      <span class="text-[10px] font-semibold tracking-wider text-on-surface-variant font-numeric leading-none mt-0.5">RETAIL ERP</span>
+    </div>
+  </div>
+
+  <!-- Navigation Menu Items -->
+  <nav class="flex-1 px-3 py-3 flex flex-col gap-1 overflow-y-auto">
+    <!-- 工作台看板 -->
+    <a class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs whitespace-nowrap" href="#">
+      <span class="material-symbols-outlined text-[18px]">space_dashboard</span>
+      <span class="">工作台看板</span>
+    </a>
+
+    <!-- 商品管理 (可展开/含二级菜单) -->
+    <div class="flex flex-col gap-0.5">
+      <div class="flex items-center justify-between px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs cursor-pointer select-none">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+          <span class="">商品管理</span>
+        </div>
+        <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">expand_more</span>
+      </div>
+      <div class="pl-8 pr-2 flex flex-col gap-0.5 py-0.5">
+        <a class="flex items-center py-1.5 px-2 rounded-md text-on-surface-variant hover:text-primary hover:bg-surface-muted text-[11px] font-medium transition-colors" href="#">
+          <span class="">SPU 标品清单</span>
+        </a>
+        <a class="flex items-center py-1.5 px-2 rounded-md text-on-surface-variant hover:text-primary hover:bg-surface-muted text-[11px] font-medium transition-colors" href="#">
+          <span class="">SKU 规格矩阵</span>
+        </a>
+        <a class="flex items-center py-1.5 px-2 rounded-md text-on-surface-variant hover:text-primary hover:bg-surface-muted text-[11px] font-medium transition-colors" href="#">
+          <span class="">类目与品类树</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 订单履约 / 订单管理 (当前 Active) -->
+    <a aria-current="page" class="flex items-center justify-between px-3 py-2 rounded-md bg-primary-light text-primary font-semibold text-xs whitespace-nowrap border-l-2 border-primary shadow-xs" href="#">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+        <span class="">订单履约</span>
+      </div>
+      <span class="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold font-numeric">42</span>
+    </a>
+
+    <!-- 库存中心 -->
+    <a class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs whitespace-nowrap" href="#">
+      <span class="material-symbols-outlined text-[18px]">warehouse</span>
+      <span class="">库存中心</span>
+    </a>
+
+    <!-- 售后与会员 -->
+    <a class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs whitespace-nowrap" href="#">
+      <span class="material-symbols-outlined text-[18px]">support_agent</span>
+      <span class="">售后与会员</span>
+    </a>
+
+    <!-- 低代码装修 -->
+    <a class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs whitespace-nowrap" href="#">
+      <span class="material-symbols-outlined text-[18px]">dashboard_customize</span>
+      <span class="">低代码装修</span>
+    </a>
+
+    <!-- 系统设置 -->
+    <a class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors font-medium text-xs whitespace-nowrap" href="#">
+      <span class="material-symbols-outlined text-[18px]">settings</span>
+      <span class="">系统设置</span>
+    </a>
+  </nav>
+
+  <!-- 底部状态栏 -->
+  <div class="px-3.5 py-2.5 text-on-surface-variant text-[11px] border-t border-border-color flex flex-col gap-1 bg-surface flex-shrink-0">
+    <div class="flex items-center justify-between whitespace-nowrap">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-medium text-on-surface text-[11px]">ERP 集群在线</span>
+      </div>
+      <span class="text-[10px] text-emerald-600 font-numeric font-semibold">18ms</span>
+    </div>
+    <div class="flex items-center justify-between text-[10px] text-on-surface-variant/70 whitespace-nowrap">
+      <span class="">v2.4.0 Release</span>
+      <span class="material-symbols-outlined text-[13px] text-secondary">verified</span>
+    </div>
+  </div>
+</aside>
+<!-- 主体区域 Container -->
+<div class="pl-[200px]">
+<main class="pt-14 p-5 min-h-screen">
+<div class="flex flex-col w-full gap-4 max-w-[1600px] mx-auto">
+<!-- 面包屑与顶部操作栏 -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-md border border-border-color shadow-xs">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-xs whitespace-nowrap">
+<span class="hover:text-on-surface cursor-pointer">首页</span>
+<span class="text-slate-300">/</span>
+<span class="hover:text-on-surface cursor-pointer">订单中心</span>
+<span class="text-slate-300">/</span>
+<span class="text-on-surface font-medium">订单列表</span>
+</div>
+<div class="flex items-center gap-2.5 mt-0.5">
+<h1 class="font-title text-lg font-bold text-on-surface tracking-tight whitespace-nowrap">订单管理</h1>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                实时自动同步中
+              </span>
+</div>
+</div>
+<!-- 右侧动作按钮 -->
+<div class="flex items-center gap-2.5 whitespace-nowrap">
+<button class="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-md bg-surface text-on-surface border border-border-color font-medium text-xs shadow-xs hover:bg-slate-50 transition-all">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">file_download</span>
+<span class="">批量导出 Excel</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 h-8 rounded-md bg-primary text-white font-medium text-xs shadow-xs hover:bg-primary-hover transition-all" onclick="openShipModal('ORD-2026083101', '张若曦 (138****9201)', '上海市浦东新区张江高科纳贤路 800 号 3 幢 402 室', '晨光原力机械键盘 87键 RGB')">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+<span class="">批量发货</span>
+</button>
+</div>
+</div>
+<!-- 6列核心统计看板 Bento Cards -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">今日成交额 (元)</span>
+<span class="font-numeric text-xl font-bold text-on-surface mt-1 whitespace-nowrap">¥ 148,290.00</span>
+<div class="flex items-center gap-1 text-[11px] text-emerald-600 mt-1 whitespace-nowrap">
+<span class="material-symbols-outlined text-[13px]">trending_up</span>
+<span class="">+14.6% 较昨日</span>
+</div>
+</div>
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">待发货积压</span>
+<div class="flex items-baseline gap-1 mt-1 whitespace-nowrap">
+<span class="font-numeric text-xl font-bold text-primary">42</span>
+<span class="text-xs text-on-surface-variant">单</span>
+</div>
+<span class="text-[11px] text-rose-500 mt-1 whitespace-nowrap">含 3 笔加急顺丰标快</span>
+</div>
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">待付款订单</span>
+<div class="flex items-baseline gap-1 mt-1 whitespace-nowrap">
+<span class="font-numeric text-xl font-bold text-amber-500">18</span>
+<span class="text-xs text-on-surface-variant">单</span>
+</div>
+<span class="text-[11px] text-on-surface-variant mt-1 whitespace-nowrap">平均倒计时 14 分钟</span>
+</div>
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">在途派送</span>
+<div class="flex items-baseline gap-1 mt-1 whitespace-nowrap">
+<span class="font-numeric text-xl font-bold text-blue-600">156</span>
+<span class="text-xs text-on-surface-variant">单</span>
+</div>
+<span class="text-[11px] text-emerald-600 mt-1 whitespace-nowrap">98.4% 物流按时揽收</span>
+</div>
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">今日售后申请</span>
+<div class="flex items-baseline gap-1 mt-1 whitespace-nowrap">
+<span class="font-numeric text-xl font-bold text-on-surface">5</span>
+<span class="text-xs text-on-surface-variant">单</span>
+</div>
+<span class="text-[11px] text-on-surface-variant mt-1 whitespace-nowrap">退款率 0.4% 健康</span>
+</div>
+<div class="flex flex-col p-3.5 rounded-md bg-surface border border-border-color shadow-xs">
+<span class="text-xs text-on-surface-variant whitespace-nowrap">履约时效达成率</span>
+<span class="font-numeric text-xl font-bold text-secondary mt-1 whitespace-nowrap">99.2%</span>
+<span class="text-[11px] text-on-surface-variant mt-1 whitespace-nowrap">48h 内发货达成</span>
+</div>
+</div>
+<!-- 订单主内容区表格卡片 -->
+<div class="flex flex-col rounded-md bg-surface border border-border-color shadow-xs overflow-hidden">
+<!-- 状态机 Tab 栏 -->
+<div class="flex items-center px-4 pt-1.5 border-b border-border-color bg-surface overflow-x-auto">
+<div class="flex items-center gap-1">
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-primary border-b-2 border-primary whitespace-nowrap">
+<span class="">全部订单</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary-light text-primary text-[11px] font-bold">1,248</span>
+</button>
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors whitespace-nowrap">
+<span class="">待付款</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-on-surface-variant text-[11px]">18</span>
+</button>
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-rose-600 border-b-2 border-transparent hover:text-rose-700 transition-colors whitespace-nowrap">
+<span class="">待发货</span>
+<span class="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">42</span>
+</button>
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors whitespace-nowrap">
+<span class="">已发货</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-on-surface-variant text-[11px]">156</span>
+</button>
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors whitespace-nowrap">
+<span class="">已完成</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-on-surface-variant text-[11px]">980</span>
+</button>
+<button class="relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors whitespace-nowrap">
+<span class="">已取消</span>
+<span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-on-surface-variant text-[11px]">52</span>
+</button>
+</div>
+</div>
+<!-- 高度规整的高级筛选栏 -->
+<div class="p-3.5 bg-surface-muted border-b border-border-color">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+<!-- 订单检索 -->
+<div class="flex flex-col gap-1">
+<label class="text-xs font-medium text-on-surface-variant whitespace-nowrap">订单检索</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-[16px] text-on-surface-variant/70">search</span>
+<input class="w-full h-8 pl-8 pr-3 rounded-md bg-surface border border-border-color text-xs text-on-surface placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="输入订单编号 / 手机号 / 商品名称" type="text">
+</div>
+</div>
+<!-- 时间范围 -->
+<div class="flex flex-col gap-1">
+<label class="text-xs font-medium text-on-surface-variant whitespace-nowrap">下单时间范围</label>
+<div class="flex items-center h-8 px-2.5 rounded-md bg-surface border border-border-color text-xs text-on-surface cursor-pointer hover:border-slate-300">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant/70 mr-1.5">calendar_today</span>
+<span class="text-xs whitespace-nowrap">2026-08-25 ~ 2026-08-31</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant/70 ml-auto">arrow_drop_down</span>
+</div>
+</div>
+<!-- 支付渠道 -->
+<div class="flex flex-col gap-1">
+<label class="text-xs font-medium text-on-surface-variant whitespace-nowrap">支付渠道</label>
+<div class="relative flex items-center">
+<select class="w-full h-8 pl-2.5 pr-7 rounded-md bg-surface border border-border-color text-xs text-on-surface appearance-none cursor-pointer focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+<option value="ALL">全部支付方式</option>
+<option value="WECHAT">微信支付 (WeChat Pay)</option>
+<option value="ALIPAY">支付宝 (Alipay)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 pointer-events-none text-[16px] text-on-surface-variant">unfold_more</span>
+</div>
+</div>
+<!-- 售后维权 -->
+<div class="flex flex-col gap-1">
+<label class="text-xs font-medium text-on-surface-variant whitespace-nowrap">售后维权状态</label>
+<div class="relative flex items-center">
+<select class="w-full h-8 pl-2.5 pr-7 rounded-md bg-surface border border-border-color text-xs text-on-surface appearance-none cursor-pointer focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+<option value="ALL">全部售后状态</option>
+<option value="NONE">无售后处理</option>
+<option value="REFUND_ONLY">退款处理中 (仅退款)</option>
+<option value="RETURN_REFUND">退货退款已申请</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 pointer-events-none text-[16px] text-on-surface-variant">unfold_more</span>
+</div>
+</div>
+</div>
+<!-- 快捷标签与搜索按钮水平对齐一行 -->
+<div class="flex flex-wrap items-center justify-between pt-2.5 mt-2.5 border-t border-border-color/60 gap-2">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="text-xs text-on-surface-variant">常用筛选:</span>
+<button class="px-2 py-0.5 rounded bg-surface border border-border-color text-on-surface text-[11px] hover:bg-slate-100 transition-colors">今日加急发货</button>
+<button class="px-2 py-0.5 rounded bg-surface border border-border-color text-on-surface text-[11px] hover:bg-slate-100 transition-colors">修改过收件地址</button>
+<button class="px-2 py-0.5 rounded bg-surface border border-border-color text-on-surface text-[11px] hover:bg-slate-100 transition-colors">买家留言标红</button>
+</div>
+<div class="flex items-center gap-2 whitespace-nowrap">
+<button class="px-3 h-7 rounded-md bg-surface border border-border-color text-on-surface font-medium text-xs hover:bg-slate-100 transition-colors">
+                  重置
+                </button>
+<button class="px-3.5 h-7 rounded-md bg-primary text-white font-medium text-xs hover:bg-primary-hover shadow-xs transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">filter_alt</span>
+<span class="">查询</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 订单数据表格 (严格禁止折行，各列指定明确 min-width 与水平 Badge) -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left text-xs border-collapse">
+<thead>
+<tr class="h-10 bg-[#f8fafc] text-slate-600 font-semibold border-b border-border-color text-xs tracking-wider">
+<th class="w-10 px-3.5 py-2.5 text-center whitespace-nowrap">
+<input class="w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary accent-primary cursor-pointer" type="checkbox">
+</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[190px] font-semibold text-slate-600">订单编号 / 下单时间</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[300px] font-semibold text-slate-600">商品快照明细</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[200px] font-semibold text-slate-600">买家与收件信息</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[120px] text-right font-semibold text-slate-600">实付金额</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[110px] text-center font-semibold text-slate-600">订单状态</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[160px] font-semibold text-slate-600">物流追踪</th>
+<th class="px-3.5 py-2.5 whitespace-nowrap min-w-[190px] text-center font-semibold text-slate-600">操作</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-color/80"><!-- Row 1: 待发货 (重点行) -->
+<tr class="hover:bg-slate-50/80 transition-colors bg-white border-b border-border-color/80">
+<td class="px-3.5 py-2.5 text-center align-middle whitespace-nowrap">
+<input class="w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary accent-primary cursor-pointer" type="checkbox">
+</td>
+<td class="px-3.5 py-2.5 align-middle whitespace-nowrap">
+<div class="flex flex-col gap-0.5">
+<span class="font-numeric font-bold text-on-surface text-[13px] tracking-tight">#ORD-2026083101</span>
+<span class="text-[11px] text-on-surface-variant">2026-08-31 10:14:22</span>
+<div class="inline-flex items-center gap-1 text-[11px] text-emerald-600 mt-0.5">
+<span class="material-symbols-outlined text-[13px]">payments</span>
+<span class="">微信支付</span>
+</div>
+</div>
+</td>
+<td class="px-3.5 py-2.5 align-middle min-w-[300px]">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-md object-cover bg-slate-100 flex-shrink-0 border border-slate-200" data-alt="Mechanical keyboard" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7Q4-Z14Qe2Yqw4nz5-AwD5JIv8AqDLC2hYGCHI_tLKYqIUz2DnMePwhCozB-dJYbkelsiMGMKrL9YgNXscevGagV6zHhkE8eIXhlva5xlw3W1gQzrS7mQK7bj1k0Fap1M7x77iJbBLW0p--U9nafi7X6s71UKEKZnK4_7BUwHv6Z3bX4irEvmjqKr4UZXoPw5ka8cRjHmBzp3-wCGZXzyV3hiBFZrm6u4b-XWH7hcdBJlPMIP1TUfUg">
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-medium text-on-surface text-truncate-2 hover:text-primary cursor-pointer" title="晨光原力机械键盘 87键 RGB">晨光原力机械键盘 87键 RGB</span>
+<span class="text-[11px] text-on-surface-variant truncate mt-0.5">规格: 静音红轴 / 极光白涂装</span>
+<div class="flex items-center gap-2 mt-0.5 text-[11px]">
+<span class="font-numeric font-semibold text-on-surface">¥499.00</span>
+<span class="text-on-surface-variant font-numeric">× 1</span>
+</div>
+</div>
+</div>
+</td>
+<td class="px-3.5 py-2.5 align-middle min-w-[200px]">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2 whitespace-nowrap">
+<span class="font-semibold text-on-surface">张若曦</span>
+<span class="text-on-surface-variant text-[11px] font-numeric">138****9201</span>
+</div>
+<span class="text-[11px] text-on-surface-variant truncate max-w-[220px]" title="上海市浦东新区张江高科纳贤路 800 号 3 幢 402 室">
+  上海市浦东新区张江高科纳贤路 800 号...
+</span>
+</div>
+</td>
+<td class="px-3.5 py-2.5 align-middle text-right whitespace-nowrap">
+<div class="flex flex-col items-end">
+<span class="text-[14px] font-bold text-rose-600 font-numeric tracking-tight leading-tight">¥ 499.00</span>
+<span class="text-[11px] text-slate-400 mt-0.5">免运费</span>
+</div>
+</td>
+<!-- 关键订单状态 Badge：精致 4px 紧凑圆角胶囊配圆点 -->
+</tr></tbody>
+</table>
+</div>
+<!-- 分页与底部批量操作栏 -->
+<div class="flex flex-col sm:flex-row items-center justify-between px-4 py-2.5 bg-surface border-t border-border-color gap-3 text-xs text-on-surface-variant whitespace-nowrap">
+<div class="flex items-center gap-3">
+<label class="flex items-center gap-1.5 cursor-pointer">
+<input class="w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary accent-primary" type="checkbox">
+<span class="text-on-surface font-medium">本页全选</span>
+</label>
+<span class="text-slate-300">|</span>
+<button class="hover:text-primary transition-colors">批量打印面单</button>
+<button class="hover:text-primary transition-colors">批量标记异常</button>
+</div>
+<div class="flex items-center gap-3">
+<span class="">共 <strong class="text-on-surface font-semibold font-numeric">1,248</strong> 条记录</span>
+<div class="flex items-center gap-1.5">
+<span class="">每页</span>
+<select class="h-7 px-2 rounded-md bg-surface border border-border-color text-xs text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+<option selected="" value="10">10 条</option>
+<option value="20">20 条</option>
+<option value="50">50 条</option>
+</select>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface border border-border-color text-on-surface-variant hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors" disabled="">
+<span class="material-symbols-outlined text-[15px]">chevron_left</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-primary text-white font-bold text-xs shadow-xs">1</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface border border-border-color text-on-surface hover:bg-slate-50 text-xs transition-colors">2</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface border border-border-color text-on-surface hover:bg-slate-50 text-xs transition-colors">3</button>
+<span class="px-1 text-xs text-slate-400">...</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface border border-border-color text-on-surface hover:bg-slate-50 text-xs transition-colors font-numeric">125</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface border border-border-color text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[15px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 单笔发货模态弹窗 -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs hidden transition-opacity" id="shipModalOverlay">
+<div class="bg-surface rounded-lg shadow-xl w-full max-w-lg p-5 flex flex-col gap-4 mx-4 border border-border-color">
+<div class="flex items-center justify-between pb-2 border-b border-border-color">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-md bg-primary-light flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+</div>
+<div>
+<h3 class="font-title font-bold text-sm text-on-surface">订单履约发货</h3>
+<span class="text-[11px] text-on-surface-variant font-numeric" id="modalOrderId">#ORD-2026083101</span>
+</div>
+</div>
+<button class="w-7 h-7 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-slate-100 hover:text-on-surface transition-colors" onclick="closeShipModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- 收件与商品信息摘要 -->
+<div class="p-3 rounded-md bg-surface-muted border border-border-color flex flex-col gap-1.5 text-xs">
+<div class="flex items-start justify-between">
+<span class="text-on-surface-variant whitespace-nowrap">收件人:</span>
+<span class="font-semibold text-on-surface" id="modalReceiver">张若曦 (138****9201)</span>
+</div>
+<div class="flex items-start justify-between">
+<span class="text-on-surface-variant whitespace-nowrap">收货地址:</span>
+<span class="text-on-surface text-right max-w-[280px]" id="modalAddress">上海市浦东新区张江高科纳贤路 800 号 3 幢 402 室</span>
+</div>
+<div class="flex items-start justify-between pt-1 border-t border-border-color/60">
+<span class="text-on-surface-variant whitespace-nowrap">发货货品:</span>
+<span class="text-on-surface font-medium truncate max-w-[280px]" id="modalProduct">晨光原力机械键盘 87键 RGB</span>
+</div>
+</div>
+<!-- 物流表单配置 -->
+<form class="flex flex-col gap-3" id="shipForm" onsubmit="handleShipSubmit(event)">
+<div class="flex flex-col gap-1">
+<label class="text-xs font-semibold text-on-surface">物流承运商 (Carrier)</label>
+<div class="relative flex items-center">
+<select class="w-full h-8 px-2.5 rounded-md bg-surface border border-border-color text-xs text-on-surface appearance-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer" id="carrierSelect" required="">
+<option value="SF">顺丰速运 (SF Express) - 推荐极速履约</option>
+<option value="ZTO">中通快递 (ZTO Express)</option>
+<option value="YTO">圆通速递 (YTO Express)</option>
+<option value="YD">韵达速递 (Yunda Express)</option>
+<option value="EMS">中国邮政速递 (EMS)</option>
+<option value="JD">京东物流 (JD Logistics)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 pointer-events-none text-[16px] text-on-surface-variant">unfold_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-xs font-semibold text-on-surface">快递运单号 (Tracking No.)</label>
+<div class="relative flex items-center">
+<input class="w-full h-8 pl-2.5 pr-24 rounded-md bg-surface border border-border-color text-xs text-on-surface placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-numeric" id="trackingNumberInput" pattern="[A-Za-z0-9]{8,24}" placeholder="请输入或生成 8-24 位单号" required="" type="text">
+<button class="absolute right-1.5 px-2 py-0.5 rounded text-[11px] bg-slate-100 border border-slate-200 text-slate-700 font-medium hover:bg-slate-200 transition-colors" onclick="autoGenerateWaybill()" type="button">
+                  自动获取单号
+                </button>
+</div>
+<span class="text-[11px] text-on-surface-variant">支持扫码枪录入；电子面单即开即打。</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-xs font-semibold text-on-surface">商家发货备忘 (仅后台可见)</label>
+<input class="w-full h-8 px-2.5 rounded-md bg-surface border border-border-color text-xs text-on-surface placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="例：已加固防震气泡膜包装" type="text">
+</div>
+<div class="flex items-center justify-end gap-2 pt-2 border-t border-border-color">
+<button class="px-3.5 h-8 rounded-md bg-surface border border-border-color text-on-surface font-medium text-xs hover:bg-slate-100 transition-colors" onclick="closeShipModal()" type="button">
+                取消
+              </button>
+<button class="px-4 h-8 rounded-md bg-primary text-white font-medium text-xs hover:bg-primary-hover shadow-xs transition-all flex items-center gap-1" id="shipSubmitBtn" type="submit">
+<span class="material-symbols-outlined text-[16px]">done</span>
+<span class="">确认发货并出单</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- 物流轨迹抽屉 Drawer -->
+<div class="fixed inset-y-0 right-0 w-full max-w-md bg-surface shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col border-l border-border-color" id="logisticsDrawer">
+<div class="p-4 flex items-center justify-between bg-surface-muted border-b border-border-color">
+<div class="flex flex-col">
+<h3 class="font-title font-bold text-sm text-on-surface">物流轨迹详情追踪</h3>
+<span class="text-xs text-on-surface-variant font-numeric">顺丰速运: SF14992019924</span>
+</div>
+<button class="w-7 h-7 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-slate-200 transition-colors" onclick="toggleLogisticsDrawer(false)">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-5 flex flex-col gap-6">
+<div class="relative pl-6 flex flex-col gap-1">
+<div class="absolute left-0 top-1 w-3 h-3 rounded-full bg-secondary ring-4 ring-emerald-100"></div>
+<div class="absolute left-1.5 top-4 bottom-[-24px] w-[2px] bg-slate-200"></div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-secondary font-bold whitespace-nowrap">快件派送中</span>
+<span class="text-[11px] text-on-surface-variant font-numeric">08-31 09:30</span>
+</div>
+<p class="text-xs text-on-surface">【北京市】海淀区中关村营业部 派件员 李师傅(13911002233) 正在派送中，请保持电话畅通。</p>
+</div>
+<div class="relative pl-6 flex flex-col gap-1">
+<div class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+<div class="absolute left-1.5 top-3.5 bottom-[-24px] w-[2px] bg-slate-200"></div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface font-semibold whitespace-nowrap">到达转运中心</span>
+<span class="text-[11px] text-on-surface-variant font-numeric">08-31 04:12</span>
+</div>
+<p class="text-xs text-on-surface-variant">快件到达 【北京顺义集散分拨中心】，正发往海淀中关村营业部。</p>
+</div>
+<div class="relative pl-6 flex flex-col gap-1">
+<div class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+<div class="absolute left-1.5 top-3.5 bottom-[-24px] w-[2px] bg-slate-200"></div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface font-semibold whitespace-nowrap">干线航空发出</span>
+<span class="text-[11px] text-on-surface-variant font-numeric">08-30 23:55</span>
+</div>
+<p class="text-xs text-on-surface-variant">快件已从 【上海虹桥航空转运港】 启程飞往北京。</p>
+</div>
+<div class="relative pl-6 flex flex-col gap-1">
+<div class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface font-semibold whitespace-nowrap">顺丰速运揽收成功</span>
+<span class="text-[11px] text-on-surface-variant font-numeric">08-30 23:02</span>
+</div>
+<p class="text-xs text-on-surface-variant">顺丰速运 已收取快件，揽收员: 王强。</p>
+</div>
+</div>
+<div class="p-3.5 bg-surface-muted border-t border-border-color flex items-center justify-between">
+<span class="text-xs text-on-surface-variant">预计送达时间: 今日 14:00 前</span>
+<button class="px-3.5 h-7 rounded-md bg-surface border border-border-color text-on-surface text-xs font-semibold hover:bg-slate-100" onclick="toggleLogisticsDrawer(false)">
+            关闭
+          </button>
+</div>
+</div>
+</main>
+</div>
+<script>
+    function openShipModal(orderId, receiver, address, product) {
+      document.getElementById('modalOrderId').innerText = '#' + orderId;
+      document.getElementById('modalReceiver').innerText = receiver;
+      document.getElementById('modalAddress').innerText = address;
+      document.getElementById('modalProduct').innerText = product;
+      document.getElementById('trackingNumberInput').value = '';
+      const modal = document.getElementById('shipModalOverlay');
+      modal.classList.remove('hidden');
+    }
+
+    function closeShipModal() {
+      const modal = document.getElementById('shipModalOverlay');
+      modal.classList.add('hidden');
+    }
+
+    function autoGenerateWaybill() {
+      const randomWaybill = 'SF' + Math.floor(100000000000 + Math.random() * 900000000000);
+      document.getElementById('trackingNumberInput').value = randomWaybill;
+    }
+
+    let isSubmitting = false;
+    function handleShipSubmit(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      const btn = document.getElementById('shipSubmitBtn');
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span><span>提交中...</span>';
+
+      setTimeout(() => {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">done</span><span>确认发货并出单</span>';
+        closeShipModal();
+        alert('订单履约发货成功！已实时同步运单至用户端。');
+      }, 700);
+    }
+
+    function openAddressModal() {
+      alert('改地址面板: 针对未发货订单已进入地址快速核准模式。');
+    }
+
+    function toggleLogisticsDrawer(open) {
+      const drawer = document.getElementById('logisticsDrawer');
+      if (open) {
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+  </script>
+
+
+
+
+
+
+
+
+
+
+</body></html>

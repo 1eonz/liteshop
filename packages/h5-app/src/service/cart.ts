@@ -2,8 +2,8 @@ import type { ApiEnvelope, CartItem, CartItemInput, CartResponse } from '@litesh
 import { httpClient } from './http';
 
 /** 读取服务端购物车。 */
-export async function getCart(): Promise<CartResponse> {
-  const response = await httpClient.get<ApiEnvelope<CartResponse>>('/cart');
+export async function getCart(signal?: AbortSignal): Promise<CartResponse> {
+  const response = await httpClient.get<ApiEnvelope<CartResponse>>('/cart', { signal });
   return response.data.data;
 }
 

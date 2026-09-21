@@ -10,8 +10,12 @@ export function useAutoSave(
   onNotice: (message: string) => void,
 ): void {
   useEffect(() => {
-    return startDraftAutoSave(() => pageRef.current, (result) => {
-      if (result !== 'unchanged') onNotice(result === 'saved' ? messages.builder.autoSaved : messages.builder.draftFailed);
-    });
+    return startDraftAutoSave(
+      () => pageRef.current,
+      (result) => {
+        if (result !== 'unchanged')
+          onNotice(result === 'saved' ? messages.builder.autoSaved : messages.builder.draftFailed);
+      },
+    );
   }, [onNotice, pageRef]);
 }

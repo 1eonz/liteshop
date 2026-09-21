@@ -6,13 +6,16 @@ describe('购物车本地状态', () => {
     useCartStore.getState().clear();
   });
 
-  it('删除失败时可以通过 upsert 恢复已移除商品', () => {
+  it('访客商品加购累计数量，更新和删除只影响指定 SKU', () => {
     const line = { skuId: 7, quantity: 2, priceCents: 1999 };
     useCartStore.getState().addLine(line);
+    useCartStore.getState().addLine(line);
+    useCartStore.getState().addLine({ skuId: 8, quantity: 1, priceCents: 500 });
+    expect(useCartStore.getState().lines[0]?.quantity).toBe(4);
+    useCartStore.getState().updateLine(line.skuId, 3);
+    expect(useCartStore.getState().lines[0]?.quantity).toBe(3);
     useCartStore.getState().removeLine(line.skuId);
 
-    useCartStore.getState().upsertLine(line);
-
-    expect(useCartStore.getState().lines).toEqual([line]);
+    expect(useCartStore.getState().lines).toEqual([{ skuId: 8, quantity: 1, priceCents: 500 }]);
   });
 });

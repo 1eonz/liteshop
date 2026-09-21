@@ -1,21 +1,17 @@
 import type { JSX } from 'react';
 import { RouterProvider } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './query-client';
+import { useSessionStore } from './store/session';
 import { router } from './router';
 import './styles.css';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 60_000, retry: 1 },
-    mutations: { retry: 0 },
-  },
-});
-
 /** H5 应用根组件，只负责装配全局路由和样式。 */
 export function App(): JSX.Element {
+  const sessionVersion = useSessionStore((state) => state.version);
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <RouterProvider key={sessionVersion} router={router} />
     </QueryClientProvider>
   );
 }

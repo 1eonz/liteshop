@@ -1,0 +1,653 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><title>LiteShop 零售管理后台 ERP</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"surface":"#effcff","error-container":"#ffdad6","inverse-on-surface":"#e0f4f9","surface-container-highest":"#d2e6eb","tertiary":"#005fae","error":"#ba1a1a","outline":"#8c706f","on-secondary":"#ffffff","tertiary-fixed":"#d4e3ff","on-tertiary-container":"#003363","on-tertiary-fixed":"#001c3a","secondary-container":"#79f3ea","on-secondary-fixed":"#00201e","surface-container-high":"#d8ecf1","outline-variant":"#e0bfbd","secondary-fixed":"#7cf6ec","on-primary":"#ffffff","surface-bright":"#effcff","surface-container":"#ddf1f6","inverse-primary":"#ffb3b0","on-background":"#0c1e22","surface-tint":"#ae2f34","surface-container-lowest":"#ffffff","secondary":"#006a65","primary-container":"#ff6b6b","on-primary-container":"#6d0010","secondary-fixed-dim":"#5dd9d0","on-surface":"#0c1e22","primary":"#ae2f34","on-secondary-container":"#006f69","on-primary-fixed":"#410006","tertiary-fixed-dim":"#a5c8ff","surface-variant":"#d2e6eb","on-primary-fixed-variant":"#8c1520","on-tertiary-fixed-variant":"#004785","primary-fixed":"#ffdad8","on-surface-variant":"#584140","on-error-container":"#93000a","tertiary-container":"#4b9dff","primary-fixed-dim":"#ffb3b0","background":"#effcff","surface-dim":"#cadee2","surface-container-low":"#e3f7fc","on-tertiary":"#ffffff","inverse-surface":"#213337","on-error":"#ffffff","on-secondary-fixed-variant":"#00504c"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-desktop":"1.5rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","margin":"1rem","space-md":"1rem","space-lg":"1.5rem","gutter-mobile":"0.75rem","space-xl":"2rem","margin-mobile":"1rem","space-xs":"0.25rem","gutter":"1rem"},"fontFamily":{"title-sm":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"label-numeric-lg":["Space Grotesk"],"headline-lg":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-md-mobile":["Plus Jakarta Sans"],"label-badge":["Inter"],"body-lg":["Inter"],"title-md":["Inter"],"label-numeric-md":["Space Grotesk"],"headline-md":["Plus Jakarta Sans"],"body-md":["Inter"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"display":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-numeric-lg":["28px",{"lineHeight":"32px","fontWeight":"700"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","fontWeight":"600"}],"headline-md-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-badge":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-numeric-md":["18px",{"lineHeight":"22px","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-[200px] bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-14 px-space-md flex items-center gap-space-sm"><img alt="LiteShop 后台管理系统主品牌矢量 Logo 与 RETAIL ERP 专属标识徽章切图，包含高饱和度珊瑚红品牌图标与中英文字标。" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XP-3GjsFD_gG_XyUpQ6ityd7RVFNvbHOFcCPm3tSvXqsezVUeGhOCBJ08c8TK8YMxF_EP36AnPDRGq-B6tWsUVGFdu9WA7OYjw1KByaR-Dic_rOS0veb69xn_dBATgN39wMwNkOemgjICSj5OIrJdqxtmdZXiJOActvT5xX3E0oVgFRuJFmsSIlFEnzp8w3wVs845qVQg0wWicu_Fki1qA3Q9339VN14IBdnSxV6mFJwGpZBPLhGJa3fF7"><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">LiteShop</span><span class="font-label-badge text-label-badge text-on-surface-variant uppercase tracking-wider">Retail ERP</span></div></div><div class="px-space-md py-space-xs"><div class="h-px w-full bg-surface-container-high"></div></div><nav class="px-space-sm pt-space-xs space-y-1" data-active-classes="bg-primary-container text-on-primary font-title-sm shadow-[0_2px_8px_rgba(255,107,107,0.25)]"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="workbench-dashboard" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="">工作台看板</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-all bg-primary-container text-on-primary font-title-sm shadow-[0_2px_8px_rgba(255,107,107,0.25)]" data-path="product-management" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">inventory_2</span><span class="">商品管理</span></div><span class="material-symbols-outlined text-[14px] text-on-surface-variant">expand_more</span></a><div class="pl-8 pr-space-xs py-1 space-y-1"><a class="block py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="product-management-spu" href="#">SPU 标品清单</a><a class="block py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="product-management-sku" href="#">SKU 规格矩阵</a><a class="block py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="product-management-category" href="#">类目与品类树</a></div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="order-fulfillment" href="#"><span class="material-symbols-outlined text-[18px]">local_shipping</span><span class="">订单履约</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="inventory-center" href="#"><span class="material-symbols-outlined text-[18px]">warehouse</span><span class="">库存中心</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="after-sales-and-members" href="#"><span class="material-symbols-outlined text-[18px]">loyalty</span><span class="">售后与会员</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="">系统设置</span></a></nav></div><div class="p-space-sm"><div class="bg-surface-container-low rounded-lg p-space-sm flex items-center gap-space-sm"><div class="w-2 h-2 rounded-full bg-secondary shrink-0 animate-pulse"></div><div class="flex flex-col min-w-0"><span class="font-label-badge text-label-badge text-on-surface-variant truncate">ERP 集群在线</span><span class="font-body-sm text-body-sm text-on-surface truncate font-medium">机房延迟 18ms</span></div></div></div></aside><div class="pl-[200px]"><header class="fixed top-0 left-[200px] right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-lg"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant pointer-events-none">search</span><input class="w-full h-8 pl-9 pr-4 rounded-lg bg-surface-container text-xs text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container transition-all" placeholder="输入 SPU编码 / SKU条码 / 订单号 / 会员手机号 进行全域穿透检索..." type="text"></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-badge text-label-badge text-secondary font-semibold uppercase">Live POS Sync</span></div><button aria-label="通知中心" class="relative p-1 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span></button><button aria-label="履约调度快捷入口" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">cached</span></button><div class="h-4 w-px bg-surface-container-high"></div><div class="relative group flex items-center"><div class="flex items-center gap-space-sm cursor-pointer pl-1 py-1 rounded hover:bg-surface-container-low transition-colors"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-outline-variant/30" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q"><div class="hidden xl:flex flex-col text-left"><div class="flex items-center gap-1.5"><span class="font-title-sm text-title-sm text-on-surface leading-tight">王店长 (总舵)</span><span class="font-label-badge text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">超级管理员</span></div><span class="font-body-sm text-xs text-on-surface-variant">旗舰总店 · 零售终端 001</span></div><span class="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform group-hover:rotate-180">arrow_drop_down</span></div><div class="absolute right-0 top-full mt-2 w-64 bg-surface-container-lowest rounded-lg shadow-lg ring-1 ring-outline-variant/30 py-2 hidden group-hover:block z-50 animate-fadeIn"><div class="px-4 py-2 border-b border-surface-container-high"><div class="font-title-sm text-on-surface">王店长 (总舵)</div><div class="text-xs text-on-surface-variant mt-0.5">ID: ADM-89210 · 超级管理员</div><div class="mt-1.5 flex items-center gap-1 text-[11px] text-secondary font-medium"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="">当前在线门店: 华东一区旗舰店</span></div></div><div class="py-1"><a class="flex items-center justify-between px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low transition-colors" href="#"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">storefront</span><span class="">切换管理门店</span></span><span class="text-[10px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">3家可用</span></a><a class="flex items-center gap-2 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low transition-colors" href="#"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">manage_accounts</span><span class="">账号与岗位权限</span></a><a class="flex items-center gap-2 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low transition-colors" href="#"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">history_toggle_off</span><span class="">操作审计日志</span></a></div><div class="border-t border-surface-container-high pt-1 mt-1"><a class="flex items-center gap-2 px-4 py-2 text-xs text-error hover:bg-error-container/40 transition-colors" href="#"><span class="material-symbols-outlined text-[16px]">logout</span><span class="">安全退出登录</span></a></div></div></div></div></header><main class="w-full pt-14 px-margin-desktop min-h-screen bg-surface"><div class="flex flex-col w-full pb-20">
+<!-- 顶部面包屑与标题概览区 -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md py-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">商品中心</span>
+<span class="text-on-surface-variant/40 text-xs">/</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">SPU标品与SKU矩阵</span>
+</div>
+<div class="flex items-baseline gap-space-md flex-wrap">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">商品管理与规格维护</h1>
+<span class="font-label-badge text-label-badge uppercase px-2 py-0.5 rounded bg-surface-container text-secondary font-semibold">Product &amp; SKU Matrix Control</span>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap text-xs text-on-surface-variant pt-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="">在售 SPU</span>
+<strong class="font-label-numeric-md text-label-numeric-md text-on-surface ml-1">42</strong> <span class="text-[11px]">件</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="">SKU 总量</span>
+<strong class="font-label-numeric-md text-label-numeric-md text-on-surface ml-1">168</strong> <span class="text-[11px]">个</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#faad14]"></span>
+<span class="">库存预警</span>
+<strong class="font-label-numeric-md text-label-numeric-md text-[#faad14] ml-1">3</strong> <span class="text-[11px]">个</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="">待补货</span>
+<strong class="font-label-numeric-md text-label-numeric-md text-error ml-1">1</strong> <span class="text-[11px]">个</span>
+</span>
+</div>
+</div>
+<!-- 顶层高频操作入口 -->
+<div class="flex items-center gap-2 self-start md:self-center">
+<button class="h-9 px-3 rounded bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container transition-all flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">upload_file</span>
+<span class="">导出商品 Excel</span>
+</button>
+<button class="h-9 px-3 rounded bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container transition-all flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">cloud_done</span>
+<span class="">批量上架</span>
+</button>
+<button class="h-9 px-3 rounded bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container transition-all flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-error">arrow_downward</span>
+<span class="">批量下架</span>
+</button>
+<button class="h-9 px-4 rounded bg-primary-container text-on-primary text-xs font-semibold shadow-[0_2px_8px_rgba(255,107,107,0.3)] hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span class="">发布新商品 (SPU)</span>
+</button>
+</div>
+</div>
+<!-- 全局搜索与级联过滤条 -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg shadow-sm mb-space-lg flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm flex-1">
+<!-- 类目级联 -->
+<div class="flex items-center bg-surface-container-low rounded px-2.5 py-1.5 gap-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">商品分类:</span>
+<select class="bg-transparent text-xs text-on-surface font-medium outline-none cursor-pointer">
+<option>数码生活 / 影音外设</option>
+<option>办公外设 / 键鼠音频</option>
+<option>居家好物 / 智慧生活</option>
+<option>所有全域一级类目</option>
+</select>
+</div>
+<!-- 上下架状态 -->
+<div class="flex items-center bg-surface-container-low rounded p-0.5">
+<button class="px-2.5 py-1 text-xs rounded font-medium bg-surface-container-lowest shadow-xs text-on-surface">全部</button>
+<button class="px-2.5 py-1 text-xs rounded font-medium text-on-surface-variant hover:text-on-surface">已上架 (38)</button>
+<button class="px-2.5 py-1 text-xs rounded font-medium text-on-surface-variant hover:text-on-surface">已下架 (2)</button>
+<button class="px-2.5 py-1 text-xs rounded font-medium text-on-surface-variant hover:text-on-surface">草稿箱 (2)</button>
+</div>
+<!-- 搜索输入 -->
+<div class="relative min-w-[280px] flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-[16px] text-on-surface-variant">search</span>
+<input class="w-full h-8 pl-8 pr-3 text-xs bg-surface-container-low rounded text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container transition-all" placeholder="按 SPU名称 / 条形码 / 外部编码检索..." type="text" value="极简智能降噪头戴耳机">
+</div>
+</div>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant">
+<span class="">最后全量同步: 2 分钟前 (POS 机群已更新)</span>
+<button class="p-1 rounded hover:bg-surface-container transition-colors" title="刷新数据">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+</button>
+</div>
+</div>
+<!-- SPU 基础信息与当前操作态卡片 -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm p-space-lg mb-space-lg">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between pb-space-md gap-4">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]">headphones</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">极简智能降噪头戴耳机 (旗舰升级版)</span>
+<span class="px-2 py-0.5 text-[11px] rounded font-semibold bg-[#f6ffed] text-[#52c41a]">已在架销售</span>
+<span class="px-2 py-0.5 text-[11px] rounded font-medium bg-surface-container text-on-surface-variant">SPU-202410-HP801</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">三模无线主动降噪 / 40mm 镀钛振膜单元 / 65h 超长续航 / 空间音频</p>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-low/50 px-3 py-2 rounded">
+<div class="text-right">
+<div class="text-[11px] text-on-surface-variant leading-tight">全域总库存</div>
+<div class="font-label-numeric-md text-label-numeric-md text-on-surface">450 <span class="text-xs font-normal text-on-surface-variant">件</span></div>
+</div>
+<div class="h-6 w-px bg-surface-container-high"></div>
+<div class="text-right">
+<div class="text-[11px] text-on-surface-variant leading-tight">价格带区间</div>
+<div class="font-label-numeric-md text-label-numeric-md text-primary-container">¥399.00 - ¥499.00</div>
+</div>
+</div>
+</div>
+<!-- 规格定义模块 (Product Specs) -->
+<div class="bg-surface-container-low/40 rounded-lg p-space-md mt-space-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+<span class="font-title-sm text-title-sm text-on-surface">规格项与规格值定义 (Specification Cartesian)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">生成 2 × 3 = 6 个 SKU 组合</span>
+</div>
+<button class="text-xs text-tertiary hover:underline flex items-center gap-1 font-medium" type="button">
+<span class="material-symbols-outlined text-[15px]">playlist_add</span>
+<span class="">添加新规格项 (如：材质、尺寸)</span>
+</button>
+</div>
+<!-- 规格 1: 颜色 -->
+<div class="bg-surface-container-lowest rounded p-3 shadow-xs flex flex-col md:flex-row md:items-center gap-space-md">
+<div class="w-28 shrink-0 flex items-center gap-1 text-xs font-semibold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">palette</span>
+<span class="">规格 1 : 颜色</span>
+</div>
+<div class="flex items-center gap-2 flex-wrap flex-1">
+<span class="px-2.5 py-1 rounded text-xs font-medium bg-primary-container text-on-primary flex items-center gap-1.5 shadow-xs">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span>
+<span class="">星空灰 (已选)</span>
+<span class="material-symbols-outlined text-[13px] cursor-pointer hover:opacity-80">check</span>
+</span>
+<span class="px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-white"></span>
+<span class="">极昼白</span>
+<span class="material-symbols-outlined text-[13px] text-on-surface-variant">close</span>
+</span>
+<span class="px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-neutral-900"></span>
+<span class="">曜石黑</span>
+<span class="material-symbols-outlined text-[13px] text-on-surface-variant">close</span>
+</span>
+<button class="h-6 px-2 text-[11px] rounded bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">add</span>
+<span class="">添加规格值</span>
+</button>
+</div>
+<div class="text-[11px] text-on-surface-variant">绑定图片联动已启用</div>
+</div>
+<!-- 规格 2: 降噪版本 -->
+<div class="bg-surface-container-lowest rounded p-3 shadow-xs flex flex-col md:flex-row md:items-center gap-space-md">
+<div class="w-28 shrink-0 flex items-center gap-1 text-xs font-semibold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">graphic_eq</span>
+<span class="">规格 2 : 降噪版本</span>
+</div>
+<div class="flex items-center gap-2 flex-wrap flex-1">
+<span class="px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer flex items-center gap-1.5">
+<span class="">标准主动降噪 (-35dB)</span>
+<span class="material-symbols-outlined text-[13px] text-on-surface-variant">close</span>
+</span>
+<span class="px-2.5 py-1 rounded text-xs font-medium bg-primary-container text-on-primary flex items-center gap-1.5 shadow-xs">
+<span class="">旗舰专业降噪 (-48dB 已选)</span>
+<span class="material-symbols-outlined text-[13px] cursor-pointer hover:opacity-80">check</span>
+</span>
+<button class="h-6 px-2 text-[11px] rounded bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">add</span>
+<span class="">添加规格值</span>
+</button>
+</div>
+<div class="text-[11px] text-on-surface-variant">已影响 SKU 结算价</div>
+</div>
+</div>
+</div>
+<!-- SKU 规格矩阵表格（Cartesian Product Table）与三层库存模型展示 -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm p-space-lg mb-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-space-md gap-3">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">SKU 矩阵明细及三层库存模型</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-high text-on-surface-variant">PRD E3.1/E3.2 规范</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          三层库存校验公式: <code class="font-mono bg-surface-container-low px-1.5 py-0.5 rounded text-xs">可用库存 (Available) = 实际物理库存 (Physical) - 订单锁定库存 (Locked)</code>
+</p>
+</div>
+<!-- 批量快速调整 -->
+<div class="flex items-center gap-2">
+<button class="h-7 px-2.5 rounded bg-surface-container-low hover:bg-surface-container text-xs text-on-surface font-medium transition-colors">
+          批量修改销售价
+        </button>
+<button class="h-7 px-2.5 rounded bg-surface-container-low hover:bg-surface-container text-xs text-on-surface font-medium transition-colors">
+          一键设预警值 (15)
+        </button>
+<button class="h-7 px-2.5 rounded bg-surface-container-low hover:bg-surface-container text-xs text-on-surface font-medium transition-colors">
+          库存同步效验
+        </button>
+</div>
+</div>
+<!-- 数据表格容器 (48px 行高) -->
+<div class="overflow-x-auto rounded">
+<table class="w-full text-left text-xs whitespace-nowrap">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant uppercase font-semibold h-10 tracking-wider">
+<th class="px-4 py-2 text-left">SKU 编码</th>
+<th class="px-4 py-2">规格组合</th>
+<th class="px-4 py-2 text-right">销售价 (元)</th>
+<th class="px-4 py-2 text-right">成本价 (元)</th>
+<th class="px-4 py-2 text-right">物理库存 (Physical)</th>
+<th class="px-4 py-2 text-right">锁定库存 (Locked)</th>
+<th class="px-4 py-2 text-right">可用库存 (Available)</th>
+<th class="px-4 py-2 text-center">预警阈值</th>
+<th class="px-4 py-2 text-center">上下架状态</th>
+<th class="px-4 py-2 text-center">操作</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<!-- Row 1 (重点示例: 灰色/旗舰专业) -->
+<tr class="h-12 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors">
+<td class="px-4 py-2 font-mono text-[11px] font-medium text-tertiary">SKU-HP801-GRY-PRO</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">星空灰</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-primary-container font-semibold">旗舰专业降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-primary-container">
+              ¥499.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥260.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md">
+              150
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#faad14] bg-[#fffbe6] px-2 py-0.5 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-[#faad14]"></span>12
+              </span>
+</td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#52c41a] bg-[#f6ffed] px-2 py-0.5 rounded font-bold">
+                138
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-primary-container rounded-full relative cursor-pointer" title="已上架销售">
+<span class="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-transform"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-tertiary hover:underline font-medium" title="快速调价">调价</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium" title="库存盘点">盘点</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium" title="编辑详细">编辑</button>
+<button class="text-error hover:opacity-80" title="删除当前SKU">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 (示例: 灰色/标准降噪) -->
+<tr class="h-12 bg-surface-container-low/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="px-4 py-2 font-mono text-[11px] text-on-surface-variant">SKU-HP801-GRY-STD</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">星空灰</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-on-surface">标准主动降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-on-surface">
+              ¥399.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥210.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md">
+              80
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded">
+                0
+              </span>
+</td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#52c41a] bg-[#f6ffed] px-2 py-0.5 rounded">
+                80
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-primary-container rounded-full relative cursor-pointer" title="已上架销售">
+<span class="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-tertiary hover:underline font-medium">调价</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">盘点</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">编辑</button>
+<button class="text-error hover:opacity-80">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 (白/专业) -->
+<tr class="h-12 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors">
+<td class="px-4 py-2 font-mono text-[11px] text-on-surface-variant">SKU-HP801-WHT-PRO</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">极昼白</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-primary-container font-semibold">旗舰专业降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-primary-container">
+              ¥499.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥260.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md">
+              110
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#faad14] bg-[#fffbe6] px-2 py-0.5 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-[#faad14]"></span>6
+              </span>
+</td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#52c41a] bg-[#f6ffed] px-2 py-0.5 rounded font-medium">
+                104
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-primary-container rounded-full relative cursor-pointer" title="已上架销售">
+<span class="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-tertiary hover:underline font-medium">调价</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">盘点</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">编辑</button>
+<button class="text-error hover:opacity-80">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 (白/标准) -->
+<tr class="h-12 bg-surface-container-low/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="px-4 py-2 font-mono text-[11px] text-on-surface-variant">SKU-HP801-WHT-STD</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">极昼白</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-on-surface">标准主动降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-on-surface">
+              ¥399.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥210.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md">
+              45
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#faad14] bg-[#fffbe6] px-2 py-0.5 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-[#faad14]"></span>2
+              </span>
+</td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#52c41a] bg-[#f6ffed] px-2 py-0.5 rounded">
+                43
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-primary-container rounded-full relative cursor-pointer" title="已上架销售">
+<span class="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-tertiary hover:underline font-medium">调价</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">盘点</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">编辑</button>
+<button class="text-error hover:opacity-80">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 (黑/专业 - 预警状态) -->
+<tr class="h-12 bg-[#fffbe6]/30 hover:bg-[#fffbe6]/50 transition-colors">
+<td class="px-4 py-2 font-mono text-[11px] text-tertiary">SKU-HP801-BLK-PRO</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">曜石黑</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-primary-container font-semibold">旗舰专业降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-primary-container">
+              ¥499.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥260.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md">
+              14
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#faad14] bg-[#fffbe6] px-2 py-0.5 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-[#faad14]"></span>4
+              </span>
+</td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-[#faad14] bg-[#fffbe6] px-2 py-0.5 rounded font-bold" title="低于安全阈值 15">
+<span class="material-symbols-outlined text-[14px]">warning</span> 10
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-primary-container rounded-full relative cursor-pointer" title="已上架销售">
+<span class="absolute right-0.5 top-0.5 w-3 h-3 bg-white rounded-full"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-primary-container font-semibold hover:underline">快速补货</button>
+<button class="text-tertiary hover:underline font-medium">调价</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">编辑</button>
+<button class="text-error hover:opacity-80">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6 (黑/标准 - 缺货下架状态) -->
+<tr class="h-12 bg-surface-container-low/30 hover:bg-surface-container-low/60 transition-colors opacity-75">
+<td class="px-4 py-2 font-mono text-[11px] text-on-surface-variant">SKU-HP801-BLK-STD</td>
+<td class="px-4 py-2">
+<span class="font-medium text-on-surface">曜石黑</span>
+<span class="text-on-surface-variant/40 mx-1">/</span>
+<span class="text-on-surface">标准主动降噪</span>
+</td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-on-surface">
+              ¥399.00
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              ¥210.00
+            </td>
+<td class="px-4 py-2 text-right font-label-numeric-md text-label-numeric-md text-error">
+              0
+            </td>
+<td class="px-4 py-2 text-right font-mono text-on-surface-variant">
+              0
+            </td>
+<td class="px-4 py-2 text-right">
+<span class="inline-flex items-center gap-1 font-label-numeric-md text-label-numeric-md text-error bg-error-container/40 px-2 py-0.5 rounded font-bold">
+                0
+              </span>
+</td>
+<td class="px-4 py-2 text-center font-mono">15</td>
+<td class="px-4 py-2 text-center">
+<span class="inline-block w-8 h-4 bg-surface-container-highest rounded-full relative cursor-pointer" title="缺货已自动下架">
+<span class="absolute left-0.5 top-0.5 w-3 h-3 bg-white rounded-full"></span>
+</span>
+</td>
+<td class="px-4 py-2 text-center">
+<div class="inline-flex items-center gap-2">
+<button class="text-primary-container font-semibold hover:underline">申请到货</button>
+<button class="text-on-surface-variant hover:text-on-surface font-medium">编辑</button>
+<button class="text-error hover:opacity-80">
+<span class="material-symbols-outlined text-[16px] align-middle">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- 表格底部数据量与三层模型汇总 -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pt-space-md text-xs text-on-surface-variant">
+<div class="flex items-center gap-space-md flex-wrap">
+<span class="">当前共生成 <strong>6</strong> 个 SKU</span>
+<span class="">物理总计: <strong class="font-mono text-on-surface">450</strong></span>
+<span class="">订单锁定: <strong class="font-mono text-[#faad14]">24</strong></span>
+<span class="">真实可销: <strong class="font-mono text-[#52c41a]">426</strong></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="">实时向 ERP 扣减中心汇报 (实时强一致)</span>
+</div>
+</div>
+</div>
+<!-- 商品主图与详情媒体资源资产管理区 -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm p-space-lg mb-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">商品画廊与主图排序 (SPU Gallery 1:1)</span>
+<span class="px-2 py-0.5 text-[11px] rounded bg-secondary/10 text-secondary font-medium">支持拖拽改变前台轮播次序</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">严格按照 800×800 像素规格，首张将作为商详主封面与分享海报底图</p>
+</div>
+<div class="text-xs text-on-surface-variant">
+        已上传 4 / 8 张图片
+      </div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-space-md pt-2">
+<!-- 媒体图 1 (主图) -->
+<div class="relative group rounded-lg overflow-hidden bg-surface-container-low shadow-sm aspect-square flex flex-col justify-between p-2">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Minimalist space grey over-ear wireless smart noise cancelling headphones floating in studio lighting on pure neutral background, gallery commercial grade presentation, front view, premium industrial design, 8k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_KCwi5Q_oHH2jHt8jkEaoP_dYBCGBZhNKbN_yLNwlAVurE2hHh8jhzeIzf_u9NTeK4Bv5ThKYjF6gGgqhyq60jsIHyrbABhxT1OHtBJ29at9ZxlxmI7_doGc1dhaTAY1OVrx7lUlZ7e7KAl_sgeHJtzkOz2pbpLz_XBmbJbtKpKdKO3_tOR8jZTHrhzsVU-1e4baCIjOpw_u96Y6LZ83Yln-SM8SYGh3vEPkJJHxloP_mpgTW9U75pA">
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2 py-0.5 text-[11px] rounded bg-primary-container text-on-primary font-semibold shadow-xs">
+            主图 is_main
+          </span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest/80 backdrop-blur text-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[14px]">crop</span>
+</button>
+</div>
+<div class="relative z-10 flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur rounded p-1 text-[11px] font-mono text-on-surface">
+<span class="">800×800</span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] cursor-grab">drag_indicator</span>
+</div>
+</div>
+</div>
+<!-- 媒体图 2 (星空灰侧角度) -->
+<div class="relative group rounded-lg overflow-hidden bg-surface-container-low shadow-sm aspect-square flex flex-col justify-between p-2">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Close up detail shot of the sleek metallic hinge and leather earcups of modern grey noise cancelling headphones with subtle teal and coral light accents, luxury minimalist product render." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoV0IYSUdYL1YcntK_-f2pUyKcSU3sCSMqWpf2bDyjZdNR2_NDICm_0wJZPjM5vjziWs_hz42RegU5nwaC733RaDxmZGL62EF9hMQDfX5eImfIRtkqaJrH_UQSWP90dzAUVESTHDGU5IOtmcoq6j35WB38dkZLa0z8mh08mA7RiHdoGf2vKK6VK9EWyTm9YfKtsjVe6-NTxjCU4XEGFSR5HZRjCAjRQ5_C5kMM1gyHBjuAXoxyhO9Jag">
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2 py-0.5 text-[11px] rounded bg-surface-container-lowest/90 text-on-surface font-medium backdrop-blur">
+            细节 02
+          </span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest/80 backdrop-blur text-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[14px]">delete</span>
+</button>
+</div>
+<div class="relative z-10 flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur rounded p-1 text-[11px] font-mono text-on-surface">
+<span class="">800×800</span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] cursor-grab">drag_indicator</span>
+</div>
+</div>
+</div>
+<!-- 媒体图 3 (极昼白展示) -->
+<div class="relative group rounded-lg overflow-hidden bg-surface-container-low shadow-sm aspect-square flex flex-col justify-between p-2">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Pure white version of modern wireless headphones resting on white marble pedestal with soft warm shadows, studio lighting, Scandinavian minimalist aesthetic, ultra clean commercial photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtpL8E6-cYo7NCTu_JSGCaXBAqSgGCk6aZYGggdzsipfQ8rt2mWKK2CSg8XG3vAiKmF8tM9Vdx_3xjOyDdtF2Y5FCyQ4VZo9wui_zDe-sA5vbBwmQx3G0CIkSCoYd9br5s6lBE1uz3z8JfS2tsWViX-vGTTPlCTGN_EnsA8qsRl3wJbNC3RrwMCvzBH896wE6GI9Gn09nd4VRCZxvHU0SLyYdzXZsaiShmkcAZZaHe9kC8_NHvj5fKcg">
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2 py-0.5 text-[11px] rounded bg-surface-container-lowest/90 text-on-surface font-medium backdrop-blur">
+            极昼白 03
+          </span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest/80 backdrop-blur text-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[14px]">delete</span>
+</button>
+</div>
+<div class="relative z-10 flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur rounded p-1 text-[11px] font-mono text-on-surface">
+<span class="">800×800</span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] cursor-grab">drag_indicator</span>
+</div>
+</div>
+</div>
+<!-- 媒体图 4 (曜石黑佩戴场景) -->
+<div class="relative group rounded-lg overflow-hidden bg-surface-container-low shadow-sm aspect-square flex flex-col justify-between p-2">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Lifestyle shot of a stylish minimalist traveler wearing obsidian black over-ear headphones while sitting near an airy cafe window with diffuse natural morning light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpzZLLkJBMZCnc8NVIyKiu6AGzpUeGUsLp2lGCtRYkrTnJGOvJewOz3T60hJRCam8wcl6Db4h-SswvSGXQIPPJc20DfOSCPySX9xf01njs54xlCcKMIA9IIB8oZqiHOs-VjRT5FJbF_0hnsOvcJ_KR7eKVAuSgFzHv-7L-Eqe8hYW5Uos0VFxY-NAu3hS7lYu73M1JpSC6eZVECSlxqy36AxF6WGuf14x_hxuUjaAsG1Yc9BLMSCqTEA">
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2 py-0.5 text-[11px] rounded bg-surface-container-lowest/90 text-on-surface font-medium backdrop-blur">
+            场景 04
+          </span>
+<button class="w-6 h-6 rounded-full bg-surface-container-lowest/80 backdrop-blur text-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[14px]">delete</span>
+</button>
+</div>
+<div class="relative z-10 flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur rounded p-1 text-[11px] font-mono text-on-surface">
+<span class="">800×800</span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] cursor-grab">drag_indicator</span>
+</div>
+</div>
+</div>
+<!-- 上传新主图入口 -->
+<div class="rounded-lg aspect-square bg-surface-container-low/50 hover:bg-surface-container-low transition-colors flex flex-col items-center justify-center p-4 text-center cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-xs flex items-center justify-center text-on-surface-variant group-hover:text-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[22px]">add_photo_alternate</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">上传新主图</span>
+<span class="text-[11px] text-on-surface-variant mt-0.5">支持 JPG / WebP</span>
+<span class="text-[10px] text-on-surface-variant/60">不超过 3MB</span>
+</div>
+</div>
+</div>
+<!-- 底部固化保存操作栏 (Fixed Bottom Action Bar) -->
+<div class="fixed bottom-0 left-[200px] right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md px-margin-desktop flex items-center justify-between z-30 shadow-[0_-2px_12px_rgba(0,0,0,0.06)]">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#52c41a]"></span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">SPU 编辑态正常</span>
+</div>
+<span class="text-xs text-on-surface-variant hidden sm:inline">上次自动本地暂存: 刚刚 (14:32:08)</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-9 px-4 rounded bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-medium transition-all" type="button">
+        取消并返回
+      </button>
+<button class="h-9 px-4 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container text-xs font-medium shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">draft</span>
+<span class="">保存为草稿 (暂不上架)</span>
+</button>
+<button class="h-9 px-6 rounded bg-primary-container text-on-primary text-xs font-semibold shadow-[0_2px_10px_rgba(255,107,107,0.35)] hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="">保存商品并立即全域上架</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // 简易交互状态：开关与微反馈
+  document.addEventListener('DOMContentLoaded', () => {
+    const switches = document.querySelectorAll('td span.rounded-full.relative.cursor-pointer');
+    switches.forEach(sw => {
+      sw.addEventListener('click', () => {
+        const isOnline = sw.classList.contains('bg-primary-container');
+        if (isOnline) {
+          sw.classList.remove('bg-primary-container');
+          sw.classList.add('bg-surface-container-highest');
+          sw.querySelector('span').classList.remove('right-0.5');
+          sw.querySelector('span').classList.add('left-0.5');
+          sw.setAttribute('title', '已下架停售');
+        } else {
+          sw.classList.add('bg-primary-container');
+          sw.classList.remove('bg-surface-container-highest');
+          sw.querySelector('span').classList.remove('left-0.5');
+          sw.querySelector('span').classList.add('right-0.5');
+          sw.setAttribute('title', '已上架销售');
+        }
+      });
+    });
+  });
+</script></main></div>
+
+</body></html>

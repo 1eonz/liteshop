@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>LiteShop 质感生活商城</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#ff6b6b",
+            "primary-dark": "#ae2f34",
+            "primary-container": "#ff6b6b",
+            "on-primary": "#ffffff",
+            "primary-50": "#fff1f1",
+            "primary-100": "#ffe0e0",
+            "secondary": "#006a65",
+            "secondary-container": "#79f3ea",
+            "on-secondary": "#ffffff",
+            "surface": "#f5f7f7",
+            "surface-card": "#ffffff",
+            "surface-dim": "#e9eff1",
+            "surface-container": "#ddf1f6",
+            "surface-container-low": "#edf5f7",
+            "on-surface": "#0c1e22",
+            "on-surface-variant": "#58696d",
+            "outline": "#8c9b9e",
+            "outline-light": "#e2e8ea"
+          },
+          fontFamily: {
+            "sans": ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            "display": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+            "numeric": ["Space Grotesk", "Inter", "sans-serif"]
+          },
+          boxShadow: {
+            "soft": "0 2px 10px rgba(0, 0, 0, 0.03)",
+            "card": "0 3px 12px rgba(12, 30, 34, 0.04)"
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+      body {
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 优惠券两端凹陷打孔效果 */
+    .coupon-ticket {
+      position: relative;
+    }
+    .coupon-ticket::before, .coupon-ticket::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+    .coupon-ticket::before {
+      left: -5px;
+    }
+    .coupon-ticket::after {
+      right: -5px;
+    }
+  </style>
+</head>
+<body class="bg-[#f5f7f7] text-[#0c1e22] flex flex-col min-h-screen antialiased selection:bg-[#ff6b6b] selection:text-white">
+<div class="mx-auto w-full max-w-[480px] min-h-screen flex flex-col relative bg-[#f5f7f7] pb-24">
+<!-- ============================================== -->
+<!-- 1. 【组件 1：search-bar 顶部吸顶搜索栏】 -->
+<!-- ============================================== -->
+<header class="sticky top-0 z-50 pt-safe bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-[0_1px_6px_rgba(0,0,0,0.03)]">
+<div class="h-11 px-3.5 flex items-center justify-between gap-2.5">
+<!-- 品牌 Logo 标识 -->
+<a class="flex items-center gap-1.5 flex-shrink-0 group" href="#">
+<div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#ff6b6b] to-[#ff8e8e] flex items-center justify-center text-white shadow-sm shadow-[#ff6b6b]/20">
+<span class="font-display font-bold text-[15px] tracking-tighter">L</span>
+</div>
+<span class="font-display font-bold text-[17px] tracking-tight text-[#0c1e22]">LiteShop</span>
+</a>
+<!-- 搜索输入框 -->
+<div class="flex-1 flex items-center h-8 px-2.5 rounded-full bg-[#f0f4f5] text-[#58696d] transition-all focus-within:bg-white focus-within:ring-1 focus-within:ring-[#ff6b6b]">
+<span class="material-symbols-outlined text-[17px] text-[#8c9b9e]">search</span>
+<input class="w-full bg-transparent px-2 text-[12px] text-[#0c1e22] placeholder:text-[#8c9b9e] focus:outline-none truncate" placeholder="搜索春季质感生活美物 / 极简数码" type="text"/>
+<button aria-label="语音搜索" class="flex items-center justify-center w-5 h-5 text-[#8c9b9e] hover:text-[#ff6b6b] transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">mic</span>
+</button>
+</div>
+<!-- 扫一扫与消息 -->
+<div class="flex items-center gap-1 flex-shrink-0">
+<button aria-label="扫一扫" class="w-8 h-8 rounded-full flex items-center justify-center text-[#0c1e22] hover:text-[#ff6b6b] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</button>
+<button aria-label="消息通知" class="w-8 h-8 rounded-full flex items-center justify-center text-[#0c1e22] relative hover:text-[#ff6b6b] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ff6b6b]"></span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col w-full">
+<!-- ============================================== -->
+<!-- 2. 【组件 2：carousel 轮播图】 -->
+<!-- ============================================== -->
+<section class="px-3.5 pt-3 pb-1.5">
+<div class="relative w-full rounded-xl overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.06)] bg-white aspect-[21/10] group">
+<img alt="Modern minimalist promotional banner for lifestyle e-commerce store, aesthetic home accessories" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1yK-kaJwQA5OUquwPbH612ZS8N2cvHOonnkPntST8s_WhG-6NP5IkytzNCtUVmdk99uQZkbH3c6xUAr1CGW2oLQYYHWCDKro2pVb4txx8XQcV6AS9wUVCyqDED-w7JXEHGA5aQN37ta93gm5KAAl52dM-pFHBcYDOjXW78rQ6ljeU0ymOJqL0j1kyQHsPjgDJBwXmOBGLfa1pj1SBcllzQg8vQB57seRPPPVrt1fk6O_l0BZf-AJfGA"/>
+<!-- 悬浮内容蒙层 -->
+<div class="absolute inset-0 bg-gradient-to-r from-[#0c1e22]/75 via-[#0c1e22]/35 to-transparent flex flex-col justify-center px-4">
+<span class="inline-block px-2 py-0.5 mb-1.5 rounded-full bg-[#ff6b6b] text-white font-semibold text-[10px] tracking-wider w-max shadow-sm">
+              NEW ARRIVAL
+            </span>
+<h2 class="font-display font-bold text-white text-[19px] leading-tight drop-shadow-sm">
+              春季美学新品首发
+            </h2>
+<p class="text-[11px] text-white/90 mt-1 flex items-center gap-1.5">
+<span>每满200立减30</span>
+<span class="inline-block w-1 h-1 rounded-full bg-white/60"></span>
+<span class="text-[#79f3ea] font-numeric font-bold">全场顺丰包邮</span>
+</p>
+</div>
+<!-- 轮播指示器 -->
+<div class="absolute bottom-2.5 right-3 flex items-center gap-1.5 bg-black/30 px-2 py-0.5 rounded-full backdrop-blur-sm">
+<span class="w-3.5 h-1.5 rounded-full bg-[#ff6b6b] transition-all"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/70"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-white/70"></span>
+<span class="text-[9px] text-white/80 font-numeric ml-1">1/3</span>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 3. 【组件 3：notice-bar 滚动公告栏】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-1.5">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#fff1f1] border border-[#ffe0e0] text-[#0c1e22] text-[11px] shadow-xs">
+<div class="flex items-center gap-1 text-[#ff6b6b] flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">campaign</span>
+<span class="font-semibold text-[10px] bg-[#ff6b6b] text-white px-1.5 py-0.2 rounded-full">官方公告</span>
+</div>
+<div class="flex-1 overflow-hidden whitespace-nowrap">
+<p class="text-[#584140] truncate font-medium">
+              【极速履约】全场顺丰包邮，今日16:00前下单当日发货 · 7天无理由退换
+            </p>
+</div>
+<span class="material-symbols-outlined text-[14px] text-[#8c9b9e] flex-shrink-0">chevron_right</span>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 4. 【组件 4：category-nav 金刚区分类导航】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-2">
+<div class="grid grid-cols-4 gap-y-3.5 gap-x-2 bg-white rounded-xl p-3.5 shadow-card">
+<!-- 1 数码科技 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100/60 flex items-center justify-center text-[#005fae] group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">devices</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">数码科技</span>
+</a>
+<!-- 2 潮流服饰 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100/60 flex items-center justify-center text-[#006a65] group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">apparel</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">潮流服饰</span>
+</a>
+<!-- 3 个护美妆 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-50 to-rose-100/60 flex items-center justify-center text-[#ff6b6b] group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">spa</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">个护美妆</span>
+</a>
+<!-- 4 家居生活 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/60 flex items-center justify-center text-amber-600 group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">chair</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">家居生活</span>
+</a>
+<!-- 5 时令生鲜 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/60 flex items-center justify-center text-emerald-600 group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">restaurant</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">时令生鲜</span>
+</a>
+<!-- 6 热卖爆款 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-50 to-orange-100/60 flex items-center justify-center text-[#ff6b6b] group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">热卖爆款</span>
+</a>
+<!-- 7 新品上架 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-50 to-cyan-100/60 flex items-center justify-center text-cyan-600 group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">新品上架</span>
+</a>
+<!-- 8 领券中心 -->
+<a class="flex flex-col items-center gap-1.5 group" href="#">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-50 to-red-100/60 flex items-center justify-center text-[#ae2f34] group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[22px]">loyalty</span>
+</div>
+<span class="text-[12px] text-[#0c1e22] font-medium">领券中心</span>
+</a>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 5. 【组件 5：coupon 领券中心互动卡片】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-1.5">
+<div class="bg-white rounded-xl p-3 shadow-card">
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-[#ff6b6b]">confirmation_number</span>
+<span class="font-display font-bold text-[14px] text-[#0c1e22]">超值神券</span>
+<span class="text-[10px] text-[#ff6b6b] bg-[#fff1f1] px-1.5 py-0.5 rounded font-medium">限时专享</span>
+</div>
+<a class="text-[11px] text-[#8c9b9e] flex items-center hover:text-[#ff6b6b]" href="#">
+              更多礼券<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+<!-- 优惠券横滑容器 -->
+<div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+<!-- 券 1 -->
+<div class="coupon-ticket flex-shrink-0 w-44 bg-gradient-to-r from-[#fff5f5] to-[#fff1f1] border border-[#ffdad8] rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[11px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[20px] leading-none">30</span>
+<span class="text-[10px] font-normal ml-1 text-[#584140]">满199可用</span>
+</div>
+<div class="w-16 h-1 bg-[#ffdad8] rounded-full mt-1.5 overflow-hidden">
+<div class="bg-[#ff6b6b] h-full w-[75%]"></div>
+</div>
+<span class="text-[9px] text-[#8c706f] mt-0.5">仅剩 25%</span>
+</div>
+<button class="px-2 py-1 bg-[#ff6b6b] text-white rounded text-[10px] font-semibold tracking-tight shadow-xs active:scale-95 transition-all" onclick="handleCouponClaim(this)" type="button">
+                立即领
+              </button>
+</div>
+<!-- 券 2 -->
+<div class="coupon-ticket flex-shrink-0 w-44 bg-gradient-to-r from-[#fff5f5] to-[#fff1f1] border border-[#ffdad8] rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[11px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[20px] leading-none">50</span>
+<span class="text-[10px] font-normal ml-1 text-[#584140]">全品类券</span>
+</div>
+<div class="w-16 h-1 bg-[#ffdad8] rounded-full mt-1.5 overflow-hidden">
+<div class="bg-[#ff6b6b] h-full w-[45%]"></div>
+</div>
+<span class="text-[9px] text-[#8c706f] mt-0.5">满299立减</span>
+</div>
+<button class="px-2 py-1 bg-[#ff6b6b] text-white rounded text-[10px] font-semibold tracking-tight shadow-xs active:scale-95 transition-all" onclick="handleCouponClaim(this)" type="button">
+                立即领
+              </button>
+</div>
+<!-- 券 3 (已领状态演示) -->
+<div class="coupon-ticket flex-shrink-0 w-44 bg-[#f8fafb] border border-gray-200 rounded-lg p-2.5 flex items-center justify-between opacity-80">
+<div class="flex flex-col">
+<div class="flex items-baseline text-[#58696d]">
+<span class="text-[11px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[20px] leading-none">10</span>
+<span class="text-[10px] font-normal ml-1 text-gray-500">无门槛立减</span>
+</div>
+<div class="w-16 h-1 bg-gray-200 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-gray-400 h-full w-full"></div>
+</div>
+<span class="text-[9px] text-gray-400 mt-0.5">已领取入券包</span>
+</div>
+<span class="px-2 py-1 bg-gray-100 text-gray-400 rounded text-[10px] font-medium">已领</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 6. 【组件 6：image-ad 图片广告与活动专区（秒杀倒计时）】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-2">
+<div class="grid grid-cols-2 gap-2.5">
+<!-- 左栏：限时秒杀 -->
+<div class="bg-white rounded-xl p-3 shadow-card flex flex-col justify-between relative overflow-hidden border border-red-50/50">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[17px] text-[#ff6b6b]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-display font-bold text-[14px] text-[#0c1e22]">限时秒杀</span>
+</div>
+<span class="w-1.5 h-1.5 rounded-full bg-[#ff6b6b] animate-ping"></span>
+</div>
+<!-- 倒计时翻牌 -->
+<div class="flex items-center gap-1 mt-1.5 text-white">
+<span class="bg-[#ff6b6b] px-1 py-0.5 rounded text-[10px] font-numeric font-bold leading-none">01</span>
+<span class="text-[#0c1e22] text-[10px] font-bold">:</span>
+<span class="bg-[#ff6b6b] px-1 py-0.5 rounded text-[10px] font-numeric font-bold leading-none">24</span>
+<span class="text-[#0c1e22] text-[10px] font-bold">:</span>
+<span class="bg-[#ff6b6b] px-1 py-0.5 rounded text-[10px] font-numeric font-bold leading-none">35</span>
+</div>
+</div>
+<div class="mt-2.5 flex items-center justify-between">
+<div>
+<p class="text-[11px] text-[#8c9b9e]">超值低至3折</p>
+<div class="flex items-baseline text-[#ff6b6b] mt-0.5">
+<span class="text-[11px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[18px] leading-none">89</span>
+</div>
+</div>
+<div class="w-14 h-14 rounded-lg bg-[#f0f4f5] overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Minimalist portable coffee tumbler" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5MJ5oGUSgsq7Zte5kqy7nu1tziEDTqVNP0fTyJzjae-FN76J6vqUKj1fK47U3ibqt0wWr2ii9u6CmRiLVPkEHGjBWWzfDKDB13Muh7uY3pzbZ_PSnNxgDhh0OUU4YbDipPGIsL_CxkXqrs2NUuBPIUzTcQvYNq__jgVj7Qef-UJeulwRwTK_YXArC22aPItxPD0FEfn5qHs7iqSnAQxPuru2O9lpA6HlOHBE9OJOkWb4GWki_L5JTGg"/>
+</div>
+</div>
+</div>
+<!-- 右栏：好物榜单 -->
+<div class="bg-white rounded-xl p-3 shadow-card flex flex-col justify-between relative overflow-hidden border border-teal-50/50">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-display font-bold text-[14px] text-[#0c1e22]">好物榜单</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#7cf6ec] text-[#00201e]">TOP 1</span>
+</div>
+<p class="text-[11px] text-[#8c9b9e] mt-1">编辑力荐年度好品</p>
+</div>
+<div class="mt-2.5 flex items-center justify-between">
+<div>
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-medium">4.9高分</span>
+<p class="font-display font-semibold text-[13px] text-[#006a65] mt-1 flex items-center">
+                  逛精选<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</p>
+</div>
+<div class="w-14 h-14 rounded-lg bg-[#f0f4f5] overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Designer wooden aroma diffuser" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbZ0TUXI4m225IWEyNlItUFg9AmC_DOaNDcYZyqRUB7Px8XbOwgLcL6rjIa6C2ZkOmSWuVkTS_7i22DvXiEdOSOEFUzJmkm_Kwoahbahr4KFnXOiQ_UUTiInFIebB9v__V7DLUvk9fv4dKX0jt3kWyjTP5PBbUKMhsK6vrHg6sD83p7xEdlyZ1GMENnJNFQANfN69OsWaXJSvk3rWcH0egEfnUXEX36V8Q-3e3sP8tGSx49AaDJIAHVQ"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 7. 【组件 7：product-scroll 商品横滑列表】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-2">
+<div class="bg-white rounded-xl p-3 shadow-card">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-[#ff6b6b]">recommend</span>
+<h3 class="font-display font-bold text-[14px] text-[#0c1e22]">掌柜力荐 · 热门横滑</h3>
+</div>
+<span class="text-[11px] text-[#8c9b9e]">向右滑动浏览更多</span>
+</div>
+<!-- 横滑单品轨道 -->
+<div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+<!-- 推荐 1 -->
+<div class="w-28 flex-shrink-0 flex flex-col group">
+<div class="w-28 h-28 rounded-lg bg-[#f0f4f5] overflow-hidden relative">
+<img alt="智能降噪耳机" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMKmyEBkjRrRP9PhNdPWF0uGp8HSdIG_0J5nxIV2IXGdlnF5bQGN4rUJnqxqZ-A7xEBiUp-enr2zdLpwgid7q_Go8DEa3bRJP3jb8yHiaCsLpEtkfVHtM5AdWmkufkYs4DLrPW_D_z08iqSTnko75Sj5RnR1Kz14rAEJlMEAC8tuQna-YLSFJoL9mA_mBsMd1qgaM1baQ6cN1WQ5RqFhuxQ6qSnrteFubzl2OBYgQ1vk1xW_FmS0oHaA"/>
+<span class="absolute top-1 left-1 bg-[#ff6b6b] text-white text-[9px] px-1 rounded font-medium">特惠</span>
+</div>
+<h5 class="text-[11px] text-[#0c1e22] mt-1.5 truncate font-medium">智能无线降噪耳机</h5>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[9px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[14px]">499</span>
+</div>
+<button class="w-5 h-5 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-xs active:scale-90 transition-transform" onclick="triggerAddToast(this)">
+<span class="material-symbols-outlined text-[13px]">add</span>
+</button>
+</div>
+</div>
+<!-- 推荐 2 -->
+<div class="w-28 flex-shrink-0 flex flex-col group">
+<div class="w-28 h-28 rounded-lg bg-[#f0f4f5] overflow-hidden relative">
+<img alt="陶瓷咖啡保温杯" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5MJ5oGUSgsq7Zte5kqy7nu1tziEDTqVNP0fTyJzjae-FN76J6vqUKj1fK47U3ibqt0wWr2ii9u6CmRiLVPkEHGjBWWzfDKDB13Muh7uY3pzbZ_PSnNxgDhh0OUU4YbDipPGIsL_CxkXqrs2NUuBPIUzTcQvYNq__jgVj7Qef-UJeulwRwTK_YXArC22aPItxPD0FEfn5qHs7iqSnAQxPuru2O9lpA6HlOHBE9OJOkWb4GWki_L5JTGg"/>
+<span class="absolute top-1 left-1 bg-amber-500 text-white text-[9px] px-1 rounded font-medium">爆款</span>
+</div>
+<h5 class="text-[11px] text-[#0c1e22] mt-1.5 truncate font-medium">陶瓷内胆随行杯</h5>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[9px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[14px]">89</span>
+</div>
+<button class="w-5 h-5 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-xs active:scale-90 transition-transform" onclick="triggerAddToast(this)">
+<span class="material-symbols-outlined text-[13px]">add</span>
+</button>
+</div>
+</div>
+<!-- 推荐 3 -->
+<div class="w-28 flex-shrink-0 flex flex-col group">
+<div class="w-28 h-28 rounded-lg bg-[#f0f4f5] overflow-hidden relative">
+<img alt="棉麻衬衫" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMgCtUs8oQJ7kVN205cLyy2CaYoHMDRRLroc6q9NbyCHFEzfp0IbsADZIQZCRA4V6-mEvvyeFaIrQ7b-rTrdMhqqUGs8ViV_LIWfhQ8kOQS46G1otkWP11zZL5xzAGzhheJZqFjtq5uOvHi99hyZSUeNktVFx9Gp36Mq0Ulbm_JtUQGoOrmz-_c6UGqL0QpCqZtpwUbEUjRl98ULFcPrA-Ez8At9afe5mg3g5vOohBPOv0X4spEWM_Yw"/>
+<span class="absolute top-1 left-1 bg-teal-600 text-white text-[9px] px-1 rounded font-medium">春季</span>
+</div>
+<h5 class="text-[11px] text-[#0c1e22] mt-1.5 truncate font-medium">透气纯色棉麻衬衫</h5>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[9px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[14px]">169</span>
+</div>
+<button class="w-5 h-5 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-xs active:scale-90 transition-transform" onclick="triggerAddToast(this)">
+<span class="material-symbols-outlined text-[13px]">add</span>
+</button>
+</div>
+</div>
+<!-- 推荐 4 -->
+<div class="w-28 flex-shrink-0 flex flex-col group">
+<div class="w-28 h-28 rounded-lg bg-[#f0f4f5] overflow-hidden relative">
+<img alt="北欧简约台灯" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzqAhHl14ACpWXa8OvgIg9G5aHZB0-7M1F8NzLN7XhgA2sji7fJeUyh5cUlU8WPYJJMu28ps3NaK71Sw5TUaxeE9DECSuVI_EfLkvuiB1cVwIT2tB-GW2tyGs9gndvcDH6bEWPA24I8COq80RQb7vYV3L_D7wdSm6qbabNkLuWAcx6aCjFdIcyNZ342cKQyrAjQqDCruVPXov4ZtYyAMv34xRwj-Sw8XdtGZAIT6Mfe9sG1u2fD1j9Vg"/>
+</div>
+<h5 class="text-[11px] text-[#0c1e22] mt-1.5 truncate font-medium">极简护眼阅读台灯</h5>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-baseline text-[#ff6b6b]">
+<span class="text-[9px] font-bold">¥</span>
+<span class="font-numeric font-bold text-[14px]">199</span>
+</div>
+<button class="w-5 h-5 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-xs active:scale-90 transition-transform" onclick="triggerAddToast(this)">
+<span class="material-symbols-outlined text-[13px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 8. 【组件 8：rich-text 品牌特色富文本/理念专区】 -->
+<!-- ============================================== -->
+<section class="px-3.5 py-2">
+<div class="bg-gradient-to-b from-white to-[#f8fbfb] rounded-xl p-3.5 border border-gray-100 shadow-soft text-center">
+<p class="text-[10px] tracking-widest text-[#ff6b6b] font-semibold uppercase">LITESHOP CONCEPT</p>
+<h4 class="font-display font-bold text-[14px] text-[#0c1e22] mt-0.5">
+            LiteShop 原创设计馆 · 追求克制而温润的日常美学
+          </h4>
+<div class="mt-2.5 pt-2.5 border-t border-gray-100 flex items-center justify-around text-[11px] text-[#58696d]">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-[#ff6b6b]">verified</span>
+              100% 正品保证
+            </span>
+<span class="w-1 h-1 rounded-full bg-gray-300"></span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-[#006a65]">local_shipping</span>
+              顺丰极速达
+            </span>
+<span class="w-1 h-1 rounded-full bg-gray-300"></span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-amber-600">headset_mic</span>
+              专属顾问售后
+            </span>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 9. 【组件 9：product-grid 双列商品瀑布流网格】 -->
+<!-- ============================================== -->
+<section class="px-3.5 pt-2 pb-1 flex items-center justify-between">
+<div class="flex items-baseline gap-2">
+<h3 class="font-display font-bold text-[16px] text-[#0c1e22]">精选推荐</h3>
+<span class="text-[12px] text-[#8c9b9e]">探索质感生活</span>
+</div>
+<a class="flex items-center text-[12px] text-[#8c9b9e] hover:text-[#ff6b6b]" href="#">
+<span>全部</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</section>
+<section class="px-3.5">
+<div class="grid grid-cols-2 gap-2.5">
+<!-- 商品 1 -->
+<div class="bg-white rounded-xl p-2.5 flex flex-col justify-between shadow-card hover:shadow-md transition-shadow group">
+<div>
+<div class="relative w-full aspect-square rounded-lg bg-[#f0f4f5] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Scandinavian minimalist bedside table lamp" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzqAhHl14ACpWXa8OvgIg9G5aHZB0-7M1F8NzLN7XhgA2sji7fJeUyh5cUlU8WPYJJMu28ps3NaK71Sw5TUaxeE9DECSuVI_EfLkvuiB1cVwIT2tB-GW2tyGs9gndvcDH6bEWPA24I8COq80RQb7vYV3L_D7wdSm6qbabNkLuWAcx6aCjFdIcyNZ342cKQyrAjQqDCruVPXov4ZtYyAMv34xRwj-Sw8XdtGZAIT6Mfe9sG1u2fD1j9Vg"/>
+<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ff6b6b] text-white">热销</span>
+</div>
+<h4 class="mt-2 text-[13px] font-medium text-[#0c1e22] line-clamp-2 leading-snug">
+                北欧简约护眼阅读台灯 现代极简卧室床头氛围灯
+              </h4>
+</div>
+<div class="mt-2.5 pt-1 flex items-end justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="text-[11px] font-bold text-[#ff6b6b]">¥</span>
+<span class="font-numeric font-bold text-[18px] text-[#ff6b6b] leading-none">199</span>
+<span class="text-[11px] text-[#8c9b9e] line-through leading-none">¥299</span>
+</div>
+<span class="text-[10px] text-[#8c9b9e] mt-1 leading-none">已售 1.2k</span>
+</div>
+<button aria-label="加入购物车" class="w-7 h-7 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-[0_2px_6px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" onclick="triggerAddToast(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- 商品 2 -->
+<div class="bg-white rounded-xl p-2.5 flex flex-col justify-between shadow-card hover:shadow-md transition-shadow group">
+<div>
+<div class="relative w-full aspect-square rounded-lg bg-[#f0f4f5] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Matte black wireless noise-cancelling headphones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMKmyEBkjRrRP9PhNdPWF0uGp8HSdIG_0J5nxIV2IXGdlnF5bQGN4rUJnqxqZ-A7xEBiUp-enr2zdLpwgid7q_Go8DEa3bRJP3jb8yHiaCsLpEtkfVHtM5AdWmkufkYs4DLrPW_D_z08iqSTnko75Sj5RnR1Kz14rAEJlMEAC8tuQna-YLSFJoL9mA_mBsMd1qgaM1baQ6cN1WQ5RqFhuxQ6qSnrteFubzl2OBYgQ1vk1xW_FmS0oHaA"/>
+<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#7cf6ec] text-[#00201e]">新品</span>
+</div>
+<h4 class="mt-2 text-[13px] font-medium text-[#0c1e22] line-clamp-2 leading-snug">
+                智能无线主动降噪头戴式耳机 高解析音质长续航
+              </h4>
+</div>
+<div class="mt-2.5 pt-1 flex items-end justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="text-[11px] font-bold text-[#ff6b6b]">¥</span>
+<span class="font-numeric font-bold text-[18px] text-[#ff6b6b] leading-none">499</span>
+<span class="text-[11px] text-[#8c9b9e] line-through leading-none">¥699</span>
+</div>
+<span class="text-[10px] text-[#8c9b9e] mt-1 leading-none">已售 860</span>
+</div>
+<button aria-label="加入购物车" class="w-7 h-7 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-[0_2px_6px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" onclick="triggerAddToast(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- 商品 3 -->
+<div class="bg-white rounded-xl p-2.5 flex flex-col justify-between shadow-card hover:shadow-md transition-shadow group">
+<div>
+<div class="relative w-full aspect-square rounded-lg bg-[#f0f4f5] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Handcrafted Japanese bone china teapot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpmtzOBxV2zQgi2G98sTuPdk88QiSK-Lx4efuTFgA1cX2kUtkQ_2fT5XGOm1bnjziMoIuSou6yjmFhwgzo4N60QZOT71TCm3VZ5hiKm7G4XXRhttgqkzFffMEx7PAp2uStHcW9juKg-DT-PqM04ykFFSiVrJq0uymyA4ySJA9cej8co2B0AqBwtvsqpY_BBYfjSy7KyuNto3WJkIlWes60VaMTyjo0tMUJ-Nj_WScy4rBDgWURInVDpA"/>
+</div>
+<h4 class="mt-2 text-[13px] font-medium text-[#0c1e22] line-clamp-2 leading-snug">
+                日式手工骨瓷功夫茶具礼盒套组 禅意雅致一壶四杯
+              </h4>
+</div>
+<div class="mt-2.5 pt-1 flex items-end justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="text-[11px] font-bold text-[#ff6b6b]">¥</span>
+<span class="font-numeric font-bold text-[18px] text-[#ff6b6b] leading-none">258</span>
+<span class="text-[11px] text-[#8c9b9e] line-through leading-none">¥380</span>
+</div>
+<span class="text-[10px] text-[#8c9b9e] mt-1 leading-none">已售 2.4k</span>
+</div>
+<button aria-label="加入购物车" class="w-7 h-7 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-[0_2px_6px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" onclick="triggerAddToast(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- 商品 4 -->
+<div class="bg-white rounded-xl p-2.5 flex flex-col justify-between shadow-card hover:shadow-md transition-shadow group">
+<div>
+<div class="relative w-full aspect-square rounded-lg bg-[#f0f4f5] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Clean folded ivory linen-cotton blend shirt" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMgCtUs8oQJ7kVN205cLyy2CaYoHMDRRLroc6q9NbyCHFEzfp0IbsADZIQZCRA4V6-mEvvyeFaIrQ7b-rTrdMhqqUGs8ViV_LIWfhQ8kOQS46G1otkWP11zZL5xzAGzhheJZqFjtq5uOvHi99hyZSUeNktVFx9Gp36Mq0Ulbm_JtUQGoOrmz-_c6UGqL0QpCqZtpwUbEUjRl98ULFcPrA-Ez8At9afe5mg3g5vOohBPOv0X4spEWM_Yw"/>
+</div>
+<h4 class="mt-2 text-[13px] font-medium text-[#0c1e22] line-clamp-2 leading-snug">
+                天然原色透气极简棉麻长袖衬衫 舒适亲肤宽松版型
+              </h4>
+</div>
+<div class="mt-2.5 pt-1 flex items-end justify-between">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="text-[11px] font-bold text-[#ff6b6b]">¥</span>
+<span class="font-numeric font-bold text-[18px] text-[#ff6b6b] leading-none">169</span>
+<span class="text-[11px] text-[#8c9b9e] line-through leading-none">¥249</span>
+</div>
+<span class="text-[10px] text-[#8c9b9e] mt-1 leading-none">已售 940</span>
+</div>
+<button aria-label="加入购物车" class="w-7 h-7 rounded-full bg-[#ff6b6b] text-white flex items-center justify-center shadow-[0_2px_6px_rgba(255,107,107,0.35)] active:scale-90 transition-transform" onclick="triggerAddToast(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- 10. 【组件 10：blank-space 辅助空白与触底组件】 -->
+<!-- ============================================== -->
+<section class="mt-8 mb-4 flex items-center justify-center gap-3 text-[#8c9b9e] text-[12px] px-6">
+<span class="flex-1 h-px bg-gray-200"></span>
+<span class="flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px]">spa</span>
+          已探索至底部 · LiteShop 精选品质
+        </span>
+<span class="flex-1 h-px bg-gray-200"></span>
+</section>
+</main>
+<!-- ============================================== -->
+<!-- 11. 【底部固定导航 Tabbar（规范 §13.1）】 -->
+<!-- ============================================== -->
+<nav class="fixed bottom-0 inset-x-0 mx-auto max-w-[480px] z-50 pb-safe bg-white/95 backdrop-blur-xl border-t border-gray-100 shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+<div class="h-14 px-2 flex items-center justify-around">
+<!-- 首页 (激活态) -->
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#ff6b6b] font-semibold transition-colors" data-path="home" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="text-[11px] leading-none">首页</span>
+</a>
+<!-- 分类 -->
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#58696d] hover:text-[#0c1e22] transition-colors" data-path="category" href="#">
+<span class="material-symbols-outlined text-[22px]">category</span>
+<span class="text-[11px] leading-none">分类</span>
+</a>
+<!-- 购物车 -->
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 relative text-[#58696d] hover:text-[#0c1e22] transition-colors" data-path="cart" href="#">
+<span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+<span class="text-[11px] leading-none">购物车</span>
+<span class="absolute top-2 right-[24%] min-w-[16px] h-4 px-1 rounded-full bg-[#ff6b6b] text-white font-numeric text-[10px] font-bold flex items-center justify-center leading-none" id="cart-badge">3</span>
+</a>
+<!-- 我的 -->
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#58696d] hover:text-[#0c1e22] transition-colors" data-path="my-profile" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="text-[11px] leading-none">我的</span>
+</a>
+</div>
+</nav>
+</div>
+<!-- 轻量加入购物车与领取神券交互脚本 -->
+<script>
+    function triggerAddToast(button) {
+      button.classList.add('scale-125');
+      setTimeout(() => button.classList.remove('scale-125'), 180);
+      
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        let count = parseInt(badge.textContent, 10) || 0;
+        badge.textContent = count + 1;
+        badge.classList.add('scale-125');
+        setTimeout(() => badge.classList.remove('scale-125'), 200);
+      }
+    }
+
+    function handleCouponClaim(btn) {
+      btn.textContent = '已领';
+      btn.classList.remove('bg-[#ff6b6b]', 'text-white', 'shadow-xs');
+      btn.classList.add('bg-gray-200', 'text-gray-500', 'cursor-default');
+      btn.disabled = true;
+    }
+  </script>
+</body></html>

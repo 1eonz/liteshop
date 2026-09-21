@@ -1,22 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import type { CartResponse } from '@liteshop/shared-types';
 import { getCart } from '../../../service/cart';
-import { isRecoverableApiError } from '../../../service/http';
+import { useCartStore } from '../../../store/cart';
+import { useSessionStore } from '../../../store/session';
+import { toLocalCartItem } from '../model/cart-item';
 
-const EMPTY_CART: CartResponse = { items: [] };
+export const cartQueryKey = (version: number) => ['cart', version] as const;
 
 /** 购物车服务端状态查询，页面仅消费统一 Hook。 */
 export function useCartQuery(enabled: boolean) {
+  const version = useSessionStore((state) => state.version);
   return useQuery({
-    queryKey: ['cart', enabled],
+    queryKey: cartQueryKey(version),
     enabled,
-    queryFn: async (): Promise<CartResponse> => {
-      try {
-        return await getCart();
-      } catch (error) {
-        if (!isRecoverableApiError(error)) throw error;
-        return EMPTY_CART;
-      }
-    },
+    queryFn: ({ signal }) => getCart(signal),
   });
+}
+
+/** Authenticated cart has one owner: Query cache. Guest items cannot shadow server data. */
+export function useCart() {
+  const authenticated = useSessionStore((state) => Boolean(state.accessToken));
+  const localLines = useCartStore((state) => state.lines);
+  const query = useCartQuery(authenticated);
+  return { authenticated, query, items: authenticated ? query.data?.items ?? [] : localLines.map(toLocalCartItem) };
 }

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-error": "#ffffff", "background": "#effcff", "on-surface": "#0c1e22", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#00504c", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#8c1520", "surface-container-lowest": "#ffffff", "inverse-primary": "#ffb3b0", "surface-dim": "#cadee2", "on-surface-variant": "#584140", "primary-fixed": "#ffdad8", "surface-container-low": "#e3f7fc", "surface": "#effcff", "surface-container-high": "#d8ecf1", "surface-container-highest": "#d2e6eb", "on-secondary": "#ffffff", "tertiary": "#005fae", "on-primary-container": "#6d0010", "secondary": "#006a65", "outline": "#8c706f", "tertiary-fixed-dim": "#a5c8ff", "on-tertiary-container": "#003363", "on-secondary-fixed": "#00201e", "error-container": "#ffdad6", "error": "#ba1a1a", "secondary-fixed-dim": "#5dd9d0", "tertiary-fixed": "#d4e3ff", "primary": "#ae2f34", "surface-container": "#ddf1f6", "on-tertiary-fixed": "#001c3a", "inverse-on-surface": "#e0f4f9", "inverse-surface": "#213337", "surface-variant": "#d2e6eb", "on-primary-fixed": "#410006", "primary-fixed-dim": "#ffb3b0", "on-background": "#0c1e22", "secondary-container": "#79f3ea", "on-secondary-container": "#006f69", "surface-bright": "#effcff", "on-tertiary-fixed-variant": "#004785", "surface-tint": "#ae2f34", "on-primary": "#ffffff", "tertiary-container": "#4b9dff", "outline-variant": "#e0bfbd", "secondary-fixed": "#7cf6ec", "primary-container": "#ff6b6b" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "margin-desktop": "1.5rem", "space-sm": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter-mobile": "0.75rem", "margin": "1rem", "margin-mobile": "1rem", "gutter-desktop": "1.5rem" }, fontFamily: { "label-numeric-lg": ["Space Grotesk"], "label-badge": ["Inter"], "body-md": ["Inter"], "display": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "headline-sm": ["Plus Jakarta Sans"], "label-numeric-md": ["Space Grotesk"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "headline-md-mobile": ["Plus Jakarta Sans"], "title-md": ["Inter"], "title-sm": ["Inter"], "headline-lg-mobile": ["Plus Jakarta Sans"] }, fontSize: { "label-numeric-lg": ["28px", { "lineHeight": "32px", "fontWeight": "700" }], "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "label-numeric-md": ["18px", { "lineHeight": "22px", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#effcff;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen flex flex-col items-center"><div class="w-full max-w-[480px] min-h-screen flex flex-col relative bg-surface"><header class="fixed top-0 w-full max-w-[480px] z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-14 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="返回" class="w-11 h-11 flex items-center justify-center -ml-space-xs text-on-surface active:scale-95 transition-transform" onclick="window.history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #ff6b6b
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uv1RerOCoSlRJW3-OfiAhGmqtT1iqRf9G3FhvroynLruTpF-mHVu1lytkVQJB5FDwHazGefk_EX-CPTJGIqs3_Om5cSWACiKzqPSN5tr_o8ZGBVdgA7Uj40NorpK-IRjNbueQdda_qv9ZpMrmysTeHst4QYQBBTnSHrMRFgcqrPZdrg-VweJXIYCtw3AB98zySGmp5hmrffQCBQZWTxgSZu_uH3fAgm_m9oF5ozJ1bcNyEDpaArMYSb-MW"/><span class="font-display text-headline-sm text-on-surface tracking-tight hidden sm:inline-block">LiteShop</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface text-center flex-1 truncate px-space-xs">Order Confirm</h1><div class="flex items-center justify-end w-11 h-11"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface px-margin-mobile"><div class="flex flex-col w-full pb-28 text-on-surface">
+<!-- Subtle Safety & Guarantee Bar -->
+<div class="w-full bg-secondary/10 px-margin-mobile py-2 rounded-xl flex items-center justify-between mb-3 text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm font-semibold">LiteShop 官方正品保障 · 全程顺丰保价</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary flex items-center font-medium">
+      保障细则 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</span>
+</div>
+<!-- Shipping Address Card with Envelope Stripe Accent -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-3 relative active:scale-[0.99] transition-transform cursor-pointer">
+<div class="p-space-md flex items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-title-md text-title-md font-semibold truncate text-on-surface">林初夏 (Chloe)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-label-numeric-md">138****9201</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary text-[10px] font-bold tracking-wide">默认</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 leading-relaxed">
+            上海市浦东新区张江高科科苑路88号创智天地2期3号楼802室
+          </p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[22px] shrink-0">chevron_right</span>
+</div>
+<!-- Postal Envelope Border Effect (No standard borders; visual color blocks) -->
+<div class="w-full h-[3px] flex">
+<div class="flex-1 bg-primary-container"></div>
+<div class="flex-1 bg-surface-container"></div>
+<div class="flex-1 bg-secondary"></div>
+<div class="flex-1 bg-surface-container"></div>
+<div class="flex-1 bg-primary-container"></div>
+<div class="flex-1 bg-surface-container"></div>
+<div class="flex-1 bg-secondary"></div>
+<div class="flex-1 bg-surface-container"></div>
+<div class="flex-1 bg-primary-container"></div>
+<div class="flex-1 bg-surface-container"></div>
+<div class="flex-1 bg-secondary"></div>
+</div>
+</div>
+<!-- Order Items Snapshot Card (PRD E3.3 Order Items Snapshot) -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-space-md mb-3 flex flex-col gap-3">
+<!-- Store Header -->
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">storefront</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">LiteShop 官方自营生活馆</span>
+</div>
+<span class="px-2 py-0.5 bg-secondary-container/40 text-secondary font-label-badge text-label-badge rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">bolt</span>顺丰速运极速直达
+      </span>
+</div>
+<!-- Item 1 -->
+<div class="flex items-center gap-space-sm pt-2">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Minimalist premium wireless over-ear noise-cancelling headphones in matte space gray, studio product lighting on clean surface, high fidelity commercial catalog render with sleek metallic finish and soft ear cushions" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0JcfFW0RwGEmNJwonfz6zP8l1TD99PB1VJzZbZ8HLDH23cE4f1dnQsWBgnQBVjZKrOw5bazQuLvdWaVT98YYboVlv-DfpTYTkf57A2STkXDl0uDrixPBdvP5SJCAMT8ndfsxrXLOAeoYHu6bl4fN7QcWneWcopCUpqK60r1ecXeW2sE7tSy9F9OWw23O3jqrkSbIVRFX-DyltUifRUV-iUQbZMKtFGV3JVxEm0r3fX_8spf4cVRs_LQ"/>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
+<div>
+<h2 class="font-title-sm text-title-sm text-on-surface font-medium truncate">极简智能降噪无线头戴耳机</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant font-body-sm text-[11px] rounded">星空灰 / 旗舰主动降噪版</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-baseline gap-1 text-primary-container">
+<span class="font-label-numeric-md text-[13px]">¥</span>
+<span class="font-label-numeric-md text-label-numeric-md">269.00</span>
+</div>
+<span class="font-label-numeric-md text-body-sm text-on-surface-variant">x 1</span>
+</div>
+</div>
+</div>
+<!-- Badge Row for Item 1 -->
+<div class="flex items-center gap-2 pl-24">
+<span class="text-[11px] text-secondary bg-secondary-container/20 px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">cycle</span> 7天无理由退换
+      </span>
+<span class="text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">过敏保</span>
+</div>
+<div class="w-full h-[1px] bg-surface-container my-1"></div>
+<!-- Item 2 -->
+<div class="flex items-center gap-space-sm">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Mechanical compact 84 keys custom layout wireless keyboard in titanium gray case with subtle pastel RGB backlighting and PBT sculpted keycaps, crisp studio product shot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWo6ROQN7jZdBfQHiSMgzM5BuYUqtEYnK3Z8npPbQr46R5jaAX5t64c2DTlTf6c9ekluZK51S6DP2EbuOFpafkhhdOpMe7Gxfbc_2QZEGTSs1Acf7kDWzFJV9QkxG1tJnNRUBvD-aaHCvkNP32SWT_iIPuLvqOOglU7U0jX5e5WiEVBudmuEOksH04RaV0VtIpj3mQZJh_D6qzI_Of5ECK3Sok200PW6-1K3qq7uW7Ad95q4DlY7SDqQ"/>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
+<div>
+<h2 class="font-title-sm text-title-sm text-on-surface font-medium truncate">LiteMech 无线三模机械键盘 84键</h2>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant font-body-sm text-[11px] rounded">钛空灰 / 84键极光版</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-2">
+<div class="flex items-baseline gap-1 text-primary-container">
+<span class="font-label-numeric-md text-[13px]">¥</span>
+<span class="font-label-numeric-md text-label-numeric-md">459.00</span>
+</div>
+<span class="font-label-numeric-md text-body-sm text-on-surface-variant">x 1</span>
+</div>
+</div>
+</div>
+<!-- Item Count Summary -->
+<div class="flex justify-end items-center pt-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+        共 <span class="font-label-numeric-md text-on-surface font-semibold">2</span> 件商品，小计：
+        <span class="text-primary-container font-label-numeric-md text-[15px] font-bold">¥728.00</span>
+</span>
+</div>
+</div>
+<!-- Delivery & Configuration Options (PRD D6.5 & PRD D6.6) -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-space-md mb-3 flex flex-col gap-3.5">
+<!-- Distribution Way -->
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">配送方式</span>
+<div class="flex items-center gap-1">
+<div class="text-right">
+<span class="font-body-sm text-body-sm text-on-surface font-medium block">顺丰特快专递</span>
+<span class="text-[11px] text-secondary font-semibold block">已享全场满¥99免运费 ¥0.00</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</div>
+</div>
+<!-- Freight Info Hint -->
+<div class="flex items-center gap-1 bg-surface-container-low px-2 py-1.5 rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">info</span>
+<span class="text-[11px] leading-tight">运费规则：根据目的地张江高科及包裹重量智能核算已减免</span>
+</div>
+<!-- Coupon Row (PRD D6.6.2 Disabled State) -->
+<div class="flex items-center justify-between opacity-60">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">优惠券</span>
+<span class="text-[10px] px-1 py-0.2 rounded bg-surface-container text-on-surface-variant">一期预留</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">暂无可用券</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</div>
+</div>
+<!-- Invoice Option -->
+<div class="flex items-center justify-between cursor-pointer active:opacity-75">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">发票信息</span>
+<div class="flex items-center gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">电子普通发票 - 个人</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</div>
+</div>
+<!-- Order Remark Input -->
+<div class="flex flex-col gap-1.5 pt-1">
+<label class="font-title-sm text-title-sm text-on-surface font-medium">买家留言</label>
+<div class="relative w-full">
+<input class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container transition-colors" maxlength="50" placeholder="选填，请先与商家协商一致（50字以内）" type="text"/>
+</div>
+</div>
+</div>
+<!-- Price Breakdown Breakdown (PRD D1.2 Integer cents formatting) -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-space-md mb-4 flex flex-col gap-2.5">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">商品总金额</span>
+<span class="font-label-numeric-md text-[14px] text-on-surface">¥728.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1">
+<span class="text-on-surface-variant font-body-sm">运费</span>
+<span class="line-through text-[11px] text-outline">¥12.00</span>
+</div>
+<div class="flex items-center gap-1 font-label-numeric-md text-[14px]">
+<span class="text-secondary text-[12px]">满额立减 -¥12.00</span>
+<span class="text-on-surface font-semibold ml-1">¥0.00</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">优惠立减</span>
+<span class="font-label-numeric-md text-[14px] text-primary-container">-¥0.00</span>
+</div>
+<div class="w-full h-[1px] bg-surface-container my-1"></div>
+<div class="flex items-baseline justify-between pt-1">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">应付金额</span>
+<div class="flex items-baseline gap-0.5 text-primary-container">
+<span class="font-label-numeric-md text-[14px] font-bold">¥</span>
+<span class="font-label-numeric-lg text-headline-sm font-extrabold tracking-tight">728.00</span>
+</div>
+</div>
+</div>
+<!-- Sticky Bottom Checkout Bar (PRD E16.2.2 useDebounceAction submit) -->
+<div class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-margin-mobile py-2.5 z-40 pb-safe">
+<div class="flex items-center justify-between gap-3">
+<!-- Price & Detail Dropdown -->
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="text-[12px] text-on-surface-variant font-medium">应付:</span>
+<span class="text-primary-container font-label-numeric-lg text-[22px] font-extrabold leading-none tracking-tight">
+<span class="text-[14px] font-bold">¥</span>728.00
+          </span>
+</div>
+<button class="flex items-center gap-0.5 text-[11px] text-on-surface-variant mt-0.5 hover:text-on-surface" id="detailTrigger" type="button">
+<span>明细</span>
+<span class="material-symbols-outlined text-[14px] transition-transform duration-200" id="detailChevron">expand_less</span>
+</button>
+</div>
+<!-- High-Conversion Primary CTA with Debounce Protection -->
+<button class="h-12 px-7 rounded-full bg-primary-container text-on-primary font-headline-sm text-headline-sm font-bold shadow-[0_4px_12px_rgba(255,107,107,0.35)] flex items-center justify-center gap-2 active:scale-95 transition-all select-none cursor-pointer" id="submitBtn" type="button">
+<span id="btnText">提交订单</span>
+<span class="hidden material-symbols-outlined text-[18px] animate-spin" id="btnSpinner">progress_activity</span>
+</button>
+</div>
+</div>
+<!-- Interactive Detail Modal Bottom Sheet (Hidden by Default) -->
+<div class="fixed inset-0 bg-inverse-surface/40 z-50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" id="detailBackdrop">
+<div class="absolute bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-surface-container-lowest rounded-t-2xl p-margin-mobile shadow-xl transform translate-y-full transition-transform duration-300 pb-safe" id="detailSheet">
+<div class="flex items-center justify-between pb-3">
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">费用明细</span>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" id="closeDetailBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-3 py-2">
+<div class="flex justify-between text-body-md text-on-surface">
+<span>商品总价</span>
+<span class="font-label-numeric-md">¥728.00</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface">
+<span>运费</span>
+<div class="text-right font-label-numeric-md">
+<span class="line-through text-outline text-[12px] mr-1">¥12.00</span>
+<span>¥0.00</span>
+</div>
+</div>
+<div class="flex justify-between text-body-md text-primary-container">
+<span>满件/满额减免</span>
+<span class="font-label-numeric-md">-¥12.00</span>
+</div>
+<div class="w-full h-[1px] bg-surface-container my-1"></div>
+<div class="flex justify-between items-baseline pt-1">
+<span class="font-title-md font-semibold text-on-surface">合计应付</span>
+<span class="text-primary-container font-label-numeric-lg text-headline-sm font-bold">¥728.00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // E16.2.2 useDebounceAction Submit logic & Toast Micro-interaction
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    let isSubmitting = false;
+
+    submitBtn.addEventListener('click', function() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      // Enter Debounced Loading State
+      submitBtn.classList.add('opacity-80', 'pointer-events-none');
+      btnText.textContent = '创建订单中...';
+      btnSpinner.classList.remove('hidden');
+
+      setTimeout(() => {
+        btnText.textContent = '跳转支付...';
+        setTimeout(() => {
+          isSubmitting = false;
+          submitBtn.classList.remove('opacity-80', 'pointer-events-none');
+          btnText.textContent = '提交订单';
+          btnSpinner.classList.add('hidden');
+        }, 1200);
+      }, 1000);
+    });
+
+    // Detail Popover Toggles
+    const detailTrigger = document.getElementById('detailTrigger');
+    const detailBackdrop = document.getElementById('detailBackdrop');
+    const detailSheet = document.getElementById('detailSheet');
+    const closeDetailBtn = document.getElementById('closeDetailBtn');
+    const detailChevron = document.getElementById('detailChevron');
+
+    function openDetail() {
+      detailBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      detailSheet.classList.remove('translate-y-full');
+      detailChevron.classList.add('rotate-180');
+    }
+
+    function closeDetail() {
+      detailBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      detailSheet.classList.add('translate-y-full');
+      detailChevron.classList.remove('rotate-180');
+    }
+
+    detailTrigger.addEventListener('click', openDetail);
+    closeDetailBtn.addEventListener('click', closeDetail);
+    detailBackdrop.addEventListener('click', (e) => {
+      if (e.target === detailBackdrop) closeDetail();
+    });
+  })();
+</script></main></div></body></html>

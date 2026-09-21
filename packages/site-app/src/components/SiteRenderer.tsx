@@ -4,6 +4,7 @@ import type { CSSProperties, FormEvent, JSX } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useDebounceAction } from '@liteshop/shared-components';
+import { messages } from '../i18n/messages';
 
 import type { SiteAnimationConfig, SiteComponentSchema, SitePageSchema } from '../site-data';
 
@@ -20,13 +21,14 @@ interface ActionLink {
 
 const Hero3DBackground = dynamic(
   () => import('./ThreeSceneFallback').then((module) => module.Hero3DBackground),
-  { ssr: false, loading: () => <div className="site-3d-placeholder" aria-label="3D 加载中" /> },
+  {
+    loading: () => <div className="site-3d-placeholder" aria-label={messages.preview.loading} />,
+  },
 );
 const Product3DViewer = dynamic(
   () => import('./ThreeSceneFallback').then((module) => module.Product3DViewer),
   {
-    ssr: false,
-    loading: () => <div className="site-3d-placeholder" aria-label="产品预览加载中" />,
+    loading: () => <div className="site-3d-placeholder" aria-label={messages.preview.loading} />,
   },
 );
 
@@ -621,8 +623,8 @@ function renderComponent(component: SiteComponentSchema, reducedMotion: boolean)
       return (
         <Product3DViewer
           key={key}
-          title={stringProp(props, 'title', '产品空间预览')}
-          description={stringProp(props, 'description', '当前设备使用轻量化预览。')}
+          title={stringProp(props, 'title', messages.preview.productTitle)}
+          description={stringProp(props, 'description', messages.preview.description)}
           fallbackUrl={stringProp(props, 'fallbackUrl')}
         />
       );

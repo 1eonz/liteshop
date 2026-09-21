@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-error": "#ffffff", "background": "#effcff", "on-surface": "#0c1e22", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#00504c", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#8c1520", "surface-container-lowest": "#ffffff", "inverse-primary": "#ffb3b0", "surface-dim": "#cadee2", "on-surface-variant": "#584140", "primary-fixed": "#ffdad8", "surface-container-low": "#e3f7fc", "surface": "#effcff", "surface-container-high": "#d8ecf1", "surface-container-highest": "#d2e6eb", "on-secondary": "#ffffff", "tertiary": "#005fae", "on-primary-container": "#6d0010", "secondary": "#006a65", "outline": "#8c706f", "tertiary-fixed-dim": "#a5c8ff", "on-tertiary-container": "#003363", "on-secondary-fixed": "#00201e", "error-container": "#ffdad6", "error": "#ba1a1a", "secondary-fixed-dim": "#5dd9d0", "tertiary-fixed": "#d4e3ff", "primary": "#ae2f34", "surface-container": "#ddf1f6", "on-tertiary-fixed": "#001c3a", "inverse-on-surface": "#e0f4f9", "inverse-surface": "#213337", "surface-variant": "#d2e6eb", "on-primary-fixed": "#410006", "primary-fixed-dim": "#ffb3b0", "on-background": "#0c1e22", "secondary-container": "#79f3ea", "on-secondary-container": "#006f69", "surface-bright": "#effcff", "on-tertiary-fixed-variant": "#004785", "surface-tint": "#ae2f34", "on-primary": "#ffffff", "tertiary-container": "#4b9dff", "outline-variant": "#e0bfbd", "secondary-fixed": "#7cf6ec", "primary-container": "#ff6b6b" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "margin-desktop": "1.5rem", "space-sm": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter-mobile": "0.75rem", "margin": "1rem", "margin-mobile": "1rem", "gutter-desktop": "1.5rem" }, fontFamily: { "label-numeric-lg": ["Space Grotesk"], "label-badge": ["Inter"], "body-md": ["Inter"], "display": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "headline-sm": ["Plus Jakarta Sans"], "label-numeric-md": ["Space Grotesk"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "headline-md-mobile": ["Plus Jakarta Sans"], "title-md": ["Inter"], "title-sm": ["Inter"], "headline-lg-mobile": ["Plus Jakarta Sans"] }, fontSize: { "label-numeric-lg": ["28px", { "lineHeight": "32px", "fontWeight": "700" }], "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "label-numeric-md": ["18px", { "lineHeight": "22px", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#effcff;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen flex flex-col items-center"><div class="w-full max-w-[480px] min-h-screen flex flex-col relative bg-surface"><header class="fixed top-0 w-full max-w-[480px] z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-14 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="返回" class="w-11 h-11 flex items-center justify-center -ml-space-xs text-on-surface active:scale-95 transition-transform" onclick="window.history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #ff6b6b
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uv1RerOCoSlRJW3-OfiAhGmqtT1iqRf9G3FhvroynLruTpF-mHVu1lytkVQJB5FDwHazGefk_EX-CPTJGIqs3_Om5cSWACiKzqPSN5tr_o8ZGBVdgA7Uj40NorpK-IRjNbueQdda_qv9ZpMrmysTeHst4QYQBBTnSHrMRFgcqrPZdrg-VweJXIYCtw3AB98zySGmp5hmrffQCBQZWTxgSZu_uH3fAgm_m9oF5ozJ1bcNyEDpaArMYSb-MW"/><span class="font-display text-headline-sm text-on-surface tracking-tight hidden sm:inline-block">LiteShop</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface text-center flex-1 truncate px-space-xs">Payment</h1><div class="flex items-center justify-end w-11 h-11"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1X5J7qWFL-C_MkiPG99HsBbQ5t-g00V1F9TaBLEKo4C0WDO8wiHKJ6OXYqKlWJCSE4jvJ90FDlFOosFUa8Jg4_4pcNp6sqpOIFAAy7APYRc4JadRi56r1YoOrPnY6ogFbtNDPfy8A-Uc-H32MU7Rq-Fm3dru3W0Jmdh_jUX8OG0APbFpMVF31KXRDTVgv00Y85I0lnc0CDE8K7QXsVob9N1J-5WOVuqgKhSpwNEclpNgFKVL0v9bp0M1H3q"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface px-margin-mobile"><div class="flex flex-col w-full pb-10 space-y-4">
+<!-- Status & Mode Switch Pill (Convenient preview toggle) -->
+<div class="flex items-center justify-between px-space-xs pt-1">
+<div class="flex items-center space-x-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant tracking-tight">安全支付通道 · TLS 1.3</span>
+</div>
+<div class="flex items-center bg-surface-container-high rounded-full p-0.5">
+<button class="px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-200" id="btnTabCashier" onclick="switchView('cashier')" type="button">
+        收银台待支付
+      </button>
+<button class="px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface-variant hover:text-on-surface transition-all duration-200" id="btnTabSuccess" onclick="switchView('success')" type="button">
+        支付成功结果
+      </button>
+</div>
+</div>
+<!-- VIEW 1: CASHIER SCREEN (PRD §4.1.4 & §18.2.1) -->
+<div class="flex flex-col space-y-4 transition-opacity duration-300" id="viewCashier">
+<!-- Order Number Strip -->
+<div class="bg-surface-container-low rounded-xl px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">订单编号</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="font-label-numeric-md text-body-md text-on-surface tracking-wide">#ORD-2026083109</span>
+<button class="text-secondary active:scale-90 transition-transform p-0.5" onclick="copyOrderNo()" title="复制单号" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Payment Countdown & Total Card -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm flex flex-col items-center relative overflow-hidden">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center space-x-2 mb-2">
+<span class="material-symbols-outlined text-[18px] text-primary animate-pulse">schedule</span>
+<span class="font-title-sm text-title-sm text-on-surface">支付剩余时间</span>
+</div>
+<!-- Real-time Countdown Timer Badges -->
+<div class="flex items-center space-x-1.5 my-1">
+<div class="bg-primary-container text-on-primary font-label-numeric-lg text-headline-sm rounded-lg px-2.5 py-1 min-w-[42px] text-center shadow-sm" id="timerMin">
+          29
+        </div>
+<span class="font-display text-headline-sm text-primary-container font-bold">:</span>
+<div class="bg-primary-container text-on-primary font-label-numeric-lg text-headline-sm rounded-lg px-2.5 py-1 min-w-[42px] text-center shadow-sm" id="timerSec">
+          45
+        </div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center mt-2 px-2">
+        请在规定时间内完成支付，超时订单将自动关闭并释放锁定库存
+      </p>
+<!-- Amount Showcase -->
+<div class="w-full mt-5 pt-4 bg-surface-container-low/50 rounded-xl px-4 py-3 flex items-baseline justify-between">
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block">应付总额</span>
+<span class="font-body-sm text-body-sm text-on-surface line-clamp-1 font-medium mt-0.5">LiteShop 官方自营生活馆等 2 件</span>
+</div>
+<div class="text-right">
+<span class="font-label-numeric-lg text-label-numeric-lg text-primary font-bold">
+<span class="text-title-md font-normal mr-0.5">¥</span>728.00
+          </span>
+</div>
+</div>
+</div>
+<!-- Payment Channels Section (PRD 7.1 P0 微信/支付宝) -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col space-y-3">
+<div class="flex items-center justify-between pb-1">
+<span class="font-title-sm text-title-sm text-on-surface">选择支付方式</span>
+<span class="font-label-badge text-label-badge text-secondary bg-secondary-container/25 px-2 py-0.5 rounded-full font-medium">推荐免密快捷</span>
+</div>
+<!-- WeChat Pay Option (Selected by Default) -->
+<div class="cursor-pointer bg-surface-container-low/60 rounded-xl p-3.5 flex items-center justify-between transition-all duration-200" id="channelWechat" onclick="selectChannel('wechat')">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-xl bg-[#07c160]/10 flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 fill-[#07c160]" viewbox="0 0 24 24">
+<path d="M8.5 3C4.9 3 2 5.5 2 8.6c0 1.8 1 3.4 2.5 4.4-.2.7-.8 2.2-.9 2.5 0 0 .1 0 .2-.1.9-.5 2.1-1.3 2.7-1.7.6.2 1.3.3 2 .3h.2c-.1-.4-.2-.8-.2-1.3 0-2.8 2.9-5.1 6.4-5.1.4 0 .8 0 1.2.1C15.3 4.8 12.2 3 8.5 3zm-2 3.8c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm4.2 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm4.8 4.2c-3.1 0-5.6 2-5.6 4.5 0 1.4.8 2.7 2 3.5-.1.5-.6 1.8-.7 2 0 0 0 0 .1 0 .7-.4 1.7-1 2.2-1.4.5.1 1 .2 1.5.2 3.1 0 5.6-2 5.6-4.5s-2.5-4.3-5.1-4.3zm-1.8 2.8c.4 0 .7.3.7.7s-.3.7-.7.7-.7-.3-.7-.7.3-.7.7-.7zm3.5 0c.4 0 .7.3.7.7s-.3.7-.7.7-.7-.3-.7-.7.3-.7.7-.7z"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center space-x-2">
+<span class="font-title-sm text-title-sm text-on-surface">微信支付</span>
+<span class="font-label-badge text-label-badge text-white bg-primary-container px-1.5 py-0.2 rounded">推荐</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">推荐微信版本 6.0 及以上使用 / 支持快捷免密</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-primary-container flex items-center justify-center text-on-primary" id="radioWechat">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+</div>
+<!-- Alipay Option -->
+<div class="cursor-pointer bg-surface rounded-xl p-3.5 flex items-center justify-between transition-all duration-200" id="channelAlipay" onclick="selectChannel('alipay')">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-xl bg-[#1677ff]/10 flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 fill-[#1677ff]" viewbox="0 0 24 24">
+<path d="M19.2 13.5c-.8.3-2.6 1-4.7 1.6 1.1 2.3 2.6 4.3 4.3 5.4.6-.6 1.2-1.4 1.6-2.2l1.6.8c-.6 1.2-1.4 2.2-2.3 3.1 1.7.5 3.3.7 4.3.8l-.8 1.9c-1.3-.2-3.1-.6-5.1-1.3-2.5 1.5-5.2 2.4-7.5 2.4-3.6 0-5.8-2.1-5.8-4.8 0-3 2.8-4.9 6.7-4.9 1 0 1.9.1 2.8.3-.7-1.8-1.5-3.5-2.5-4.8H5.2V9.8h7.1V7.9H4v-2h8.3V2h2.2v3.9h7.4v2h-7.4v1.9h6.1c-.2 1.3-.6 2.6-1.4 3.7zm-7.6 9.6c2 0 4.2-.8 6.3-2.1-1.4-1-2.6-2.6-3.6-4.5-2.7.7-4.6 1.8-4.6 3.4 0 1.8 1.4 3.2 3.9 3.2z"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center space-x-2">
+<span class="font-title-sm text-title-sm text-on-surface">支付宝支付</span>
+<span class="font-label-badge text-label-badge text-on-surface-variant bg-surface-container px-1.5 py-0.2 rounded">花呗分期</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">支持花呗分期 / 信用卡 / 余额宝扣款</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-transparent" id="radioAlipay">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</div>
+<!-- Security Assurance Banner -->
+<div class="flex items-center justify-center space-x-2 py-1 px-4 text-center">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">LiteShop 银行级加密支付网关 · 资金安全担保 (AES-256 GCM)</span>
+</div>
+<!-- Payment CTA Button (PRD E16.2.3: Debounce, Idempotent, High Elevation) -->
+<div class="pt-2 flex flex-col items-center">
+<button class="w-full h-12 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-semibold flex items-center justify-center shadow-lg active:scale-98 transition-all duration-150" id="paySubmitBtn" onclick="executePayment()" type="button">
+<span class="flex items-center" id="btnText">
+<span class="material-symbols-outlined mr-1.5 text-[20px]">lock</span>
+          立即支付 ¥728.00
+        </span>
+<span class="hidden flex items-center space-x-2" id="btnSpinner">
+<svg class="animate-spin h-5 w-5 text-white" fill="none" viewbox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"></path>
+</svg>
+<span>安全连接银联通道...</span>
+</span>
+</button>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 text-center">
+        点击支付即代表您同意
+        <a class="text-primary underline" href="#">《LiteShop 消费者支付与交易保障协议》</a>
+</p>
+</div>
+</div>
+<!-- VIEW 2: PAYMENT SUCCESS FEEDBACK (Result State) -->
+<div class="hidden flex flex-col space-y-4 transition-opacity duration-300" id="viewSuccess">
+<!-- Success Banner Card -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+<!-- Ambient Sparkle Glow -->
+<div class="w-16 h-16 rounded-full bg-secondary/15 flex items-center justify-center text-secondary mb-3">
+<span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface font-bold">支付成功！</h2>
+<p class="font-body-sm text-body-sm text-secondary font-medium mt-1">
+        商家已收到您的款项，订单已进入待发货履约状态
+      </p>
+<div class="mt-4 pt-3 flex items-baseline justify-center">
+<span class="font-title-sm text-title-sm text-on-surface-variant mr-1">实付金额:</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-primary font-bold">¥728.00</span>
+</div>
+</div>
+<!-- Fulfillment & Order Details List -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col space-y-3">
+<div class="flex items-center space-x-2 pb-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">local_shipping</span>
+<span class="font-title-sm text-title-sm text-on-surface">履约发货信息</span>
+</div>
+<div class="space-y-2.5">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">支付流水单号</span>
+<span class="font-label-numeric-md text-on-surface font-medium">PAY202608310082</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">支付渠道方式</span>
+<span class="text-on-surface font-body-sm font-medium" id="receiptChannel">微信支付 (JSAPI免密扣款)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">支付完成时间</span>
+<span class="font-label-numeric-md text-on-surface" id="payTimestamp">2026-08-31 15:42:19</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant font-body-sm">预计揽收发货</span>
+<span class="text-primary font-body-sm font-medium flex items-center">
+<span class="w-1.5 h-1.5 rounded-full bg-primary inline-block mr-1.5"></span>
+            今日 18:00 前由顺丰速运发出
+          </span>
+</div>
+</div>
+</div>
+<!-- Purchased Product Thumbnail Summary -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<span class="font-title-sm text-title-sm text-on-surface">已购包裹 (2件)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">自营华东智能仓配</span>
+</div>
+<div class="flex items-center space-x-3">
+<div class="w-16 h-16 rounded-lg bg-surface-container-low overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A minimalist Japanese style ergonomic ceramic mug and drip coffee kit, clean studio product photograph with soft warm lighting on a pale surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdC4dDyfEIDPqToVWoyBnU3l9y8KXSzgtTtMPMDmv8AB5Cj6pPCUHorRASk9aid_qi_SJ_o_hS2c8_JS0AFPpBgfiKWxbGjg9XvKBS_xojXkQHIKP0XLIVvhQLWLJ3HeV5UgRQTYYrYTw19vsyFz-Bcs6L1QaODg4k0Kw7WwE1NESkj7-gA7DBh_YGe6msQuGWvDf85C2XH_XeK1e4ABOHm4S3hWRZ4FoFCAntm5GRwPHfe92XGpqbrw"/>
+</div>
+<div class="w-16 h-16 rounded-lg bg-surface-container-low overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A premium woven organic cotton oversized throw blanket folded neatly, pastel coral and mint tones, professional e-commerce product aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwopLCKfNkjMRZO3IjVInL-0hWp9Dv0XntvTK622V8bm2egT2lgD15lsDpfBeGmsJ_k4Bhp6mwreQSqjQR0zoL6D1dsIaq7U4SKcP80Ot6Cde3pfUw6EbbsJUOCbUoOoWW7P9rciD3fW21FyVsEKdNYNewI9jUWg3P9krnWu52rmYUsDzmZGrOnr4v6x3Df1ZOnhYyPn-StQvt_RGwDaplkvwvtjzvqEggORQujdayeyMEGzlNJhZQyQ"/>
+</div>
+<div class="flex-1 min-w-0 pl-1">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">LiteShop 极简生活套组</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">规格: 晨雾白 / 标准双人款</p>
+</div>
+</div>
+</div>
+<!-- Action Buttons for Result Page -->
+<div class="pt-2 flex flex-col space-y-2.5">
+<button class="w-full h-11 rounded-full bg-surface-container-lowest text-primary font-title-sm text-title-sm font-semibold flex items-center justify-center shadow-sm active:scale-98 transition-all" onclick="alert('即将进入订单 #ORD-2026083109 详情页')" type="button">
+        查看订单详情
+      </button>
+<button class="w-full h-11 rounded-full bg-surface-container-low text-on-surface font-title-sm text-title-sm font-medium flex items-center justify-center active:scale-98 transition-all" onclick="switchView('cashier')" type="button">
+        返回商城首页继续选购
+      </button>
+</div>
+</div>
+<!-- Unified Footer: Customer Service & Contact Info -->
+<div class="pt-4 pb-2 text-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+      如有支付或发票疑问，请联系
+      <a class="text-secondary font-medium" href="tel:4008809988">专属在线客服</a>
+      或致电 
+      <span class="font-label-numeric-md text-body-sm text-on-surface">400-880-9988</span>
+</p>
+</div>
+</div>
+<script>
+  let currentChannel = 'wechat';
+  let isPaying = false;
+  let timerTotalSeconds = 29 * 60 + 45;
+
+  // Real-time Countdown Micro-engine
+  const countdownInterval = setInterval(() => {
+    if (timerTotalSeconds <= 0) {
+      clearInterval(countdownInterval);
+      const minEl = document.getElementById('timerMin');
+      const secEl = document.getElementById('timerSec');
+      if (minEl && secEl) {
+        minEl.textContent = '00';
+        secEl.textContent = '00';
+      }
+      return;
+    }
+    timerTotalSeconds--;
+    const mins = Math.floor(timerTotalSeconds / 60);
+    const secs = timerTotalSeconds % 60;
+    const minEl = document.getElementById('timerMin');
+    const secEl = document.getElementById('timerSec');
+    if (minEl && secEl) {
+      minEl.textContent = mins < 10 ? '0' + mins : mins;
+      secEl.textContent = secs < 10 ? '0' + secs : secs;
+    }
+  }, 1000);
+
+  // Payment Channel Selection (Radio Switcher)
+  function selectChannel(channel) {
+    if (isPaying) return;
+    currentChannel = channel;
+    const wechatCard = document.getElementById('channelWechat');
+    const alipayCard = document.getElementById('channelAlipay');
+    const radioWechat = document.getElementById('radioWechat');
+    const radioAlipay = document.getElementById('radioAlipay');
+
+    if (channel === 'wechat') {
+      wechatCard.className = "cursor-pointer bg-surface-container-low/60 rounded-xl p-3.5 flex items-center justify-between transition-all duration-200";
+      alipayCard.className = "cursor-pointer bg-surface rounded-xl p-3.5 flex items-center justify-between transition-all duration-200";
+      radioWechat.className = "w-5 h-5 rounded-full bg-primary-container flex items-center justify-center text-on-primary";
+      radioAlipay.className = "w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-transparent";
+    } else {
+      alipayCard.className = "cursor-pointer bg-surface-container-low/60 rounded-xl p-3.5 flex items-center justify-between transition-all duration-200";
+      wechatCard.className = "cursor-pointer bg-surface rounded-xl p-3.5 flex items-center justify-between transition-all duration-200";
+      radioAlipay.className = "w-5 h-5 rounded-full bg-primary-container flex items-center justify-center text-on-primary";
+      radioWechat.className = "w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-transparent";
+    }
+  }
+
+  // PRD E16.2.3: PayButton Debounce & Idempotent Submission Animation
+  function executePayment() {
+    if (isPaying) return;
+    isPaying = true;
+
+    const btn = document.getElementById('paySubmitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+
+    btnText.classList.add('hidden');
+    btnSpinner.classList.remove('hidden');
+    btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+    // Simulate Payment Gateway Network Call
+    setTimeout(() => {
+      isPaying = false;
+      btnText.classList.remove('hidden');
+      btnSpinner.classList.add('hidden');
+      btn.classList.remove('opacity-80', 'cursor-not-allowed');
+
+      // Update Result channel text
+      const receiptChannelEl = document.getElementById('receiptChannel');
+      if (receiptChannelEl) {
+        receiptChannelEl.textContent = currentChannel === 'wechat' 
+          ? '微信支付 (JSAPI免密扣款)' 
+          : '支付宝 (快捷担保交易)';
+      }
+
+      // Format dynamic timestamp
+      const now = new Date();
+      const timeString = now.getFullYear() + '-' 
+        + String(now.getMonth() + 1).padStart(2, '0') + '-' 
+        + String(now.getDate()).padStart(2, '0') + ' ' 
+        + String(now.getHours()).padStart(2, '0') + ':' 
+        + String(now.getMinutes()).padStart(2, '0') + ':' 
+        + String(now.getSeconds()).padStart(2, '0');
+      const timestampEl = document.getElementById('payTimestamp');
+      if (timestampEl) {
+        timestampEl.textContent = timeString;
+      }
+
+      switchView('success');
+    }, 1400);
+  }
+
+  // Switch between Cashier view and Success view
+  function switchView(target) {
+    const viewCashier = document.getElementById('viewCashier');
+    const viewSuccess = document.getElementById('viewSuccess');
+    const tabCashier = document.getElementById('btnTabCashier');
+    const tabSuccess = document.getElementById('btnTabSuccess');
+
+    if (target === 'cashier') {
+      viewCashier.classList.remove('hidden');
+      viewSuccess.classList.add('hidden');
+      tabCashier.className = "px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-200";
+      tabSuccess.className = "px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface-variant hover:text-on-surface transition-all duration-200";
+    } else {
+      viewCashier.classList.add('hidden');
+      viewSuccess.classList.remove('hidden');
+      tabSuccess.className = "px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-200";
+      tabCashier.className = "px-3 py-1 rounded-full font-label-badge text-label-badge text-on-surface-variant hover:text-on-surface transition-all duration-200";
+    }
+  }
+
+  function copyOrderNo() {
+    navigator.clipboard.writeText('#ORD-2026083109').then(() => {
+      alert('订单号已复制到剪贴板');
+    }).catch(() => {
+      alert('订单号: #ORD-2026083109');
+    });
+  }
+</script></main></div></body></html>

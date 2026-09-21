@@ -14,7 +14,7 @@ interface LoginLocationState {
 export function LoginPage(): JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
-  const setAccessToken = useSessionStore((state) => state.setAccessToken);
+  const startSession = useSessionStore((state) => state.startSession);
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -51,13 +51,13 @@ export function LoginPage(): JSX.Element {
     setFeedback('');
     try {
       const result = await login({ phone, code });
-      setAccessToken(result.accessToken, result.expiresIn);
+      startSession(result.accessToken, result.expiresIn);
       const target = (location.state as LoginLocationState | null)?.from ?? '/me';
       navigate(target, { replace: true });
     } catch {
       setFeedback('登录失败，请检查验证码后重试。');
     }
-  }, [code, location.state, navigate, phone, setAccessToken]);
+  }, [code, location.state, navigate, phone, startSession]);
   const [submit, submitting] = useDebounceAction(submitLogin, 1000);
   const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();

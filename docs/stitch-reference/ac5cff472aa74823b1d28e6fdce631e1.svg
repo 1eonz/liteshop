@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60" fill="none">
+  <rect width="48" height="48" x="6" y="6" rx="12" fill="#ff6b6b"/>
+  <path d="M22 18h16a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#ffffff" fill-opacity="0.2"/>
+  <path d="M25 24v12h10M25 36h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="24" r="2.5" fill="#4ecdc4"/>
+  <text x="66" y="38" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="24" font-weight="800" fill="#1a1a1a" letter-spacing="-0.5">LiteShop</text>
+  <text x="172" y="38" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#ff6b6b" letter-spacing="1">轻店</text>
+</svg>

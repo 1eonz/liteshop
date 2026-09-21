@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80" fill="none">
+  <rect width="320" height="80" rx="12" fill="#ffffff"/>
+  <!-- Logo Icon Container -->
+  <rect x="16" y="16" width="48" height="48" rx="10" fill="#ff6b6b"/>
+  <!-- Shopping Bag / Store Icon -->
+  <path d="M40 26c-3.3 0-6 2.7-6 6v2h12v-2c0-3.3-2.7-6-6-6z" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="28" y="34" width="24" height="20" rx="4" fill="#ffffff"/>
+  <path d="M36 41v3c0 2.2 1.8 4 4 4s4-1.8 4-4v-3" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Brand Text -->
+  <text x="76" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800" fill="#1a1a1a" letter-spacing="-0.5">LiteShop</text>
+  <!-- Retail ERP Badge -->
+  <rect x="188" y="29" width="94" height="24" rx="6" fill="#fff1f1"/>
+  <text x="235" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#ff6b6b" text-anchor="middle" letter-spacing="0.5">RETAIL ERP</text>
+</svg>

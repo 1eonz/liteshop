@@ -117,58 +117,94 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   },
 ];
 
-/** 从浏览器草稿恢复 Schema，异常内容回退为稳定的默认商城页面。 */
+/** localStorage 是外部输入，仅在此校验编辑器实际依赖的字段。 */
+export function parsePageDraft(raw: string | null): StorePageSchema | null {
+  try {
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const draft = parsed as Partial<StorePageSchema>;
+    if (
+      !Number.isInteger(draft.id) ||
+      typeof draft.slug !== 'string' ||
+      !Number.isInteger(draft.version) ||
+      !Array.isArray(draft.components)
+    )
+      return null;
+    if (draft.channel !== undefined && draft.channel !== 'store' && draft.channel !== 'site')
+      return null;
+    const componentTypes = Object.keys(COMPONENT_LABELS);
+    if (
+      !draft.components.every((component: unknown) => {
+        if (!component || typeof component !== 'object') return false;
+        const candidate = component as Partial<StoreComponentSchema>;
+        return (
+          typeof candidate.id === 'string' &&
+          typeof candidate.type === 'string' &&
+          componentTypes.includes(candidate.type) &&
+          !!candidate.props &&
+          typeof candidate.props === 'object' &&
+          !Array.isArray(candidate.props) &&
+          !!candidate.style &&
+          typeof candidate.style === 'object' &&
+          !Array.isArray(candidate.style)
+        );
+      })
+    )
+      return null;
+    return { ...DEFAULT_PAGE, ...draft, components: draft.components };
+  } catch {
+    return null;
+  }
+}
+
+/** 从浏览器草稿恢复 Schema，异常内容回退为本地草稿，不冒用服务器 ID。 */
 export function readPageDraft(): StorePageSchema {
   if (typeof window === 'undefined') return DEFAULT_PAGE;
   try {
-    const raw = window.localStorage.getItem(PAGE_BUILDER_STORAGE_KEY);
-    if (!raw) return DEFAULT_PAGE;
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return DEFAULT_PAGE;
-    const draft = parsed as Partial<StorePageSchema>;
-    if (!Array.isArray(draft.components)) return DEFAULT_PAGE;
-    return { ...DEFAULT_PAGE, ...draft, components: draft.components as StoreComponentSchema[] };
+    return parsePageDraft(window.localStorage.getItem(PAGE_BUILDER_STORAGE_KEY)) ?? DEFAULT_PAGE;
   } catch {
     return DEFAULT_PAGE;
   }
 }
 
+const COMPONENT_LABELS: Record<StoreComponentType, string> = {
+  SearchBar: '搜索框',
+  Carousel: '轮播图',
+  CategoryGrid: '分类导航',
+  ProductGrid: '商品网格',
+  ActivityBanner: '图片广告',
+  Tabbar: '底部导航',
+  RichText: '富文本',
+  ImageBanner: '图片横幅',
+  Spacer: '辅助空白',
+  ProductList: '商品列表',
+  ProductCarousel: '商品横滑',
+  CouponBlock: '优惠券',
+  AnnouncementBar: '公告栏',
+  Navbar: '官网导航',
+  Footer: '官网页脚',
+  Section: '官网区块',
+  Divider: '官网分隔线',
+  Hero: '官网主视觉',
+  HeroSplit: '官网图文主视觉',
+  Hero3D: '官网 3D 主视觉',
+  Features: '官网能力列表',
+  Stats: '官网数据指标',
+  LogoWall: '官网品牌墙',
+  Testimonials: '官网客户评价',
+  Pricing: '官网价格方案',
+  FAQ: '官网常见问题',
+  ImageWithText: '官网图文区块',
+  ContactForm: '官网联系表单',
+  CTA: '官网行动召唤',
+  Hero3DBackground: '官网 3D 背景',
+  Product3DViewer: '官网产品预览',
+};
+
 /** 返回组件库统一中文名称。 */
 export function componentLabel(type: StoreComponentType): string {
-  const labels: Record<StoreComponentType, string> = {
-    SearchBar: '搜索框',
-    Carousel: '轮播图',
-    CategoryGrid: '分类导航',
-    ProductGrid: '商品网格',
-    ActivityBanner: '图片广告',
-    Tabbar: '底部导航',
-    RichText: '富文本',
-    ImageBanner: '图片横幅',
-    Spacer: '辅助空白',
-    ProductList: '商品列表',
-    ProductCarousel: '商品横滑',
-    CouponBlock: '优惠券',
-    AnnouncementBar: '公告栏',
-    Navbar: '官网导航',
-    Footer: '官网页脚',
-    Section: '官网区块',
-    Divider: '官网分隔线',
-    Hero: '官网主视觉',
-    HeroSplit: '官网图文主视觉',
-    Hero3D: '官网 3D 主视觉',
-    Features: '官网能力列表',
-    Stats: '官网数据指标',
-    LogoWall: '官网品牌墙',
-    Testimonials: '官网客户评价',
-    Pricing: '官网价格方案',
-    FAQ: '官网常见问题',
-    ImageWithText: '官网图文区块',
-    ContactForm: '官网联系表单',
-    CTA: '官网行动召唤',
-    Hero3DBackground: '官网 3D 背景',
-    Product3DViewer: '官网产品预览',
-  };
-  return labels[type];
+  return COMPONENT_LABELS[type];
 }
 
 /** 生成画布项目的可读摘要。 */
@@ -180,10 +216,10 @@ export function previewCopy(component: StoreComponentSchema): string {
   return componentLabel(component.type);
 }
 
-/** 打开 H5 草稿预览窗口，并返回是否被浏览器允许。 */
-export function openPagePreview(page: StorePageSchema): boolean {
+/** H5 已有草稿预览路由，原生链接负责开窗及浏览器反馈。 */
+export function pagePreviewUrl(page: StorePageSchema): string {
   const previewBase = import.meta.env.VITE_H5_PREVIEW_URL ?? 'http://127.0.0.1:5173';
   const previewUrl = new URL('/preview', previewBase);
   previewUrl.searchParams.set('schema', JSON.stringify(page));
-  return window.open(previewUrl.toString(), '_blank', 'noopener,noreferrer') !== null;
+  return previewUrl.toString();
 }
