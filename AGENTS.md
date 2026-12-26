@@ -95,7 +95,17 @@
 
 ## 三、目录结构
 
-主 Agent 现场生成项目骨架时按以下结构创建，开发者不需要预先创建：
+新旧项目并存。新增交易代码先看 [Plan 40](plans/plan-40.md) 和下表，开发与验证都从对应独立目录进入，不能在外层批量更新依赖。查模块先用 [移动端入口表](docs/架构说明.md#从入口到订单) 和 [服务端入口表](docs/架构说明.md#沿一笔订单找代码)。
+
+| 本版目录 | 业务与变更归属 |
+|---|---|
+| `packages/mobile-app/storefront/` | 四个 tab、浏览、交易、订单与服务分包。`platform/` 放端差异，`services/` 放领域请求，`service/` 仅为用户服务页面分包路径 |
+| `packages/admin-app/v2/` | 运营工作台。门店配置、商品批次、订单履约、工单、审计按域维护。与买家端分开处理会话 |
+| `packages/shared-types/v2/`、`packages/shared-tokens/v2/` | 从 v2 契约生成 TS 类型与操作表。从同一份 CSS 变量生成原生调色板。按各自脚本检查和构建 |
+| `backend/v2/` | `qihe/` 业务分层，`qihe/platform/` 微信适配，`migrations/` 前向迁移，`tools/` 本机启动及验收工具。仅连接新版环境 |
+| `tests/e2e/v2/` | 只操作独立测试实例，保留真实客户端与 API 的边界，注明微信替身和真机的差别 |
+
+下方为存量目录对照。维护旧版时沿用既有入口。
 
 ```
 liteshop/
@@ -195,7 +205,7 @@ liteshop/
 - **金额**：DB Integer 分，Python Decimal 元，Pydantic 输出 int 分
 - **时间**：DB `TIMESTAMPTZ` 存 UTC，API ISO8601 带时区
 - **空值**：对象 null，数组 []，字符串 ""
-- **异常**：统一 `raise ApiError(code=, i18n_key=, message=, field=)`，禁 `except: pass`
+- **异常**　按版本使用 `ApiError`。v2 优先调用 `qihe/core/errors.py` 的具名错误函数，明确 HTTP 状态、业务码、翻译键和公开提示。禁 `except: pass`。
 - **日志**：structlog 结构化，必含 `request_id`/`event`/`user_id`
 
 ### 4.3 前端代码约束（PRD E1.3）
@@ -212,7 +222,7 @@ liteshop/
 - 金额一律 `number`（分），展示前 `formatPrice()`
 - 新版由页面或业务 Hook 经 React Query 调用 `services/<业务域>` 的具名服务对象。`api/` 或 `services/http` 统一管理传输和错误，`platform/` 隔离宿主能力。普通 Promise 请求优先扁平 `.then()`，多步顺序操作与清理可用 `async/await`。存量 `src/api/*` 保留原入口。禁止页面和组件裸调网络。
 - 所有展示文本走 i18n key，禁硬编码中文
-- 错误处理：拦截器统一处理 ApiError，组件层 toast
+- 错误处理由传输层统一解析 `ApiError`。页面就近提供错误原因与可执行的恢复入口。支付和退款未决、资格撤回等持续状态不能只弹临时提示。
 - 路由 React Router v6，配置集中 `routes/`
 - 大组件 `React.lazy` + Suspense
 - 语义化 HTML，禁 `<div onClick>` 模拟交互
@@ -602,7 +612,7 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 ## 九、错误码与 i18n（PRD D2.2、D2.3）
 
-错误响应三层结构：
+新版的业务错误以 [v2 契约和恢复说明](docs/api-contracts/v2/README.md#错误和恢复) 为准。不得把 v1 的错误码含义、附带字段或令牌续签策略移用到新版。以下为存量示例。
 
 ```json
 {
@@ -637,13 +647,19 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 5 个状态：`PENDING_PAYMENT → PAID → SHIPPED → COMPLETED`，加 `CANCELLED`。
 
-状态变更用乐观锁：`UPDATE orders SET status=:new WHERE id=:id AND status=:old`，检查影响行数。
+存量订单按原有乐观锁检查影响行数。v2 在本店交易的事务内锁定原单并读取最新状态，支付结果、订单履约和物流同步分开判定。跨渠道调用前落库并释放行锁，返回后重新加锁复查。禁止在持有资金或库存行锁期间等待微信。门店和商品编辑携带 `revision`，冲突时刷新并重新确认。
 
-### 11.2 售后独立状态机（after_sales.status）
+### 11.2 工单、退款和存量售后
+
+v2 的工单状态 `OPEN`、`RESOLVED`、`REJECTED` 只描述受理进度。`QUALITY` 工单独立处理。`REFUND` 工单关联未交运订单的整单原路退款，绝不能用工单已回复推断退款到账。`REFUNDING` 时保持占用，收到确定结果后再按原交易处理。以 [订单与退款服务](docs/架构说明.md#沿一笔订单找代码) 和 v2 契约为准。
 
 按 `docs/api-contracts/v1/after-sale.yaml` 与 PRD D1.1.2，售后单从 `PENDING_REVIEW` 进入 `APPROVED`，仅退款进入 `REFUNDING`，需寄回时先经过 `WAITING_RETURN → RETURNED`，最终处理完成为 `COMPLETED`。拒绝与撤销分别为 `REJECTED`、`CANCELLED`。退款单独立记录资金结果。`RETURNED` 仅表示买家已提交退货物流，不证明仓库验收或可再售。
 
 ### 11.3 库存三层模型（PRD E3.1）
+
+新版库存以批次为单位，可售件数为有效批次的 `physical - locked` 之和。按门店当地营业日计算到期边界，当前演示采用东八区，已召回和剩余不超过 30 天的批次排除。锁定按效期先后分配，用带条件的更新和分配记录确认实际影响。履约复核原批次，禁止直接改用其他可售批次。各包裹须能对应唯一的承运商与运单号组合。
+
+存量规格的三层字段和 SQL 示例如下。
 
 - `physical_stock`：实际库存
 - `locked_stock`：锁定库存（已下单未发货）
@@ -690,7 +706,7 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 ## 十三、配置文件
 
 - `~/.codex/config.toml`：CLI 模式才需要（IDE 模式不用）
-- `.env.development`：开发环境配置（可提交 git）
+- 仅存量项目中不含敏感信息的公开开发参数可沿用已跟踪的 `.env.development`。新版仅提交占位模板。口令、签名材料与环境私有文件不得提交，客户端只接收明确列出的公开配置。
 - `.env.staging` / `.env.production`：不提交 git，部署时注入
 - `.nvmrc`：`22`
 - `runtime.txt`：`3.12`
