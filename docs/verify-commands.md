@@ -54,6 +54,34 @@ try {
 
 验证记录只留脱敏证据。以上流程不包含上传、提审、发布或生产支付。
 
+## 新版运营台
+
+先完成新版共享包的只读检查与构建。操作入口和维护边界见 [运营台说明](../packages/admin-app/v2/README.md)。在仓库根目录执行下列步骤，使用上文的 Node 与 pnpm。后台有自己的工作区和锁文件。正式检查使用默认构建，开发服务器、静态预览和临时验收脚本不能同时占用同一端口。
+
+```powershell
+# 当前电脑的运营台使用 E 盘缓存。临时选择该目录，结束后恢复调用方的 pnpm 选项。
+$previousStore = $env:npm_config_store_dir
+Push-Location -LiteralPath 'packages/admin-app/v2'
+try {
+  if (Test-Path -LiteralPath 'E:\LiteShop\cache\pnpm' -PathType Container) {
+    $env:npm_config_store_dir = 'E:\LiteShop\cache\pnpm'
+  }
+  pnpm install --frozen-lockfile
+  if ($LASTEXITCODE -ne 0) { throw '运营台依赖安装失败' }
+  foreach ($step in @('typecheck', 'lint', 'test', 'build')) {
+    pnpm run $step
+    if ($LASTEXITCODE -ne 0) { throw "运营台验证失败 $step" }
+  }
+} finally {
+  $env:npm_config_store_dir = $previousStore
+  Pop-Location
+}
+```
+
+- 先启动[本机 API](#新版-api-与本地交易)。从仓库根执行 `python -m http.server 4181 --bind 127.0.0.1 --directory packages/admin-app/v2/dist`，在同一台电脑的浏览器访问 `http://127.0.0.1:4181/`。只提供 `dist`，不能把源码目录或环境文件暴露成静态下载。
+- 按 [运营台验收任务](../plans/plan-40.md#运营台的验收任务) 逐项核对。记录真实请求次数、订单和库存前后变化。遇到业务拒绝时核对预期状态码、用户可见反馈与恢复入口。无障碍检查覆盖登录、六个工作区、切店与嵌套确认弹窗。进入子对话框后按一次 Esc 应只返回上一层，提交中不得关闭。窄屏要能找到各个导航与表格末列。
+- 可在临时本机构建时给子进程设置 `ADMIN_COVERAGE=1`，对同一次构建的 JS 和隐藏映射文件做 V8 覆盖率测量。正常启动不需要该变量。验收后用未设置该变量的新终端重建，检查普通输出没有 `.map`。不得把带源码的测量包作为常规预览或发布产物。
+
 ## 新版 API 与本地交易
 
 先按 [环境清单](环境准备清单.md#新版本机环境) 在当前 PowerShell 选择解释器。这里的 `prepare` 会启动本机 `qihe-v2` 容器，执行仅向前的迁移和演示数据初始化。要求已具备两个镜像，具体隔离方式、管理员登录和开发模式见 [后端说明](../backend/v2/README.md)。终端不要显示环境文件内容。
