@@ -1,0 +1,44 @@
+# 只给本地新版服务使用。显式项目名和卷名避免复用旧工程的数据。
+name: qihe-v2
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qihe_v2
+      POSTGRES_DB: qihe_v2
+      POSTGRES_PASSWORD: ${QIHE_DB_PASSWORD:?请先初始化环境}
+    ports:
+      - "127.0.0.1:55460:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "qihe_v2", "-d", "qihe_v2"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  redis:
+    image: redis:7-alpine
+    environment:
+      QIHE_REDIS_PASSWORD: ${QIHE_REDIS_PASSWORD:?请先初始化环境}
+    # 配置写到容器临时文件，不把密钥放入进程命令行。重启后短时声明需重新确认。
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\nsave ""\n' "$$QIHE_REDIS_PASSWORD" > /tmp/qihe.conf
+        exec redis-server /tmp/qihe.conf
+    ports:
+      - "127.0.0.1:56380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$QIHE_REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+volumes:
+  postgres-data:
+    name: qihe_v2_postgres_16
+  redis-data:
+    name: qihe_v2_redis_7

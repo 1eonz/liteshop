@@ -1,0 +1,65 @@
+"""订单快照和按批次分配记录。后续下架、改价、地址修改均不回写原单。"""
+
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from qihe.models.base import Record
+
+
+class Order(Record):
+    """交易、资金、同步分别推进。商品快照只在服务按权限过滤后输出。"""
+
+    __tablename__ = "orders"
+    shop: Mapped[str] = mapped_column(ForeignKey("stores.code"))
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id"))
+    number: Mapped[str] = mapped_column(unique=True)
+    quote_id: Mapped[str] = mapped_column(ForeignKey("quotes.id"), unique=True)
+    client_request_id: Mapped[str]
+    status: Mapped[str] = mapped_column(default="PENDING_PAYMENT")
+    payment_status: Mapped[str] = mapped_column(default="UNPAID")
+    mode: Mapped[str]
+    subtotal_cents: Mapped[int]
+    freight_cents: Mapped[int]
+    total_cents: Mapped[int]
+    item_count: Mapped[int]
+    expires_at: Mapped[datetime]
+    groups: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    address_secret: Mapped[str]
+    private_consent: Mapped[bool]
+    otc_consent: Mapped[bool]
+    shipments: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
+    shipping_sync: Mapped[str] = mapped_column(default="NOT_REQUIRED")
+    shipped_at: Mapped[datetime | None]
+    __table_args__ = (
+        UniqueConstraint("account_id", "client_request_id"),
+        CheckConstraint("status IN ('PENDING_PAYMENT','PAID','SHIPPED','COMPLETED','CANCELLED')"),
+        CheckConstraint(
+            "payment_status IN ('UNPAID','PENDING','SUCCESS','CLOSED','REFUNDING','REFUNDED')"
+        ),
+        CheckConstraint("mode IN ('LOCAL','WECHAT','DISABLED')"),
+        CheckConstraint(
+            "subtotal_cents >= 0 AND freight_cents >= 0 AND total_cents = subtotal_cents + freight_cents"
+        ),
+        CheckConstraint("item_count > 0"),
+        Index("ix_orders_expire", "status", "expires_at"),
+        Index("ix_orders_owner_time", "account_id", "created_at"),
+        Index("ix_orders_shop_time", "shop", "created_at"),
+    )
+
+
+class Allocation(Record):
+    """锁定后只能转为已出库或已释放，终态不删除以支持历史召回。"""
+
+    __tablename__ = "allocations"
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
+    batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"), index=True)
+    quantity: Mapped[int]
+    state: Mapped[str] = mapped_column(default="RESERVED")
+    __table_args__ = (
+        UniqueConstraint("order_id", "batch_id"),
+        CheckConstraint("quantity > 0"),
+        CheckConstraint("state IN ('RESERVED','SHIPPED','RELEASED')"),
+    )

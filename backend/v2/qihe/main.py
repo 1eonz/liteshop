@@ -1,0 +1,105 @@
+"""本机 FastAPI 入口，独立管理连接池、平台适配、路由和定时补偿的生命周期。"""
+
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
+from typing import Any
+
+import structlog
+import yaml
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from qihe.api import checkout, http, operations, orders, storefront
+from qihe.api.dependencies import runtime
+from qihe.core.config import LOCAL_ORIGINS, ROOT, Settings
+from qihe.platform.channel import Channel
+from qihe.services.jobs import monitor
+from qihe.services.runtime import open_runtime, ready
+
+
+class QiheApp(FastAPI):
+    """使用共享的 v2 契约作为文档，独立回归测试核对实际路由和真实响应。"""
+
+    def openapi(self) -> dict[str, Any]:
+        """本机外的模式不展示或注册支付模拟接口。"""
+        if self.openapi_schema is None:
+            path = ROOT.parents[1] / "docs/api-contracts/v2/openapi.yaml"
+            spec: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if self.state.mode != "LOCAL":
+                del spec["paths"]["/local/payments/{paymentId}/results"]
+            self.openapi_schema = spec
+        return self.openapi_schema
+
+
+def create_app(
+    config: Settings | None = None, *, channel: Channel | None = None, background: bool = True
+) -> FastAPI:
+    """启动工厂。默认读取本目录配置，测试使用独立 schema 和离线适配。"""
+    settings = config or Settings.load()
+    # httpx 的 INFO 记录会包含微信登录 code 或令牌，统一禁止协议层原始访问日志。
+    for name in ("httpx", "httpcore", "uvicorn.access"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+    structlog.configure(
+        processors=[
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.processors.JSONRenderer(),
+        ]
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """连接可用后再开启补偿，退出先停止任务以免连接池被提前释放。"""
+        async with open_runtime(settings, channel) as services:
+            await ready(services)
+            app.state.runtime = services
+            task = asyncio.create_task(monitor(services)) if background else None
+            try:
+                yield
+            finally:
+                if task:
+                    task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await task
+
+    app = QiheApp(
+        title="栖和独立服务",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        redirect_slashes=False,
+    )
+    app.state.mode = settings.mode
+    app.add_exception_handler(RequestValidationError, http.public_error)
+    app.add_exception_handler(HTTPException, http.public_error)
+    app.middleware("http")(http.guard)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=LOCAL_ORIGINS,
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Shop-Code",
+            "X-Request-Id",
+            "X-Age-Pass",
+        ],
+        expose_headers=["X-Request-Id"],
+    )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    for router in (storefront.router, checkout.router, orders.router, operations.router):
+        app.include_router(router, prefix="/api/v2")
+    if settings.mode == "LOCAL":
+        app.include_router(orders.local_router, prefix="/api/v2")
+
+    @app.get("/health", include_in_schema=False)
+    async def health(request: Request) -> dict[str, str]:
+        """只返回当前实例数据库和缓存可用性，不泄漏连接或配置细节。"""
+        await ready(runtime(request))
+        return {"status": "ok"}
+
+    return app

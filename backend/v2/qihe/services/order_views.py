@@ -1,0 +1,223 @@
+"""复核原订单分配、店铺资格和金额状态，并针对买家与运营身份生成不同详情。"""
+
+from collections import Counter
+from dataclasses import dataclass
+from typing import cast
+
+from qihe.core.errors import ApiError, conflict, missing
+from qihe.repositories import catalog as stock
+from qihe.repositories import funds
+from qihe.repositories import orders as repo
+from qihe.repositories.base import now
+from qihe.schemas.checkout import Address, DeliveryGroup
+from qihe.schemas.common import OrderStatus, PaymentMode, PaymentStatus, TicketKind, TicketStatus
+from qihe.schemas.orders import (
+    AdminOrderResponse,
+    OrderResponse,
+    OrderSummary,
+    Shipment,
+    ShippingSync,
+    TicketResponse,
+)
+from qihe.services import catalog
+from qihe.services.context import Work
+from qihe.services.pricing import shipping_fee
+
+
+async def load(
+    work: Work, order_id: str, *, buyer: bool = True, editing: bool = True
+) -> repo.Order:
+    """统一订单归属检查，后台和渠道也只能访问先前已解析的店铺。"""
+    row = await repo.order(
+        work.db, work.store.code, order_id, work.actor if buyer else None, editing=editing
+    )
+    if row is None:
+        raise missing()
+    return row
+
+
+def summary(order: repo.Order) -> OrderSummary:
+    """列表摘要只给出查单所需的状态与总额。"""
+    return OrderSummary(
+        id=order.id,
+        order_no=order.number,
+        status=cast(OrderStatus, order.status),
+        payment_status=cast(PaymentStatus, order.payment_status),
+        total_cents=order.total_cents,
+        item_count=order.item_count,
+        created_at=order.created_at,
+        expires_at=order.expires_at,
+    )
+
+
+def groups(order: repo.Order) -> list[DeliveryGroup]:
+    """校验历史快照与契约兼容，内部损坏时禁止继续履约。"""
+    return [DeliveryGroup.model_validate(item) for item in order.groups]
+
+
+def ticket(work: Work, row: funds.Ticket, *, hidden: bool = False) -> TicketResponse:
+    """私密行的留言可能包含商品名称，未声明时仅显示处理进度。"""
+    return TicketResponse(
+        id=row.id,
+        order_id=row.order_id,
+        sku_id=row.sku_id,
+        kind=cast(TicketKind, row.kind),
+        status=cast(TicketStatus, row.status),
+        description="" if hidden else work.security.open(row.description_secret),
+        reply=work.security.open(row.reply_secret) if row.reply_secret and not hidden else "",
+        created_at=row.created_at,
+    )
+
+
+@dataclass
+class Review:
+    """检查时已获得对应商品锁。结果只适用于当前事务，不得跨渠道检查点复用。"""
+
+    reason: str
+    allocations: list[stock.Allocation]
+    lots: list[str]
+
+    def require(self) -> None:
+        """任何不满足条件的订单均需先处置异常。"""
+        if self.reason:
+            raise conflict(self.reason)
+
+
+async def review(
+    work: Work, order: repo.Order, *, editing: bool = False, age_required: bool = True
+) -> Review:
+    """按锁定时的真实商品、批次逐一核算，不用当前可售总量取代原分配。"""
+    original = groups(order)
+    requested = {line.sku_id: line.quantity for group in original for line in group.items}
+    selections = await catalog.select_skus(work, list(requested), editing=editing)
+    batches = {b.id: b for choice in selections.values() for b in choice.sku.batches}
+    allocations = await stock.allocations(work.db, order.id)
+    lots = [batches[a.batch_id].lot_no for a in allocations if a.batch_id in batches]
+    result = Review("", allocations, lots)
+    if await funds.needs_review(work.db, order.id):
+        result.reason = "有到账异常，请联系门店核对"
+        return result
+    if order.status not in ("PENDING_PAYMENT", "PAID"):
+        return result
+    if order.mode != work.runtime.config.mode or order.mode == "DISABLED":
+        result.reason = "原交易渠道不可用"
+        return result
+    address = Address.model_validate_json(work.security.open(order.address_secret))
+    totals: Counter[str] = Counter()
+    for group in original:
+        try:
+            fee = shipping_fee(group.department, address.province)
+        except ApiError:
+            # 储运范围收窄时仍要支持查单、取消和退款，不能把可售性错误升级为详情不可用。
+            result.reason = "当前配送条件已不适用，请联系门店"
+            return result
+        if fee != group.freight_cents:
+            result.reason = "配送条件已变化，请联系门店"
+            return result
+        if (group.department == "PRIVATE" and not order.private_consent) or (
+            group.department == "OTC" and not order.otc_consent
+        ):
+            result.reason = "缺少必要的购买确认，请联系门店"
+            return result
+        for line in group.items:
+            selected = selections.get(line.sku_id)
+            if (
+                not selected
+                or selected.product.id != line.product_id
+                or selected.product.department != group.department
+            ):
+                result.reason = "商品状态已变化，请联系门店"
+                return result
+            product = selected.product
+            totals[product.id] += line.quantity
+            result.reason = catalog.held(work, product, age_required=age_required)
+            if totals[product.id] > product.max_per_order:
+                result.reason = "已超过当前购买上限"
+            if result.reason:
+                return result
+    reserved: Counter[str] = Counter()
+    for allocation in allocations:
+        batch = batches.get(allocation.batch_id)
+        if (
+            not batch
+            or not catalog.usable(batch)
+            or batch.locked < allocation.quantity
+            or allocation.state != "RESERVED"
+        ):
+            result.reason = "原分配批次不可用，请联系门店"
+            return result
+        reserved[batch.sku_id] += allocation.quantity
+    if dict(reserved) != requested:
+        result.reason = "库存分配异常，请联系门店"
+    return result
+
+
+async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> OrderResponse:
+    """原买家可查历史与售后；未声明时隐藏私密组。商户支付单号只在微信确认收货时提供。"""
+    check = await review(work, order, age_required=not admin)
+    pending = order.status == "PENDING_PAYMENT"
+    paid = order.status == "PAID" and order.payment_status == "SUCCESS"
+    show_private = admin or work.age_confirmed
+    original = groups(order)
+    hidden = {
+        item.sku_id
+        for g in original
+        if g.department == "PRIVATE" and not show_private
+        for item in g.items
+    }
+    tickets = await funds.tickets(work.db, order.shop, order_id=order.id)
+    refund_open = any(t.kind == "REFUND" and t.status == "OPEN" for t in tickets)
+    if refund_open and paid:
+        check.reason = "退款申请待处理"
+    if order.payment_status == "REFUNDING" and not check.reason:
+        check.reason = "款项正在原路退回，请稍后核实"
+    if pending and order.expires_at <= now():
+        check.reason = "订单已超时，正在核对支付状态"
+    if pending and order.payment_status == "PENDING" and not check.reason:
+        check.reason = "支付结果待核实，请先查询原订单"
+    payment = await funds.payment(work.db, order.id)
+    can_confirm = (
+        order.status == "SHIPPED"
+        and order.payment_status == "SUCCESS"
+        and not check.reason
+        and order.mode == work.runtime.config.mode
+        and order.shipping_sync in ("NOT_REQUIRED", "SYNCED")
+    )
+    merchant_no = (
+        payment.id if can_confirm and not admin and payment and order.mode == "WECHAT" else ""
+    )
+    address = Address.model_validate_json(work.security.open(order.address_secret))
+    response = OrderResponse(
+        **summary(order).model_dump(),
+        groups=[g for g in original if g.department != "PRIVATE" or show_private],
+        subtotal_cents=order.subtotal_cents,
+        freight_cents=order.freight_cents,
+        receiver_summary=f"{address.name[:1]}** · {address.phone[:3]}****{address.phone[-4:]} · {address.province}",
+        shipments=[Shipment.model_validate(s) for s in order.shipments],
+        tickets=[ticket(work, t, hidden=t.sku_id in hidden) for t in tickets],
+        can_pay=not admin and pending and order.payment_status == "UNPAID" and not check.reason,
+        can_cancel=not admin and pending and order.payment_status in ("UNPAID", "PENDING"),
+        can_confirm=can_confirm and not admin,
+        can_request_service=not admin
+        and order.payment_status in ("SUCCESS", "REFUNDING", "REFUNDED"),
+        hold_reason=check.reason,
+        receipt_mode=cast(PaymentMode, order.mode) if can_confirm and not admin else "DISABLED",
+        merchant_trade_no=merchant_no,
+        shipping_sync=cast(ShippingSync, order.shipping_sync),
+    )
+    if not admin:
+        return response
+    can_ship = paid and not check.reason
+    return AdminOrderResponse(
+        **response.model_dump(),
+        can_ship=can_ship,
+        delivery_address=address if can_ship else None,
+        batch_numbers=check.lots,
+    )
+
+
+async def admin_detail(work: Work, order: repo.Order) -> AdminOrderResponse:
+    """管理员详情不作为普通买家响应返回，避免多余字段意外泄露。"""
+    value = await detail(work, order, admin=True)
+    assert isinstance(value, AdminOrderResponse)
+    return value

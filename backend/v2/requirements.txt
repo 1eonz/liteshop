@@ -1,0 +1,29 @@
+# Python 3.12 独立环境，运行版本与本机验证保持一致。
+fastapi==0.168.5
+starlette==1.11.2
+uvicorn==0.58.0
+SQLAlchemy[asyncio]==2.1.10
+alembic==1.20.1
+asyncpg==0.32.0
+redis==7.4.1
+python-jose[cryptography]==3.5.0
+passlib==1.9.6
+bcrypt==4.0.1
+cryptography==51.0.1
+structlog==26.1.0
+pydantic==2.14.4
+python-dotenv==1.2.5
+httpx==0.29.0
+wechatpayv3[async]==2.0.4
+PyYAML==6.0.5
+# 仅本机验证使用以下工具及类型声明。
+ruff==0.17.8
+mypy==2.5.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+jsonschema==4.26.0
+types-jsonschema==4.26.0.20261224
+types-passlib==1.7.7.20260211
+types-python-jose==3.5.0.20260408
+types-PyYAML==6.0.12.20261226

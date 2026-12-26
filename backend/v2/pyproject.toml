@@ -1,0 +1,25 @@
+# 新工程独立执行检查，避免向上搜索或加载旧工程的插件和路径。
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "ASYNC", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+show_error_codes = true
+
+[tool.coverage.run]
+branch = true
+source = ["qihe"]
+# SQLAlchemy 异步桥接会切换 greenlet，覆盖率需要同时跟踪线程与协程上下文。
+concurrency = ["greenlet", "thread"]

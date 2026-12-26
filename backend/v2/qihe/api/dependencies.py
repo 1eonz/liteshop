@@ -1,0 +1,87 @@
+"""按契约解析店铺、会话、请求意图和分页，业务函数只接受已核实的工作单元。"""
+
+from collections.abc import AsyncIterator
+from typing import Annotated, cast
+
+from fastapi import Depends, Header, Path, Query, Request
+
+from qihe.core.errors import forbidden, invalid, unauthorized
+from qihe.schemas.common import PaginationQuery
+from qihe.services.context import Runtime, Work, unit
+from qihe.services.identity import verify_age
+
+# 路径参数保持契约原名，所有不透明主键的长度上限一致。
+Identifier = Annotated[str, Path(min_length=1, max_length=64)]
+Search = Annotated[str, Query(max_length=64)]
+ShopCode = Annotated[
+    str, Header(alias="X-Shop-Code", min_length=1, max_length=40, pattern="^[a-z0-9-]+$")
+]
+
+
+def runtime(request: Request) -> Runtime:
+    """从当前应用读取独立的运行环境，测试进程不能串用演示连接。"""
+    return cast(Runtime, request.app.state.runtime)
+
+
+async def current(
+    request: Request,
+    shop: ShopCode = "qihe",
+    age: Annotated[str | None, Header(alias="X-Age-Pass", min_length=1)] = None,
+) -> AsyncIterator[Work]:
+    """写入先核实请求 UUID，再认证主体与短时声明；路由返回后、HTTP 发送前才提交。"""
+    action = request.scope["route"].operation_id
+    writing = request.method != "GET"
+    if writing and not request.state.valid_intent:
+        raise invalid("X-Request-Id")
+    async with unit(
+        runtime(request), shop, request.state.request_id, action == "updateSettings"
+    ) as work:
+        auth = request.headers.get("authorization")
+        if auth is not None and action not in ("login", "adminLogin"):
+            scheme, _, token = auth.partition(" ")
+            if scheme.lower() != "bearer" or not token:
+                raise unauthorized()
+            session_id = work.security.session(token, shop)
+            await work.authorize(session_id, writing, allow_revoked=action == "logout")
+            request.state.user_id = work.actor
+        await verify_age(work, age)
+        yield work
+
+
+Public = Annotated[Work, Depends(current, scope="function")]
+
+
+def authenticated(work: Public) -> Work:
+    """受保护接口必须由有效业务会话调用。"""
+    if work.account is None:
+        raise unauthorized()
+    return work
+
+
+Authenticated = Annotated[Work, Depends(authenticated, scope="function")]
+
+
+def buyer(work: Authenticated) -> Work:
+    """管理员身份不能代替买家下单或查看未授权地址。"""
+    if not work.account or work.account.role != "BUYER":
+        raise forbidden()
+    return work
+
+
+def admin(work: Authenticated) -> Work:
+    """本人买家令牌不可进入店铺运营路由。"""
+    if not work.account or work.account.role != "ADMIN":
+        raise forbidden()
+    return work
+
+
+def pagination(
+    page: Annotated[int, Query(ge=1)] = 1, size: Annotated[int, Query(ge=1, le=100)] = 20
+) -> PaginationQuery:
+    """越界页返回空列表，非法范围在入口拒绝。"""
+    return PaginationQuery(page=page, size=size)
+
+
+Buyer = Annotated[Work, Depends(buyer, scope="function")]
+Admin = Annotated[Work, Depends(admin, scope="function")]
+Page = Annotated[PaginationQuery, Depends(pagination)]

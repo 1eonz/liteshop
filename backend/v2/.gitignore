@@ -1,0 +1,12 @@
+# 本机凭据、解释器缓存和验证产物不进入代码库。
+.env
+*.pem
+*.key
+*.log
+.coverage*
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]

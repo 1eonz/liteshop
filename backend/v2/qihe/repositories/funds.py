@@ -1,0 +1,85 @@
+"""支付、已核实流水、服务工单与退款查询，所有状态更新遵循先锁原订单的顺序。"""
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from qihe.models.funds import Charge as Charge
+from qihe.models.funds import LateRefund as LateRefund
+from qihe.models.funds import Payment as Payment
+from qihe.models.funds import Refund as Refund
+from qihe.models.funds import Ticket as Ticket
+from qihe.models.orders import Order
+
+
+async def charged(db: AsyncSession, order_id: str) -> bool:
+    """在原单行锁内判断是否已有任何到账，避免异常多笔收款自动退款。"""
+    return await db.scalar(select(Charge.id).where(Charge.order_id == order_id)) is not None
+
+
+async def late_refund(db: AsyncSession, payment_id: str) -> LateRefund | None:
+    """读取迟到退款事件，重新覆盖当前会话可能残留的过时结果。"""
+    query = select(LateRefund).where(LateRefund.payment_id == payment_id)
+    return await db.scalar(query.execution_options(populate_existing=True))
+
+
+async def reference(db: AsyncSession, payment_id: str) -> tuple[str, str] | None:
+    """回调不能信任请求中的店铺信息，先按服务端生成的商户单号查原订单。"""
+    query = (
+        select(Order.shop, Order.id)
+        .join(Payment, Payment.order_id == Order.id)
+        .where(Payment.id == payment_id)
+    )
+    row = (await db.execute(query)).one_or_none()
+    return (row[0], row[1]) if row else None
+
+
+async def payment(db: AsyncSession, order_id: str, payment_id: str | None = None) -> Payment | None:
+    """默认只找当前未关闭尝试，旧请求可按具体支付编号追查，不可串用新尝试。"""
+    query = select(Payment).where(Payment.order_id == order_id)
+    if payment_id:
+        query = query.where(Payment.id == payment_id)
+    else:
+        query = query.where(Payment.status != "CLOSED")
+    return await db.scalar(query.execution_options(populate_existing=True))
+
+
+async def charge(db: AsyncSession, transaction: str) -> Charge | None:
+    """通过微信流水全局去重，避免平台重复通知或跨单误记。"""
+    return await db.scalar(select(Charge).where(Charge.transaction_id == transaction))
+
+
+async def needs_review(db: AsyncSession, order_id: str) -> bool:
+    """存在无法自动归属的实收款时，不允许继续支付、发货或自动退款。"""
+    query = select(Charge.id).where(Charge.order_id == order_id, Charge.needs_review.is_(True))
+    return await db.scalar(query) is not None
+
+
+async def tickets(
+    db: AsyncSession, shop: str, *, order_id: str | None = None, status: str | None = None
+) -> list[Ticket]:
+    """工单列表按店铺和可选订单、状态裁剪。"""
+    query = select(Ticket).where(Ticket.shop == shop)
+    if order_id:
+        query = query.where(Ticket.order_id == order_id)
+    if status:
+        query = query.where(Ticket.status == status)
+    return list(await db.scalars(query.order_by(Ticket.created_at.desc(), Ticket.id)))
+
+
+async def ticket(db: AsyncSession, shop: str, ticket_id: str) -> Ticket | None:
+    """工单详情在获得订单锁后需要重读，避免已处理的旧快照覆盖新状态。"""
+    query = (
+        select(Ticket)
+        .where(Ticket.id == ticket_id, Ticket.shop == shop)
+        .execution_options(populate_existing=True)
+    )
+    return await db.scalar(query)
+
+
+async def refund(db: AsyncSession, payment_id: str) -> Refund | None:
+    """仅按原支付单查找唯一的整单退款。"""
+    return await db.scalar(
+        select(Refund)
+        .where(Refund.payment_id == payment_id)
+        .execution_options(populate_existing=True)
+    )
