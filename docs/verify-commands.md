@@ -48,6 +48,42 @@ try {
 
 验证记录只留脱敏证据。以上流程不包含上传、提审、发布或生产支付。
 
+## 新版 API 与本地交易
+
+先按 [环境清单](环境准备清单.md#新版本机环境) 在当前 PowerShell 选择解释器。这里的 `prepare` 会启动本机 `qihe-v2` 容器，执行仅向前的迁移和演示数据初始化。要求已具备两个镜像，具体隔离方式、管理员登录和开发模式见 [后端说明](../backend/v2/README.md)。终端不要显示环境文件内容。
+
+```powershell
+# 从根目录进入新工程。安装、准备测试数据、只读校验和运行验收分别执行，失败立即停止。
+Push-Location -LiteralPath 'backend/v2'
+try {
+  $python = (Get-Command python -CommandType Application | Select-Object -First 1).Source
+  uv pip check --python $python
+  if ($LASTEXITCODE -ne 0) { throw '请先核对新版 Python 环境' }
+  & $python -m tools.local init
+  if ($LASTEXITCODE -ne 0) { throw '初始化失败' }
+  & $python -m tools.local prepare
+  if ($LASTEXITCODE -ne 0) { throw '容器、迁移或初始化数据失败' }
+
+  # 静态检查先执行。alembic check 对比当前表与模型，不在此步骤生成迁移。
+  & $python -m ruff check .
+  if ($LASTEXITCODE -ne 0) { throw 'Ruff 检查失败' }
+  & $python -m ruff format . --check
+  if ($LASTEXITCODE -ne 0) { throw '格式检查失败' }
+  & $python -m mypy .
+  if ($LASTEXITCODE -ne 0) { throw '类型检查失败' }
+  & $python -m alembic check
+  if ($LASTEXITCODE -ne 0) { throw '迁移与数据模型不一致' }
+
+  # 真实数据库在新版测试库中分配独立 schema。微信协议测试在内存中拦截请求。
+  & $python -m pytest -v --cov=qihe --cov-report=term-missing
+  if ($LASTEXITCODE -ne 0) { throw '接口、业务或微信协议测试失败' }
+} finally {
+  Pop-Location
+}
+```
+
+从 `backend/v2` 执行 `python -m tools.local sandbox` 可单独启动临时验收环境。`python -m tools.local serve` 使用持久演示数据，两者都只占用本机 `8110` 端口，不能同时启动。用 [健康检查](http://127.0.0.1:8110/health) 确认服务就绪。浏览器验收不得指向旧版、演示数据或生产。
+
 ## 存量 H5 / Admin
 
 在仓库根目录执行；Admin 将路径改为 `packages/admin-app`。每条必须单独检查退出码。
