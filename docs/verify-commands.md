@@ -27,7 +27,7 @@ Push-Location -LiteralPath 'packages/mobile-app/storefront'
 try {
   pnpm install --frozen-lockfile
   if ($LASTEXITCODE -ne 0) { throw '移动端依赖安装失败' }
-  foreach ($step in @('typecheck', 'lint', 'test', 'build:weapp', 'inspect:weapp', 'build:h5')) {
+  foreach ($step in @('typecheck', 'lint', 'test', 'test:coverage', 'build:weapp', 'inspect:weapp', 'build:h5')) {
     pnpm run $step
     if ($LASTEXITCODE -ne 0) { throw "移动端验证失败 $step" }
   }
@@ -37,6 +37,12 @@ try {
 ```
 
 微信开发者工具导入 `packages/mobile-app/storefront/dist/weapp`，H5 使用 `dist/h5`。本地构建的游客 AppID 不具备真实微信授权或付款能力。`127.0.0.1` 仅供本机，不能作为真机服务域名。真实联调需另行提供已配置的测试 AppID 和合法 HTTPS 域名。
+
+本地微信包将 `urlCheck` 保持为 `true`。只在电脑上的开发者工具使用本机游客调试环境，按工具支持的本地调试方式核对回环请求能否到达 `8110`。不要把回环地址登记成商户域名，不改动正式工程的域名及证书检查。查看 [本机试用](交接文档-当前阶段.md#本机试用) 可通过 H5 单独核对同一批商品、订单和运费。
+
+- **商品码**　打开 `browse/product/index` 并使用本店商品返回的 `id` 作为参数。测试小程序码时仅将 32 位十六进制引用放入 `scene`。分别验证两参数冲突、未知引用、未确认专区和撤回后再次进入。不得向链接添加个人资料、会话或商品明细。
+- **覆盖率**　`test:coverage` 只统计 Node 测试实际加载的模块。评估 H5 页面交互时，另按 [移动端验证说明](../packages/mobile-app/storefront/README.md#验证) 以同一次浏览器脚本与映射统计，验证后恢复普通构建。微信构建、H5 交互、真机分别记录。
+- **体积**　记录 `inspect:weapp` 的主包、分包、总量和重复文件。H5 首屏需要新开浏览器上下文，从首个导航到公开商品加载完毕，按资源记录取得实际请求的全部去重 JS 资源。对各脚本分别 gzip 后相加，包含动态加载脚本。此值与入口 HTML 直接引用的两个脚本大小、Webpack 的原始文件体积分别报告。
 
 | 环节 | 验证方法与需要保留的证据 |
 |---|---|
