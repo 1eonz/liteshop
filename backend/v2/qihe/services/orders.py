@@ -8,7 +8,7 @@ from qihe.repositories.base import identifier, insert, now
 from qihe.schemas.checkout import OrderCreate
 from qihe.schemas.common import OrderStatus, PageResponse, PaginationQuery
 from qihe.schemas.orders import AdminOrderResponse, OrderResponse, OrderSummary
-from qihe.services import addresses, cart, inventory, pricing
+from qihe.services import addresses, cart, channel_scope, inventory, pricing
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -20,6 +20,11 @@ async def create(work: Work, body: OrderCreate) -> OrderResponse:
         return await get(work, receipt.resource)
     if work.runtime.config.mode == "DISABLED":
         raise conflict("当前未开放下单")
+    app_id, merchant = (
+        channel_scope.identity(work.runtime.config)
+        if work.runtime.config.mode == "WECHAT"
+        else (None, None)
+    )
     calculation = await pricing.consume(work, body)
     address_secret = addresses.encode(work, body.address)
     order = await insert(
@@ -31,6 +36,8 @@ async def create(work: Work, body: OrderCreate) -> OrderResponse:
             client_request_id=str(work.request_id),
             quote_id=body.quote_token,
             mode=work.runtime.config.mode,
+            wechat_app_id=app_id,
+            wechat_merchant_id=merchant,
             subtotal_cents=calculation.subtotal,
             freight_cents=calculation.freight,
             total_cents=body.total_cents,
@@ -56,8 +63,10 @@ async def list_orders(
     work: Work, page: PaginationQuery, status: OrderStatus | None, *, admin: bool = False
 ) -> PageResponse[OrderSummary]:
     """订单列表不泄露商品和送货详情，后台范围仍限定本店。"""
-    rows = await repo.orders(work.db, work.store.code, None if admin else work.actor, status)
-    return page.slice([views.summary(row) for row in rows])
+    rows, total = await repo.orders(
+        work.db, work.store.code, None if admin else work.actor, status, page.offset, page.size
+    )
+    return page.response([views.summary(row) for row in rows], total)
 
 
 async def get(work: Work, order_id: str) -> OrderResponse:

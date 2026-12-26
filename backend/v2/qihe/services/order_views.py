@@ -19,7 +19,7 @@ from qihe.schemas.orders import (
     ShippingSync,
     TicketResponse,
 )
-from qihe.services import catalog
+from qihe.services import catalog, channel_scope
 from qihe.services.context import Work
 from qihe.services.pricing import shipping_fee
 
@@ -94,13 +94,13 @@ async def review(
     allocations = await stock.allocations(work.db, order.id)
     lots = [batches[a.batch_id].lot_no for a in allocations if a.batch_id in batches]
     result = Review("", allocations, lots)
+    if not channel_scope.matches(work.runtime.config, order):
+        result.reason = channel_scope.HOLD_REASON
+        return result
     if await funds.needs_review(work.db, order.id):
         result.reason = "有到账异常，请联系门店核对"
         return result
     if order.status not in ("PENDING_PAYMENT", "PAID"):
-        return result
-    if order.mode != work.runtime.config.mode or order.mode == "DISABLED":
-        result.reason = "原交易渠道不可用"
         return result
     address = Address.model_validate_json(work.security.open(order.address_secret))
     totals: Counter[str] = Counter()
@@ -167,11 +167,11 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
     }
     tickets = await funds.tickets(work.db, order.shop, order_id=order.id)
     refund_open = any(t.kind == "REFUND" and t.status == "OPEN" for t in tickets)
-    if refund_open and paid:
+    if refund_open and paid and not check.reason:
         check.reason = "退款申请待处理"
     if order.payment_status == "REFUNDING" and not check.reason:
         check.reason = "款项正在原路退回，请稍后核实"
-    if pending and order.expires_at <= now():
+    if pending and order.expires_at <= now() and not check.reason:
         check.reason = "订单已超时，正在核对支付状态"
     if pending and order.payment_status == "PENDING" and not check.reason:
         check.reason = "支付结果待核实，请先查询原订单"
@@ -196,7 +196,10 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
         shipments=[Shipment.model_validate(s) for s in order.shipments],
         tickets=[ticket(work, t, hidden=t.sku_id in hidden) for t in tickets],
         can_pay=not admin and pending and order.payment_status == "UNPAID" and not check.reason,
-        can_cancel=not admin and pending and order.payment_status in ("UNPAID", "PENDING"),
+        can_cancel=not admin
+        and pending
+        and order.payment_status in ("UNPAID", "PENDING")
+        and channel_scope.matches(work.runtime.config, order),
         can_confirm=can_confirm and not admin,
         can_request_service=not admin
         and order.payment_status in ("SUCCESS", "REFUNDING", "REFUNDED"),

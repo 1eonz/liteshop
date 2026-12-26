@@ -8,7 +8,7 @@ import structlog
 from qihe.core.config import Settings
 from qihe.repositories import funds, orders
 from qihe.repositories.base import now
-from qihe.services import order_views, payments, refunds, shipping
+from qihe.services import channel_scope, order_views, payments, refunds, shipping
 from qihe.services.context import Runtime, unit
 
 log = structlog.get_logger()
@@ -23,6 +23,8 @@ async def sweep(runtime: Runtime) -> None:
         try:
             async with unit(runtime, shop, trace) as work:
                 row = await order_views.load(work, order_id, buyer=False)
+                # 更换配置后只保留待核对状态，不能替未绑定的旧单推断平台身份。
+                channel_scope.require(runtime.config, row)
                 if row.status == "PENDING_PAYMENT" and row.expires_at <= now():
                     await payments.cancel_unpaid(work, row)
                     await work.audit("checkExpiredOrder", row.id)

@@ -5,7 +5,7 @@ import json
 import secrets
 import time
 from base64 import b64decode, b64encode
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from uuid import uuid4
 
@@ -19,7 +19,7 @@ from qihe.core.config import Settings
 from qihe.core.errors import ApiError
 from qihe.models.base import now
 from qihe.platform.mini_program import MiniProgram
-from qihe.platform.wechat import open_wechat
+from qihe.platform.wechat import _restrict_request, open_wechat
 from qihe.schemas.orders import Shipment
 from tests.client import Json
 
@@ -255,3 +255,144 @@ async def test_mini_program_exchange_and_partial_shipping() -> None:
         assert not (await program.delivery(transaction, identity, reference, parcels)).matched
         with pytest.raises(ApiError):
             await program.delivery(transaction, identity, uuid4().hex, parcels)
+
+
+async def test_mini_program_rejects_incomplete_replies() -> None:
+    """异常响应不得误认有效登录、发货成功或已签收；物流单包不携带分包专属字段。"""
+    identity, reference, transaction, merchant = [uuid4().hex for _ in range(4)]
+    shipment = Shipment.model_validate(
+        {"department": "DAILY", "carrier": "顺丰速运", "trackingNo": "SF01"}
+    )
+    token: Json = {"access_token": uuid4().hex}
+    replies: list[httpx.Response] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        """只消费当前断言指定的下一条离线响应，防止多余调用被忽略。"""
+        if request.url.path.endswith("/upload_shipping_info"):
+            sent = json.loads(request.content)
+            assert sent["delivery_mode"] == 1 and "is_all_delivered" not in sent
+        return replies.pop(0)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        program = MiniProgram(client, uuid4().hex, uuid4().hex, merchant)
+        for error in (
+            httpx.Response(503),
+            httpx.Response(200, text="invalid"),
+            httpx.Response(200, json=[]),
+            httpx.Response(200, json={"errcode": 45011}),
+            httpx.Response(200, json={"openid": identity}),
+        ):
+            replies.append(error)
+            with pytest.raises(ApiError) as result:
+                await program.exchange("code")
+            assert result.value.status == 502
+        with pytest.raises(ApiError):
+            await program.shipping(transaction, identity, [shipment], now(), "xx00")
+        replies.append(httpx.Response(200, json={}))
+        with pytest.raises(ApiError):
+            await program.shipping(transaction, identity, [shipment], now(), "0000")
+        replies.extend([httpx.Response(200, json=token), httpx.Response(200, json={})])
+        with pytest.raises(ApiError):
+            await program.shipping(transaction, identity, [shipment], now(), "0000")
+        order = {
+            "transaction_id": transaction,
+            "merchant_trade_no": reference,
+            "merchant_id": merchant,
+            "openid": identity,
+            "order_state": 3,
+        }
+        invalid: Json
+        for invalid in (
+            {"transaction_id": "other"},
+            {"order_state": True},
+            {"order_state": 7},
+            {"shipping": []},
+            {"shipping": {"shipping_list": {}}},
+            {"shipping": {"shipping_list": [{"tracking_no": "missing"}]}},
+        ):
+            replies.extend(
+                [
+                    httpx.Response(200, json=token),
+                    httpx.Response(200, json={"errcode": 0, "order": {**order, **invalid}}),
+                ]
+            )
+            with pytest.raises(ApiError):
+                await program.delivery(transaction, identity, reference, [shipment])
+        assert not replies
+
+
+async def test_wechat_unknown_results_and_restrictions(monkeypatch: pytest.MonkeyPatch) -> None:
+    """真实 SDK 走离线传输，确认未查到、处理中、异常响应各自的含义，错误不得变成已核实成功。"""
+    fixture = await asyncio.to_thread(keys)
+    config = fixture.settings
+    reference, transaction = uuid4().hex, uuid4().hex
+    metadata = {
+        "out_trade_no": reference,
+        "appid": config.values["WX_APP_ID"],
+        "mchid": config.values["WX_MERCHANT_ID"],
+    }
+    refund = {
+        "out_refund_no": reference,
+        "refund_id": uuid4().hex,
+        "transaction_id": transaction,
+        "amount": {"total": 120, "refund": 120, "currency": "CNY"},
+    }
+    status = 200
+    body: object = {}
+    signed = True
+
+    async def transport(self: httpx.AsyncHTTPTransport, request: httpx.Request) -> httpx.Response:
+        """保留 SDK 原始解析、验签和事件钩子，仅在请求发出前注入测试响应。"""
+        raw = json.dumps(body).encode()
+        headers = fixture.signed(raw) if signed else {}
+        return httpx.Response(
+            status,
+            headers={"Content-Type": "application/json", **headers},
+            content=raw,
+            request=request,
+        )
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", transport)
+    for invalid in ({"WX_PUBLIC_KEY_ID": "invalid"}, {"WX_NOTIFY_URL": "http://offline.invalid"}):
+        with pytest.raises(RuntimeError):
+            async with open_wechat(replace(config, values={**config.values, **invalid})):
+                pytest.fail("错误配置不得打开收单通道")
+    with pytest.raises(ApiError):
+        await _restrict_request(
+            httpx.Request("GET", "https://api.mch.weixin.qq.com/v3/certificates")
+        )
+    async with open_wechat(config) as channel:
+        body = {"missing": "prepay_id"}
+        with pytest.raises(ApiError):
+            await channel.prepay(reference, 120, uuid4().hex, now() + timedelta(minutes=1))
+        for state, expected in (
+            ("CLOSED", "CLOSED"),
+            ("NOTPAY", "NOTPAY"),
+            ("USERPAYING", "PENDING"),
+        ):
+            body = {**metadata, "trade_state": state}
+            assert (await channel.query(reference)).status == expected
+        invalid_reply: object
+        for invalid_reply in ([], {}, {"out_trade_no": "other"}):
+            body = invalid_reply
+            with pytest.raises(ApiError):
+                await channel.query(reference)
+        signed = False
+        with pytest.raises(ApiError):
+            await channel.query(reference)
+        signed = True
+        status = 404
+        body = {"code": "ORDER_NOT_EXIST"}
+        assert (await channel.query(reference)).status == "ABSENT"
+        body = {"code": "RESOURCE_NOT_EXISTS"}
+        assert (await channel.refund(reference, transaction, 120, True)).status == "ABSENT"
+        status = 200
+        body = {**refund, "status": "PROCESSING"}
+        assert (await channel.refund(reference, transaction, 120, True)).status == "PENDING"
+        body = {**refund, "status": "ABNORMAL"}
+        with pytest.raises(ApiError):
+            await channel.refund(reference, transaction, 120, True)
+        # 即使通知签名有效，资源无法按 SDK 解码也不能被接纳。
+        invalid_body = b"not-json"
+        with pytest.raises(ApiError):
+            channel.callback(fixture.signed(invalid_body), invalid_body)

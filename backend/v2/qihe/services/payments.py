@@ -12,7 +12,7 @@ from qihe.schemas.orders import (
     PaymentResponse,
     WechatPaymentArgs,
 )
-from qihe.services import inventory, settlement
+from qihe.services import channel_scope, inventory, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -41,6 +41,7 @@ async def start(work: Work, order_id: str) -> PaymentResponse:
     """先写入商户单号，再调用外部渠道。响应未知时以同一单号查证，不新建第二笔。"""
     replay = await work.intent("startPayment", resource=order_id)
     order = await views.load(work, order_id)
+    channel_scope.require(work.runtime.config, order)
     payment = await funds.payment(work.db, order.id, replay.resource if replay else None)
     if replay and not payment:
         raise missing()
@@ -116,6 +117,7 @@ async def check(work: Work, order_id: str) -> OrderResponse:
     """原结果未决时主动查证，重复请求直接返回持久化状态。"""
     replay = await work.intent("checkPayment", resource=order_id)
     order = await views.load(work, order_id)
+    channel_scope.require(work.runtime.config, order)
     if not replay:
         payment = await funds.payment(work.db, order.id)
         if payment and payment.status == "PENDING":
@@ -131,6 +133,7 @@ async def check(work: Work, order_id: str) -> OrderResponse:
 
 async def cancel_unpaid(work: Work, order: orders.Order) -> None:
     """先处理在途支付，确认未支付才释放本单占用，已核实收款优先于取消。"""
+    channel_scope.require(work.runtime.config, order)
     if order.status != "PENDING_PAYMENT":
         raise conflict()
     payment = await funds.payment(work.db, order.id)

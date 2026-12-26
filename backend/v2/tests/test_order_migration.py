@@ -1,0 +1,84 @@
+"""在额外的独立 schema 模拟从 0003 升级，核实原交易标识不会按当前配置回填。"""
+
+import asyncio
+from dataclasses import replace
+from uuid import uuid4
+
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import select, text
+from sqlalchemy.schema import CreateSchema
+
+from qihe.core.config import ROOT, Settings
+from qihe.core.database import database
+from qihe.core.security import Security
+from qihe.models.orders import Order
+from tools.seed import seed
+
+
+async def test_identity_columns_are_forward_only_and_nullable(settings: Settings) -> None:
+    """升级前插入历史订单，再连续升级两次，保留原金额、状态和占用依据，不推测渠道标识。"""
+    assert settings.mode == "LOCAL" and settings.test_schema
+    prior = replace(settings, test_schema=f"test_{uuid4().hex}")
+    migration = Config(str(ROOT / "alembic.ini"))
+    migration.attributes["settings"] = prior
+    engine = database(prior)
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(CreateSchema(prior.test_schema))
+        await asyncio.to_thread(command.upgrade, migration, "qihe_0003")
+        await seed(prior)
+        # 按旧表结构准备已消费的报价和仍在支付中的历史记录，不让当前 ORM 自动带入新列。
+        async with engine.begin() as db:
+            await db.execute(
+                text("""
+                INSERT INTO accounts (id, created_at, shop, role, subject, openid_secret, password_hash, active)
+                VALUES ('buyer', now(), 'qihe', 'BUYER', 'migration-test', '', '', true)
+            """)
+            )
+            await db.execute(
+                text("""
+                INSERT INTO quotes (id, created_at, account_id, fingerprint, expires_at, used)
+                VALUES ('quote', now(), 'buyer', 'migration-test', now(), true)
+            """)
+            )
+            await db.execute(
+                text("""
+                INSERT INTO orders (id, created_at, shop, account_id, number, quote_id, client_request_id,
+                     status, payment_status, mode, subtotal_cents, freight_cents, total_cents, item_count,
+                     expires_at, groups, address_secret, private_consent, otc_consent, shipments, shipping_sync)
+                VALUES ('legacy', now(), 'qihe', 'buyer', 'old', 'quote', 'migration-test', 'PENDING_PAYMENT',
+                     'PENDING', 'WECHAT', 1200, 600, 1800, 1, now(), '[]', :encrypted, false, false, '[]', 'NOT_REQUIRED')
+            """),
+                {"encrypted": Security(prior).seal("本机旧单快照")},
+            )
+        for _ in range(2):
+            await asyncio.to_thread(command.upgrade, migration, "head")
+        await asyncio.to_thread(command.check, migration)
+        async with engine.connect() as db:
+            row = (
+                await db.execute(
+                    select(
+                        Order.wechat_app_id,
+                        Order.wechat_merchant_id,
+                        Order.mode,
+                        Order.status,
+                        Order.payment_status,
+                        Order.total_cents,
+                        Order.quote_id,
+                        Order.item_count,
+                    ).where(Order.id == "legacy")
+                )
+            ).one()
+            assert tuple(row) == (
+                None,
+                None,
+                "WECHAT",
+                "PENDING_PAYMENT",
+                "PENDING",
+                1800,
+                "quote",
+                1,
+            )
+    finally:
+        await engine.dispose()

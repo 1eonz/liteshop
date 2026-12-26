@@ -2,10 +2,11 @@
 
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from qihe.models.identity import Account
 from qihe.models.orders import Order as Order
-from qihe.repositories.base import now
+from qihe.repositories.base import now, page_query, page_records
 
 
 async def order(
@@ -21,15 +22,28 @@ async def order(
 
 
 async def orders(
-    db: AsyncSession, shop: str, owner: str | None = None, status: str | None = None
-) -> list[Order]:
-    """只返回本店、对应角色和状态可见的记录。"""
-    query = select(Order).where(Order.shop == shop)
+    db: AsyncSession, shop: str, owner: str | None, status: str | None, offset: int, limit: int
+) -> tuple[list[Order], int]:
+    """先裁剪角色和状态，再按页取摘要列；不读取商品快照、配送地址密文和渠道身份。"""
+    query = select(Order.id).where(Order.shop == shop)
     if owner is not None:
         query = query.where(Order.account_id == owner)
     if status:
         query = query.where(Order.status == status)
-    return list(await db.scalars(query.order_by(Order.created_at.desc(), Order.id)))
+    ordering = (Order.created_at.desc(), Order.id)
+    page = page_query(Order, query.order_by(*ordering), offset, limit)
+    columns = load_only(
+        Order.id,
+        Order.number,
+        Order.status,
+        Order.payment_status,
+        Order.total_cents,
+        Order.item_count,
+        Order.created_at,
+        Order.expires_at,
+        raiseload=True,
+    )
+    return await page_records(db, page.options(columns).order_by(*ordering))
 
 
 async def transition(db: AsyncSession, row: Order, old: str, new: str) -> bool:

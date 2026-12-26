@@ -21,6 +21,9 @@ class Order(Record):
     status: Mapped[str] = mapped_column(default="PENDING_PAYMENT")
     payment_status: Mapped[str] = mapped_column(default="UNPAID")
     mode: Mapped[str]
+    # 仅保存建单时的微信公开身份。旧单无法证明归属时保持 NULL，不从新商户配置反推。
+    wechat_app_id: Mapped[str | None]
+    wechat_merchant_id: Mapped[str | None]
     subtotal_cents: Mapped[int]
     freight_cents: Mapped[int]
     total_cents: Mapped[int]

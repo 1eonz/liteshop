@@ -2,6 +2,7 @@
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from qihe.models.funds import Charge as Charge
 from qihe.models.funds import LateRefund as LateRefund
@@ -9,6 +10,7 @@ from qihe.models.funds import Payment as Payment
 from qihe.models.funds import Refund as Refund
 from qihe.models.funds import Ticket as Ticket
 from qihe.models.orders import Order
+from qihe.repositories.base import page_query, page_records
 
 
 async def charged(db: AsyncSession, order_id: str) -> bool:
@@ -54,13 +56,34 @@ async def needs_review(db: AsyncSession, order_id: str) -> bool:
     return await db.scalar(query) is not None
 
 
+async def ticket_page(
+    db: AsyncSession, shop: str, status: str | None, offset: int, limit: int
+) -> tuple[list[Ticket], int]:
+    """只加载当前页需要解密的工单，避免其他页的留言进入应用进程。"""
+    ids = select(Ticket.id).where(Ticket.shop == shop)
+    if status:
+        ids = ids.where(Ticket.status == status)
+    ordering = (Ticket.created_at.desc(), Ticket.id)
+    page = page_query(Ticket, ids.order_by(*ordering), offset, limit)
+    columns = load_only(
+        Ticket.id,
+        Ticket.order_id,
+        Ticket.sku_id,
+        Ticket.kind,
+        Ticket.status,
+        Ticket.description_secret,
+        Ticket.reply_secret,
+        Ticket.created_at,
+        raiseload=True,
+    )
+    return await page_records(db, page.options(columns).order_by(*ordering))
+
+
 async def tickets(
-    db: AsyncSession, shop: str, *, order_id: str | None = None, status: str | None = None
+    db: AsyncSession, shop: str, *, order_id: str, status: str | None = None
 ) -> list[Ticket]:
-    """工单列表按店铺和可选订单、状态裁剪。"""
-    query = select(Ticket).where(Ticket.shop == shop)
-    if order_id:
-        query = query.where(Ticket.order_id == order_id)
+    """仅取单笔订单详情所需的关联工单，运营全店检索另走数据库分页。"""
+    query = select(Ticket).where(Ticket.shop == shop, Ticket.order_id == order_id)
     if status:
         query = query.where(Ticket.status == status)
     return list(await db.scalars(query.order_by(Ticket.created_at.desc(), Ticket.id)))

@@ -2,13 +2,14 @@
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from qihe.models.identity import Account as Account
 from qihe.models.identity import Audit as Audit
 from qihe.models.identity import Login as Login
 from qihe.models.identity import Receipt as Receipt
 from qihe.models.identity import Store as Store
-from qihe.repositories.base import insert, lock_key
+from qihe.repositories.base import insert, lock_key, page_query, page_records
 
 
 async def store(db: AsyncSession, code: str, editing: bool = False) -> Store | None:
@@ -67,9 +68,14 @@ async def audit(
     )
 
 
-async def audit_log(db: AsyncSession, shop: str) -> list[Audit]:
-    """本店操作按最近发生时间优先。"""
-    records = await db.scalars(
-        select(Audit).where(Audit.shop == shop).order_by(Audit.created_at.desc(), Audit.id)
+async def audit_log(
+    db: AsyncSession, shop: str, offset: int, limit: int
+) -> tuple[list[Audit], int]:
+    """本店操作按最近发生时间优先，省去列表不展示的操作人标识。"""
+    ordering = (Audit.created_at.desc(), Audit.id)
+    ids = select(Audit.id).where(Audit.shop == shop).order_by(*ordering)
+    columns = load_only(
+        Audit.id, Audit.action, Audit.resource, Audit.created_at, Audit.request_id, raiseload=True
     )
-    return list(records)
+    page = page_query(Audit, ids, offset, limit).options(columns).order_by(*ordering)
+    return await page_records(db, page)

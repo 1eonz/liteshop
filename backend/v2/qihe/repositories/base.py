@@ -1,11 +1,36 @@
 """共享的仓储写入和事务锁。只负责刷新，不提交上层业务事务。"""
 
-from sqlalchemy import func, select
+from sqlalchemy import BigInteger, Select, func, literal, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from qihe.models.base import Record
 from qihe.models.base import identifier as identifier
 from qihe.models.base import now as now
+
+
+def page_query[T: Record](
+    model: type[T], ids: Select[str], offset: int, limit: int
+) -> Select[T, int]:
+    """用同一条语句计算总数及有序页，调用方传入已含店铺、权限、状态和稳定排序的主键查询。"""
+    total = (
+        select(func.count().label("total")).select_from(ids.order_by(None).subquery()).subquery()
+    )
+    # 指定 bigint 绑定类型，避免驱动重用普通页整数计划时拒绝传入大于 2^31 的越界页。
+    page = ids.offset(literal(offset, BigInteger())).limit(limit).subquery()
+    # 以总数为左表，越界页仍有一行 (None, total)；同一 MVCC 快照不会出现总数与结果相互矛盾。
+    # 外层按相同的稳定顺序排序，具体字段由各域用 load_only 限制。
+    return (
+        select(model, total.c.total)
+        .select_from(total)
+        .outerjoin(page, true())
+        .outerjoin(model, model.id == page.c.id)
+    )
+
+
+async def page_records[T: Record](db: AsyncSession, query: Select[T, int]) -> tuple[list[T], int]:
+    """移除空页占位及关联明细产生的重复父行，只向服务返回当前页实体与实际总数。"""
+    rows = (await db.execute(query)).unique().all()
+    return [row for row, _ in rows if row is not None], rows[0][1]
 
 
 async def insert[T: Record](db: AsyncSession, row: T) -> T:
@@ -22,6 +47,6 @@ async def lock_key(db: AsyncSession, key: str) -> None:
 
 async def ping(db: AsyncSession) -> None:
     """检查数据库和本版迁移末端表均已就绪，空库不报告就绪。"""
-    from qihe.models.funds import LateRefund
+    from qihe.models.orders import Order
 
-    await db.execute(select(LateRefund.id).limit(1))
+    await db.execute(select(Order.wechat_app_id, Order.wechat_merchant_id).limit(1))

@@ -75,12 +75,11 @@ class PaginationQuery(Output):
     page: int = Field(default=1, ge=1)
     size: int = Field(default=20, ge=1, le=100)
 
-    def slice[T: BaseModel](self, values: list[T]) -> PageResponse[T]:
-        """列表已按权限过滤，越界页只返回正确总数和空数组。"""
-        offset = (self.page - 1) * self.size
-        return PageResponse(
-            list=values[offset : offset + self.size],
-            total=len(values),
-            page=self.page,
-            size=self.size,
-        )
+    @property
+    def offset(self) -> int:
+        """保持请求页码原值，仅将超大偏移截到 PostgreSQL bigint 上界，避免越界页触发驱动溢出。"""
+        return min((self.page - 1) * self.size, 2**63 - 1)
+
+    def response[T: BaseModel](self, values: list[T], total: int) -> PageResponse[T]:
+        """仓储在同一数据库快照内完成权限过滤、计数和分页，服务层不再截取完整集合。"""
+        return PageResponse(list=values, total=total, page=self.page, size=self.size)

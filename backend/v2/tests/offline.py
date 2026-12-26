@@ -27,6 +27,10 @@ class OfflineChannel:
     def __init__(self) -> None:
         """默认未付款，可以用事件固定首笔预支付和物流上报的并发窗口。"""
         self.openid = uuid4().hex
+        self.queries = 0
+        self.closures = 0
+        self.refund_checks = 0
+        self.delivery_checks = 0
         self.exchanges = 0
         self.prepayments: list[str] = []
         self.trade: Trade | None = None
@@ -37,6 +41,10 @@ class OfflineChannel:
         self.refunded: set[str] = set()
         self.refund_submissions: list[str] = []
         self.refund_unknown = False
+        self.refund_pending = False
+        self.refund_started = asyncio.Event()
+        self.refund_release = asyncio.Event()
+        self.refund_release.set()
         self.shipping_failure = False
         self.shipments = 0
         self.delivered = Delivery(1, False, False)
@@ -73,12 +81,14 @@ class OfflineChannel:
 
     async def query(self, reference: str) -> Trade:
         """只返回测试设定的当前尝试，不提供跨单数据。"""
+        self.queries += 1
         if self.trade is None or self.trade.reference != reference:
             raise upstream()
         return self.trade
 
     async def close(self, reference: str) -> None:
         """控制关单与到账同时到达的竞态。"""
+        self.closures += 1
         if self.close_race:
             self.trade = self.charge
             raise upstream()
@@ -94,6 +104,7 @@ class OfflineChannel:
         self, reference: str, transaction: str, amount: int, query: bool
     ) -> RefundResult:
         """首次退款可以模拟渠道成功、响应丢失。再次查询须使用同一编号。"""
+        self.refund_checks += int(query)
         if (
             not self.charge
             or self.charge.transaction != transaction
@@ -105,8 +116,13 @@ class OfflineChannel:
         if not query:
             self.refund_submissions.append(reference)
             self.refunded.add(reference)
+            # 保持事务外等待窗口，测试可在渠道返回前提交另一笔账务复核。
+            self.refund_started.set()
+            await asyncio.wait_for(self.refund_release.wait(), 6)
             if self.refund_unknown:
                 raise upstream()
+        if self.refund_pending:
+            return RefundResult("PENDING", reference)
         return RefundResult("SUCCESS", reference)
 
     async def shipping(
@@ -130,6 +146,7 @@ class OfflineChannel:
         self, transaction: str, openid: str, reference: str, shipments: list[Shipment]
     ) -> Delivery:
         """读取测试设定的微信收货状态。"""
+        self.delivery_checks += 1
         assert (
             self.charge
             and self.charge.reference == reference
@@ -140,7 +157,11 @@ class OfflineChannel:
 
 @asynccontextmanager
 async def offline_app(
-    settings: Settings, channel: OfflineChannel
+    settings: Settings,
+    channel: OfflineChannel,
+    *,
+    app_id: str | None = None,
+    merchant: str | None = None,
 ) -> AsyncIterator[tuple[Api, Runtime]]:
     """只在专用测试 schema 里切换模拟主体。构造时注入纯内存替身，不实例化真实平台连接。"""
     assert settings.test_schema and settings.mode == "LOCAL"
@@ -150,7 +171,15 @@ async def offline_app(
             await db.execute(update(Store).where(Store.code == "qihe").values(demonstration=False))
     finally:
         await engine.dispose()
-    config = replace(settings, mode="WECHAT", values={**settings.values, "WX_APP_ID": uuid4().hex})
+    config = replace(
+        settings,
+        mode="WECHAT",
+        values={
+            **settings.values,
+            "WX_APP_ID": app_id or uuid4().hex,
+            "WX_MERCHANT_ID": merchant or uuid4().hex,
+        },
+    )
     app = create_app(config, channel=channel, background=False)
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(

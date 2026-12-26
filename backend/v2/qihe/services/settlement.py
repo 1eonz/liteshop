@@ -6,13 +6,14 @@ from qihe.core.errors import ApiError, conflict, forbidden, missing, upstream
 from qihe.platform.channel import Trade
 from qihe.repositories import funds, orders
 from qihe.repositories.base import insert
-from qihe.services import order_views
+from qihe.services import channel_scope, order_views
 from qihe.services.context import Runtime, Work, unit
 
 
 async def payer(work: Work, order: orders.Order) -> str:
     """取原 AppID 下登录得到的买家身份，拒绝把本机订单发往微信。"""
-    if order.mode != "WECHAT" or work.runtime.config.mode != "WECHAT":
+    channel_scope.require(work.runtime.config, order)
+    if order.mode != "WECHAT":
         raise forbidden()
     encrypted = await orders.payer(work.db, order)
     if not encrypted:
@@ -22,13 +23,13 @@ async def payer(work: Work, order: orders.Order) -> str:
 
 async def account(work: Work, order: orders.Order, payment: funds.Payment, trade: Trade) -> None:
     """只记录身份和金额均已核实的成功流水。停业或召回不能抹去已收资金。"""
+    channel_scope.require(work.runtime.config, order)
     if (
         trade.reference != payment.id
         or trade.status != "SUCCESS"
         or not trade.transaction
         or trade.amount != order.total_cents
         or payment.order_id != order.id
-        or order.mode != work.runtime.config.mode
     ):
         raise forbidden()
     if order.mode == "WECHAT" and trade.openid != await payer(work, order):
@@ -109,6 +110,7 @@ async def refresh(work: Work, order: orders.Order, payment: funds.Payment) -> No
     """外部 I/O 后按固定顺序刷新同一会话里的 ORM 实例，不能拿旧状态覆盖回调。"""
     owner = work.account is not None and work.account.role == "BUYER"
     await order_views.load(work, order.id, buyer=owner)
+    channel_scope.require(work.runtime.config, order)
     if not await funds.payment(work.db, order.id, payment.id):
         raise missing()
 
@@ -117,7 +119,8 @@ async def reconcile(
     work: Work, order: orders.Order, payment: funds.Payment, *, closing: bool = False
 ) -> Trade | None:
     """查询原单，支付中与关单响应未知时保留占用；微信需查到终态后才能释放。"""
-    if payment.status != "PENDING" or order.mode != work.runtime.config.mode:
+    channel_scope.require(work.runtime.config, order)
+    if payment.status != "PENDING":
         raise conflict()
     if order.mode == "LOCAL":
         if payment.delayed:

@@ -40,6 +40,9 @@ def _age_key(work: Work, token: str) -> str:
 
 async def verify_age(work: Work, token: str | None) -> None:
     """无效声明只收窄展示和购买能力，不阻止移除受限购物行及查询历史订单。"""
+    # 后台会话不能占用访客声明。营运端查看本店商品有独立权限，不借用买家链路。
+    if work.account and work.account.role != "BUYER":
+        return
     if token:
         work.age_token = token
         # Redis 的同步/异步共享声明为联合返回值。本应用只实例化 redis.asyncio 客户端。
@@ -54,8 +57,10 @@ async def verify_age(work: Work, token: str | None) -> None:
 
 async def confirm(work: Work, body: AgeConfirmationCreate) -> AgePassResponse:
     """凭据只在 Redis 短期有效，重复意图不延长到期时间或恢复已失效的声明。"""
+    if work.account and work.account.role != "BUYER":
+        raise forbidden()
     # 停业后允许原买家查看本人的历史订单和投诉，目录与购买仍由店铺开关阻断。
-    if not enabled(work, "PRIVATE") and (not work.account or work.account.role != "BUYER"):
+    if not enabled(work, "PRIVATE") and not work.account:
         raise forbidden()
     entry = await work.intent("confirmAge", body)
     fresh = entry is None

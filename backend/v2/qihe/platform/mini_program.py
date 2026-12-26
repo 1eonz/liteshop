@@ -6,19 +6,9 @@ from typing import Any
 from httpx import AsyncClient, HTTPError
 
 from qihe.core.errors import unauthorized, upstream
+from qihe.core.logistics import carrier_code, package_key
 from qihe.platform.channel import Delivery
 from qihe.schemas.orders import Shipment
-
-# 只接受明确的物流公司代码或已知别名。发货内容保持中性，不附商品名和收件地址。
-CARRIERS = {
-    "顺丰速运": "SF",
-    "顺丰": "SF",
-    "中通快递": "ZTO",
-    "圆通速递": "YTO",
-    "申通快递": "STO",
-    "韵达快递": "YD",
-    "京东物流": "JD",
-}
 
 
 class MiniProgram:
@@ -66,7 +56,13 @@ class MiniProgram:
             },
         )
         identity = result.get("openid")
-        if not isinstance(identity, str) or not identity.strip() or not result.get("session_key"):
+        session_key = result.get("session_key")
+        if (
+            not isinstance(identity, str)
+            or not identity.strip()
+            or not isinstance(session_key, str)
+            or not session_key.strip()
+        ):
             raise upstream()
         return identity
 
@@ -83,7 +79,7 @@ class MiniProgram:
             },
         )
         token = response.get("access_token")
-        if not isinstance(token, str) or not token:
+        if not isinstance(token, str) or not token.strip():
             raise upstream()
         result = await self._request(
             f"/wxa/sec/order/{operation}", {"access_token": token}, payload
@@ -103,7 +99,7 @@ class MiniProgram:
         """对原支付流水按单包或分包上报；不在外部描述中暴露购买内容。"""
         packages: list[dict[str, object]] = []
         for shipment in shipments:
-            carrier = CARRIERS.get(shipment.carrier, shipment.carrier)
+            carrier = carrier_code(shipment.carrier)
             package: dict[str, object] = {
                 "tracking_no": shipment.tracking_no,
                 "express_company": carrier,
@@ -144,14 +140,15 @@ class MiniProgram:
         state = order.get("order_state")
         if type(state) is not int or state not in (1, 2, 3, 4, 5, 6):
             raise upstream()
-        shipping = order.get("shipping") or {}
+        # 允许平台尚未登记发货时省略此对象，异常类型不能当成空记录触发再次上报。
+        shipping = order.get("shipping", {})
         if not isinstance(shipping, dict):
             raise upstream()
         records = shipping.get("shipping_list", [])
         if not isinstance(records, list):
             raise upstream()
         # 同时比对实际包裹数、运输方式、公司和单号，状态 6 仅表示资金待结算。
-        expected = sorted((CARRIERS.get(s.carrier, s.carrier), s.tracking_no) for s in shipments)
+        expected = sorted(package_key(s.carrier, s.tracking_no) for s in shipments)
         actual = []
         for item in records:
             if (
@@ -160,7 +157,7 @@ class MiniProgram:
                 or not isinstance(item.get("express_company"), str)
             ):
                 raise upstream()
-            actual.append((item["express_company"], item["tracking_no"]))
+            actual.append(package_key(item["express_company"], item["tracking_no"]))
         # finish_shipping_count 是历次完整发货的次数，一次发两个包裹仍然只记 1 次。
         count = shipping.get("finish_shipping_count", 1)
         matched = (

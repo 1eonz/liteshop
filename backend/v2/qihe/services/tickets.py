@@ -5,8 +5,8 @@ from qihe.repositories import funds
 from qihe.repositories.base import insert
 from qihe.schemas.common import PageResponse, PaginationQuery, TicketStatus
 from qihe.schemas.orders import TicketCreate, TicketResponse, TicketUpdate
+from qihe.services import channel_scope, refunds
 from qihe.services import order_views as views
-from qihe.services import refunds
 from qihe.services.context import Work
 
 
@@ -29,6 +29,8 @@ async def create(work: Work, order_id: str, body: TicketCreate) -> TicketRespons
     if order.payment_status not in ("SUCCESS", "REFUNDING", "REFUNDED"):
         raise conflict("请在支付核实后申请订单服务")
     if body.kind == "REFUND":
+        # 原交易无法核实仍可咨询、投诉；不能建立可能交给错误商户处理的退款意图。
+        channel_scope.require(work.runtime.config, order)
         if order.status != "PAID" or order.payment_status != "SUCCESS":
             raise conflict("仅支持未发货订单整单退款")
         pending = await funds.tickets(work.db, order.shop, order_id=order.id, status="OPEN")
@@ -52,8 +54,8 @@ async def list_tickets(
     work: Work, page: PaginationQuery, status: TicketStatus | None
 ) -> PageResponse[TicketResponse]:
     """仅运营权限可见本店工单原文。"""
-    rows = await funds.tickets(work.db, work.store.code, status=status)
-    return page.slice([views.ticket(work, row) for row in rows])
+    rows, total = await funds.ticket_page(work.db, work.store.code, status, page.offset, page.size)
+    return page.response([views.ticket(work, row) for row in rows], total)
 
 
 async def _lookup(work: Work, ticket_id: str) -> funds.Ticket:
@@ -70,6 +72,8 @@ async def reply(work: Work, ticket_id: str, body: TicketUpdate) -> TicketRespons
     initial = await _lookup(work, ticket_id)
     order = await views.load(work, initial.order_id, buyer=False)
     row = await _lookup(work, ticket_id)
+    if body.action == "REFUND":
+        channel_scope.require(work.runtime.config, order)
     if previous:
         if body.action == "REFUND" and order.payment_status == "REFUNDING":
             payment = await funds.payment(work.db, order.id)

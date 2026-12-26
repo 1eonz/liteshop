@@ -5,6 +5,7 @@ from datetime import date, timedelta, timezone
 from typing import cast
 
 from qihe.core.errors import conflict, missing
+from qihe.core.publication import ARTWORK, COMMON_FIELDS, DEPARTMENT_FIELDS
 from qihe.repositories import catalog as repo
 from qihe.repositories.base import now
 from qihe.schemas.catalog import (
@@ -22,7 +23,6 @@ from qihe.services.shops import enabled
 
 # 演示采用统一 30 天临期保护期；以门店所在的东八区营业日计算，边界日同样停售。
 NEAR_EXPIRY_DAYS = 30
-ARTWORK = {"towel", "bottle", "mask", "pouch", "massage", "ring", "vitamin", "ointment", "lozenge"}
 
 
 def cutoff() -> date:
@@ -44,24 +44,19 @@ def documented(product: repo.Product) -> bool:
     """缺少对应审核资料或引用未打包的图片时不发布。"""
     if not product.skus or product.image_key not in ARTWORK:
         return False
-    if not all(
-        v.strip()
-        for v in (product.title, product.subtitle, product.description, product.return_policy)
-    ):
-        return False
-    if product.department == "OTC":
-        return all(
-            v.strip()
-            for v in (
-                product.warning,
-                product.approval_no,
-                product.manufacturer,
-                product.instructions,
-            )
-        )
-    return product.department == "DAILY" or (
-        product.department == "PRIVATE" and bool(product.warning.strip())
+    fields = DEPARTMENT_FIELDS.get(product.department)
+    return fields is not None and all(
+        getattr(product, name).strip() for name in (*COMMON_FIELDS, *fields)
     )
+
+
+def departments(work: Work, *, age_required: bool = True) -> set[str]:
+    """先按本店资质、开关和临时声明确定可展示类目，药师离岗只影响交易。"""
+    return {
+        name
+        for name in DEPARTMENT_FIELDS
+        if enabled(work, name) and (name != "PRIVATE" or not age_required or work.age_confirmed)
+    }
 
 
 def visible(work: Work, product: repo.Product, *, age_required: bool = True) -> bool:
@@ -184,32 +179,33 @@ async def detail(work: Work, product_id: str) -> ProductResponse:
     return ProductResponse(**_info(work, product).model_dump(), skus=skus)
 
 
-async def _search(
-    work: Work, department: Department | None, q: str, admin: bool
-) -> list[repo.Product]:
-    """先按身份裁剪，再按字面关键词查找，最后由调用方分页，防止总数泄露。"""
-    matches = []
-    for product in await repo.products(work.db, work.store.code):
-        if not admin and not visible(work, product):
-            continue
-        if department and product.department != department:
-            continue
-        if q.strip().casefold() in f"{product.title} {product.subtitle}".casefold():
-            matches.append(product)
-    return sorted(matches, key=lambda product: product.position)
-
-
 async def search(
     work: Work, page: PaginationQuery, department: Department | None, q: str
 ) -> PageResponse[ProductSummary]:
     """公开列表只返回裁剪后的简要资料。"""
-    values = await _search(work, department, q, False)
-    return page.slice([summary(work, p) for p in values])
+    values, total = await repo.public_page(
+        work.db, work.store.code, departments(work), department, q, page.offset, page.size, cutoff()
+    )
+    items = [
+        ProductSummary(
+            id=p.id,
+            department=cast(Department, p.department),
+            title=p.title,
+            subtitle=p.subtitle,
+            image_key=p.image_key,
+            price_cents=price,
+            available=in_stock and (p.department != "OTC" or work.store.pharmacist_on_duty),
+        )
+        for p, price, in_stock in values
+    ]
+    return page.response(items, total)
 
 
 async def admin_search(
     work: Work, page: PaginationQuery, department: Department | None, q: str
 ) -> PageResponse[AdminProductResponse]:
     """后台同时列出已下架商品，便于核实和恢复。"""
-    values = await _search(work, department, q, True)
-    return page.slice([admin_detail(work, p) for p in values])
+    values, total = await repo.admin_page(
+        work.db, work.store.code, department, q, page.offset, page.size
+    )
+    return page.response([admin_detail(work, p) for p in values], total)

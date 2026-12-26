@@ -1,16 +1,19 @@
 """只支持未发货整单原路退款。渠道资金、仓配释放和工单处理依次核对。"""
 
+from dataclasses import dataclass
+
 from qihe.core.errors import conflict, missing
 from qihe.platform.channel import RefundResult
 from qihe.repositories import funds, orders
 from qihe.repositories.base import insert
-from qihe.services import inventory, settlement
+from qihe.services import channel_scope, inventory, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
 
 async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.Payment:
     """在订单锁下保留唯一退款编号，退款中订单不能继续发货或重复申请。"""
+    channel_scope.require(work.runtime.config, order)
     payment = await funds.payment(work.db, order.id)
     if (
         ticket.kind != "REFUND"
@@ -19,7 +22,6 @@ async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.
         or not payment
         or not payment.transaction_id
         or payment.status != "SUCCESS"
-        or order.mode != work.runtime.config.mode
         or await funds.needs_review(work.db, order.id)
     ):
         raise conflict("仅支持已核实付款且未发货的整单退款")
@@ -39,100 +41,97 @@ async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.
     return payment
 
 
+@dataclass(frozen=True)
+class RefundTarget:
+    """核对后的退款归属。普通订单关联工单并释放库存，已取消订单的迟到款仅更新资金记录。"""
+
+    event: funds.Refund | funds.LateRefund
+    transaction: str
+    ticket: funds.Ticket | None
+
+    @property
+    def identity(self) -> tuple[str, str, int, str]:
+        """返回不可变的渠道核对字段，避免 ORM 重新加载后把变化前后的值误当成相同。"""
+        return (
+            self.event.id,
+            self.transaction,
+            self.event.amount_cents,
+            self.ticket.id if self.ticket else "",
+        )
+
+
+async def _target(work: Work, order: orders.Order, payment: funds.Payment) -> RefundTarget | None:
+    """外部调用前后都复查支付流水、金额、异常到账和原工单，已确认的退款重入不再动库存。"""
+    channel_scope.require(work.runtime.config, order)
+    if payment.order_id != order.id or not payment.transaction_id:
+        raise missing()
+    if await funds.needs_review(work.db, order.id):
+        raise conflict("有异常到账需要人工核对")
+    event: funds.Refund | funds.LateRefund | None = await funds.refund(work.db, payment.id)
+    if event is None:
+        event = await funds.late_refund(work.db, payment.id)
+    if event is None:
+        raise missing()
+    if event.verified:
+        return None
+    if (
+        order.payment_status != "REFUNDING"
+        or payment.status != "REFUNDING"
+        or event.amount_cents != order.total_cents
+    ):
+        raise conflict()
+    if isinstance(event, funds.LateRefund):
+        if order.status != "CANCELLED" or order.mode != "WECHAT":
+            raise conflict()
+        return RefundTarget(event, payment.transaction_id, None)
+    if order.status != "PAID":
+        raise conflict()
+    ticket = await funds.ticket(work.db, order.shop, event.ticket_id)
+    if (
+        not ticket
+        or ticket.order_id != order.id
+        or ticket.kind != "REFUND"
+        or ticket.status != "OPEN"
+    ):
+        raise missing()
+    return RefundTarget(event, payment.transaction_id, ticket)
+
+
 async def verify(
     work: Work, order: orders.Order, payment: funds.Payment, *, initial: bool = False
 ) -> None:
     """网络异常保留 REFUNDING，下次先查唯一退款号；仅确认全额退款成功后释放本单占用。"""
-    if await funds.needs_review(work.db, order.id):
-        raise conflict("有异常到账需要人工核对")
-    if order.mode == "WECHAT":
-        await work.reserve_channel("refund", order.id)
-    if order.status == "CANCELLED":
-        await _verify_late(work, order, payment)
+    target = await _target(work, order, payment)
+    if target is None:
         return
-    refund = await funds.refund(work.db, payment.id)
-    if not refund or not payment.transaction_id:
-        raise missing()
-    if refund.verified:
-        return
-    if (
-        order.status != "PAID"
-        or order.payment_status != "REFUNDING"
-        or payment.status != "REFUNDING"
-        or order.mode != work.runtime.config.mode
-        or refund.amount_cents != order.total_cents
-    ):
-        raise conflict()
-    ticket = await funds.ticket(work.db, order.shop, refund.ticket_id)
-    if not ticket or ticket.order_id != order.id:
-        raise missing()
     if order.mode == "LOCAL":
-        result = RefundResult("SUCCESS", "local-" + refund.id)
+        result = RefundResult("SUCCESS", "local-" + target.event.id)
     else:
+        await work.reserve_channel("refund", order.id)
+        identity = target.identity
+        reference, transaction, amount, _ = identity
+        # 迟到款从补偿任务进入，必须先查原退款号；只有首次人工受理可直接提交。
+        query = not initial or target.ticket is None
         async with work.outside():
-            result = await work.channel.refund(
-                refund.id, payment.transaction_id, refund.amount_cents, query=not initial
-            )
-            if result.status == "ABSENT":
-                result = await work.channel.refund(
-                    refund.id, payment.transaction_id, refund.amount_cents, query=False
-                )
+            result = await work.channel.refund(reference, transaction, amount, query=query)
+            if query and result.status == "ABSENT":
+                result = await work.channel.refund(reference, transaction, amount, query=False)
         await settlement.refresh(work, order, payment)
-        refund = await funds.refund(work.db, payment.id)
-        if not refund:
-            raise missing()
-        ticket = await funds.ticket(work.db, order.shop, refund.ticket_id)
-        if not ticket or ticket.order_id != order.id:
-            raise missing()
-        if refund.verified:
+        target = await _target(work, order, payment)
+        if target is None:
             return
-        if order.status != "PAID" or payment.status != "REFUNDING":
-            raise conflict()
+        if target.identity != identity:
+            raise conflict("退款资料变化，请按原渠道核实")
     if result.status != "SUCCESS" or not result.reference:
         return
-    check = await views.review(work, order, editing=True, age_required=False)
-    await inventory.finish(work, check.allocations, shipping=False)
-    refund.verified = True
-    refund.channel_id = result.reference
+    # 普通退款要与原分配和工单在同一事务推进。迟到款取消时已经释放，不能再碰后续订单的占用。
+    if target.ticket:
+        check = await views.review(work, order, editing=True, age_required=False)
+        await inventory.finish(work, check.allocations, shipping=False)
+        target.ticket.status = "RESOLVED"
+        await settlement.advance(work, order, "PAID", "CANCELLED")
+    target.event.verified = True
+    target.event.channel_id = result.reference
     order.payment_status = "REFUNDED"
     payment.status = "REFUNDED"
-    ticket.status = "RESOLVED"
-    await settlement.advance(work, order, "PAID", "CANCELLED")
-    await work.audit("refundConfirmed", order.id)
-
-
-async def _verify_late(work: Work, order: orders.Order, payment: funds.Payment) -> None:
-    """迟到款不经过人工工单，始终查询原退款号后再提交。取消时已释放库存，此处只动资金。"""
-    event = await funds.late_refund(work.db, payment.id)
-    if not event or not payment.transaction_id:
-        raise missing()
-    if event.verified:
-        return
-    if (
-        payment.status != "REFUNDING"
-        or order.payment_status != "REFUNDING"
-        or event.amount_cents != order.total_cents
-        or order.mode != "WECHAT"
-    ):
-        raise conflict()
-    async with work.outside():
-        result = await work.channel.refund(
-            event.id, payment.transaction_id, event.amount_cents, query=True
-        )
-        if result.status == "ABSENT":
-            result = await work.channel.refund(
-                event.id, payment.transaction_id, event.amount_cents, query=False
-            )
-    await settlement.refresh(work, order, payment)
-    event = await funds.late_refund(work.db, payment.id)
-    if not event:
-        raise missing()
-    if event.verified or result.status != "SUCCESS" or not result.reference:
-        return
-    if order.status != "CANCELLED" or order.payment_status != "REFUNDING":
-        raise conflict()
-    event.channel_id = result.reference
-    event.verified = True
-    payment.status = "REFUNDED"
-    order.payment_status = "REFUNDED"
-    await work.audit("lateRefundConfirmed", order.id)
+    await work.audit("refundConfirmed" if target.ticket else "lateRefundConfirmed", order.id)
