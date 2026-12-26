@@ -1,0 +1,27 @@
+<!-- 日常护理用品与叠放的棉巾。保留普通生活静物，避免未确认前载入受限素材。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="328" viewBox="0 0 480 328">
+  <defs>
+    <linearGradient id="wall" x2="85%" y2="80%"><stop stop-color="#d9c8b3"/><stop offset="1" stop-color="#f9f1de"/></linearGradient>
+    <linearGradient id="jar"><stop stop-color="#a26444"/><stop offset=".18" stop-color="#e4af7e"/><stop offset=".48" stop-color="#d39060"/><stop offset="1" stop-color="#834e34"/></linearGradient>
+    <linearGradient id="cloth" x2="0%" y2="100%"><stop stop-color="#fcf8ea"/><stop offset=".3" stop-color="#f5efdf"/><stop offset="1" stop-color="#c4b4a1"/></linearGradient>
+    <linearGradient id="lid"><stop stop-color="#725236"/><stop offset=".25" stop-color="#a78562"/><stop offset="1" stop-color="#4e321f"/></linearGradient>
+    <filter id="soft" width="200%" height="200%" x="-50%" y="-50%"><feGaussianBlur stdDeviation="10"/></filter>
+    <g id="towel"><rect x="0" y="0" width="205" height="48" rx="22" fill="url(#cloth)"/><path d="M174 5V41M167 6V42" stroke="#beab94" stroke-width="2"/></g>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H480V328H0Z"/>
+  <path d="M330 -10 40 328H124L414 -10" fill="#fff" opacity=".4" filter="url(#soft)"/>
+  <path d="M0 251L480 206V328H0Z" fill="#eadfcd"/>
+  <ellipse cx="268" cy="264" rx="176" ry="24" opacity=".3" fill="#785131" filter="url(#soft)"/>
+  <path d="M328 222Q348 88 458 22M361 118L322 69M380 93L451 63" stroke="#86805d" stroke-width="3" fill="none"/>
+  <path d="M344 99Q279 80 280 27Q338 27 344 99M365 106Q396 51 457 92Q391 120 365 106M391 78Q367 23 411 2Q428 49 391 78M348 139Q394 116 424 146Q378 175 348 139" fill="#879970"/>
+  <use href="#towel" transform="translate(180 211)"/><use href="#towel" transform="translate(192 172)"/><use href="#towel" transform="translate(182 134)"/>
+  <g transform="translate(94 47)">
+    <path d="M51 2H73V43H51Z" fill="url(#lid)"/>
+    <rect x="33" y="16" width="58" height="45" rx="6" fill="url(#lid)"/>
+    <rect x="0" y="0" width="84" height="11" rx="5" fill="#785537"/>
+    <rect x="3" y="51" width="118" height="172" rx="26" fill="url(#jar)"/>
+    <path d="M3 99H121V190H3Z" fill="#f9f1df"/>
+    <path d="M45 138Q67 135 75 118Q86 157 45 144Z" fill="#896347"/>
+    <path d="M37 163H87M49 171H75" stroke="#b69776" stroke-width="3"/>
+  </g>
+</svg>

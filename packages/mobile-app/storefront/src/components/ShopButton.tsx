@@ -1,0 +1,30 @@
+/** 封装原生按钮语义，保留禁用、忙碌和按压反馈，不在控件层调用登录、支付或接口。 */
+import type { ReactNode } from 'react';
+import ActionControl from '../platform/ActionControl';
+
+interface ShopButtonProps {
+  children: ReactNode;
+  onClick: () => void;
+  variant?: 'solid' | 'plain';
+  className?: string;
+  disabled?: boolean;
+  loading?: boolean;
+}
+
+/** 默认是主操作按钮。外层持有业务状态和防抖，忙碌时这里再阻止平台重复派发。 */
+export default function ShopButton({
+  children, onClick, variant = 'solid', className = '', disabled, loading,
+}: ShopButtonProps) {
+  const blocked = Boolean(disabled || loading);
+  const style = variant === 'solid' ? 'shop-button shop-button--solid' : 'shop-button shop-button--plain';
+  return (
+    <ActionControl
+      className={style + ' ' + className}
+      disabled={blocked}
+      loading={loading}
+      onClick={blocked ? undefined : onClick}
+    >
+      {children}
+    </ActionControl>
+  );
+}

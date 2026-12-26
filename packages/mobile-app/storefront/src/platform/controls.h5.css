@@ -1,0 +1,9 @@
+/* H5 的 Taro 输入框内嵌原生 input，触摸和键盘命中区域均覆盖整行。 */
+.guide-search__input .weui-input {
+  height: 100%;
+}
+.guide-search__input .weui-input::placeholder {
+  color: var(--color-muted);
+}
+.shop-button:not([disabled]) { cursor: pointer; }
+.shop-button[disabled] { cursor: default; }

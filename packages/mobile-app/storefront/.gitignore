@@ -1,0 +1,6 @@
+# 排除 Taro 工具缓存、微信本机调试选项与页面验收输出。
+.swc/
+.temp/
+.taro/
+project.private.config.json
+.preview/

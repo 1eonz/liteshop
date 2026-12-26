@@ -1,0 +1,35 @@
+/** 一个入口编译两个平台。输出分目录，避免构建 H5 时清空开发者工具正在使用的微信包。 */
+import { defineConfig } from '@tarojs/cli';
+import { resolveEnvironment } from './environment';
+import { messages } from '../src/i18n';
+
+const options = resolveEnvironment(
+  process.env.TARO_ENV, process.env.STOREFRONT_MODE, process.env.STOREFRONT_API_ORIGIN, process.env.STOREFRONT_APP_ID,
+);
+
+// 主题尺寸已经按逻辑像素定义，布局由百分比和弹性盒子适配屏宽，关闭二次换算以保持 44px 触摸区域。
+const postcss = { pxtransform: { enable: false } };
+export default defineConfig<'webpack5'>({
+  projectName: 'qihe-storefront',
+  designWidth: 750,
+  // H5 运行时初始化原生 tabBar 时会读取该比例，业务样式仍使用逻辑像素。
+  deviceRatio: { 750: 1 },
+  sourceRoot: 'src',
+  outputRoot: (options.local ? 'dist/' : 'dist/release/') + options.platform,
+  framework: 'react',
+  compiler: { type: 'webpack5', prebundle: { enable: false } },
+  plugins: ['@tarojs/plugin-framework-react', '@tarojs/plugin-platform-weapp', '@tarojs/plugin-platform-h5'],
+  defineConstants: {
+    __LOCAL_SIMULATION__: JSON.stringify(options.local),
+    __API_BASE__: JSON.stringify(options.apiBase),
+  },
+  mini: { postcss },
+  h5: {
+    publicPath: '/',
+    staticDirectory: 'static',
+    router: { mode: 'hash' },
+    htmlPluginOption: { title: messages.brand },
+    devServer: { host: '127.0.0.1', port: 4180 },
+    postcss,
+  },
+});

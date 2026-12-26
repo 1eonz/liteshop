@@ -1,0 +1,11 @@
+{
+  "projectname": "qihe-storefront",
+  "appid": "touristappid",
+  "miniprogramRoot": "dist/weapp/",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "minified": true
+  }
+}

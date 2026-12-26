@@ -1,0 +1,27 @@
+<!-- 家庭药箱与核对标签的放大镜。示意图不含商品名称、批准文号或诊疗信息。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="328" viewBox="0 0 480 328">
+  <defs>
+    <linearGradient id="table" x2="85%" y2="80%"><stop stop-color="#bcd6d2"/><stop offset="1" stop-color="#edf3ec"/></linearGradient>
+    <linearGradient id="case" x2="0%" y2="100%"><stop stop-color="#739e92"/><stop offset="1" stop-color="#396f66"/></linearGradient>
+    <linearGradient id="top" x2="20%" y2="100%"><stop stop-color="#fafbf2"/><stop offset="1" stop-color="#cccfc2"/></linearGradient>
+    <filter id="soft" width="200%" height="200%" x="-50%" y="-50%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <path fill="url(#table)" d="M0 0H480V328H0Z"/>
+  <path d="M330 -10 40 328H124L414 -10" fill="#fff" opacity=".43" filter="url(#soft)"/>
+  <ellipse cx="262" cy="238" rx="154" ry="34" opacity=".28" fill="#325b52" filter="url(#soft)"/>
+  <g transform="rotate(-10 240 162)">
+    <rect x="180" y="46" width="99" height="73" rx="18" fill="none" stroke="#346960" stroke-width="19"/>
+    <rect x="173" y="95" width="130" height="116" rx="28" fill="#254e47"/>
+    <rect x="104" y="92" width="266" height="168" rx="26" fill="#38685f"/>
+    <rect x="104" y="84" width="266" height="169" rx="26" fill="url(#case)"/>
+    <rect x="104" y="80" width="266" height="56" rx="21" fill="url(#top)"/>
+    <path d="M104 129H370V139H104Z" fill="#e5e7db"/>
+    <rect x="142" y="119" width="34" height="39" rx="7" fill="#cadbcd"/><rect x="298" y="119" width="34" height="39" rx="7" fill="#cadbcd"/>
+    <path d="M224 155H251V178H274V205H251V228H224V205H201V178H224Z" fill="#e7f1e6"/>
+  </g>
+  <g transform="translate(331 211) rotate(8)">
+    <path d="M26 26L85 75" stroke="#714d35" stroke-width="21" stroke-linecap="round"/>
+    <circle r="45" stroke="#c7a074" stroke-width="10" fill="#eef7ef" fill-opacity=".7"/>
+    <path d="M-32 0Q-32 -28 -2 -31" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

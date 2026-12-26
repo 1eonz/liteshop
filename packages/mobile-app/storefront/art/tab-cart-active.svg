@@ -1,0 +1,4 @@
+<!-- 栖和移动端原绘图形。使用透明背景，按源尺寸导出 PNG 供微信和 H5 共用。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="81" height="81" viewBox="0 0 32 32" fill="#14665c" stroke="#14665c" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 5H6Q7 5 7.4 7L10 20Q10.2 21 12 21H24Q25.8 21 26 19L28 10H8.2"/><path d="M14 15H22" stroke="#ffffff"/><circle cx="12" cy="26" r="1.5"/><circle cx="24" cy="26" r="1.5"/>
+</svg>

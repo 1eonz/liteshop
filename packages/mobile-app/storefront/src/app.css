@@ -1,0 +1,146 @@
+/* 所有端共用内容基线。微信导航与底部 tab 由平台负责，普通正文不占用额外固定层。 */
+page,
+.shop-page {
+  color: var(--color-text);
+  background-color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.shop-page {
+  box-sizing: border-box;
+  max-width: var(--size-frame);
+  margin: 0 auto;
+  padding: var(--spacing-2) var(--spacing-4) var(--spacing-8);
+}
+.shop-title, .shop-subtitle, .shop-note { display: block; }
+.shop-title, .shop-subtitle {
+  font-weight: var(--font-weight-heading);
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.shop-title { font-size: var(--font-size-title); }
+.shop-subtitle { font-size: var(--font-size-label); }
+.shop-note {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  margin-top: var(--spacing-1);
+}
+.shop-icon, .shop-chevron, .shop-header__logo, .guide-shortcuts__image, .shop-empty__image { flex-shrink: 0; }
+.shop-icon { width: var(--size-icon); height: var(--size-icon); }
+.shop-chevron { width: var(--size-chevron); height: var(--size-chevron); }
+
+/* 原生按钮保留触摸尺寸与忙碌语义。用类覆盖微信默认边框和 H5 的默认单行限制。 */
+.shop-button {
+  box-sizing: border-box;
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+  font-size: var(--font-size-body);
+  font-family: var(--font-body);
+  font-weight: inherit;
+  white-space: normal;
+}
+.shop-button::after { border: 0; }
+.shop-button--plain { background: transparent; color: var(--color-accent); }
+.shop-button--solid {
+  background: var(--color-accent);
+  color: var(--color-paper);
+  padding: var(--spacing-2) var(--spacing-6);
+  font-weight: var(--font-weight-heading);
+  border-radius: var(--radius-pill);
+}
+.shop-button--pressed, .shop-button:active { opacity: var(--opacity-pressed); }
+.shop-button[disabled] { opacity: var(--opacity-disabled); }
+.shop-button:focus-visible, .guide-search:focus-within {
+  outline: var(--size-focus) solid var(--color-accent);
+  outline-offset: var(--size-focus);
+}
+
+/* 抬头栏可折行，保留服务入口及本地模拟标志。 */
+.shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+.shop-header__name { font-size: var(--font-size-brand); font-weight: var(--font-weight-heading); }
+.shop-header__logo { width: var(--spacing-8); height: var(--spacing-8); }
+.shop-header__local { font-size: var(--font-size-caption); color: var(--color-muted); }
+.shop-header__help { margin-left: auto; gap: var(--spacing-1); font-size: var(--font-size-small); }
+.guide-search {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  background: var(--color-background);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--spacing-4);
+  gap: var(--spacing-2);
+}
+.guide-search__input {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-touch);
+  font-size: var(--font-size-body);
+}
+.guide-search__placeholder { color: var(--color-muted); }
+.guide-search__clear { font-size: var(--font-size-small); }
+
+/* 四个主题的图文快捷入口与分行说明复用同一图标尺寸。 */
+.guide-shortcuts {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--spacing-5) 0;
+  border-bottom: var(--size-stroke) solid var(--color-line);
+}
+.guide-shortcuts__item {
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+}
+.guide-shortcuts__image { width: var(--spacing-8); height: var(--spacing-8); }
+.guide-list { margin-top: var(--spacing-3); }
+.guide-list__link {
+  width: 100%;
+  padding: var(--spacing-5) 0;
+  border-bottom: var(--size-stroke) solid var(--color-line);
+  border-radius: 0;
+  gap: var(--spacing-3);
+  text-align: left;
+}
+.guide-list__content { min-width: 0; flex: 1; }
+.shop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-16) var(--spacing-4);
+  text-align: center;
+}
+.shop-empty__image { width: var(--spacing-24); height: var(--spacing-24); margin-bottom: var(--spacing-5); }
+.shop-empty .shop-button { margin-top: var(--spacing-6); }
+
+/* 服务页不截断警示正文。二级页面在无 tabBar 时自行预留底部安全区。 */
+.guide-intro {
+  padding: var(--spacing-6) var(--spacing-5);
+  margin-top: var(--spacing-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-tint);
+}
+.guide-article__section { margin: var(--spacing-6) 0; }
+.guide-article__section .shop-subtitle { margin-bottom: var(--spacing-2); }
+.guide-home { margin: var(--spacing-4) auto env(safe-area-inset-bottom); }
