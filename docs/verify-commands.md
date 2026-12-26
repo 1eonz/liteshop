@@ -1,10 +1,42 @@
 # 验证命令
 
-以下命令对应当前 package.json 与 backend 配置。测试结果记在 [当前交接](交接文档-当前阶段.md)，不把历史数字当作当次验收。
+新版从仓库根目录进入相应独立工程，各步骤检查退出码。验证记录见 [Plan 40](../plans/plan-40.md)。存量命令保留下文，不能替代新版验收。
 
 ## 微信小程序首发验证
 
-这是移动工程的验收要求。脚本名和产物路径以实施时 `packages/mobile-app/package.json` 及 Taro 配置为准。工程就绪后再登记实际命令。缺少工程、权限或可验证的环境时如实标为未测。
+使用 Node 22.22.0、pnpm 9.15.0。先核验独立契约、主题，再运行 [移动商城](../packages/mobile-app/storefront/README.md)。分别在独立目录下运行，勿在旧工作区根目录更新依赖锁。
+
+```powershell
+# 两个共享包均先只读检查，再生成和编译，避免构建掩盖过期的提交产物。
+foreach ($package in @('packages/shared-types/v2', 'packages/shared-tokens/v2')) {
+  Push-Location -LiteralPath $package
+  try {
+    pnpm install --frozen-lockfile --ignore-scripts
+    if ($LASTEXITCODE -ne 0) { throw "安装失败 $package" }
+    foreach ($step in @('check', 'test', 'build')) {
+      pnpm run $step
+      if ($LASTEXITCODE -ne 0) { throw "验证失败 $package $step" }
+    }
+  } finally {
+    Pop-Location
+  }
+}
+
+# 微信构建、主包与分包检查独立记数，H5 构建为本机浏览器验收提供静态站点。
+Push-Location -LiteralPath 'packages/mobile-app/storefront'
+try {
+  pnpm install --frozen-lockfile
+  if ($LASTEXITCODE -ne 0) { throw '移动端依赖安装失败' }
+  foreach ($step in @('typecheck', 'lint', 'test', 'build:weapp', 'inspect:weapp', 'build:h5')) {
+    pnpm run $step
+    if ($LASTEXITCODE -ne 0) { throw "移动端验证失败 $step" }
+  }
+} finally {
+  Pop-Location
+}
+```
+
+微信开发者工具导入 `packages/mobile-app/storefront/dist/weapp`，H5 使用 `dist/h5`。本地构建的游客 AppID 不具备真实微信授权或付款能力。`127.0.0.1` 仅供本机，不能作为真机服务域名。真实联调需另行提供已配置的测试 AppID 和合法 HTTPS 域名。
 
 | 环节 | 验证方法与需要保留的证据 |
 |---|---|

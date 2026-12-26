@@ -17,7 +17,7 @@
 |---|---|---|
 | 框架 | React 18 | 18.x（函数组件 + Hooks，禁 class） |
 | 官网框架 | Next.js 14+ App Router | 14.x |
-| 移动商城 | Taro + React 18 + TypeScript，`weapp` 必选、`h5` 可选 | 按 React 18 验证配套版本后统一锁定 |
+| 移动商城 | Taro + React 18 + TypeScript，`weapp` 必选、`h5` 可选 | Taro 4.3.3 + webpack 5.91.0，按独立锁文件 |
 | 移动控件 | 基于 `@tarojs/components` 自研，原生能力经平台适配层调用 | 与 Taro 配套 |
 | Web 构建 | Vite 5+（后台、存量 H5） | 5.x |
 | 语言 | TypeScript 5+ | 5.x |
@@ -53,7 +53,7 @@
 | 缓存/锁 | Redis | 7 |
 | 任务队列 | Celery + Redis | 5.x |
 | 认证 | python-jose（JWT）+ passlib（bcrypt） | latest |
-| 支付 | 微信小程序支付 API v3，沿用 wechatpay-python。alipay-sdk 仅适用可选 H5 | 按实际兼容版本 |
+| 支付 | 新版采用 `wechatpayv3[async]`，由服务端独立适配微信支付 API v3。微信小程序原生调起收银台，旧版依赖保留 | 按本版锁文件 |
 | 文件存储 | 阿里云 OSS / 腾讯云 COS | latest |
 | 短信 | 阿里云短信 / 腾讯云短信 | latest |
 | 邮件 | SMTP | — |
@@ -207,7 +207,7 @@ liteshop/
 - React Query 管理服务端状态。局部交互用 `useState`，实例和请求序号用 `useRef`，派生值直接计算。跨页共享的客户端状态再用 Zustand。
 - 样式：Tailwind 静态类 + CSS 变量动态值，禁动态拼接 class
 - **视觉规范：必须遵循 `docs/设计规范.md`，禁硬编码颜色/字号/间距/圆角/阴影值，一律用 `--color-*` / `--font-size-*` / `--spacing-*` / `--radius-*` / `--shadow-*` 等 CSS 变量**
-- **设计质量（impeccable skill）**：子 Agent 完成 UI 后，主 Agent 调用 impeccable `/audit` 做设计审查（排版/色彩/间距/对比度/a11y），上线前调 `/polish` 精细化 + `/harden` 生产就绪检查。CI 里跑 `npx impeccable detect` 60 条确定性规则（不调 LLM）。Impeccable 的反模式库（禁 Inter/Arial/紫色渐变/嵌套卡片/弹跳缓动）与项目设计规范互补，在 `.impeccable.md` 里加"优先遵循 docs/设计规范.md，主色 #ff6b6b"
+- **设计质量（impeccable skill）**：子 Agent 完成 UI 后，主 Agent 调用 impeccable `/audit` 做设计审查（排版/色彩/间距/对比度/a11y），上线前调 `/polish` 精细化 + `/harden` 生产就绪检查。CI 里跑 `npx impeccable detect` 60 条确定性规则（不调 LLM）。Impeccable 的反模式库（禁 Inter/Arial/紫色渐变/嵌套卡片/弹跳缓动）与项目设计规范互补，按实际工程读取主题。Plan 40 使用 `packages/shared-tokens/v2/tokens.css` 和设计规范 §26–27
 - **图表可视化（chart-visualization skill）**：plan-12 后台数据看板子 Agent 必须加载此 skill，基于看板数据生成 ECharts 规范配置。色板必须对齐 `docs/设计规范.md` 的 `--color-*` CSS 变量，禁硬编码颜色。图表组件按需懒加载（`React.lazy`），首屏 gzip 不超限
 - 金额一律 `number`（分），展示前 `formatPrice()`
 - 新版由页面或业务 Hook 经 React Query 调用 `services/<业务域>` 的具名服务对象。`api/` 或 `services/http` 统一管理传输和错误，`platform/` 隔离宿主能力。普通 Promise 请求优先扁平 `.then()`，多步顺序操作与清理可用 `async/await`。存量 `src/api/*` 保留原入口。禁止页面和组件裸调网络。
@@ -340,6 +340,8 @@ grep -r "var(--color-primary)" packages/
 ## 五、验证要求（PRD E1.5、E15）
 
 ### 5.1 各端验证命令
+
+新版 Plan 40 按 [验证命令](docs/verify-commands.md) 在各独立目录执行。以下命令指向存量工程，禁止用存量测试代替新版验收。
 
 | 端 | 验证命令 |
 |---|---|
