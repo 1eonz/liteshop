@@ -25,7 +25,7 @@ function CareBanner() {
         <Text className="care-banner__title">{messages.banner}</Text>
         <Text className="care-banner__body">{messages.bannerBody}</Text>
         <View className="care-banner__action">
-          <Text>{catalogWords.browse}</Text>
+          <Text>{__PUBLIC_BROWSE_ONLY__ ? catalogWords.publicBrowse : catalogWords.browse}</Text>
           <Image className="shop-chevron" src={arrow} mode="aspectFit" aria-hidden />
         </View>
       </View>

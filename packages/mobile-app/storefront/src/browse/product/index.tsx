@@ -15,6 +15,8 @@ import { usePageReadable } from '../../hooks/usePageActive';
 import { errorText, StoreError } from '../../api/protocol';
 import { Notice, Waiting } from '../../components/Feedback';
 import { catalogWords } from '../../words/catalog';
+import { storeWords } from '../../words/store';
+import { formatPrice } from '../../utils/display';
 import { switchSection } from '../../navigation';
 import { productReference } from '../../routes';
 import { DrawerPage } from '../../platform/BottomDrawer';
@@ -27,9 +29,31 @@ interface DetailProps {
   id: string;
 }
 
-/** 只使用当前详情请求返回的商品资料。 */
+/** 规格价格与商品说明共用本次获准展示的同一份商品，禁止从路由读取名称或价格。 */
 interface ItemInformationProps {
   product: ProductResponse;
+}
+
+/** 正式 H5 公开列出每款的规格、价格和库存，不挂载购买抽屉或数量操作，也不采集登录信息。 */
+function PublicSpecifications({ product }: ItemInformationProps) {
+  return (
+    <View className="shop-section shop-stack">
+      <Text className="shop-subtitle">{catalogWords.prices}</Text>
+      {product.skus.map((sku) => (
+        <View key={sku.id}>
+          <View className="shop-row">
+            <Text>{sku.label}</Text>
+            <Text className="shop-price">{formatPrice(sku.priceCents)}</Text>
+          </View>
+          <Text className="shop-note">
+            {sku.availableStock ? catalogWords.publicStock(sku.availableStock, product.maxPerOrder) : catalogWords.stockEmpty}
+          </Text>
+        </View>
+      ))}
+      {!product.available && <Notice text={catalogWords.unavailable} />}
+      <Text className="shop-note">{storeWords.publicNotice}</Text>
+    </View>
+  );
 }
 
 /** 三类商品都展示使用和退换提示，药品额外完整展示审核资料，不拦截长说明。 */
@@ -71,17 +95,18 @@ function Detail({ shop, id }: DetailProps) {
   const sku = item.isSuccess ? currentSku(item.data.skus, selected) : undefined;
   useEffect(() => {
     // 首次展示即固定默认规格。批次召回或授权后重读时，不能把未主动点过的默认款换成其他价位。
-    if (!selected && sku) setSelected(sku.id);
+    if (!__PUBLIC_BROWSE_ONLY__ && !selected && sku) setSelected(sku.id);
   }, [selected, sku]);
-  if (!id) return <Notice text={catalogWords.refreshProduct} />;
+  const unavailable = __PUBLIC_BROWSE_ONLY__ ? catalogWords.notPublic : catalogWords.refreshProduct;
+  if (!id) return <Notice text={unavailable} />;
   if (item.isPending) return <Waiting />;
   if (item.isError) {
     const hidden = item.error instanceof StoreError && item.error.status === 404;
     return (
       <>
-        <Notice text={hidden ? catalogWords.refreshProduct : errorText(item.error)} onRetry={() => void item.refetch()} />
+        <Notice text={hidden ? unavailable : errorText(item.error)} onRetry={() => void item.refetch()} />
         {/* 本地时钟可能落后，旧声明未到期也可能已经无法查看原专区商品。404 不能推断具体原因。 */}
-        {hidden && shop.privateEnabled && (!pass || item.data?.department === 'PRIVATE')
+        {!__PUBLIC_BROWSE_ONLY__ && hidden && shop.privateEnabled && (!pass || item.data?.department === 'PRIVATE')
           && <AgePanel onDismiss={() => switchSection('home')} />}
       </>
     );
@@ -89,7 +114,7 @@ function Detail({ shop, id }: DetailProps) {
   const product = item.data;
   if (!sku) {
     return (
-      <Notice text={catalogWords.refreshProduct} onRetry={() => {
+      <Notice text={unavailable} onRetry={() => {
         // 原规格从目录移除后仅在买家主动重新加载时建立新选择，数量从一件重新确认。
         setSelected('');
         setQuantity(1);
@@ -98,6 +123,12 @@ function Detail({ shop, id }: DetailProps) {
     );
   }
   const art = productArt(product.imageKey);
+  const information = (
+    <>
+      <ItemInformation product={product} />
+      <StoreDisclosure shop={shop} expanded={product.department === 'OTC'} />
+    </>
+  );
   return (
     <>
       {art && <Image className="product-detail__hero" src={art} mode="aspectFit" aria-hidden />}
@@ -106,21 +137,27 @@ function Detail({ shop, id }: DetailProps) {
         <Text className="shop-title">{product.title}</Text>
         <Text className="shop-note">{product.subtitle}</Text>
       </View>
-      <PurchaseOptions
-        product={product}
-        shop={shop}
-        sku={sku}
-        verifying={item.isPlaceholderData}
-        onSelect={(next) => {
-          setSelected(next);
-          setQuantity(1);
-        }}
-        quantity={quantity}
-        onQuantity={setQuantity}
-      >
-        <ItemInformation product={product} />
-        <StoreDisclosure shop={shop} expanded={product.department === 'OTC'} />
-      </PurchaseOptions>
+      {__PUBLIC_BROWSE_ONLY__ ? (
+        <>
+          <PublicSpecifications product={product} />
+          {information}
+        </>
+      ) : (
+        <PurchaseOptions
+          product={product}
+          shop={shop}
+          sku={sku}
+          verifying={item.isPlaceholderData}
+          onSelect={(next) => {
+            setSelected(next);
+            setQuantity(1);
+          }}
+          quantity={quantity}
+          onQuantity={setQuantity}
+        >
+          {information}
+        </PurchaseOptions>
+      )}
     </>
   );
 }

@@ -15,9 +15,10 @@ import { feedback } from '../../words/feedback';
 import { openScene } from '../../navigation';
 import { formatPrice, localTime } from '../../utils/display';
 import { hasHiddenGroup } from '../../features/orders/model';
-import OrderGroups from '../../features/orders/OrderGroups';
+// 与确认页保持相同的公共样式引入顺序，避免小程序提取分包共用样式时产生顺序冲突。
 import StoreScreen from '../../features/store/StoreScreen';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
+import OrderGroups from '../../features/orders/OrderGroups';
 import { AgePanel } from '../../features/store/Access';
 import { Notice, Waiting } from '../../components/Feedback';
 import ShopButton from '../../components/ShopButton';

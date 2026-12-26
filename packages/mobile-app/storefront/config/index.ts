@@ -28,6 +28,8 @@ export default defineConfig<'webpack5'>({
   plugins: ['@tarojs/plugin-framework-react', '@tarojs/plugin-platform-weapp', '@tarojs/plugin-platform-h5'],
   defineConstants: {
     __LOCAL_SIMULATION__: JSON.stringify(options.local),
+    // 页面渲染、请求白名单和门店授权基准共用构建期的渠道决定。
+    __PUBLIC_BROWSE_ONLY__: JSON.stringify(options.publicOnly),
     __API_ORIGIN__: JSON.stringify(options.origin),
     __MERCHANT_ID__: JSON.stringify(options.merchantId),
     __SHOP_CODE__: JSON.stringify(options.shopCode),

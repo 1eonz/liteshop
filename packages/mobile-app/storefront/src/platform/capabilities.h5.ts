@@ -16,5 +16,5 @@ export const wechatCode: () => Promise<string> = unavailable;
 export const chooseDeliveryAddress: () => Promise<Address> = unavailable;
 /** 禁止把小程序支付参数传给 H5 支付入口。 */
 export const payByWeChat: (args: WechatPaymentArgs) => Promise<unknown> = unavailable;
-/** H5 无法确认微信内的交易，只允许查询原单。 */
+/** 浏览器无法调用微信收货组件。本机模拟由独立流程处理，正式 H5 不开放原单。 */
 export const confirmByWeChat: (tradeNo: string) => Promise<boolean> = unavailable;

@@ -3,6 +3,8 @@ export const storeWords = {
   login: '微信登录', demoLogin: '本地模拟登录', logout: '退出登录', signedIn: '已登录',
   loginPrompt: '登录后可保存购物车、收货地址并查看订单。登录无需手机号。',
   loginUnavailable: '请在微信小程序内登录。本页可继续浏览公开商品。',
+  publicNotice: '本页仅供浏览。购买商品和办理订单服务，请前往微信小程序。',
+  publicCart: '请在微信小程序中使用购物车。', publicAccount: '请在微信小程序中管理个人资料和订单。',
   logoutFailed: '本机已退出，门店尚未确认注销。',
   loginHint: '登录后请重新确认操作，当前规格会保留。',
   private: '私密专区', access: '访问条件', privateHistory: '查阅本人历史明细',

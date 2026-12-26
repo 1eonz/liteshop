@@ -6,7 +6,9 @@ import { uuidFromBytes, resolveIntent } from '../src/api/intent.ts';
 import { feedback } from '../src/words/feedback.ts';
 import { addressWords } from '../src/words/address.ts';
 
-const scope = { origin: 'http://127.0.0.1:8110', shop: 'qihe', token: 'buyer', agePass: 'confirmation', local: true };
+const scope = {
+  origin: 'http://127.0.0.1:8110', shop: 'qihe', token: 'buyer', agePass: 'confirmation', local: true, publicOnly: false,
+};
 
 test('店铺、登录与取货资料不携带专区声明，授权后的目录同时携带会话与声明', () => {
   for (const operation of ['getShop', 'login']) {

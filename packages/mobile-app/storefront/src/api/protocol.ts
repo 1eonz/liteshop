@@ -10,6 +10,8 @@ export interface RequestScope {
   token?: string;
   agePass?: string;
   local: boolean;
+  /** 正式 H5 只允许向构建时指定的门店发起公开读取，不能附带买家与声明身份。 */
+  publicOnly: boolean;
 }
 
 /** 对外只展示可安全消费的业务错误。状态 0 表示网络或解包异常，写入可能已经被受理。 */
@@ -40,9 +42,20 @@ const NEED_PASS = new Set<ClientOperation>([
   'getOrder', 'startPayment', 'simulatePayment', 'cancelOrder', 'checkPayment', 'confirmReceipt', 'createTicket',
 ]);
 
+/** 按操作名限制公开渠道，防止订单或地址等同样使用 GET 的接口被误放行。 */
+const PUBLIC_READS = new Set<ClientOperation>(['getShop', 'listProducts', 'getProduct']);
+
 /** 参数按单个路径段和查询项编码。鉴权头仅由当前会话决定，外部参数不能覆盖店铺与授权。 */
 export function requestConfig<K extends ClientOperation>(key: K, input: ApiRequest<K>, scope: RequestScope) {
   const route = routes[key];
+  if (scope.publicOnly) {
+    const department = input.query && 'department' in input.query ? input.query.department : undefined;
+    // 请求层独立拒绝写入及受限类目，避免未来新增页面或异常直链绕开 UI 限制。
+    if (!PUBLIC_READS.has(key) || route.method !== 'GET' || input.body
+      || (department !== undefined && department !== 'DAILY' && department !== 'OTC')) {
+      throw new StoreError(feedback.unavailable);
+    }
+  }
   if (key === 'simulatePayment' && !scope.local) throw new StoreError(feedback.unavailable);
   if (route.bearer && !scope.token) throw new StoreError(feedback.loginAgain, 401);
   const path = route.path.replace(/\{(\w+)\}/g, (_, field: string) => {
@@ -56,9 +69,11 @@ export function requestConfig<K extends ClientOperation>(key: K, input: ApiReque
     .join('&');
   const header: Record<string, string> = { 'X-Shop-Code': scope.shop, Accept: 'application/json' };
   if (input.body) header['Content-Type'] = 'application/json';
-  if (scope.token && (route.bearer || OPTIONAL_AUTH.has(key))) header.Authorization = 'Bearer ' + scope.token;
-  if (scope.agePass && NEED_PASS.has(key)) header['X-Age-Pass'] = scope.agePass;
-  if (input.header && 'X-Request-Id' in input.header) header['X-Request-Id'] = input.header['X-Request-Id'];
+  if (!scope.publicOnly) {
+    if (scope.token && (route.bearer || OPTIONAL_AUTH.has(key))) header.Authorization = 'Bearer ' + scope.token;
+    if (scope.agePass && NEED_PASS.has(key)) header['X-Age-Pass'] = scope.agePass;
+    if (input.header && 'X-Request-Id' in input.header) header['X-Request-Id'] = input.header['X-Request-Id'];
+  }
   return {
     header, method: route.method, data: input.body,
     url: scope.origin + API_BASE + path + (query ? '?' + query : ''),

@@ -21,7 +21,13 @@ python -m http.server 4180 --bind 127.0.0.1 --directory dist/h5
 - `pnpm dev:weapp` 监听源码并更新微信目录。H5 开发期可改用 `pnpm dev:h5`，和静态预览二选一。开发服务器与静态预览均使用 `127.0.0.1:4180`，后端只允许指定的本地来源。
 - 两端本机模式均标明“本地模拟”，API 固定为 `http://127.0.0.1:8110/api/v2`。查阅[接口与权限说明](../../../docs/api-contracts/v2/README.md)和 [OpenAPI](../../../docs/api-contracts/v2/openapi.yaml)可核对请求、费用和状态。请求失败时页面提供重试，支付结果始终以服务端核实为准。
 
-## 从入口走通购买和服务
+## 正式 H5 的公开浏览
+
+正式 H5 只提供构建时指定门店的公开内容。首页和分类可浏览、搜索日用商品以及已开放的非处方药。详情直接列出规格、价格和库存，保留警示、说明书、药师状态与门店咨询。浏览器内不提供专区入口、年龄声明、购买抽屉、登录或切店。购物车、“我的”和地址、订单、结算直链只显示微信小程序指引、门店公示和公开服务入口。
+
+构建配置在 [config/environment.ts](config/environment.ts) 决定当前渠道。`src/platform/catalogAccess.ts` 在保存公示与比较经营范围前关闭正式 H5 的私密入口，同一版本下单独改变私密开关不会清空公开搜索。请求层只允许匿名读取 `GET /shop`、`GET /products` 和 `GET /products/{productId}`，不发送买家会话或专区声明。受限商品码和普通下架商品使用同一提示。服务端仍须按当前权限裁剪商品和统计。
+
+## 微信小程序与本机模拟的购买和服务
 
 1. 首页公开浏览、搜索、进入分类或查看服务指南均无需登录。默认门店为栖和（`qihe`）。本机可在“我的”切换到松屿（`songyu`），其余门店和经营开关以服务端配置为准。
 2. 点击“选择规格”或底部购买入口打开自研抽屉，选择规格与数量。仅打开或关闭不会加购或下单。点击加购或立即购买才要求登录，登录后保留原选择并重新核验，仍需买家主动确认。可见关闭按钮和遮罩均能离开，微信支持系统返回，H5 支持 Tab、Shift+Tab、Esc 和焦点回收。“咨询”只展示门店资料和药师状态，不拨打演示电话。仅本机演示按店保存随机设备标识以找回模拟订单。会话、年龄声明、地址草稿、购物清单与受限结果均不写入持久缓存。
@@ -42,7 +48,7 @@ python -m http.server 4180 --bind 127.0.0.1 --directory dist/h5
 
 - 四个微信主 tab 支持原生下拉。首次复核本店和身份后，首页及分类重读当前搜索和分页，购物车只查本人清单，“我的”只刷新门店资料。失败、离开和卸载都会结束本轮手势。不重放下单、加购或支付。H5 不启用微信下拉，可用页面内重试。抽屉依赖微信 `PageContainer`、`PageMeta` 和 `ScrollView`，编译检查覆盖模板与四个页面配置，实际触摸滚动和系统返回还需微信真机复验。
 
-- 普通商品链接为 `/browse/product/index?id=<商品引用>`，引用长度为 1 至 64 个字符，使用单个安全路径段。小程序码的 `page` 为 `browse/product/index`，`scene` 填当前店铺的 32 位十六进制商品引用。不得附加查询串、店号或跳转地址。非法值或与 `id` 冲突时不请求商品，可返回首页。有效引用仍由服务端核验当前店铺和专区权限。受限详情、结算及订单页禁用主动分享。
+- 普通商品链接为 `/browse/product/index?id=<商品引用>`，引用长度为 1 至 64 个字符，使用单个安全路径段。小程序码的 `page` 为 `browse/product/index`，`scene` 填当前店铺的 32 位十六进制商品引用。不得附加查询串、店号或跳转地址。非法值或与 `id` 冲突时不请求商品，可返回首页。有效引用仍由服务端核验当前店铺和专区权限，正式 H5 只展示本渠道可公开浏览的商品。受限详情、结算及订单页禁用主动分享。
 - `src/app.config.ts` 管理四个原生 tab 与 `browse`、`trade`、`orders`、`service` 四个分包。入口页只处理页面状态。共用业务组件和纯逻辑在 `src/features/`，接口服务在 `src/services/`，统一请求在 `src/api/`，身份与临时购买意图在 `src/store/session.ts`。页面隐藏时查询停止，返回时先复核店铺。样式尺寸使用共享逻辑像素，禁用二次换算。
 - `src/platform/` 隔离微信能力与 H5 原生输入、按钮。微信使用 Taro 登录、选择地址、原生支付和[微信确认收货组件](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/order-shipping/order-shipping-half.html)。组件回传需匹配来源、状态、商户号和原支付商户单号，随后让服务端核对。H5 无法替代微信身份、收银台或收货组件。
 - `pnpm build:weapp:release` 和 `pnpm build:h5:release` 仅向 `dist/release/<平台>/` 构建，不上传、不发布。构建使用 `STOREFRONT_API_ORIGIN` 指定无路径的 HTTPS 来源。可选公开店号 `STOREFRONT_SHOP_CODE` 默认 `qihe`，只接受 1 至 40 位小写字母、数字或短横线。发布包无法通过页面参数切店。微信额外需要 `STOREFRONT_APP_ID`，原生收货还需公开的 `STOREFRONT_MERCHANT_ID`。不得将商户私钥、平台密钥、用户令牌或服务端环境文件交给终端。

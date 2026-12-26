@@ -14,7 +14,9 @@ export function createClient(signal?: AbortSignal): ApiClient {
       return Promise.reject(new StoreError(feedback.scopeChanged));
     }
     const config = requestConfig(operation, options, {
-      origin: __API_ORIGIN__, shop: current.shop, token: current.session?.accessToken,
+      // 正式 H5 始终只查构建配置的公开门店，身份头由协议层按同一渠道策略裁剪。
+      origin: __API_ORIGIN__, shop: __PUBLIC_BROWSE_ONLY__ ? __SHOP_CODE__ : current.shop,
+      publicOnly: __PUBLIC_BROWSE_ONLY__, token: current.session?.accessToken,
       agePass: current.pass?.agePass, local: __LOCAL_SIMULATION__,
     });
     const task = Taro.request<Envelope<ApiData<K>> | ApiError>({

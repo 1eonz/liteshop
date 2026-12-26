@@ -14,7 +14,11 @@ export function resolveEnvironment(
     throw new Error('请选择 weapp 或 h5 构建目标');
   }
   if (mode === 'local') {
-    return { platform, local: true, origin: 'http://127.0.0.1:8110', appId: 'touristappid', merchantId: '', shopCode: 'qihe' };
+    // 两端的本机包都能演练买家流程，服务端仍须为本机模式才允许模拟登录。
+    return {
+      platform, local: true, publicOnly: false, origin: 'http://127.0.0.1:8110',
+      appId: 'touristappid', merchantId: '', shopCode: 'qihe',
+    };
   }
   if (mode !== 'release' || !origin) {
     throw new Error('请通过 pnpm 构建脚本运行，正式构建需指定 STOREFRONT_API_ORIGIN');
@@ -40,5 +44,9 @@ export function resolveEnvironment(
   if (platform === 'weapp' && merchantId && !/^\d{1,32}$/.test(merchantId)) {
     throw new Error('STOREFRONT_MERCHANT_ID 必须是公开商户号');
   }
-  return { platform, local: false, origin: url.origin, appId, shopCode, merchantId: platform === 'weapp' ? merchantId ?? '' : '' };
+  // 正式 H5 仅作公开浏览。此条件由经校验的构建目标决定，门店支付方式、路由与浏览器参数均不能放宽。
+  return {
+    platform, local: false, publicOnly: platform === 'h5', origin: url.origin, appId, shopCode,
+    merchantId: platform === 'weapp' ? merchantId ?? '' : '',
+  };
 }

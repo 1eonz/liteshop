@@ -11,10 +11,11 @@ import { feedback } from '../../words/feedback';
 import { Notice, Waiting } from '../../components/Feedback';
 import ShopButton from '../../components/ShopButton';
 import ShopHeader from '../../components/ShopHeader';
-import { returnToStore, switchSection } from '../../navigation';
+import { openGuide, returnToStore, switchSection } from '../../navigation';
 import { supportsWeChat } from '../../platform/capabilities';
 import TabRefresh from '../../platform/TabRefresh';
 import { LoginPanel } from './Access';
+import StoreDisclosure from './StoreDisclosure';
 import { useDeparture } from './useDeparture';
 import { useStoreReview } from './useStoreReview';
 
@@ -25,8 +26,36 @@ interface StoreScreenProps {
   children: (shop: ShopResponse) => ReactNode;
 }
 
+/** 只将门店公示和当前登录状态交给内容区，实际会话仍由访问边界管理。 */
+interface StoreContentProps extends StoreScreenProps {
+  shop: ShopResponse;
+  signedIn: boolean;
+}
+
+/** 正式 H5 的买家页仅展示本店公开联系方式和可用去向，直链也不挂载登录、地址、结算或查单组件。 */
+function StoreContent({ tab, buyerOnly, children, shop, signedIn }: StoreContentProps) {
+  if (__PUBLIC_BROWSE_ONLY__ && (buyerOnly || tab === 'account')) {
+    return (
+      <>
+        <View className="guide-intro">
+          <Text className="shop-title">{shop.name}</Text>
+          <Text className="shop-note">{tab === 'cart' ? storeWords.publicCart : storeWords.publicAccount}</Text>
+        </View>
+        <StoreDisclosure shop={shop} expanded />
+        <View className="shop-actions">
+          <ShopButton onClick={() => switchSection('catalog')}>{messages.continue}</ShopButton>
+          <ShopButton variant="plain" onClick={() => openGuide()}>{storeWords.guideHelp}</ShopButton>
+        </View>
+      </>
+    );
+  }
+  if (buyerOnly && !signedIn) return <LoginPanel shop={shop} />;
+  return children(shop);
+}
+
 /** 隐藏和断网保留输入，撤权会重置整棵业务子树。恢复期允许读取本页数据，抽屉与交易动作继续关闭。 */
-export default function StoreScreen({ tab, buyerOnly, children }: StoreScreenProps) {
+export default function StoreScreen(props: StoreScreenProps) {
+  const { tab } = props;
   const { shop, pass, session, wipe, logoutUnconfirmed } = useBuyer();
   const { busy, leaveShop } = useDeparture();
   const { visible, readable, revealed, store, error, refresh } = useStoreReview();
@@ -43,22 +72,25 @@ export default function StoreScreen({ tab, buyerOnly, children }: StoreScreenPro
           <ShopButton variant="plain" onClick={() => switchSection('home')}>{messages.backHome}</ShopButton>
         </View>
       )}
-      {pass && (
+      {!__PUBLIC_BROWSE_ONLY__ && pass && (
         <View className="shop-row">
           <Text className="shop-note">{storeWords.active}</Text>
           <ShopButton variant="plain" onClick={() => changePass()}>{storeWords.leave}</ShopButton>
         </View>
       )}
       {!error && !revealed && <Waiting />}
-      {logoutUnconfirmed && <Notice text={storeWords.logoutFailed} />}
+      {!__PUBLIC_BROWSE_ONLY__ && logoutUnconfirmed && <Notice text={storeWords.logoutFailed} />}
       {error && <Notice text={errorText(error)} onRetry={() => refresh()} />}
-      {error && session && (
+      {!__PUBLIC_BROWSE_ONLY__ && error && session && (
         <ShopButton variant="danger" loading={busy} onClick={() => void leaveShop(shop)}>{storeWords.logout}</ShopButton>
       )}
       {store && (
         <PageActivity.Provider key={wipe} value={activity}>
           <View style={{ display: revealed ? '' : 'none' }}>
-            {buyerOnly && !session ? <LoginPanel shop={store} /> : children(store)}
+            {__PUBLIC_BROWSE_ONLY__ && (tab === 'home' || tab === 'catalog') && (
+              <Text className="shop-note">{storeWords.publicNotice}</Text>
+            )}
+            <StoreContent {...props} shop={store} signedIn={Boolean(session)} />
           </View>
         </PageActivity.Provider>
       )}
