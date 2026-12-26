@@ -1,0 +1,56 @@
+/* 大屏以门店橱窗和登录表单平分画面；窄屏优先把表单放在首屏。 */
+.login {
+  --login-width: 25rem;
+  --login-art: 42rem;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  min-height: 100dvh;
+  background: var(--color-paper);
+}
+.login-art {
+  background: var(--color-tint);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  padding: clamp(var(--spacing-6), 4vw, var(--spacing-16));
+  color: var(--color-accent);
+}
+.login-art h1 { font-size: calc(var(--font-size-brand) * 1.5); text-align: center; }
+.store-art { width: min(100%, var(--login-art)); margin-inline: auto; }
+.login-content { display: grid; place-items: center; padding: var(--spacing-8); }
+.login-form { display: grid; gap: var(--spacing-6); width: min(100%, var(--login-width)); }
+.login-form header p { margin-top: var(--spacing-2); }
+.login-form h2 { font-size: var(--font-size-brand); }
+.login-form > .button { min-height: var(--spacing-12); }
+
+/* 门店卡保留原生单选行为及键盘方向键，选中和焦点均有清晰的边线。 */
+.shop-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-3); }
+.shop-choice legend { margin-bottom: var(--spacing-2); }
+.shop-choice label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-height: var(--spacing-12);
+  border: var(--size-stroke) solid var(--color-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.shop-choice label:has(:checked) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-tint);
+}
+.shop-choice label:has(:focus-visible) { outline: var(--focus-line); outline-offset: var(--size-focus); }
+.password-field { position: relative; }
+.password-field input { padding-inline-end: var(--spacing-12); }
+.password-field .button { position: absolute; right: 0; top: 0; }
+
+@media (max-width: 800px) {
+  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-art { gap: var(--spacing-2); }
+  .login-art h1 { text-align: left; font-size: var(--font-size-title); }
+  .store-art { display: none; }
+  .login-content { padding: var(--spacing-6); }
+}

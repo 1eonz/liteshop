@@ -1,0 +1,6 @@
+# 本机下载、测试和出包内容不入版本库。
+node_modules/
+dist/
+coverage/
+.env*
+*.tsbuildinfo

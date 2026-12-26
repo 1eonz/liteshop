@@ -1,0 +1,61 @@
+/** 门店资料和范围设置共享一次读取。保存后使用服务端返回的修订号替换旧表单。 */
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import LoadBoundary from '../../components/LoadBoundary'
+import Notice from '../../components/Notice'
+import PageHeader from '../../components/PageHeader'
+import { common } from '../../i18n/common'
+import { modeName } from '../../i18n/status'
+import { settingsService } from '../../services/settings'
+import SettingsForm from './components/SettingsForm'
+import { copy } from './copy'
+import './settings.css'
+
+const settingsKey = ['settings'] as const
+
+/** 403 与 409 均不自动重试。先用最新配置替换冲突表单，再等待运营人员重新选择。 */
+export default function SettingsPage() {
+  const client = useQueryClient()
+  const settings = useQuery({ queryKey: settingsKey, queryFn: settingsService.get })
+  const [message, setMessage] = useState<'saved' | 'conflict' | 'reloading' | 'forbidden'>()
+
+  /** 读取失败时展示查询错误，不能暗示已完成最新版本确认。 */
+  function resolveConflict(status: 403 | 409) {
+    const hint = status === 403 ? 'forbidden' : 'conflict'
+    setMessage('reloading')
+    void settings.refetch().then(result => setMessage(result.isSuccess ? hint : undefined))
+  }
+
+  return (
+    <>
+      <PageHeader title={common.routes.settings} description={copy.intro}
+        refreshing={settings.isFetching} onRefresh={() => void settings.refetch()} />
+      <LoadBoundary query={settings}>{data => (
+        <div className="stack">
+          {message && <Notice tone={message === 'saved' ? 'success' : 'risk'}>{copy[message]}</Notice>}
+          <div className="settings-grid">
+            {/* 自然失效不一定变更修订号，许可变化同样需要丢弃旧草稿。 */}
+            <SettingsForm key={[data.revision, data.privateAllowed, data.otcAllowed].join('-')} settings={data} syncing={settings.isFetching}
+              onChange={() => setMessage(undefined)} onConflict={resolveConflict}
+              onSaved={next => {
+                client.setQueryData(settingsKey, next)
+                setMessage('saved')
+              }} />
+            <section className="surface padded stack">
+              <h2>{copy.identity}</h2>
+              <dl className="facts">
+                <dt>{copy.name}</dt><dd>{data.name}</dd>
+                <dt>{copy.code}</dt><dd>{data.code}</dd>
+                <dt>{copy.payment}</dt><dd>{modeName[data.paymentMode]}</dd>
+                <dt>{copy.support}</dt><dd>{data.customerPhone || common.noValue}</dd>
+                <dt>{copy.qualification}</dt><dd>{data.qualification || common.noValue}</dd>
+                <dt>{copy.notice}</dt><dd>{data.pharmacyNotice || common.noValue}</dd>
+                <dt>{copy.revision}</dt><dd className="numeric">{data.revision}</dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+      )}</LoadBoundary>
+    </>
+  )
+}

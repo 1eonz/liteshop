@@ -1,0 +1,16 @@
+/* 关键词与操作在小屏自动换行。错误消息和订单标识允许长文本折行。 */
+.product-filters input[type="search"] { width: min(100%, var(--admin-sidebar-width)); }
+.product-error, .button.order-reference { white-space: normal; }
+.product-info summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  padding-block: var(--spacing-2);
+}
+.product-info p { margin-bottom: var(--spacing-3); }
+/* 大屏确保输入、查询与重置在同一行，避免把重置按钮单独挤到第二行。 */
+@media (min-width: 701px) {
+  .product-filters > div { display: grid; grid-template-columns: var(--admin-sidebar-width) auto auto; }
+}
+@media (max-width: 520px) {
+  .product-filters input[type="search"] { width: 100%; }
+}

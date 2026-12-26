@@ -1,0 +1,11 @@
+/* 包裹明细和运费同列。窄屏下每组的公司与运单上下排列。 */
+.order-package { display: grid; gap: var(--spacing-2); }
+.shipping-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-2);
+}
+@media (max-width: 520px) {
+  .shipping-fields { grid-template-columns: minmax(0, 1fr); }
+}

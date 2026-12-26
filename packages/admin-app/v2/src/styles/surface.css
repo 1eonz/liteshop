@@ -1,0 +1,90 @@
+/* 以单个内容面承载表格或任务详情，分区使用分隔线，避免卡片层层嵌套。 */
+.surface {
+  background: var(--color-paper);
+  border-radius: var(--radius-md);
+  border: var(--border);
+  min-width: 0;
+}
+.padded { padding: var(--admin-content-padding); }
+.section { padding-block: var(--spacing-4); border-block-start: var(--border); }
+.section:last-child { padding-block-end: 0; }
+.facts { display: grid; grid-template-columns: minmax(0, var(--admin-label)) minmax(0, 1fr); gap: var(--spacing-3); }
+.facts dt { color: var(--color-muted); }
+.facts dd { min-width: 0; }
+.table-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  padding-inline: var(--spacing-3);
+  border-bottom: var(--border);
+}
+.table-guide > span { flex: 1 1 var(--spacing-24); }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.table-scroll:focus-visible { outline-offset: calc(-1 * var(--size-focus)); }
+table { width: 100%; border-spacing: 0; font-size: var(--font-size-small); }
+th, td {
+  padding: var(--spacing-3) var(--spacing-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: var(--border);
+  white-space: nowrap;
+}
+th { color: var(--color-muted); background: var(--color-background); font-weight: var(--font-weight-heading); }
+tr[data-busy="true"] { opacity: var(--opacity-disabled); }
+tbody tr:hover, tbody tr:focus-within { background: var(--color-background); }
+.pager { padding: var(--spacing-3) var(--spacing-4); font-size: var(--font-size-small); }
+.pager > span:first-child { margin-right: auto; }
+
+/* 读取失败和空结果保持在业务内容区，避免改变全局导航位置。 */
+.empty-state, .state-block, .skeleton {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-8) var(--spacing-4);
+  color: var(--color-muted);
+  min-height: var(--size-banner);
+  font-size: var(--font-size-small);
+}
+.empty-state > .lucide { width: var(--spacing-8); height: var(--spacing-8); }
+.skeleton { justify-items: stretch; }
+.skeleton i { height: var(--spacing-5); background: var(--color-line); border-radius: var(--radius-sm); }
+.skeleton i:nth-child(2) { width: 88%; }
+.skeleton i:last-child { width: 73%; }
+
+/* 原生 dialog 进入顶层，内部独立滚动，标题与关闭入口始终可见。 */
+body:has(dialog[open]) { overflow: hidden; }
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(var(--admin-dialog-width), 94vw);
+  max-width: 94vw;
+  max-height: 92dvh;
+  background: var(--color-paper);
+  color: var(--color-text);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog[data-wide="true"] { width: min(var(--admin-dialog-wide), 94vw); }
+dialog::backdrop { background: color-mix(in srgb, var(--color-text) 42%, transparent); }
+.dialog-head {
+  background: var(--color-paper);
+  border-bottom: var(--border);
+  position: sticky;
+  top: 0;
+  z-index: var(--admin-dialog-header-level);
+  padding: var(--spacing-3) var(--admin-content-padding);
+}
+.dialog-head h2 { min-width: 0; flex: 1; }
+.dialog-body { padding: var(--admin-content-padding); }
+@media (max-width: 480px) {
+  .facts { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-1); }
+  .facts dd + dt { margin-block-start: var(--spacing-2); }
+  .pager { padding-inline: var(--spacing-2); }
+}

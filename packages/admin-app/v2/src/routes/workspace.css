@@ -1,0 +1,85 @@
+/* 桌面导航分别固定在主内容上方和左侧，保证门店、身份和退出一直可见。 */
+.skip:not(:focus) { position: fixed; inset-inline-start: -100vw; }
+.skip:focus { position: fixed; inset: var(--spacing-1) auto auto var(--spacing-3); z-index: var(--admin-skip-level); }
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  position: sticky;
+  top: 0;
+  z-index: var(--admin-header-level);
+  min-height: var(--admin-header-height);
+  background: var(--color-paper);
+  border-bottom: var(--border);
+  padding-right: var(--spacing-5);
+}
+.topbar .brand { box-sizing: border-box; width: var(--admin-sidebar-width); padding-left: var(--spacing-6); }
+.shop-name, .operator { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+.shop-name { white-space: nowrap; }
+.operator { margin-left: auto; font-size: var(--font-size-small); }
+.operator .lucide { color: var(--color-muted); }
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: var(--admin-header-height) auto 0 0;
+  width: var(--admin-sidebar-width);
+  gap: var(--spacing-2);
+  padding: var(--spacing-6) var(--spacing-3);
+  border-right: var(--border);
+  overflow: auto;
+  background: var(--color-background);
+}
+.sidebar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-touch);
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+  color: var(--color-muted);
+  border-radius: var(--radius-sm);
+}
+.sidebar a:hover { color: var(--color-text); background: var(--color-paper); }
+.sidebar a[aria-current="page"] {
+  color: var(--color-accent);
+  background: var(--color-tint);
+  font-weight: var(--font-weight-heading);
+}
+#main { margin-left: var(--admin-sidebar-width); padding: var(--admin-content-padding); }
+#main:focus-visible { outline-offset: calc(-1 * var(--size-focus)); }
+.work-area { max-width: var(--admin-max-width); margin-inline: auto; }
+
+/* 顶栏换行后六项导航在正常文档流内完整展示，避免当前页被横向裁剪。 */
+@media (max-width: 920px) {
+  .topbar { padding-inline: var(--spacing-4); gap: var(--spacing-2); flex-wrap: wrap; }
+  .topbar .brand { width: auto; padding: 0 var(--spacing-2) 0 0; }
+  .sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-1);
+    width: 100%;
+    padding: var(--spacing-2) var(--spacing-3);
+    border-right: 0;
+    border-bottom: var(--border);
+    background: var(--color-paper);
+  }
+  .sidebar a {
+    justify-content: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-1);
+    white-space: normal;
+    text-align: center;
+    font-size: var(--font-size-small);
+  }
+  #main { margin: 0; }
+}
+@media (max-width: 440px) { .sidebar a .lucide { display: none; } }
+@media (max-width: 700px) {
+  .topbar { padding-block-start: var(--spacing-2); position: static; }
+  .topbar .brand { margin-right: auto; }
+  .operator { flex: 1 1 calc(100% - var(--admin-sidebar-width)); }
+  .topbar .button { padding-inline: var(--spacing-1); }
+}

@@ -1,0 +1,84 @@
+/* 自研控件以共享主题为准。Tailwind 只扫描当前源码中的静态类，避免扫描旧工程。 */
+@import 'tailwindcss' source('../');
+@import '@liteshop/shared-tokens/tokens.css';
+@import './controls.css';
+@import './surface.css';
+
+/* 后台结构尺寸按设计规范 §14.1 定义，品牌和输入参数沿用共享主题。 */
+:root {
+  --admin-header-height: 56px;
+  --admin-sidebar-width: 200px;
+  --admin-content-padding: var(--spacing-6);
+  --admin-max-width: 95rem;
+  --admin-dialog-width: 32rem;
+  --admin-dialog-wide: 49rem;
+  --admin-label: 8rem;
+  --admin-line-height: 1.55;
+  --admin-letter-tight: -.025em;
+  --focus-line: var(--size-focus) solid var(--color-accent);
+  --border: var(--size-stroke) solid var(--color-line);
+  --active-border: var(--size-stroke) solid var(--color-muted);
+  --admin-header-level: 2;
+  --admin-dialog-header-level: 1;
+  --admin-skip-level: 3;
+  --admin-loop: 1.1s;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--admin-line-height);
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+}
+
+/* 默认文字可缩放，长订单引用按可用空间折行，金额和页码使用等宽数字。 */
+body { min-width: 0; overflow-wrap: anywhere; }
+h1, h2, h3, h4, strong, b { font-weight: var(--font-weight-heading); }
+h1 { font-size: var(--font-size-feature); letter-spacing: var(--admin-letter-tight); }
+h2 { font-size: var(--font-size-title); }
+h3 { font-size: var(--font-size-label); }
+.small, .muted, .hint { font-size: var(--font-size-small); }
+.caption { font-size: var(--font-size-caption); }
+.muted, .hint { color: var(--color-muted); }
+.numeric, .amount { font-variant-numeric: tabular-nums; }
+.amount { white-space: nowrap; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.accent { color: var(--color-accent); }
+.risk { color: var(--color-danger); }
+.preserve { white-space: pre-wrap; }
+:focus-visible { outline: var(--focus-line); outline-offset: var(--size-focus); }
+:focus { scroll-margin-block: calc(var(--admin-header-height) + var(--spacing-2)); }
+.lucide { width: var(--size-icon); height: var(--size-icon); flex-shrink: 0; }
+
+/* 组合层只维护相邻项间距和换行，不把业务数据或布局宽度写入组件库。 */
+.stack { display: flex; flex-direction: column; gap: var(--spacing-4); min-width: 0; }
+.row, .spread, .actions, .toolbar, .pager, .page-heading, .dialog-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.spread, .toolbar, .page-heading, .dialog-head { justify-content: space-between; }
+.actions, .pager { justify-content: flex-end; }
+.page-heading { margin-bottom: var(--spacing-5); gap: var(--spacing-4); }
+.page-heading p { margin-top: var(--spacing-1); }
+.page-heading > div { flex: 1; min-width: min(100%, var(--admin-sidebar-width)); }
+.toolbar { padding: var(--spacing-4) var(--spacing-5); gap: var(--spacing-3); }
+.brand { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-accent); }
+.brand svg { width: var(--spacing-8); height: var(--spacing-8); }
+.brand span {
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+  letter-spacing: var(--admin-letter-tight);
+  font-weight: var(--font-weight-heading);
+}
+
+/* 仅在用户允许动效时转动刷新图标。所有加载状态仍有可读说明。 */
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: turn var(--admin-loop) linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+}
+@media (max-width: 640px) {
+  :root { --admin-content-padding: var(--spacing-4); }
+  .page-heading { align-items: flex-start; }
+  .toolbar { padding: var(--spacing-4); }
+}

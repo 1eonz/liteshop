@@ -1,0 +1,41 @@
+/* 开关和只读公示资料并排放置，窄屏先完成操作再查阅门店资料。 */
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--spacing-5);
+  align-items: start;
+}
+.switch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding-block: var(--spacing-5);
+  border-block-start: var(--border);
+  cursor: pointer;
+}
+.switch-row .hint { display: block; margin-top: var(--spacing-2); }
+.switch-row strong { font-size: var(--font-size-label); }
+.switch-row input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: var(--size-touch);
+  height: var(--spacing-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  padding-inline: var(--size-focus);
+  cursor: pointer;
+}
+.switch-row input::after {
+  content: '';
+  background: var(--color-paper);
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  border-radius: var(--radius-pill);
+}
+.switch-row input:checked { background: var(--color-accent); }
+.switch-row input:checked::after { justify-self: end; }
+.switch-row:has(:disabled), .switch-row input:disabled { cursor: not-allowed; }
+@media (forced-colors: active) { .switch-row input { appearance: auto; } }
+@media (max-width: 1120px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
