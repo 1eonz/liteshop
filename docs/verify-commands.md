@@ -90,6 +90,12 @@ try {
 
 从 `backend/v2` 执行 `python -m tools.local sandbox` 可单独启动临时验收环境。`python -m tools.local serve` 使用持久演示数据，两者都只占用本机 `8110` 端口，不能同时启动。用 [健康检查](http://127.0.0.1:8110/health) 确认服务就绪。浏览器验收不得指向旧版、演示数据或生产。
 
+### 数据量与分页
+
+可选执行 [本机读取基准](../backend/v2/tools/benchmark.py)。从 `backend/v2` 运行，依赖已通过 `prepare` 的 PostgreSQL 和 Redis。每次创建新的测试 schema，生成 1,000 件商品、2,000 个规格、5,000 笔订单及工单。合成的历史记录只用于读取验证，不用于核对账目。保留测试空间，重复执行会增加本机磁盘占用。
+
+`python -m tools.benchmark` 先经真实报价、模拟付款和售后入口生成样单，再填充读取样本。脚本检查状态码、列表页长及汇总口径。每项预热两次，再取七次中位数。该命令使用进程内 ASGI，计时包含数据库和业务处理，不含真实套接字、浏览器或微信网络。与 [回环 HTTP 结果](../plans/plan-40.md#服务端二轮专项复验) 分开比较。
+
 ## 存量 H5 / Admin
 
 在仓库根目录执行；Admin 将路径改为 `packages/admin-app`。每条必须单独检查退出码。
