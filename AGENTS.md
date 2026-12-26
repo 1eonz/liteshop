@@ -341,12 +341,12 @@ grep -r "var(--color-primary)" packages/
 
 ### 5.1 各端验证命令
 
-新版 Plan 40 按 [验证命令](docs/verify-commands.md) 在各独立目录执行。以下命令指向存量工程，禁止用存量测试代替新版验收。
+新版 Plan 40 按 [验证命令](docs/verify-commands.md) 在各独立目录执行。先在各自目录验证新版，再按影响范围选择存量命令。禁止用存量测试代替新版验收。
 
 | 端 | 验证命令 |
 |---|---|
 | backend | `cd backend && ruff check . && mypy . && pytest -v --cov=app --cov-report=term-missing` |
-| mobile-app（规划） | 按实际脚本验证 `weapp` 编译、包分析与真机行为，详见 `docs/verify-commands.md` |
+| mobile-app/storefront | `pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm build:weapp`、`pnpm inspect:weapp`，H5、开发者工具和真机另记 |
 | h5-app | `cd packages/h5-app && tsc --noEmit && eslint src --ext .ts,.tsx && pnpm test && pnpm build` |
 | admin-app | `cd packages/admin-app && tsc --noEmit && eslint src --ext .ts,.tsx && pnpm test && pnpm build` |
 | shared-* | `pnpm build && pnpm test` |
@@ -381,7 +381,7 @@ grep -r "var(--color-primary)" packages/
 5. **不让子 Agent 自行对外发布**：部署/发版/推送镜像全部用户手动
 6. **CSRF 防护**：Web Cookie `SameSite=Lax`，敏感写操作校验 Origin。小程序按业务会话鉴权，不依赖浏览器 Cookie 或 Origin 证明身份
 7. **XSS 防护**：Web 富文本走 `DOMPurify` 白名单。小程序只渲染经服务端和端内白名单校验的内容及动作
-8. **JWT**：HS256，access 2h / refresh 7d
+8. **JWT**：HS256，access 2h。v2 过期后重新登录，存量 refresh 7d
 9. **bcrypt cost**：12
 
 ---
@@ -408,9 +408,9 @@ grep -r "var(--color-primary)" packages/
 
 所有写操作接口必须实现幂等：
 
-- 订单、支付、购物车和售后等客户端写请求按 v1 契约携带 `X-Request-Id`，同一业务意图的重试复用该值。第三方回调按渠道流水防重
+- 订单、支付、购物车和售后等客户端写请求按对应版本契约携带 `X-Request-Id`，同一业务意图的重试复用该值。第三方回调按渠道流水防重
 - 后端按调用主体、操作、资源及请求标识去重。Redis 有效期按 PRD E16.3 与各接口约定，数据库保留提交结果
-- DB 用 `client_request_id` 唯一索引兜底
+- DB 用 `client_request_id` 唯一索引兜底。v2 明确区分同一意图与同标识不同内容，用事务级锁、持久回执和业务唯一约束防重。第三方网络调用在事务外执行，返回后重新核验状态。
 - 重复请求返回已创建的资源，不重复创建
 
 ### 7.3 React Query 写操作
