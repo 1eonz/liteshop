@@ -90,6 +90,16 @@ try {
 
 从 `backend/v2` 执行 `python -m tools.local sandbox` 可单独启动临时验收环境。`python -m tools.local serve` 使用持久演示数据，两者都只占用本机 `8110` 端口，不能同时启动。用 [健康检查](http://127.0.0.1:8110/health) 确认服务就绪。浏览器验收不得指向旧版、演示数据或生产。
 
+### 查看测试库占用
+
+每次集成测试用 [new_sandbox](../backend/v2/tools/testing.py) 分配新的 schema 与缓存前缀。`pytest` 一轮会创建多个 schema。数据保留方便比对，多次运行会占用 Docker 磁盘。无需反复跑全套来启动日常预览。以下命令从根目录只读查询新版测试库大小，不读取业务行，不改变演示数据和历史测试。需已启动新版容器并至少分配过一次测试环境。
+
+```powershell
+# 只输出数据库名称和占用量。未找到新版实例时先检查项目名和容器状态。
+docker compose -f backend/v2/compose.yaml -p qihe-v2 --env-file backend/v2/.env exec -T postgres psql -U qihe_v2 -d qihe_v2_test -Atc 'SELECT current_database(), pg_size_pretty(pg_database_size(current_database()));'
+if ($LASTEXITCODE -ne 0) { throw '未能读取新版测试库大小' }
+```
+
 ### 数据量与分页
 
 可选执行 [本机读取基准](../backend/v2/tools/benchmark.py)。从 `backend/v2` 运行，依赖已通过 `prepare` 的 PostgreSQL 和 Redis。每次创建新的测试 schema，生成 1,000 件商品、2,000 个规格、5,000 笔订单及工单。合成的历史记录只用于读取验证，不用于核对账目。保留测试空间，重复执行会增加本机磁盘占用。
