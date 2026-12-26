@@ -14,3 +14,10 @@ export function quantityLimit(product: ProductResponse, sku: Sku, pharmacistOnDu
   if (!product.available || (product.department === 'OTC' && !pharmacistOnDuty)) return 0;
   return Math.max(0, Math.min(sku.availableStock, product.maxPerOrder));
 }
+
+/** 优先恢复主动选择，库存下降后保留原规格并告知原因，避免未经确认替换成其他价格的规格。 */
+export function currentSku(skus: Sku[], selected: string) {
+  return skus.find((item) => item.id === selected)
+    ?? skus.find((item) => item.availableStock > 0)
+    ?? skus[0];
+}

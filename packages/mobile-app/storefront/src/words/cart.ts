@@ -1,6 +1,10 @@
 /** 购物车分区和金额说明。被隐藏的行不展示原标题、图片或历史价格。 */
 export const cartWords = {
-  allowed: '可以结算', blocked: '需要处理', hidden: '暂不可见的商品',
+  allowed: '可选商品', blocked: '需要处理', hidden: '暂不可见的商品',
   summary: '商品合计', shipping: '运费在确认订单时计算', checkout: '去结算', selectAll: '全选',
   undoAll: '取消全选', overLimit: '每次最多结算 50 种规格，请分次选择。',
+  adjust: '请先调整超限商品的数量或取消勾选。',
+  // 只调用于已经展示的商品，明确按同一商品合计，避免误解为单个规格的限制。
+  productLimit: (title: string, count: number, limit: number) =>
+    '「' + title + '」各规格已选 ' + count + ' 件，每单合计限 ' + limit + ' 件。请减少数量或取消勾选。',
 } as const;

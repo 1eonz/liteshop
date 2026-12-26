@@ -7,6 +7,7 @@ import type { ShopResponse } from '@liteshop/shared-types';
 import { storeService } from '../../services/store';
 import { changePass, expireCredentials, syncRevision, useBuyer } from '../../store/session';
 import { errorText } from '../../api/protocol';
+import { queryClient } from '../../api/query';
 import { PageActivity } from '../../hooks/usePageActive';
 import { storeWords } from '../../words/store';
 import { messages } from '../../i18n';
@@ -16,6 +17,7 @@ import ShopButton from '../../components/ShopButton';
 import ShopHeader from '../../components/ShopHeader';
 import { returnToStore, switchSection } from '../../navigation';
 import { supportsWeChat } from '../../platform/capabilities';
+import TabRefresh from '../../platform/TabRefresh';
 import { LoginPanel } from './Access';
 import { useDeparture } from './useDeparture';
 
@@ -30,7 +32,7 @@ interface StoreScreenProps {
 export default function StoreScreen({ tab, buyerOnly, children }: StoreScreenProps) {
   const [active, setActive] = useState(true);
   const visit = useRef(0);
-  const { shop, pass, session, wipe, logoutUnconfirmed } = useBuyer();
+  const { shop, pass, session, scope, wipe, logoutUnconfirmed } = useBuyer();
   const { busy, leaveShop } = useDeparture();
   const details = useQuery({
     queryKey: ['shop', shop],
@@ -45,6 +47,21 @@ export default function StoreScreen({ tab, buyerOnly, children }: StoreScreenPro
     refetchInterval: active ? 30000 : false,
   });
   const store = details.data;
+
+  /** 下拉先核对过期时间和店铺版本。撤权会重建页面内容，由新身份自行加载，旧请求不得再刷新。 */
+  async function refreshShop() {
+    if (!active) return false;
+    expireCredentials();
+    const result = await details.refetch({ cancelRefetch: false });
+    return result.isSuccess && result.data.code === shop && useBuyer.getState().scope === scope;
+  }
+
+  /** 仅刷新本页仍启用的读取。未登录购物车、年龄确认面板和个人页没有可刷新的私有列表。 */
+  async function refreshPage() {
+    if (!tab || tab === 'account' || scope !== useBuyer.getState().scope) return;
+    const queryKey = tab === 'cart' ? ['buyer', scope, 'cart'] : ['buyer', scope, 'products', tab];
+    await queryClient.refetchQueries({ type: 'active', queryKey }, { cancelRefetch: false });
+  }
 
   useDidHide(() => {
     visit.current += 1;
@@ -63,6 +80,7 @@ export default function StoreScreen({ tab, buyerOnly, children }: StoreScreenPro
   // 隐藏时保留未提交的输入和原生组件回调。到期、退出与切店会立即卸载旧代次，不能在历史页恢复。
   return (
     <View className="shop-page" hidden={!active}>
+      {tab && <TabRefresh readShop={refreshShop} readPage={refreshPage} />}
       {tab ? <ShopHeader title={tab === 'home' ? undefined : messages[tab]} name={store?.name} /> : (
         <View className="shop-row">
           {!supportsWeChat && <ShopButton variant="plain" onClick={returnToStore}>{feedback.back}</ShopButton>}

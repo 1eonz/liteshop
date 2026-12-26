@@ -8,5 +8,9 @@ export const catalogWords = {
   approvalNo: '批准信息', manufacturer: '生产单位', instructions: '说明书', warning: '使用提示',
   returns: '包装与退换', specification: '选择规格', add: '加入购物车', buy: '立即购买',
   added: '已加入购物车', goCart: '查看购物车', choose: '请先选择可售规格。',
+  contact: '咨询', stockEmpty: '无货', adjust: '所选数量超过当前可购上限，请减少数量。',
+  // 摘要显示整份选购意图，切换规格时件数恢复为一。
+  selected: (label: string, quantity: number) => label + ' × ' + quantity + ' 件',
+  // 可售量为规格库存，限额按同一商品的全部规格累计。
   remaining: (stock: number, limit: number) => '可售 ' + stock + ' 件，每单限 ' + limit + ' 件',
 } as const;

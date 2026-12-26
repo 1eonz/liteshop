@@ -6,12 +6,15 @@
   color: var(--color-accent);
 }
 .shop-button--danger { color: var(--color-danger); background-color: var(--color-danger-soft); }
-.shop-button--solid[disabled], .shop-button--soft[disabled] {
+/* 禁用态减少强调，保留足够的文字对比度。运行时仍由原生 disabled 阻止操作。 */
+.shop-button--solid.shop-button--blocked,
+.shop-button--soft.shop-button--blocked,
+.shop-button--danger.shop-button--blocked {
   background: var(--color-background);
   color: var(--color-muted);
   opacity: 1;
 }
-.shop-button--plain[disabled] { color: var(--color-muted); }
+.shop-button--plain.shop-button--blocked { color: var(--color-muted); opacity: 1; }
 .shop-notice, .shop-waiting {
   display: flex;
   gap: var(--spacing-2);

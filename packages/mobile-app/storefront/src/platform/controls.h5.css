@@ -34,6 +34,9 @@
 .taro-tabbar__container .taro-tabbar__tabbar-bottom {
   height: auto;
   flex: 0 0 auto;
+  width: 100%;
+  max-width: var(--size-frame);
+  margin-inline: auto;
 }
 .taro-tabbar__tabbar-bottom .weui-tabbar {
   position: relative;
@@ -41,3 +44,8 @@
   min-height: var(--spacing-12);
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* 桌面预览让正文和四个入口保持同一列，短页面也将白色内容背景延伸到导航上缘。 */
+.taro-tabbar__container,
+.taro-tabbar__container .taro_page { background-color: var(--color-background); }
+.taro_page .shop-page { min-height: 100%; }

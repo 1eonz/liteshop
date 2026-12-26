@@ -57,7 +57,7 @@ function HomeContent({ shop }: HomeContentProps) {
           </ShopButton>
         </View>
       )}
-      <Products shop={shop} search={query} featured={!searching} />
+      <Products tab="home" shop={shop} search={query} featured={!searching} />
     </View>
   );
 }

@@ -63,7 +63,8 @@ page,
   border-radius: var(--radius-pill);
 }
 .shop-button--pressed, .shop-button:active { opacity: var(--opacity-pressed); }
-.shop-button[disabled] { opacity: var(--opacity-disabled); }
+/* 微信自定义组件不可靠地支持属性选择器，禁用样式和原生 disabled 共用同一个判断。 */
+.shop-button.shop-button--blocked { opacity: var(--opacity-disabled); }
 .shop-button:focus-visible, .guide-search:focus-within {
   outline: var(--size-focus) solid var(--color-accent);
   outline-offset: var(--size-focus);

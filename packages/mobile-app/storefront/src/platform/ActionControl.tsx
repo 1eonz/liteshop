@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 /** 两端最小交互协议，忙碌时外层已经移除点击处理器。 */
 export interface ActionControlProps {
   'aria-label'?: string;
+  'aria-pressed'?: boolean;
   className: string;
   children: ReactNode;
   disabled: boolean;

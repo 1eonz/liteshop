@@ -1,5 +1,5 @@
 /** 登录与有条件的专区声明。两种授权分开触发，买家可随时取消并继续浏览。 */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { View, Text } from '@tarojs/components';
 import type { SessionCreate, ShopResponse } from '@liteshop/shared-types';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
@@ -18,10 +18,12 @@ import { switchSection } from '../../navigation';
 interface LoginPanelProps {
   shop: ShopResponse;
   onDismiss?: () => void;
+  /** 弹层可据此暂停规格编辑，登录成功后仍需独立确认购买。 */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /** 只有用户按下登录按钮才获取授权。网络失败后同一意图沿用原临时码，不能换参数重放。 */
-export function LoginPanel({ shop, onDismiss }: LoginPanelProps) {
+export function LoginPanel({ shop, onDismiss, onBusyChange }: LoginPanelProps) {
   const credential = useRef<SessionCreate>();
   const attempt = useRef(0);
   const login = useDebounceAction(async (_: number, id) => {
@@ -48,6 +50,11 @@ export function LoginPanel({ shop, onDismiss }: LoginPanelProps) {
       if (session) signIn(session);
     });
   }
+
+  useEffect(() => {
+    onBusyChange?.(login.busy);
+    return () => onBusyChange?.(false);
+  }, [login.busy, onBusyChange]);
 
   return (
     <View className="shop-section">

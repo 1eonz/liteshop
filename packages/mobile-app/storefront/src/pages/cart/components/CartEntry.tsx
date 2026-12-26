@@ -15,13 +15,15 @@ interface CartEntryProps {
   line: CartLine;
   checked: boolean;
   disabled: boolean;
+  /** 药师离岗只禁用数量，不能因此阻止买家移除药品。 */
+  quantityLocked: boolean;
   onToggle: (checked: boolean) => void;
   onQuantity: (quantity: number) => void;
   onRemove: () => void;
 }
 
 /** 受限项仅保留说明与删除。可见但超量的行仍能手动调整。 */
-export default function CartEntry({ line, checked, disabled, onToggle, onQuantity, onRemove }: CartEntryProps) {
+export default function CartEntry({ line, checked, disabled, quantityLocked, onToggle, onQuantity, onRemove }: CartEntryProps) {
   const art = productArt(line.imageKey);
   const visible = Boolean(line.productId && line.title);
   const max = Math.min(line.maxPerOrder, line.availableStock);
@@ -40,7 +42,7 @@ export default function CartEntry({ line, checked, disabled, onToggle, onQuantit
         )}
         <View className="shop-row">
           {visible && max > 0 ? (
-            <QuantityInput value={line.quantity} max={max} disabled={disabled} onChange={onQuantity} />
+            <QuantityInput value={line.quantity} max={max} disabled={disabled || quantityLocked} onChange={onQuantity} />
           ) : <Text className="shop-note">{feedback.count(line.quantity)}</Text>}
           <ShopButton variant="plain" disabled={disabled} onClick={onRemove}>{feedback.remove}</ShopButton>
         </View>

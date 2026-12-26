@@ -8,6 +8,8 @@ interface ShopButtonProps {
   onClick: () => void;
   variant?: 'solid' | 'plain' | 'soft' | 'danger';
   label?: string;
+  /** 只在切换型选项上提供按下状态，普通操作按钮不声明可切换。 */
+  pressed?: boolean;
   className?: string;
   disabled?: boolean;
   loading?: boolean;
@@ -15,7 +17,7 @@ interface ShopButtonProps {
 
 /** 默认是主操作按钮。外层持有业务状态和防抖，忙碌时这里再阻止平台重复派发。 */
 export default function ShopButton({
-  children, onClick, variant = 'solid', className = '', disabled, loading, label,
+  children, onClick, variant = 'solid', className = '', disabled, loading, label, pressed,
 }: ShopButtonProps) {
   const blocked = Boolean(disabled || loading);
   const style = {
@@ -27,7 +29,8 @@ export default function ShopButton({
   return (
     <ActionControl
       aria-label={label}
-      className={style + ' ' + className}
+      aria-pressed={pressed}
+      className={style + (blocked ? ' shop-button--blocked ' : ' ') + className}
       disabled={blocked}
       loading={loading}
       onClick={blocked ? undefined : onClick}

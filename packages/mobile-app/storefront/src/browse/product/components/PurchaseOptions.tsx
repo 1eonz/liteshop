@@ -1,12 +1,14 @@
-/** 规格选择、加购和直接购买。授权成功后等待用户再次确认，不自动执行之前的写请求。 */
-import { useState, type ReactNode } from 'react';
-import { Text, View } from '@tarojs/components';
+/** 商品正文只读摘要，选择、授权和最终提交在抽屉内分开处理。实际规格与数量由详情页持有。 */
+import { useRef, useState, type ReactNode } from 'react';
+import { Image, Text, View } from '@tarojs/components';
 import type { LineInput, ProductResponse, ShopResponse, Sku } from '@liteshop/shared-types';
 import { quantityLimit } from '../../../features/catalog/model';
 import { LoginPanel } from '../../../features/store/Access';
+import StoreDisclosure from '../../../features/store/StoreDisclosure';
 import { useBuyer } from '../../../store/session';
 import { openCheckout, switchSection } from '../../../navigation';
 import { useDebounceAction } from '../../../hooks/useDebounceAction';
+import { usePageActive } from '../../../hooks/usePageActive';
 import { cartService } from '../../../services/cart';
 import { queryClient } from '../../../api/query';
 import { catalogWords } from '../../../words/catalog';
@@ -15,95 +17,169 @@ import { storeWords } from '../../../words/store';
 import { formatPrice } from '../../../utils/display';
 import { ActionBar, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
-import QuantityInput from '../../../components/QuantityInput';
+import BottomDrawer from '../../../platform/BottomDrawer';
+import next from '../../../assets/icons/next.png';
+import SkuPicker from './SkuPicker';
 
-/** 规格与数量由详情页持有，避免登录刷新期间丢失选择。插槽呈现购买前必须阅读的审核资料。 */
+/** 调用方提供当前选择和审核资料。登录后重新查商品期间只允许阅读，不以旧价格继续交易。 */
 interface PurchaseOptionsProps {
   product: ProductResponse;
   shop: ShopResponse;
   sku: Sku;
+  verifying: boolean;
   onSelect: (id: string) => void;
   quantity: number;
   onQuantity: (quantity: number) => void;
   children: ReactNode;
 }
 
-/** 服务端确认加购后同步标记购物车过期。未成功的写意图保持原参数和请求标识可重试。 */
+/** 对不同不可售条件给出独立解释。无货只作用于选中规格，允许切换到本商品仍可购买的规格。 */
+function blockedReason(offDuty: boolean, available: boolean, stock: number, overLimit: boolean) {
+  if (offDuty) return storeWords.offDuty;
+  if (stock < 1) return catalogWords.stockOut;
+  if (!available) return catalogWords.unavailable;
+  return overLimit ? catalogWords.adjust : '';
+}
+
+/** 打开、关闭和首次登录不会发出购买请求。失败保留选择与同一次重试的标识，成功才标记购物车过期。 */
 export default function PurchaseOptions({
-  product, shop, sku, onSelect, quantity, onQuantity, children,
+  product, shop, sku, onSelect, quantity, onQuantity, children, verifying,
 }: PurchaseOptionsProps) {
   const { session, scope } = useBuyer();
-  const [login, setLogin] = useState(false);
+  const active = usePageActive();
+  const [drawer, setDrawer] = useState<'options' | 'login' | 'contact'>();
+  const [authorizing, setAuthorizing] = useState(false);
   const [added, setAdded] = useState(false);
+  const [navigating, setNavigating] = useState(false);
+  const navigationLock = useRef(false);
   const add = useDebounceAction((line: LineInput, id) =>
     cartService.set(line.skuId, { mode: 'ADD', quantity: line.quantity }, id), 300);
   const max = quantityLimit(product, sku, shop.pharmacistOnDuty);
-  const blocked = quantity < 1 || quantity > max;
   const offDuty = product.department === 'OTC' && !shop.pharmacistOnDuty;
+  const reason = blockedReason(offDuty, product.available, sku.availableStock, quantity < 1 || quantity > max);
+  const busy = add.busy || authorizing || navigating || verifying;
+  const loggingIn = drawer === 'login' && !session;
+  const contact = drawer === 'contact';
+  const canShop = !offDuty && product.available && product.skus.some((item) => item.availableStock > 0);
 
-  /** 两个入口都走原规格授权，直接购买只转到报价，不修改购物车。 */
+  /** 正文两个购买入口只打开抽屉，访客可在同一层直接授权，规格入口则先完整展示两种操作。 */
+  function openPurchase() {
+    if (busy || drawer || !canShop) return;
+    setAdded(false);
+    setDrawer(session ? 'options' : 'login');
+  }
+
+  /** 调整输入时舍弃针对上一规格或数量的提示，保留未改变的服务器信息。 */
+  function resetNotice() {
+    add.clearError();
+    setAdded(false);
+  }
+
+  /** 仅抽屉内的第二次主动操作允许加购或进入确认页。导航和请求互斥，连击不会重复压栈。 */
   function handlePurchase(direct: boolean) {
-    if (blocked || add.busy) return;
+    if (reason || busy || navigationLock.current || !drawer || contact) return;
     if (!session) {
-      setLogin(true);
+      setDrawer('login');
       return;
     }
     const line = { skuId: sku.id, quantity };
+    resetNotice();
     if (direct) {
-      void openCheckout({ items: [line], fromCart: false });
+      navigationLock.current = true;
+      setNavigating(true);
+      setDrawer(undefined);
+      void openCheckout({ items: [line], fromCart: false }).finally(() => {
+        navigationLock.current = false;
+        setNavigating(false);
+      });
       return;
     }
-    setAdded(false);
     void add.run(line).then((cart) => {
       if (!cart) return;
+      setDrawer(undefined);
       setAdded(true);
       void queryClient.invalidateQueries({ queryKey: ['buyer', scope, 'cart'] });
     });
   }
 
+  /** 显式关闭保留当前规格，已发出的写入仍由原锁跟踪；再次打开前不能重复提交。 */
+  function closeDrawer() {
+    setDrawer(undefined);
+  }
+
   return (
     <>
+      {drawer && active && (
+        <BottomDrawer
+          title={contact ? storeWords.official : catalogWords.specification}
+          onClose={closeDrawer}
+          scrollTo={loggingIn || add.error ? 'product-purchase-end' : undefined}
+        >
+          {contact ? <StoreDisclosure shop={shop} expanded /> : (
+            <>
+              <SkuPicker
+                product={product}
+                sku={sku}
+                max={max}
+                quantity={quantity}
+                reason={reason}
+                disabled={busy}
+                onSelect={(id) => {
+                  resetNotice();
+                  onSelect(id);
+                }}
+                onQuantity={(value) => {
+                  resetNotice();
+                  onQuantity(value);
+                }}
+              />
+              {loggingIn ? (
+                <LoginPanel shop={shop} onBusyChange={setAuthorizing} onDismiss={() => setDrawer('options')} />
+              ) : (
+                <>
+                  <Notice text={add.error || (verifying ? feedback.loading : '')} positive={verifying} />
+                  <View className="shop-actions">
+                    <ShopButton variant="soft" disabled={busy || !!reason} loading={add.busy} onClick={() => handlePurchase(false)}>
+                      {catalogWords.add}
+                    </ShopButton>
+                    <ShopButton disabled={busy || !!reason} onClick={() => handlePurchase(true)}>{catalogWords.buy}</ShopButton>
+                  </View>
+                </>
+              )}
+              <View id="product-purchase-end" />
+            </>
+          )}
+        </BottomDrawer>
+      )}
       <View className="shop-section shop-stack">
         <View className="shop-row">
           <Text className="shop-price">{formatPrice(sku.priceCents)}</Text>
           <Text className="shop-note">{catalogWords.remaining(sku.availableStock, product.maxPerOrder)}</Text>
         </View>
-        <Text className="shop-subtitle">{catalogWords.specification}</Text>
-        <View className="product-detail__choices">
-          {product.skus.map((item) => (
-            <ShopButton
-              key={item.id}
-              variant={item.id === sku.id ? 'solid' : 'soft'}
-              disabled={add.busy}
-              onClick={() => {
-                add.clearError();
-                setAdded(false);
-                onSelect(item.id);
-              }}
-            >
-              {item.label}
-            </ShopButton>
-          ))}
-        </View>
-        <View className="shop-row">
-          <Text>{feedback.quantity}</Text>
-          <QuantityInput value={quantity} max={max} disabled={add.busy} onChange={onQuantity} />
-        </View>
-        {blocked && <Notice text={offDuty ? storeWords.offDuty : catalogWords.stockOut} />}
+        <ShopButton
+          className="product-detail__summary"
+          variant="plain"
+          disabled={busy}
+          onClick={() => {
+            resetNotice();
+            setDrawer('options');
+          }}
+        >
+          <Text className="shop-subtitle">{catalogWords.specification}</Text>
+          <Text className="product-detail__selection">{catalogWords.selected(sku.label, quantity)}</Text>
+          <Image className="shop-chevron" src={next} mode="aspectFit" aria-hidden />
+        </ShopButton>
+        <Notice text={reason} />
       </View>
       {children}
-      <Notice text={add.error} />
-      {added && <Notice text={catalogWords.added} positive />}
       <ActionBar>
-        {login && !session ? <LoginPanel shop={shop} onDismiss={() => setLogin(false)} /> : (
-          <View className="product-detail__actions">
-            <ShopButton variant="plain" onClick={() => switchSection('cart')}>{catalogWords.goCart}</ShopButton>
-            <ShopButton disabled={blocked} loading={add.busy} variant="soft" onClick={() => handlePurchase(false)}>
-              {catalogWords.add}
-            </ShopButton>
-            <ShopButton disabled={blocked || add.busy} onClick={() => handlePurchase(true)}>{catalogWords.buy}</ShopButton>
-          </View>
-        )}
+        {!drawer && <Notice text={added ? catalogWords.added : add.error} positive={added} />}
+        <View className="product-detail__actions">
+          <ShopButton variant="plain" disabled={busy} onClick={() => setDrawer('contact')}>{catalogWords.contact}</ShopButton>
+          <ShopButton variant="plain" disabled={busy} onClick={() => switchSection('cart')}>{catalogWords.goCart}</ShopButton>
+          <ShopButton disabled={busy || !canShop} loading={add.busy} variant="soft" onClick={openPurchase}>{catalogWords.add}</ShopButton>
+          <ShopButton disabled={busy || !canShop} onClick={openPurchase}>{catalogWords.buy}</ShopButton>
+        </View>
       </ActionBar>
     </>
   );

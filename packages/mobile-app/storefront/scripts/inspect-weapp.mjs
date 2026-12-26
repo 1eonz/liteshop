@@ -23,6 +23,9 @@ assert.equal(app.tabBar.list.length, 4);
 assert.equal(new Set(app.tabBar.list.map((item) => item.pagePath)).size, 4);
 for (const item of app.tabBar.list) {
   assert.ok(app.pages.includes(item.pagePath), item.pagePath);
+  // 使用编译后的页面配置确认手势已由微信接管，防止只有事件处理器而没有可触发的入口。
+  const pageConfig = JSON.parse(readFileSync(join(root, item.pagePath + '.json'), 'utf8'));
+  assert.equal(pageConfig.enablePullDownRefresh, true, item.pagePath);
   for (const icon of [item.iconPath, item.selectedIconPath]) {
     assert.ok(files.includes(icon), icon);
     const png = readFileSync(join(root, icon));
@@ -42,6 +45,13 @@ for (const page of pages) {
     assert.ok(files.includes(page + '.' + extension), page + '.' + extension);
   }
 }
+
+// 提升到页面首节点的 PageMeta 才能锁定背景，PageContainer 负责系统返回和遮罩关闭。
+const productTemplate = readFileSync(join(root, 'browse/product/index.wxml'), 'utf8');
+const templates = readFileSync(join(root, 'base.wxml'), 'utf8');
+assert.match(productTemplate, /<page-meta\b[^>]*page-style=/, '商品页未启用根节点滚动控制');
+assert.match(templates, /<page-container\b/, '缺少微信原生抽屉容器');
+assert.match(templates, /<scroll-view\b/, '缺少抽屉内部滚动容器');
 
 // 仅报告超过 1 KiB 的相同文件，小型页面模板可能天然一致。此处不推断打包器内部模块是否重复。
 const bytes = { main: 0 };

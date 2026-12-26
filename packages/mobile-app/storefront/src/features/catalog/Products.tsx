@@ -40,6 +40,8 @@ function ProductTile({ product }: ProductTileProps) {
 
 /** 由调用页提供搜索词与当前分类。首屏只展示前四件，搜索和完整分类页支持翻页。 */
 interface ProductsProps {
+  /** 两个 tab 即使检索条件相同，也应独立刷新和保留当前分页。 */
+  tab: 'home' | 'catalog';
   shop: ShopResponse;
   search: string;
   department?: Department;
@@ -47,7 +49,7 @@ interface ProductsProps {
 }
 
 /** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
-export default function Products({ shop, search, department, featured }: ProductsProps) {
+export default function Products({ tab, shop, search, department, featured }: ProductsProps) {
   const { scope, pass } = useBuyer();
   const active = usePageActive();
   const [page, setPage] = useState(1);
@@ -63,7 +65,7 @@ export default function Products({ shop, search, department, featured }: Product
 
   const size = featured ? 4 : 12;
   const results = useQuery({
-    queryKey: ['buyer', scope, 'products', department, term, page, size],
+    queryKey: ['buyer', scope, 'products', tab, department, term, page, size],
     queryFn: ({ signal }) => catalogService.list({ q: term, department, page, size }, signal),
     enabled: active && allowed && term === text,
   });

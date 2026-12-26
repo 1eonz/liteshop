@@ -1,0 +1,34 @@
+/* H5 原生对话框占满可用视口，点击内容以外的区域可关闭。背景使用共享文字色降低不透明度。 */
+.bottom-drawer-host {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.bottom-drawer-host[open] { display: flex; align-items: flex-end; }
+.bottom-drawer-host::backdrop { background: var(--color-text); opacity: var(--opacity-disabled); }
+/* 旧浏览器无原生顶层遮罩时按设计规范 §21.1 的抽屉层级覆盖本页，鼠标和触摸交给宿主关闭。 */
+.bottom-drawer-host--fallback { z-index: 1100; }
+.bottom-drawer-host--fallback::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-text);
+  opacity: var(--opacity-disabled);
+}
+/* 横屏或大字时按实际标题高度缩小内部区域，保留始终可按的关闭入口。 */
+.bottom-drawer-host .bottom-drawer { display: flex; flex-direction: column; max-height: 92%; }
+.bottom-drawer-host .bottom-drawer__header { flex-shrink: 0; }
+.bottom-drawer-host .bottom-drawer__scroll { min-height: 0; }
+.bottom-drawer-host .bottom-drawer__scroll:focus-visible {
+  outline: var(--size-focus) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--size-focus));
+}

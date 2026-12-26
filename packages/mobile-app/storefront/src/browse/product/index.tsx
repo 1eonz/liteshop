@@ -8,6 +8,7 @@ import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
 import { productArt } from '../../features/catalog/artwork';
+import { currentSku } from '../../features/catalog/model';
 import { catalogService } from '../../services/catalog';
 import { useBuyer } from '../../store/session';
 import { usePageActive } from '../../hooks/usePageActive';
@@ -16,6 +17,7 @@ import { Notice, Waiting } from '../../components/Feedback';
 import { catalogWords } from '../../words/catalog';
 import { switchSection } from '../../navigation';
 import { productReference } from '../../routes';
+import { DrawerPage } from '../../platform/BottomDrawer';
 import PurchaseOptions from './components/PurchaseOptions';
 import './index.css';
 
@@ -35,9 +37,9 @@ function ItemInformation({ product }: ItemInformationProps) {
   const otc = product.department === 'OTC';
   return (
     <View className="shop-section shop-stack">
+      {product.warning && <Notice text={product.warning} />}
       <Text className="shop-subtitle">{catalogWords.details}</Text>
       <Text>{product.description}</Text>
-      {product.warning && <Notice text={product.warning} />}
       {otc && (
         <>
           <Text>{catalogWords.approvalNo} · {product.approvalNo}</Text>
@@ -54,7 +56,7 @@ function ItemInformation({ product }: ItemInformationProps) {
 
 /** 规格与数量保留在当前访问范围内，登录后刷新商品仍保留同一规格，退出专区则清除。 */
 function Detail({ shop, id }: DetailProps) {
-  const { scope, pass } = useBuyer();
+  const { scope, pass, session } = useBuyer();
   const active = usePageActive();
   const [selected, setSelected] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -62,6 +64,9 @@ function Detail({ shop, id }: DetailProps) {
     queryKey: ['buyer', scope, 'product', id],
     queryFn: ({ signal }) => catalogService.detail(id, signal),
     enabled: active && Boolean(id),
+    // 首次登录时仅以同一访问范围、同一商品的已授权画面保留焦点与滚动，重新核对完成前不能提交。
+    // 退登、撤权、换店和声明过期会由 StoreScreen 整体卸载，旧查询观察者不会跨范围保留。
+    placeholderData: (previous) => session && previous?.id === id ? previous : undefined,
   });
   if (!id) return <Notice text={catalogWords.refreshProduct} />;
   if (item.isPending) return <Waiting />;
@@ -75,8 +80,8 @@ function Detail({ shop, id }: DetailProps) {
     );
   }
   const product = item.data;
-  const sku = product.skus.find((current) => current.id === selected)
-    ?? product.skus.find((current) => current.availableStock > 0) ?? product.skus[0];
+  const sku = currentSku(product.skus, selected);
+  if (!sku) return <Notice text={catalogWords.refreshProduct} onRetry={() => void item.refetch()} />;
   const art = productArt(product.imageKey);
   return (
     <>
@@ -90,6 +95,7 @@ function Detail({ shop, id }: DetailProps) {
         product={product}
         shop={shop}
         sku={sku}
+        verifying={item.isPlaceholderData}
         onSelect={(next) => {
           setSelected(next);
           setQuantity(1);
@@ -108,5 +114,9 @@ function Detail({ shop, id }: DetailProps) {
 export default function ProductDetailsPage() {
   const { params } = useRouter();
   const id = productReference(params.id, params.scene);
-  return <StoreScreen>{(shop) => <Detail shop={shop} id={id} />}</StoreScreen>;
+  return (
+    <DrawerPage>
+      <StoreScreen>{(shop) => <Detail shop={shop} id={id} />}</StoreScreen>
+    </DrawerPage>
+  );
 }

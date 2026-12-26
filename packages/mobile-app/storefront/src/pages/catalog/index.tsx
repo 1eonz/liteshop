@@ -45,7 +45,7 @@ function CatalogContent({ shop }: CatalogContentProps) {
       {gated ? <AgePanel onDismiss={() => useBuyer.setState({ department: undefined })} /> : (
         <>
           <StoreDisclosure shop={shop} expanded={department === 'OTC'} />
-          <Products shop={shop} search={query} department={department} />
+          <Products tab="catalog" shop={shop} search={query} department={department} />
         </>
       )}
     </View>

@@ -12,12 +12,13 @@ import { useBuyer } from '../../store/session';
 import { usePageActive } from '../../hooks/usePageActive';
 import { queryClient } from '../../api/query';
 import { errorText } from '../../api/protocol';
-import { summarizeCart } from '../../features/cart/model';
+import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../../features/cart/model';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
 import { cartService } from '../../services/cart';
 import { messages } from '../../i18n';
 import { feedback } from '../../words/feedback';
 import { cartWords } from '../../words/cart';
+import { storeWords } from '../../words/store';
 import { formatPrice } from '../../utils/display';
 import { openCheckout, switchSection } from '../../navigation';
 import CartEntry from './components/CartEntry';
@@ -76,6 +77,7 @@ function BuyerCart({ shop }: BuyerCartProps) {
         line={line}
         checked={!excluded.includes(line.skuId)}
         disabled={change.busy}
+        quantityLocked={isOtcEditBlocked(line, shop.pharmacistOnDuty)}
         onQuantity={(quantity) => apply({ skuId: line.skuId, quantity })}
         onRemove={() => apply({ skuId: line.skuId })}
         onToggle={(checked) => setExcluded((current) =>
@@ -86,13 +88,19 @@ function BuyerCart({ shop }: BuyerCartProps) {
 
   if (cart.isPending) return <Waiting />;
   if (cart.isError) return <Notice text={errorText(cart.error)} onRetry={() => void cart.refetch()} />;
-  const lines = cart.data.items;
+  // 公示与购物车响应可能错开。药师一旦离岗就收起勾选并禁用改量，保留服务端已有的受阻原因。
+  const lines = cart.data.items.map((line) =>
+    !line.blockedReason && isOtcEditBlocked(line, shop.pharmacistOnDuty)
+      ? { ...line, blockedReason: storeWords.offDuty }
+      : line);
   if (!lines.length) return <EmptyCart />;
   const usable = lines.filter((line) => !line.blockedReason);
   const blocked = lines.filter((line) => line.blockedReason);
   const { items, count, cents } = summarizeCart(lines, excluded);
   const all = usable.length === items.length;
   const tooMany = items.length > 50;
+  const conflicts = productLimitConflicts(usable, excluded);
+  const overLimit = conflicts.length > 0;
 
   return (
     <>
@@ -105,6 +113,9 @@ function BuyerCart({ shop }: BuyerCartProps) {
               {all ? cartWords.undoAll : cartWords.selectAll}
             </ShopButton>
           </View>
+          {conflicts.map((group) => (
+            <Notice key={group.productId} text={cartWords.productLimit(group.title, group.count, group.limit)} />
+          ))}
           {usable.map(renderLine)}
         </View>
       )}
@@ -122,8 +133,9 @@ function BuyerCart({ shop }: BuyerCartProps) {
           <Text>{cartWords.summary} </Text>
           <Text className="shop-price">{formatPrice(cents)}</Text>
           <Text className="shop-note">{feedback.count(count)} · {cartWords.shipping}</Text>
+          {overLimit && <Text className="cart-entry__blocked">{cartWords.adjust}</Text>}
         </View>
-        <ShopButton disabled={!count || tooMany || change.busy} onClick={() => openCheckout({ items, fromCart: true })}>
+        <ShopButton disabled={!count || tooMany || overLimit || change.busy} onClick={() => openCheckout({ items, fromCart: true })}>
           {cartWords.checkout}
         </ShopButton>
       </ActionBar>

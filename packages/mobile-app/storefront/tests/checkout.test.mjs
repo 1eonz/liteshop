@@ -1,10 +1,10 @@
 /** 独立验证商品准入、结算费用、收货与订单限制。测试对象均为临时虚构数据。 */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { availableDepartments, quantityLimit } from '../src/features/catalog/model.ts';
+import { availableDepartments, currentSku, quantityLimit } from '../src/features/catalog/model.ts';
 import { addressError, addressSummary, cleanAddress, fieldLimits } from '../src/features/address/model.ts';
 import { addressWords } from '../src/words/address.ts';
-import { summarizeCart } from '../src/features/cart/model.ts';
+import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
 import { hasConsents, prepareOrder } from '../src/trade/checkout/model.ts';
 import { hasHiddenGroup, permitsRefund, secondsLeft } from '../src/features/orders/model.ts';
 import { formatPrice, localTime } from '../src/utils/display.ts';
@@ -27,6 +27,16 @@ test('店铺四种独立开关有效，药师离岗、缺货与下架不能通�
   assert.equal(quantityLimit(product, { availableStock: 0 }, true), 0);
   assert.equal(quantityLimit({ ...product, available: false }, sku, true), 0);
   assert.equal(quantityLimit({ ...product, department: 'DAILY' }, { availableStock: 2 }, false), 2);
+});
+
+test('默认优先有货规格，登录复查保留原选择；库存变化后不能偷偷换成另一规格', () => {
+  const empty = { id: 'first', availableStock: 0 };
+  const stock = { id: 'next', availableStock: 2 };
+  assert.equal(currentSku([empty, stock], ''), stock);
+  assert.equal(currentSku([empty, stock], 'first'), empty);
+  assert.equal(currentSku([empty, stock], 'next'), stock);
+  assert.equal(currentSku([empty], ''), empty);
+  assert.equal(currentSku([], ''), undefined);
 });
 
 test('只传本单允许的六项收货信息，逐字段校验并在摘要隐藏完整手机号', () => {
@@ -76,6 +86,30 @@ test('混合履约必须按报价独立确认，提交清单不重定价或携�
   const next = prepareOrder({ ...selection, fromCart: false }, daily, address, all);
   assert.equal(next.fromCart, false);
   assert.equal(next.otcConsent || next.privateConsent, false);
+});
+
+test('单品限购合并已勾选的不同规格，超限可减量或取消勾选恢复，受限信息不得出现在提示中', () => {
+  const first = { title: '演示商品', productId: 'a', skuId: 'small', quantity: 2, maxPerOrder: 2 };
+  const next = { ...first, skuId: 'large' };
+  // 同名但不同商品、未获授权、不可结算的行都不能计入第一件商品的限额。
+  const others = [
+    { ...first, productId: 'b', skuId: 'other' },
+    { ...first, productId: '', title: '', skuId: 'hidden', maxPerOrder: 0 },
+    { ...first, title: '受阻资料', skuId: 'blocked', quantity: 7, blockedReason: '暂停购买' },
+  ];
+  assert.deepEqual(productLimitConflicts([first, next, ...others], []), [
+    { productId: 'a', title: '演示商品', count: 4, limit: 2 },
+  ]);
+  assert.deepEqual(productLimitConflicts([first, next, ...others], ['small']), []);
+  assert.deepEqual(productLimitConflicts([{ ...first, quantity: 1 }, { ...next, quantity: 1 }], []), []);
+  assert.deepEqual(productLimitConflicts([{ ...first, maxPerOrder: 5 }, next], [])[0].limit, 2);
+});
+
+test('药师离岗时只锁定药品改量，普通护理与私密商品可继续调整', () => {
+  assert.equal(isOtcEditBlocked({ department: 'OTC' }, false), true);
+  assert.equal(isOtcEditBlocked({ department: 'OTC' }, true), false);
+  assert.equal(isOtcEditBlocked({ department: 'DAILY' }, false), false);
+  assert.equal(isOtcEditBlocked({ department: 'PRIVATE' }, false), false);
 });
 
 test('隐藏分组、整单退款资格、过期时间均以原单为准，超时只收起支付动作', () => {
