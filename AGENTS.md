@@ -23,7 +23,7 @@
 | 语言 | TypeScript 5+ | 5.x |
 | 包管理 | pnpm + workspace | 9.x |
 | 存量 H5 UI 库 | 自研 `@liteshop/ui-kit`，移动交互按需使用 `/mobile` | workspace |
-| 后台 UI 库 | 自研 `@liteshop/ui-kit`，桌面交互按需使用 `/pc` | workspace |
+| 后台控件 | v2 在独立工程内自研，使用共享主题。存量自研 `@liteshop/ui-kit`，桌面交互按需使用 `/pc` | 按对应工作区 |
 | 官网 UI | Tailwind CSS v4 + 自研展示组件，保留静态渲染 | v4 |
 | Web 样式方案 | Tailwind CSS v4 | v4 |
 | 动态样式 | CSS 变量 + 内联 style（禁 Tailwind 动态拼接类） | — |

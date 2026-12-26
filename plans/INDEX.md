@@ -64,7 +64,9 @@
 | plan-30 | 3D 组件基础、设备降级与性能约束 | 4.4.7、D8.3 | 已完成基础：动态导入、设备降级、静态回退和共享包测试通过；R3F/GLTF 仍待依赖确认 |
 | plan-31 | 多租户、营销工具、物流轨迹与 AI 扩展 | 7.4、D4.5、D6.3.3 | 已完成可运行基础：优惠券、物流轨迹、AI 本地 Provider 与边界文档；第三方接入待决策 |
 
-## 自动验收记录
+## 存量自动验收记录
+
+下文的验收基线和未决风险保留原阶段口径，不能套用到新版。新版见 [Plan 40 验证记录](plan-40.md#验证记录) 和 [人工复核清单](plan-40.md#人工复核清单)。
 
 - 后端：`ruff check`、`ruff format --check`、`python -m mypy .`、`pytest -q` 通过（84 passed；真实 PostgreSQL/Redis 集成 9 passed，覆盖率约 62%，低于 CI 80% 门禁）。
 - Workspace：`pnpm -r typecheck`、`pnpm -r lint`、`pnpm -r test`、`pnpm -r build` 均通过；官网类型检查由 Turbo 先执行本包 build，保证 `.next/types` 可用。
