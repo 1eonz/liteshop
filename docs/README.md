@@ -12,7 +12,7 @@
 | 业务源码定位 | [从商品到订单](架构说明.md#从入口到订单)、[营业资格和页面恢复](架构说明.md#营业资格和页面恢复)、[运营台六个工作区](架构说明.md#运营台的六个工作区)、[服务端分层](架构说明.md#沿一笔订单找代码) |
 | 代码边界、数据流、重构取舍 | [架构说明](架构说明.md) |
 | 如何验证本次修改 | [验证命令](verify-commands.md) |
-| 本机试用 | [当前交接与两端试用步骤](交接文档-当前阶段.md#本机试用)、[移动商城](../packages/mobile-app/storefront/README.md)、[运营台](../packages/admin-app/v2/README.md)、[本机服务](../backend/v2/README.md) |
+| 本机试用 | [当前交接与两端试用步骤](交接文档-当前阶段.md#本机试用)、[实际页面预览](交接文档-当前阶段.md#页面预览)、[移动商城](../packages/mobile-app/storefront/README.md)、[运营台](../packages/admin-app/v2/README.md)、[本机服务](../backend/v2/README.md) |
 | 计划索引与历史方案 | [计划索引](../plans/INDEX.md)、[全栈重构](../plans/plan-39.md)、[Stitch 与 3D](../plans/plan-38.md) |
 | 需求与分期 | [PRD v1.3](PRD-v1.3.md)，按标题查找，不整本加载 |
 | 成人用品、器械与药品的经营条件 | [PRD §4.6](PRD-v1.3.md#46-成人用品医疗器械与药品零售) 含 C01–C12 场景验收与法规来源 |
