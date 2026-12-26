@@ -4,7 +4,7 @@ import { Image, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { Department, ProductSummary, ShopResponse } from '@liteshop/shared-types';
 import { useBuyer } from '../../store/session';
-import { usePageActive } from '../../hooks/usePageActive';
+import { usePageReadable } from '../../hooks/usePageActive';
 import { openScene } from '../../navigation';
 import { catalogService } from '../../services/catalog';
 import { errorText } from '../../api/protocol';
@@ -51,7 +51,7 @@ interface ProductsProps {
 /** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
 export default function Products({ tab, shop, search, department, featured }: ProductsProps) {
   const { scope, pass } = useBuyer();
-  const active = usePageActive();
+  const active = usePageReadable();
   const [page, setPage] = useState(1);
   const [term, setTerm] = useState('');
   const text = search.trim();

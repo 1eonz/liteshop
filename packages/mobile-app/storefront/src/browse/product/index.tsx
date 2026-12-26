@@ -1,5 +1,5 @@
 /** 详情分包按商品引用重新鉴权。不可见、停售与缺货分开处理，不沿用首页商品快照。 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from '@tarojs/taro';
 import { Image, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import { productArt } from '../../features/catalog/artwork';
 import { currentSku } from '../../features/catalog/model';
 import { catalogService } from '../../services/catalog';
 import { useBuyer } from '../../store/session';
-import { usePageActive } from '../../hooks/usePageActive';
+import { usePageReadable } from '../../hooks/usePageActive';
 import { errorText, StoreError } from '../../api/protocol';
 import { Notice, Waiting } from '../../components/Feedback';
 import { catalogWords } from '../../words/catalog';
@@ -57,7 +57,7 @@ function ItemInformation({ product }: ItemInformationProps) {
 /** 规格与数量保留在当前访问范围内，登录后刷新商品仍保留同一规格，退出专区则清除。 */
 function Detail({ shop, id }: DetailProps) {
   const { scope, pass, session } = useBuyer();
-  const active = usePageActive();
+  const active = usePageReadable();
   const [selected, setSelected] = useState('');
   const [quantity, setQuantity] = useState(1);
   const item = useQuery({
@@ -68,6 +68,11 @@ function Detail({ shop, id }: DetailProps) {
     // 退登、撤权、换店和声明过期会由 StoreScreen 整体卸载，旧查询观察者不会跨范围保留。
     placeholderData: (previous) => session && previous?.id === id ? previous : undefined,
   });
+  const sku = item.isSuccess ? currentSku(item.data.skus, selected) : undefined;
+  useEffect(() => {
+    // 首次展示即固定默认规格。批次召回或授权后重读时，不能把未主动点过的默认款换成其他价位。
+    if (!selected && sku) setSelected(sku.id);
+  }, [selected, sku]);
   if (!id) return <Notice text={catalogWords.refreshProduct} />;
   if (item.isPending) return <Waiting />;
   if (item.isError) {
@@ -75,13 +80,23 @@ function Detail({ shop, id }: DetailProps) {
     return (
       <>
         <Notice text={hidden ? catalogWords.refreshProduct : errorText(item.error)} onRetry={() => void item.refetch()} />
-        {hidden && !pass && shop.privateEnabled && <AgePanel onDismiss={() => switchSection('home')} />}
+        {/* 本地时钟可能落后，旧声明未到期也可能已经无法查看原专区商品。404 不能推断具体原因。 */}
+        {hidden && shop.privateEnabled && (!pass || item.data?.department === 'PRIVATE')
+          && <AgePanel onDismiss={() => switchSection('home')} />}
       </>
     );
   }
   const product = item.data;
-  const sku = currentSku(product.skus, selected);
-  if (!sku) return <Notice text={catalogWords.refreshProduct} onRetry={() => void item.refetch()} />;
+  if (!sku) {
+    return (
+      <Notice text={catalogWords.refreshProduct} onRetry={() => {
+        // 原规格从目录移除后仅在买家主动重新加载时建立新选择，数量从一件重新确认。
+        setSelected('');
+        setQuantity(1);
+        void item.refetch();
+      }} />
+    );
+  }
   const art = productArt(product.imageKey);
   return (
     <>

@@ -55,7 +55,8 @@ export default function DeliveryForm({ selection, value, onChange, onReady }: De
   return (
     <View>
       {addresses.isError && <Notice text={errorText(addresses.error)} onRetry={() => void addresses.refetch()} />}
-      {!!addresses.data?.items.length && (
+      {/* 复核失败时仅保留本人的手填草稿，不能用上轮缓存重新列出旧地址簿。 */}
+      {addresses.isSuccess && !!addresses.data.items.length && (
         <View className="shop-section shop-stack">
           <Text className="shop-subtitle">{addressWords.saved}</Text>
           {addresses.data.items.map((address) => (

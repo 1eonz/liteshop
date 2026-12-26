@@ -9,7 +9,7 @@ import { ActionBar, Notice, Waiting } from '../../components/Feedback';
 import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import { useBuyer } from '../../store/session';
-import { usePageActive } from '../../hooks/usePageActive';
+import { usePageReadable } from '../../hooks/usePageActive';
 import { queryClient } from '../../api/query';
 import { errorText } from '../../api/protocol';
 import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../../features/cart/model';
@@ -50,7 +50,7 @@ interface BuyerCartProps {
 /** 写入共用一把锁，避免多行同时操作时旧响应覆盖最新清单。 */
 function BuyerCart({ shop }: BuyerCartProps) {
   const { scope, pass } = useBuyer();
-  const active = usePageActive();
+  const active = usePageReadable();
   const [excluded, setExcluded] = useState<string[]>([]);
   const key = ['buyer', scope, 'cart'];
   const cart = useQuery({ queryKey: key, queryFn: ({ signal }) => cartService.read(signal), enabled: active });
@@ -123,7 +123,8 @@ function BuyerCart({ shop }: BuyerCartProps) {
         <View className="shop-section">
           <Text className="shop-subtitle">{cartWords.blocked}</Text>
           {blocked.map(renderLine)}
-          {!pass && shop.privateEnabled && blocked.some((line) => line.department === 'PRIVATE') &&
+          {/* 旧声明可能提前失效。只为服务端已遮蔽的专区行提供重申，不把普通库存不足解释成撤权。 */}
+          {shop.privateEnabled && blocked.some((line) => line.department === 'PRIVATE' && (!pass || !line.productId)) &&
             <AgePanel onDismiss={() => switchSection('home')} />}
         </View>
       )}

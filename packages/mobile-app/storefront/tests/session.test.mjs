@@ -5,16 +5,19 @@ import test, { beforeEach } from 'node:test';
 import { queryClient } from '../src/api/query.ts';
 
 globalThis.__SHOP_CODE__ = 'qihe';
-const { useBuyer, changePass, signIn, signOut, expireCredentials, syncRevision, endVisit } =
+const { useBuyer, changePass, signIn, signOut, expireCredentials, syncStoreAccess, endVisit } =
   await import('../src/store/session.ts');
 const pass = { expiresAt: '2030-01-01T00:00:00Z' };
 const session = { expiresAt: '2030-01-02T00:00:00Z' };
 const selection = { items: [{ skuId: 'item', quantity: 1 }], fromCart: true };
+// 公开能力由服务端裁剪。核准资料到期时，设置版本和会话本身可以保持不变。
+const shop = { code: 'qihe', revision: 1, privateEnabled: true, otcEnabled: true, pharmacistOnDuty: true };
 
 // 每个用例独占一组缓存，检查受限选择和授权不依赖其余用例的执行顺序。
 beforeEach(() => {
   queryClient.clear();
   signOut('qihe');
+  useBuyer.setState({ access: undefined });
 });
 
 test('开启专区、首次登录保留本页筛选和规格，主动退出清空受限缓存、查询和选择', () => {
@@ -40,14 +43,14 @@ test('开启专区、首次登录保留本页筛选和规格，主动退出清�
 });
 
 test('同店版本变化重置授权，旧店迟到响应无效，切换后不沿用个人资料', () => {
-  syncRevision('qihe', 1);
+  syncStoreAccess(shop);
   signIn(session);
   changePass(pass);
   useBuyer.setState({ selection });
-  syncRevision('other', 3);
-  syncRevision('qihe', 1);
+  syncStoreAccess({ ...shop, code: 'other', revision: 3 });
+  syncStoreAccess(shop);
   assert.equal(useBuyer.getState().selection, selection);
-  syncRevision('qihe', 2);
+  syncStoreAccess({ ...shop, revision: 2 });
   assert.equal(useBuyer.getState().pass, undefined);
   assert.equal(useBuyer.getState().selection, undefined);
   assert.equal(useBuyer.getState().session, session);
@@ -55,8 +58,49 @@ test('同店版本变化重置授权，旧店迟到响应无效，切换后不�
   signOut('songyu');
   assert.equal(queryClient.getQueryData(['shop', 'qihe']), undefined);
   assert.equal(useBuyer.getState().shop, 'songyu');
-  assert.equal(useBuyer.getState().revision, undefined);
+  assert.equal(useBuyer.getState().access, undefined);
   assert.equal(useBuyer.getState().session, undefined);
+});
+
+test('同一版本下的许可或药师状态变化逐项撤回旧声明、受限检索、选择和报价，保留原买家', () => {
+  for (const field of ['privateEnabled', 'otcEnabled', 'pharmacistOnDuty']) {
+    syncStoreAccess(shop);
+    signIn(session);
+    changePass(pass);
+    useBuyer.setState({ department: 'PRIVATE', selection });
+    const before = useBuyer.getState();
+    const keys = ['products', 'product', 'cart', 'order'].map((name) => ['buyer', before.scope, name]);
+    for (const key of keys) queryClient.setQueryData(key, { title: '受限示例' });
+    // 公开资料文字变化不能重置选中项、抽屉、确认页或输入中的表单。
+    syncStoreAccess({ ...shop, name: '公示示例' });
+    assert.equal(useBuyer.getState(), before);
+    syncStoreAccess({ ...shop, [field]: false });
+    const current = useBuyer.getState();
+    assert.equal(current.scope, before.scope + 1);
+    assert.equal(current.wipe, before.wipe + 1);
+    assert.equal(current.department, undefined);
+    assert.equal(current.selection, undefined);
+    assert.equal(current.pass, undefined);
+    assert.equal(current.session, session);
+    for (const key of keys) assert.equal(queryClient.getQueryData(key), undefined);
+  }
+});
+
+test('同店重新登录沿用经营基准，停业后重申只能保留原单访问，不能复原销售范围', () => {
+  syncStoreAccess(shop);
+  signOut();
+  signIn(session);
+  changePass(pass);
+  const closed = { ...shop, privateEnabled: false, otcEnabled: false, pharmacistOnDuty: false };
+  syncStoreAccess(closed);
+  assert.equal(useBuyer.getState().pass, undefined);
+  changePass(pass);
+  syncStoreAccess(closed);
+  const current = useBuyer.getState();
+  assert.equal(current.pass, pass);
+  assert.equal(current.access.privateEnabled, false);
+  assert.equal(current.access.otcEnabled, false);
+  assert.equal(current.session, session);
 });
 
 test('按服务端绝对到期时间撤销声明与登录，格式不可读时也禁止继续使用', () => {

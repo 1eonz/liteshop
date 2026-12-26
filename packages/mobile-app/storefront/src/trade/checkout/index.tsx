@@ -5,10 +5,11 @@ import type { Address, QuoteResponse } from '@liteshop/shared-types';
 import { blankAddress } from '../../features/address/model';
 import StoreScreen from '../../features/store/StoreScreen';
 import ShopButton from '../../components/ShopButton';
+import { Notice } from '../../components/Feedback';
 import { useBuyer } from '../../store/session';
 import { checkoutWords } from '../../words/checkout';
 import { messages } from '../../i18n';
-import { openScene, switchSection } from '../../navigation';
+import { openScene, returnToStore, switchSection } from '../../navigation';
 import DeliveryForm from './components/DeliveryForm';
 import QuoteReview from './components/QuoteReview';
 
@@ -17,6 +18,13 @@ function CheckoutSteps() {
   const selection = useBuyer((state) => state.selection);
   const [address, setAddress] = useState<Address>(blankAddress);
   const [quote, setQuote] = useState<QuoteResponse>();
+  const [withdrawn, setWithdrawn] = useState(false);
+
+  /** 商品失效时立即移除报价和同意项。保留手填地址，重新核算仍须买家主动提交。 */
+  function withdrawQuote() {
+    setQuote(undefined);
+    setWithdrawn(true);
+  }
 
   if (!selection?.items.length) {
     return (
@@ -27,11 +35,29 @@ function CheckoutSteps() {
       </View>
     );
   }
+  if (withdrawn) {
+    // 原报价失效后先让买家决定去向。重进地址页才加载地址簿，重新试算还需确认本次收货资料。
+    return (
+      <View className="shop-section">
+        <Notice text={checkoutWords.stale} />
+        <View className="shop-actions">
+          <ShopButton variant="plain" onClick={returnToStore}>{messages.continue}</ShopButton>
+          <ShopButton onClick={() => setWithdrawn(false)}>{checkoutWords.quoteAgain}</ShopButton>
+        </View>
+      </View>
+    );
+  }
   return (
     <>
       <Text className="shop-title">{quote ? checkoutWords.review : messages.checkout}</Text>
       {quote ? (
-        <QuoteReview quote={quote} selection={selection} address={address} onChange={() => setQuote(undefined)} />
+        <QuoteReview
+          quote={quote}
+          selection={selection}
+          address={address}
+          onChange={() => setQuote(undefined)}
+          onWithdraw={withdrawQuote}
+        />
       ) : (
         <DeliveryForm value={address} selection={selection} onChange={setAddress} onReady={setQuote} />
       )}

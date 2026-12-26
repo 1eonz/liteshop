@@ -50,6 +50,7 @@ export default defineConfig<'webpack5'>({
   },
   h5: {
     compile,
+    // 调整 H5 的公共依赖分块，并按本地覆盖率测量需要生成隐藏的源码映射。
     webpackChain(chain) {
       // 按需页面共用 Taro、React Query 和会话逻辑，避免每个懒加载块重复附带依赖。
       const split = chain.optimization.get('splitChunks');

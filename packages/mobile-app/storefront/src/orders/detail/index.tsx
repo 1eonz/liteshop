@@ -1,11 +1,11 @@
 /** 原订单是恢复支付、物流确认与售后的唯一页面，通过登录和访问范围复核后才查看明细。 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from '@tarojs/taro';
 import { Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { OrderResponse, ShopResponse } from '@liteshop/shared-types';
-import { useBuyer } from '../../store/session';
-import { usePageActive } from '../../hooks/usePageActive';
+import { changePass, useBuyer } from '../../store/session';
+import { usePageReadable } from '../../hooks/usePageActive';
 import { queryClient } from '../../api/query';
 import { errorText } from '../../api/protocol';
 import { orderService } from '../../services/orders';
@@ -34,13 +34,19 @@ interface OrderDetailProps {
 
 /** 按原订单拉取资金、发货与服务进度，无法查证时保留重新查询入口。 */
 function BuyerOrder({ id, shop }: OrderDetailProps) {
-  const scope = useBuyer((state) => state.scope);
-  const active = usePageActive();
+  const { scope, pass } = useBuyer();
+  const active = usePageReadable();
   const [showGate, setShowGate] = useState(false);
   const key = ['buyer', scope, 'order', id];
   const result = useQuery({
     queryKey: key, queryFn: ({ signal }) => orderService.detail(id, signal), enabled: active && Boolean(id),
   });
+  const hidden = result.isSuccess && hasHiddenGroup(result.data);
+  useEffect(() => {
+    // 已带声明查本人原单仍返回隐藏分组，表示本次声明不再有效。同步清理栈内旧选择和服务草稿。
+    // 只采用当前可见页完成的结果，避免历史页在新声明确认后用旧摘要再次撤销新声明。
+    if (active && hidden && pass && !result.isFetching && scope === useBuyer.getState().scope) changePass();
+  }, [active, hidden, pass, result.isFetching, scope]);
 
   /** 接受已授权的本单响应，取消更早发出的旧查询，避免支付完成后又变回待付款。 */
   function update(order: OrderResponse) {
@@ -73,7 +79,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
       </View>
       <PaymentActions order={order} mode={shop.paymentMode} onResult={update} />
       <DeliveryProgress order={order} onResult={update} />
-      {hasHiddenGroup(order) && (
+      {hidden && (
         <View className="shop-section">
           <Text className="shop-note">{storeWords.historyHidden}</Text>
           {showGate ? <AgePanel history onDismiss={() => setShowGate(false)} /> : (
@@ -82,7 +88,8 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         </View>
       )}
       <OrderGroups groups={order.groups} totals={order} />
-      <OrderSupport order={order} onRefresh={() => void result.refetch()} />
+      {/* 同单混合履约时隐藏行消失也要丢弃原行的选中与留言，不能误投给其他可见商品。 */}
+      <OrderSupport key={String(hidden)} order={order} onRefresh={() => void result.refetch()} />
       <StoreDisclosure shop={shop} expanded />
       <ShopButton variant="plain" onClick={() => openScene('orders', undefined, true)}>{orderWords.orderList}</ShopButton>
     </View>

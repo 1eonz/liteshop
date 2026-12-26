@@ -43,7 +43,7 @@ export default function SkuPicker({
           return (
             <ShopButton
               key={item.id}
-              label={unavailable ? item.label + ' · ' + catalogWords.stockEmpty : item.label}
+              // 直接用按钮内的规格、已选和无货文字作为读屏名称，避免自定义标签漏读可见状态。
               variant="plain"
               pressed={checked}
               className={checked ? 'product-detail__option product-detail__option--selected' : 'product-detail__option'}

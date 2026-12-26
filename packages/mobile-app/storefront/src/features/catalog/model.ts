@@ -15,9 +15,8 @@ export function quantityLimit(product: ProductResponse, sku: Sku, pharmacistOnDu
   return Math.max(0, Math.min(sku.availableStock, product.maxPerOrder));
 }
 
-/** 优先恢复主动选择，库存下降后保留原规格并告知原因，避免未经确认替换成其他价格的规格。 */
+/** 仅首次进入优先选择有货规格。原规格缺货仍展示，若已从商品移除则等待买家重新选择。 */
 export function currentSku(skus: Sku[], selected: string) {
-  return skus.find((item) => item.id === selected)
-    ?? skus.find((item) => item.availableStock > 0)
-    ?? skus[0];
+  if (selected) return skus.find((item) => item.id === selected);
+  return skus.find((item) => item.availableStock > 0) ?? skus[0];
 }

@@ -1,28 +1,19 @@
-/** 微信原生下拉只由当前 tab 挂载。隐藏时立即收起指示器，未完成的请求仍由 React Query 隔离。 */
-import { useEffect, useState } from 'react';
-import Taro, { useDidHide, usePullDownRefresh } from '@tarojs/taro';
+/** 微信原生下拉只由当前 tab 挂载，复用页面周期内同一轮只读检查。 */
+import Taro, { usePullDownRefresh } from '@tarojs/taro';
 import { platformResult } from './bridge';
-import { createRefreshCycle } from './refreshCycle';
 
-/** 页面提供两个有序的只读步骤，门店检查失败或身份变化时返回 false。 */
+/** 页面在复核结束、隐藏或卸载时调用 finish，定时检查本身不会启动原生指示器。 */
 export interface TabRefreshProps {
-  readShop: () => Promise<boolean>;
-  readPage: () => Promise<void>;
+  onRefresh: (finish: () => void) => void;
 }
 
-/** 适配微信回调与 Taro Promise。页面已经销毁时平台可能拒绝收起，此时无需重试或覆盖业务错误。 */
+/** 适配微信回调与 Taro Promise。页面已销毁时平台可能拒绝收起，不覆盖业务错误。 */
 function stopIndicator() {
   void platformResult((callbacks) => Taro.stopPullDownRefresh(callbacks)).catch(() => undefined);
 }
 
-/** 同页连续下拉合并为一次。生命周期解绑交给 Taro，业务查询完成与页面销毁都释放刷新状态。 */
-export default function TabRefresh({ readShop, readPage }: TabRefreshProps) {
-  const [cycle] = useState(() => createRefreshCycle(stopIndicator));
-  usePullDownRefresh(() => {
-    // Query 负责错误展示，避免宿主为同一失败再发一个未处理的拒绝事件。
-    void cycle.run(readShop, readPage).catch(() => undefined);
-  });
-  useDidHide(cycle.stop);
-  useEffect(() => cycle.stop, [cycle]);
+/** 只绑定微信事件，去重、取消和业务查询由 StoreScreen 统一处理。 */
+export default function TabRefresh({ onRefresh }: TabRefreshProps) {
+  usePullDownRefresh(() => onRefresh(stopIndicator));
   return null;
 }

@@ -8,7 +8,7 @@ import ShopButton from '../../components/ShopButton';
 import { Notice, Waiting } from '../../components/Feedback';
 import Pagination from '../../components/Pagination';
 import { useBuyer } from '../../store/session';
-import { usePageActive } from '../../hooks/usePageActive';
+import { usePageReadable } from '../../hooks/usePageActive';
 import { errorText } from '../../api/protocol';
 import { orderService } from '../../services/orders';
 import { orderWords } from '../../words/orders';
@@ -23,7 +23,7 @@ const states = Object.keys(orderWords.statuses) as OrderStatus[];
 /** 页码、筛选和刷新由列表持有，返回时统一页面边界刷新本次会话查询。 */
 function BuyerOrders() {
   const scope = useBuyer((state) => state.scope);
-  const active = usePageActive();
+  const active = usePageReadable();
   const [status, setStatus] = useState<OrderStatus>();
   const [page, setPage] = useState(1);
   const result = useQuery({

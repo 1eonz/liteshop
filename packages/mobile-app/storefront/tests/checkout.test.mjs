@@ -8,6 +8,8 @@ import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/f
 import { hasConsents, prepareOrder } from '../src/trade/checkout/model.ts';
 import { hasHiddenGroup, permitsRefund, secondsLeft } from '../src/features/orders/model.ts';
 import { formatPrice, localTime } from '../src/utils/display.ts';
+import { checkQuoteItems } from '../src/services/checkout/checkQuoteItems.ts';
+import { StoreError } from '../src/api/protocol.ts';
 
 const address = {
   name: '演示收件人', phone: '13800000000', province: '浙江省', city: '演示市', district: '演示区', detail: '虚构路 1 号',
@@ -37,6 +39,12 @@ test('默认优先有货规格，登录复查保留原选择；库存变化后�
   assert.equal(currentSku([empty, stock], 'next'), stock);
   assert.equal(currentSku([empty], ''), empty);
   assert.equal(currentSku([], ''), undefined);
+  // 默认规格初次展示后也需要固定。召回后仍显示原价签，规格被移除时不得自动切换到贵款。
+  const cheap = { ...empty, availableStock: 1, priceCents: 200 };
+  const dear = { ...stock, priceCents: 300 };
+  const original = currentSku([cheap, dear], '').id;
+  assert.equal(currentSku([dear, empty], original), empty);
+  assert.equal(currentSku([dear], original), undefined);
 });
 
 test('只传本单允许的六项收货信息，逐字段校验并在摘要隐藏完整手机号', () => {
@@ -110,6 +118,47 @@ test('药师离岗时只锁定药品改量，普通护理与私密商品可继�
   assert.equal(isOtcEditBlocked({ department: 'OTC' }, true), false);
   assert.equal(isOtcEditBlocked({ department: 'DAILY' }, false), false);
   assert.equal(isOtcEditBlocked({ department: 'PRIVATE' }, false), false);
+});
+
+test('报价复核按原商品去重，任一规格撤回、改价、召回或商品合计超限时不得沿用旧报价', async () => {
+  const shared = { department: 'DAILY', title: '测试商品', imageKey: 'demo' };
+  const small = { id: 'small', label: '小', availableStock: 2, priceCents: 150 };
+  const large = { id: 'large', label: '大', availableStock: 3, priceCents: 200 };
+  const product = { ...shared, id: 'one', skus: [small, large], maxPerOrder: 4, available: true };
+  const items = product.skus.map((sku) => ({
+    ...shared, productId: product.id, skuId: sku.id, skuLabel: sku.label, quantity: 2, priceCents: sku.priceCents,
+  }));
+  const quote = { groups: [{ items }] };
+  const reads = [];
+  assert.equal(await checkQuoteItems(quote, async (id) => {
+    reads.push(id);
+    return product;
+  }), true);
+  assert.deepEqual(reads, ['one']);
+  // 不重算总价。任何已展示行发生变化均须用户重新报价并确认。
+  for (const change of [
+    { available: false }, { maxPerOrder: 3 }, { title: '另一项' }, { department: 'PRIVATE' },
+    { skus: [large] }, { skus: [{ ...small, priceCents: 200 }, large] },
+    { skus: [small, { ...large, availableStock: 1 }] }, { skus: [{ ...small, label: '新款' }, large] },
+  ]) {
+    assert.equal(await checkQuoteItems(quote, async () => ({ ...product, ...change })), false);
+  }
+  assert.equal(await checkQuoteItems({ groups: [] }, async () => product), false);
+  for (const status of [403, 404]) {
+    assert.equal(await checkQuoteItems(quote, async () => { throw new StoreError('已撤回', status); }), false);
+  }
+  await assert.rejects(checkQuoteItems(quote, async () => { throw new StoreError('断网'); }), /断网/);
+});
+
+test('多商品报价分批复核，遇到已撤回商品后停止后续批次，不对每个规格重复读详情', async () => {
+  const items = Array.from({ length: 9 }, (_, index) => ({ productId: String(index) }));
+  const seen = [];
+  const available = await checkQuoteItems({ groups: [{ items }] }, async (id) => {
+    seen.push(id);
+    return { available: false };
+  });
+  assert.equal(available, false);
+  assert.deepEqual(seen, ['0', '1', '2', '3']);
 });
 
 test('隐藏分组、整单退款资格、过期时间均以原单为准，超时只收起支付动作', () => {

@@ -1,6 +1,6 @@
 /** 本次应用内的身份和跨页意图。只存内存，页面隐藏不视作支付或订单完成。 */
 import { create } from 'zustand';
-import type { AgePassResponse, Department, LineInput, SessionResponse } from '@liteshop/shared-types';
+import type { AgePassResponse, Department, LineInput, SessionResponse, ShopResponse } from '@liteshop/shared-types';
 import { queryClient } from '../api/query.ts';
 
 /** 购物车与直接购买都把最小购买意图交给确认页，不把商品明细或联系方式写入路由。 */
@@ -9,12 +9,15 @@ export interface Selection {
   fromCart: boolean;
 }
 
+/** 仅记住上一轮用来判定访问范围的值。公示正文、客服电话等仍由 React Query 持有。 */
+type StoreAccess = Pick<ShopResponse, 'revision' | 'privateEnabled' | 'otcEnabled' | 'pharmacistOnDuty'>;
+
 /** scope 隔离每次授权后的所有请求。wipe 只在需要清除界面输入时改变，首次登录可保留规格。 */
 interface BuyerState {
   shop: string;
   session?: SessionResponse;
   pass?: AgePassResponse;
-  revision?: number;
+  access?: StoreAccess;
   scope: number;
   wipe: number;
   selection?: Selection;
@@ -42,9 +45,11 @@ export function signIn(session: SessionResponse) {
 
 /** 切换店铺或退登同时移除旧会话、选择与专区资料。无论服务端是否可达，旧授权都不能恢复。 */
 export function signOut(shop = useBuyer.getState().shop, logoutUnconfirmed = false) {
-  const current = useBuyer.getState().shop;
-  replaceScope({ shop, session: undefined, pass: undefined, revision: undefined, logoutUnconfirmed });
-  if (current !== shop) queryClient.removeQueries({ queryKey: ['shop', current] });
+  const current = useBuyer.getState();
+  // 同店退登后公示仍可见。保留比对基准，避免下一次复核前重新登录、选购时漏掉资质变化。
+  const access = current.shop === shop ? current.access : undefined;
+  replaceScope({ shop, session: undefined, pass: undefined, access, logoutUnconfirmed });
+  if (current.shop !== shop) queryClient.removeQueries({ queryKey: ['shop', current.shop] });
 }
 
 /** 注销请求已使用旧会话发出后立即清理本地内容。远端失败只提示本次退出，不能影响后来登录的身份。 */
@@ -63,12 +68,22 @@ export function changePass(pass?: AgePassResponse) {
   replaceScope({ pass }, !pass);
 }
 
-/** 店铺公示每次刷新都复核经营版本。首个读数仅初始化，变化后强制重选和重查。 */
-export function syncRevision(shop: string, revision: number) {
+/** 核准资料到期不会增加设置版本。按公开接口的有效开关与药师在岗状态一并判断能否沿用上次授权。 */
+export function sameAccess(previous: StoreAccess, next: StoreAccess) {
+  return previous.revision === next.revision
+    && previous.privateEnabled === next.privateEnabled
+    && previous.otcEnabled === next.otcEnabled
+    && previous.pharmacistOnDuty === next.pharmacistOnDuty;
+}
+
+/** 只接收本店公示。首个读数仅建立基准，后续范围变化清除旧声明、报价和查询，保留买家查原单的会话。 */
+export function syncStoreAccess(shop: ShopResponse) {
   const current = useBuyer.getState();
-  if (shop !== current.shop || current.revision === revision) return;
-  if (current.revision === undefined) useBuyer.setState({ revision });
-  else replaceScope({ revision, pass: undefined });
+  if (shop.code !== current.shop || (current.access && sameAccess(current.access, shop))) return;
+  const { revision, privateEnabled, otcEnabled, pharmacistOnDuty } = shop;
+  const access = { revision, privateEnabled, otcEnabled, pharmacistOnDuty };
+  if (!current.access) useBuyer.setState({ access });
+  else replaceScope({ access, pass: undefined });
 }
 
 /** 回前台或发请求前再比较绝对到期时间，避免后台暂停计时器后继续使用旧凭据。 */
