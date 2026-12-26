@@ -1,0 +1,32 @@
+{
+  "name": "@liteshop/shared-types",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": "22.x",
+    "pnpm": "9.x"
+  },
+  "sideEffects": false,
+  "types": "./index.d.ts",
+  "main": "./generated/routes.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./generated/routes.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm generate && pnpm typecheck",
+    "test": "pnpm check && pnpm typecheck && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
+  }
+}

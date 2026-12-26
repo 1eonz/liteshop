@@ -1,0 +1,31 @@
+{
+  "name": "@liteshop/shared-tokens",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": "22.x",
+    "pnpm": "9.x"
+  },
+  "sideEffects": ["./tokens.css"],
+  "types": "./generated/palette.d.ts",
+  "main": "./generated/palette.js",
+  "exports": {
+    ".": {
+      "types": "./generated/palette.d.ts",
+      "default": "./generated/palette.js"
+    },
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm generate && pnpm typecheck",
+    "test": "pnpm check && pnpm typecheck && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

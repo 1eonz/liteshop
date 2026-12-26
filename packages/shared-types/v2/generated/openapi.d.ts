@@ -1,0 +1,2583 @@
+/** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
+/** 契约 SHA-256 112b6fa00e2660502ca12a012358836c14a73a31bd97b814c64d61486beae24e */
+export interface paths {
+    "/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询本店可公开的服务范围与公示 */
+        get: operations["getShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/age-confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 记录本次年满十八周岁声明 */
+        post: operations["confirmAge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 微信登录或本地模拟登录，不要求手机号 */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 独立运营账号登录 */
+        post: operations["adminLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 注销当前买家或商家会话 */
+        delete: operations["logout"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按可见范围检索商品 */
+        get: operations["listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看商品和可售规格，隐藏不可见商品 */
+        get: operations["getProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取当前用户购物车 */
+        get: operations["getCart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart/items/{skuId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 添加或调整购物车数量 */
+        put: operations["setCartItem"];
+        post?: never;
+        /** 删除本人购物车行，受限行也允许删除 */
+        delete: operations["deleteCartItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询收货地址 */
+        get: operations["listAddresses"];
+        put?: never;
+        /** 按用户意愿新增并保存收货地址 */
+        post: operations["createAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/addresses/{addressId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 修改本人的收货地址 */
+        put: operations["updateAddress"];
+        post?: never;
+        /** 删除本人的收货地址，不改动订单快照 */
+        delete: operations["deleteAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 按分组运费、价格和适用条件试算，不锁库存 */
+        post: operations["createQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按状态查询本人的订单摘要 */
+        get: operations["listOrders"];
+        put?: never;
+        /** 核对报价、购买确认和库存，按批次锁定 */
+        post: operations["createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询原订单、支付状态、物流及服务进度 */
+        get: operations["getOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/cancellations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 确认未支付后取消订单 */
+        post: operations["cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 创建或复用当前订单的支付尝试 */
+        post: operations["startPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/payment-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 按原支付核对支付渠道结果 */
+        post: operations["checkPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/local/payments/{paymentId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 本机模拟支付渠道，非本地模式禁用 */
+        post: operations["simulatePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 核验交付条件，适用微信收货组件的订单须额外核实 */
+        post: operations["confirmReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 按订单行申请服务、质量反馈或退款 */
+        post: operations["createTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看当前店铺订单和库存汇总 */
+        get: operations["getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询经营范围、核验依据与当前启用状态 */
+        get: operations["getSettings"];
+        /** 按店铺版本更新两项类目开关和药师在岗状态 */
+        put: operations["updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 商品、上下架和批次明细 */
+        get: operations["listAdminProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 按原版本调整商品上下架状态 */
+        put: operations["updateProduct"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/skus/{skuId}/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 入库新批次 */
+        post: operations["addBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/batches/{batchId}/recalls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 冻结批次并追溯关联订单 */
+        post: operations["recallBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询本店订单摘要 */
+        get: operations["listAdminOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 本店仓配与发货审核信息 */
+        get: operations["getAdminOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{orderId}/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 复核后逐组登记物流并出库 */
+        post: operations["shipOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{orderId}/shipping-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 核对微信发货同步，不重走出库 */
+        post: operations["checkShipping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询服务、质量与退款处理记录 */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tickets/{ticketId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 处理售后，退款需要额外核对支付和履约状态 */
+        put: operations["replyTicket"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看脱敏操作审计 */
+        get: operations["listAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/wechat/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 微信支付 API v3 通知。按原始请求体验签、解密和校验，成功持久化再应答。 */
+        post: operations["wechatCallback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** @enum {string} */
+        Department: "DAILY" | "PRIVATE" | "OTC";
+        /** @enum {string} */
+        OrderStatus: "PENDING_PAYMENT" | "PAID" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+        /** @enum {string} */
+        PaymentStatus: "UNPAID" | "PENDING" | "SUCCESS" | "CLOSED" | "REFUNDING" | "REFUNDED";
+        /** @enum {string} */
+        TicketStatus: "OPEN" | "RESOLVED" | "REJECTED";
+        /** @enum {string} */
+        TicketKind: "SERVICE" | "QUALITY" | "REFUND";
+        /** @enum {string} */
+        PaymentMode: "LOCAL" | "WECHAT" | "DISABLED";
+        /** @description 按 HTTP 状态返回。禁止带原始微信报文、用户资料、收货信息或库存内部记录。 */
+        ApiError: {
+            code: number;
+            message: string;
+            i18nKey: string;
+            /** Format: uuid */
+            requestId: string;
+            field?: string;
+            data?: null;
+        };
+        /** @description 公开能力为服务端裁剪后的有效值。药学人员离岗须明示，已售订单仍可办理服务。 */
+        ShopResponse: {
+            code: string;
+            name: string;
+            privateEnabled: boolean;
+            otcEnabled: boolean;
+            pharmacistOnDuty: boolean;
+            customerPhone: string;
+            pharmacyNotice: string;
+            qualification: string;
+            paymentMode: components["schemas"]["PaymentMode"];
+            revision: number;
+        };
+        AgeConfirmationCreate: {
+            /** @enum {boolean} */
+            confirmed: true;
+        };
+        /** @description 仅本店当次成人专区声明，短时放内存，不能替代登录或法定实名核验。 */
+        AgePassResponse: {
+            agePass: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @description WECHAT 使用 wx.login 临时凭证。LOCAL 仅显式本机演示使用随机的设备标识。 */
+        SessionCreate: {
+            /** @enum {string} */
+            mode: "WECHAT" | "LOCAL";
+            code: string;
+        };
+        AdminSessionCreate: {
+            username: string;
+            password: string;
+        };
+        /** @description 独立业务会话，不返回第三方身份凭据。 */
+        SessionResponse: {
+            accessToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @enum {string} */
+            role: "BUYER" | "ADMIN";
+        };
+        ResultResponse: {
+            ok: boolean;
+        };
+        /** @description imageKey 只允许映射已随包发布的静物素材，不解析成链接。 */
+        ProductSummary: {
+            id: string;
+            department: components["schemas"]["Department"];
+            title: string;
+            subtitle: string;
+            imageKey: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            available: boolean;
+        };
+        Sku: {
+            id: string;
+            label: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            availableStock: number;
+        };
+        /** @description 商品资料与风险提示由商家审核。非药品的专属字段为空串。演示药品不可当作有效批准资料。 */
+        ProductResponse: {
+            id: string;
+            department: components["schemas"]["Department"];
+            title: string;
+            subtitle: string;
+            imageKey: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            available: boolean;
+            description: string;
+            warning: string;
+            approvalNo: string;
+            manufacturer: string;
+            instructions: string;
+            returnPolicy: string;
+            maxPerOrder: number;
+            skus: components["schemas"]["Sku"][];
+        };
+        LineInput: {
+            skuId: string;
+            quantity: number;
+        };
+        /** @description ADD 在现有数量上累加，SET 指定绝对数量。重复意图重放不得二次累加。 */
+        CartItemUpdate: {
+            /** @enum {string} */
+            mode: "ADD" | "SET";
+            quantity: number;
+        };
+        /** @description 受限行仅保留删除所需引用与数量。标题、图片等置空，价格库存置零，blockedReason 给出不泄露明细的解释。 */
+        CartLine: {
+            skuId: string;
+            quantity: number;
+            productId: string;
+            title: string;
+            skuLabel: string;
+            department: components["schemas"]["Department"];
+            imageKey: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            availableStock: number;
+            maxPerOrder: number;
+            blockedReason: string;
+        };
+        CartResponse: {
+            items: components["schemas"]["CartLine"][];
+        };
+        /** @description 仅用于本单配送，不能自动绑定登录手机号。 */
+        Address: {
+            name: string;
+            phone: string;
+            province: string;
+            city: string;
+            district: string;
+            detail: string;
+        };
+        AddressResponse: {
+            id: string;
+            name: string;
+            phone: string;
+            province: string;
+            city: string;
+            district: string;
+            detail: string;
+            isDefault: boolean;
+        };
+        AddressUpdate: {
+            name: string;
+            phone: string;
+            province: string;
+            city: string;
+            district: string;
+            detail: string;
+            isDefault: boolean;
+        };
+        AddressListResponse: {
+            items: components["schemas"]["AddressResponse"][];
+        };
+        /** @description 每个 SKU 只允许出现一次。服务端按地区和履约组重新计费。 */
+        QuoteCreate: {
+            items: components["schemas"]["LineInput"][];
+            province: string;
+        };
+        OrderLine: {
+            productId: string;
+            skuId: string;
+            title: string;
+            skuLabel: string;
+            imageKey: string;
+            department: components["schemas"]["Department"];
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            quantity: number;
+        };
+        DeliveryGroup: {
+            department: components["schemas"]["Department"];
+            packaging: string;
+            /** @description 人民币整数分。 */
+            freightCents: number;
+            items: components["schemas"]["OrderLine"][];
+        };
+        /** @description 报价绑定身份、店铺、商品与数量、配送地区、金额及规则版本，提交前重新检查。 */
+        QuoteResponse: {
+            groups: components["schemas"]["DeliveryGroup"][];
+            /** @description 人民币整数分。 */
+            subtotalCents: number;
+            /** @description 人民币整数分。 */
+            freightCents: number;
+            /** @description 人民币整数分。 */
+            totalCents: number;
+            quoteToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            requiresPrivateConsent: boolean;
+            requiresOtcConsent: boolean;
+        };
+        /** @description 逐类目确认适用限制。直接购买不清除购物车，从购物车下单只消耗已选数量。 */
+        OrderCreate: {
+            items: components["schemas"]["LineInput"][];
+            address: components["schemas"]["Address"];
+            quoteToken: string;
+            /** @description 人民币整数分。 */
+            totalCents: number;
+            privateConsent: boolean;
+            otcConsent: boolean;
+            fromCart: boolean;
+        };
+        /** @description 订单列表始终隐藏品名、缩略图、收货电话和地址。 */
+        OrderSummary: {
+            id: string;
+            orderNo: string;
+            status: components["schemas"]["OrderStatus"];
+            paymentStatus: components["schemas"]["PaymentStatus"];
+            /** @description 人民币整数分。 */
+            totalCents: number;
+            itemCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        Shipment: {
+            department: components["schemas"]["Department"];
+            carrier: string;
+            trackingNo: string;
+        };
+        /** @description 逐个履约组登记物流。全组齐全且资格与批次有效才允许一次出库。 */
+        ShipmentCreate: {
+            shipments: components["schemas"]["Shipment"][];
+        };
+        /** @description 按订单行发起服务、质量反馈或退款请求。避免提交病情、证件和处方。 */
+        TicketCreate: {
+            skuId: string;
+            kind: components["schemas"]["TicketKind"];
+            description: string;
+        };
+        TicketResponse: {
+            id: string;
+            orderId: string;
+            skuId: string;
+            kind: components["schemas"]["TicketKind"];
+            status: components["schemas"]["TicketStatus"];
+            description: string;
+            reply: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description 答复与资金退款分别处理。首版仅支持未发货订单整单退款，不能按单个商品金额回库存。 */
+        TicketUpdate: {
+            /** @enum {string} */
+            action: "RESOLVE" | "REJECT" | "REFUND";
+            reply: string;
+        };
+        /** @description 订单归属鉴权后展示。receiverSummary 脱敏。商户支付单号仅供有权调确认收货组件的用户。受限明细需额外确认。 */
+        OrderResponse: {
+            id: string;
+            orderNo: string;
+            status: components["schemas"]["OrderStatus"];
+            paymentStatus: components["schemas"]["PaymentStatus"];
+            /** @description 人民币整数分。 */
+            totalCents: number;
+            itemCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            groups: components["schemas"]["DeliveryGroup"][];
+            /** @description 人民币整数分。 */
+            subtotalCents: number;
+            /** @description 人民币整数分。 */
+            freightCents: number;
+            receiverSummary: string;
+            shipments: components["schemas"]["Shipment"][];
+            tickets: components["schemas"]["TicketResponse"][];
+            canPay: boolean;
+            canCancel: boolean;
+            canConfirm: boolean;
+            canRequestService: boolean;
+            holdReason: string;
+            /** @enum {string} */
+            receiptMode: "LOCAL" | "WECHAT" | "DISABLED";
+            merchantTradeNo: string;
+            /** @enum {string} */
+            shippingSync: "NOT_REQUIRED" | "PENDING" | "SYNCED" | "FAILED";
+        };
+        WechatPaymentArgs: {
+            timeStamp: string;
+            nonceStr: string;
+            package: string;
+            /** @enum {string} */
+            signType: "RSA";
+            paySign: string;
+        };
+        /** @description 真实支付只用服务端签名参数。客户端调起结果不能直接改变订单状态。 */
+        PaymentResponse: {
+            orderId: string;
+            paymentId: string;
+            mode: components["schemas"]["PaymentMode"];
+            status: components["schemas"]["PaymentStatus"];
+            wechat: components["schemas"]["WechatPaymentArgs"] | null;
+        };
+        /** @description 仅本机模拟。成功、取消、延迟三种结果可复现，真实模式不注册该路由。 */
+        LocalPaymentUpdate: {
+            /** @enum {string} */
+            outcome: "SUCCESS" | "CANCEL" | "PENDING";
+        };
+        /** @description 店铺级经营开关，不得高于部署时核定的经营范围。版本冲突需刷新。 */
+        StoreSettings: {
+            privateEnabled: boolean;
+            otcEnabled: boolean;
+            pharmacistOnDuty: boolean;
+            revision: number;
+        };
+        AdminSettingsResponse: {
+            privateEnabled: boolean;
+            otcEnabled: boolean;
+            pharmacistOnDuty: boolean;
+            revision: number;
+            privateAllowed: boolean;
+            otcAllowed: boolean;
+            name: string;
+            code: string;
+            paymentMode: components["schemas"]["PaymentMode"];
+            qualification: string;
+            customerPhone: string;
+            pharmacyNotice: string;
+        };
+        /** @description 同一库存批次的在库与锁定数量，召回或过期后不能参与可售计算。 */
+        StockBatch: {
+            id: string;
+            lotNo: string;
+            /** Format: date */
+            expiresOn: string;
+            physical: number;
+            locked: number;
+            recalled: boolean;
+        };
+        AdminSku: {
+            id: string;
+            label: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            availableStock: number;
+            batches: components["schemas"]["StockBatch"][];
+        };
+        AdminProductResponse: {
+            id: string;
+            department: components["schemas"]["Department"];
+            title: string;
+            subtitle: string;
+            imageKey: string;
+            /** @description 人民币整数分。 */
+            priceCents: number;
+            available: boolean;
+            description: string;
+            warning: string;
+            approvalNo: string;
+            manufacturer: string;
+            instructions: string;
+            returnPolicy: string;
+            maxPerOrder: number;
+            published: boolean;
+            revision: number;
+            skus: components["schemas"]["AdminSku"][];
+        };
+        /** @description 修改上架状态。发布重新校验资质、资料和店铺范围。 */
+        ProductUpdate: {
+            revision: number;
+            published: boolean;
+        };
+        /** @description 登记新批次，批号重复不能静默累加。 */
+        StockCreate: {
+            lotNo: string;
+            /** Format: date */
+            expiresOn: string;
+            quantity: number;
+        };
+        RecallCreate: {
+            reason: string;
+        };
+        /** @description 受影响的已付款、已交付订单均可反查，不披露处方和顾客信息。 */
+        RecallResponse: {
+            batchId: string;
+            affectedOrders: string[];
+        };
+        /** @description 仅具备仓配权限且满足相应发货条件时返回履约所需的完整收件资料。 */
+        AdminOrderResponse: {
+            id: string;
+            orderNo: string;
+            status: components["schemas"]["OrderStatus"];
+            paymentStatus: components["schemas"]["PaymentStatus"];
+            /** @description 人民币整数分。 */
+            totalCents: number;
+            itemCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            groups: components["schemas"]["DeliveryGroup"][];
+            /** @description 人民币整数分。 */
+            subtotalCents: number;
+            /** @description 人民币整数分。 */
+            freightCents: number;
+            receiverSummary: string;
+            shipments: components["schemas"]["Shipment"][];
+            tickets: components["schemas"]["TicketResponse"][];
+            canPay: boolean;
+            canCancel: boolean;
+            canConfirm: boolean;
+            canRequestService: boolean;
+            holdReason: string;
+            /** @enum {string} */
+            receiptMode: "LOCAL" | "WECHAT" | "DISABLED";
+            merchantTradeNo: string;
+            /** @enum {string} */
+            shippingSync: "NOT_REQUIRED" | "PENDING" | "SYNCED" | "FAILED";
+            deliveryAddress: components["schemas"]["Address"] | null;
+            canShip: boolean;
+            batchNumbers: string[];
+        };
+        DashboardResponse: {
+            pendingShipment: number;
+            openTickets: number;
+            lowStock: number;
+            /** @description 人民币整数分。 */
+            paidCents: number;
+            orderCount: number;
+            activeProducts: number;
+        };
+        /** @description 仅保留操作标识、资源引用和追踪号，不记录请求正文或敏感标识。 */
+        AuditEntry: {
+            id: string;
+            action: string;
+            resourceId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            requestId: string;
+        };
+        ProductsResponse: {
+            list: components["schemas"]["ProductSummary"][];
+            total: number;
+            page: number;
+            size: number;
+        };
+        OrdersResponse: {
+            list: components["schemas"]["OrderSummary"][];
+            total: number;
+            page: number;
+            size: number;
+        };
+        AdminProductsResponse: {
+            list: components["schemas"]["AdminProductResponse"][];
+            total: number;
+            page: number;
+            size: number;
+        };
+        TicketsResponse: {
+            list: components["schemas"]["TicketResponse"][];
+            total: number;
+            page: number;
+            size: number;
+        };
+        AuditResponse: {
+            list: components["schemas"]["AuditEntry"][];
+            total: number;
+            page: number;
+            size: number;
+        };
+    };
+    responses: {
+        /** @description 按 HTTP 状态区分校验、鉴权、资源不可用、竞争和上游失败。 */
+        Error: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+    };
+    parameters: {
+        /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+        Shop: string;
+        /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+        RequestId: string;
+        /** @description 当前店铺的临时专区声明。只在内存保存。 */
+        Age: string;
+        Page: number;
+        Size: number;
+        /** @description 关键词，仅匹配可见商品，禁止在日志记录。 */
+        Query: string;
+        Department: components["schemas"]["Department"];
+        Status: components["schemas"]["OrderStatus"];
+        TicketStatus: components["schemas"]["TicketStatus"];
+    };
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type Department = components['schemas']['Department'];
+export type OrderStatus = components['schemas']['OrderStatus'];
+export type PaymentStatus = components['schemas']['PaymentStatus'];
+export type TicketStatus = components['schemas']['TicketStatus'];
+export type TicketKind = components['schemas']['TicketKind'];
+export type PaymentMode = components['schemas']['PaymentMode'];
+export type ApiError = components['schemas']['ApiError'];
+export type ShopResponse = components['schemas']['ShopResponse'];
+export type AgeConfirmationCreate = components['schemas']['AgeConfirmationCreate'];
+export type AgePassResponse = components['schemas']['AgePassResponse'];
+export type SessionCreate = components['schemas']['SessionCreate'];
+export type AdminSessionCreate = components['schemas']['AdminSessionCreate'];
+export type SessionResponse = components['schemas']['SessionResponse'];
+export type ResultResponse = components['schemas']['ResultResponse'];
+export type ProductSummary = components['schemas']['ProductSummary'];
+export type Sku = components['schemas']['Sku'];
+export type ProductResponse = components['schemas']['ProductResponse'];
+export type LineInput = components['schemas']['LineInput'];
+export type CartItemUpdate = components['schemas']['CartItemUpdate'];
+export type CartLine = components['schemas']['CartLine'];
+export type CartResponse = components['schemas']['CartResponse'];
+export type Address = components['schemas']['Address'];
+export type AddressResponse = components['schemas']['AddressResponse'];
+export type AddressUpdate = components['schemas']['AddressUpdate'];
+export type AddressListResponse = components['schemas']['AddressListResponse'];
+export type QuoteCreate = components['schemas']['QuoteCreate'];
+export type OrderLine = components['schemas']['OrderLine'];
+export type DeliveryGroup = components['schemas']['DeliveryGroup'];
+export type QuoteResponse = components['schemas']['QuoteResponse'];
+export type OrderCreate = components['schemas']['OrderCreate'];
+export type OrderSummary = components['schemas']['OrderSummary'];
+export type Shipment = components['schemas']['Shipment'];
+export type ShipmentCreate = components['schemas']['ShipmentCreate'];
+export type TicketCreate = components['schemas']['TicketCreate'];
+export type TicketResponse = components['schemas']['TicketResponse'];
+export type TicketUpdate = components['schemas']['TicketUpdate'];
+export type OrderResponse = components['schemas']['OrderResponse'];
+export type WechatPaymentArgs = components['schemas']['WechatPaymentArgs'];
+export type PaymentResponse = components['schemas']['PaymentResponse'];
+export type LocalPaymentUpdate = components['schemas']['LocalPaymentUpdate'];
+export type StoreSettings = components['schemas']['StoreSettings'];
+export type AdminSettingsResponse = components['schemas']['AdminSettingsResponse'];
+export type StockBatch = components['schemas']['StockBatch'];
+export type AdminSku = components['schemas']['AdminSku'];
+export type AdminProductResponse = components['schemas']['AdminProductResponse'];
+export type ProductUpdate = components['schemas']['ProductUpdate'];
+export type StockCreate = components['schemas']['StockCreate'];
+export type RecallCreate = components['schemas']['RecallCreate'];
+export type RecallResponse = components['schemas']['RecallResponse'];
+export type AdminOrderResponse = components['schemas']['AdminOrderResponse'];
+export type DashboardResponse = components['schemas']['DashboardResponse'];
+export type AuditEntry = components['schemas']['AuditEntry'];
+export type ProductsResponse = components['schemas']['ProductsResponse'];
+export type OrdersResponse = components['schemas']['OrdersResponse'];
+export type AdminProductsResponse = components['schemas']['AdminProductsResponse'];
+export type TicketsResponse = components['schemas']['TicketsResponse'];
+export type AuditResponse = components['schemas']['AuditResponse'];
+export type ResponseError = components['responses']['Error'];
+export type ParameterShop = components['parameters']['Shop'];
+export type ParameterRequestId = components['parameters']['RequestId'];
+export type ParameterAge = components['parameters']['Age'];
+export type ParameterPage = components['parameters']['Page'];
+export type ParameterSize = components['parameters']['Size'];
+export type ParameterQuery = components['parameters']['Query'];
+export type ParameterDepartment = components['parameters']['Department'];
+export type ParameterStatus = components['parameters']['Status'];
+export type ParameterTicketStatus = components['parameters']['TicketStatus'];
+export type $defs = Record<string, never>;
+export interface operations {
+    getShop: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ShopResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    confirmAge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgeConfirmationCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AgePassResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["SessionResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminLogin: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["SessionResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listProducts: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                department?: components["parameters"]["Department"];
+                /** @description 关键词，仅匹配可见商品，禁止在日志记录。 */
+                q?: components["parameters"]["Query"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ProductsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getProduct: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ProductResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getCart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CartResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setCartItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                skuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CartResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    deleteCartItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                skuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CartResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAddresses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AddressListResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createAddress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AddressResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateAddress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AddressResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    deleteAddress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["QuoteResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listOrders: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                status?: components["parameters"]["Status"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrdersResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PaymentResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    checkPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    simulatePayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalPaymentUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    confirmReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createTicket: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["TicketResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSummary: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["DashboardResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminSettingsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreSettings"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminSettingsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAdminProducts: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                department?: components["parameters"]["Department"];
+                /** @description 关键词，仅匹配可见商品，禁止在日志记录。 */
+                q?: components["parameters"]["Query"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminProductsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateProduct: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminProductResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    addBatch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                skuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminProductResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    recallBatch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                batchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["RecallResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAdminOrders: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                status?: components["parameters"]["Status"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrdersResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAdminOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminOrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    shipOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentCreate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminOrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    checkShipping: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AdminOrderResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                status?: components["parameters"]["TicketStatus"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["TicketsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    replyTicket: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketUpdate"];
+            };
+        };
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["TicketResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAudit: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功，金额一律为分。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["AuditResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    wechatCallback: {
+        parameters: {
+            query?: never;
+            header: {
+                "Wechatpay-Timestamp": string;
+                "Wechatpay-Nonce": string;
+                "Wechatpay-Signature": string;
+                "Wechatpay-Serial": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description 已确认，按微信支付协议应答。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 未接受通知，不改变支付及库存。 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+}

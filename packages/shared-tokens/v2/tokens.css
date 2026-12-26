@@ -1,0 +1,62 @@
+/*
+ * 栖和主题唯一源，page 作用于微信页面，:root 供 H5 与后台使用。
+ * 尺寸使用逻辑像素，宿主禁用二次 pxtransform，避免触摸区域随构建端缩小。
+ */
+page,
+:root {
+  /* 文字、背景、交互与警示语义色同时生成原生导航配置，须保持六位十六进制。 */
+  --color-paper: #ffffff;
+  --color-background: #f5f7f7;
+  --color-text: #203236;
+  --color-muted: #586d70;
+  --color-accent: #14665c;
+  --color-tint: #e4f1ec;
+  --color-line: #e5ebe9;
+  --color-danger: #c93030;
+  --color-danger-soft: #fff1f1;
+
+  /* 优先使用系统中文字体，保留用户平台的字形和缩放方式。 */
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-size-caption: 12px;
+  --font-size-small: 13px;
+  --font-size-body: 15px;
+  --font-size-label: 16px;
+  --font-size-title: 20px;
+  --font-size-brand: 24px;
+  --font-size-feature: 26px;
+  --font-weight-heading: 650;
+
+  /* 常规间距以四个逻辑像素为基准，数字后缀表示基准的倍数。 */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
+
+  /* 容器与控件按语义选择圆角，胶囊按钮无需依赖固定高度。 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* 点击范围与图标的可见尺寸分开定义，触摸目标不能小于 44 个逻辑像素。 */
+  --size-touch: 44px;
+  --size-stroke: 1px;
+  --size-focus: 2px;
+  --size-icon: 20px;
+  --size-chevron: 16px;
+
+  /* 首页素材及纵向内容列的尺寸，移动布局按可用宽度收缩。 */
+  --size-cover: 116px;
+  --size-banner: 152px;
+  --size-frame: 480px;
+
+  /* 透明度供交互状态反馈，禁用原因须同时以可读文本表达。 */
+  --opacity-pressed: .76;
+  --opacity-disabled: .5;
+}

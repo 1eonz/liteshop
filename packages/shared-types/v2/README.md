@@ -1,0 +1,57 @@
+# 栖和 v2 接口类型
+
+移动商城和运营后台分别在自己的 `package.json` 中使用 `"@liteshop/shared-types": "link:../../shared-types/v2"`。本目录的 `pnpm-workspace.yaml` 只包含当前包，独立锁定生成工具。保留 `generated/` 并与契约一同审阅，应用可直接引用，无需先安装生成器。
+
+## 在请求层使用
+
+`index.d.ts` 导出 [OpenAPI](../../../docs/api-contracts/v2/openapi.yaml) 的全部具名模型、`paths`、`operations`、`components` 和按操作名索引的工具类型。业务枚举使用字符串联合。运行时只有普通 ESM 路由表与相对前缀，不引入网络库、浏览器、微信或旧应用依赖。
+
+```ts
+import {
+  API_BASE, routes,
+  type ApiClient, type ApiRequest, type ApiResponse, type ApiData,
+} from '@liteshop/shared-types';
+
+/** 示例接入宿主的统一请求函数。推断结果为 Promise<CartResponse>，同一加购意图重试沿用 requestId。 */
+export function addOne(request: ApiClient, skuId: string, requestId: string) {
+  return request('setCartItem', {
+    path: { skuId },
+    header: { 'X-Request-Id': requestId },
+    body: { mode: 'ADD', quantity: 1 },
+  });
+}
+
+/** 演示请求层按键读取商品详情配置，路径参数必须按单个路径段编码。 */
+export function productTarget(options: ApiRequest<'getProduct'>) {
+  const { method, path, bearer } = routes.getProduct;
+  const url = API_BASE + path.replace('{productId}', encodeURIComponent(options.path.productId));
+  return { method, url, bearer };
+}
+
+/** 宿主已验证 HTTP 状态和响应结构后解包。错误分支使用 ApiError。 */
+export function productData(response: ApiResponse<'getProduct'>): ApiData<'getProduct'> {
+  return response.data;
+}
+```
+
+- `ApiClient` 是宿主请求函数的类型。实现位于各应用的请求层，通过 `routes[operation]` 读取 `method`、`path` 和 `bearer`，分别交给 Taro 或 Web 适配器。`API_BASE` 为 `/api/v2`，与宿主提供的本机来源只拼接一次。
+- `ApiRequest<K>` 包含契约允许的 `path`、`query`、`header` 和 `body`。`ApiBody<K>` 仅取 JSON 正文，不接收正文时为 `never`。Bearer、店铺和专区声明由宿主按权限附加，写入必须携带契约要求的 `X-Request-Id`。
+- `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
+- 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
+
+## 生成和校验
+
+在本目录使用 Node 22 与 pnpm 9.15.0。`package.json` 固定 `openapi-typescript`、`yaml` 和 TypeScript 的开发版本，`tsconfig.json` 采用严格模式和 Bundler 解析，仅检查声明与消费示例，不输出测试代码。消费端使用 TypeScript 5.4 以上，`NoInfer` 使错误参数无法反向扩大操作名范围。
+
+```powershell
+# 用独立锁安装生成工具，先检查已存文件，防止构建覆盖过时产物。
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
+# 契约变更后重新生成并运行类型检查，然后再次确认公开入口与路由。
+pnpm build
+pnpm test
+```
+
+`pnpm generate` 从本地契约生成 `generated/openapi.d.ts` 和 `generated/routes.{js,d.ts}`。`pnpm check` 在内存中重新生成并逐文件比对，只忽略 CRLF 差异。模型文件记录解析后契约的 SHA-256，数值范围等不改变 TS 类型的修订也会触发检查。文件缺失、声明过时、重复操作名或不支持的鉴权方案均使命令失败。
+
+`pnpm test` 依次执行只读检查、`pnpm typecheck` 与 Node 测试。类型用例覆盖路径、请求头、请求体、状态联合、可空字段和返回映射，运行时测试对照契约检查路由、写入防重及通知边界。
