@@ -88,7 +88,7 @@ v1.2 评审后做闭环性复审，识别出 29 项未闭环设计点 + 17 项�
 - **附录 E1：代码约束** —— 命名/目录/分层/异步/事务/状态/样式等硬约束
 - **附录 E2：前端组件化与设计系统** —— L0-L4 五层组件分层、组件规约、Storybook 集成
 - **附录 E3：完整数据模型补遗** —— 库存/SPU/SKU/order_items/users/payments/pages/operation_logs 等缺失 DDL
-- **附录 E4：代码注释规约** —— 注释原则、模板、语言、不需要注释场景
+- **附录 E4：代码注释规约** —— 中文注释范围、模块与接口示例、测试和生成物边界
 - **附录 E5：行业对照补充设计** —— 17 项行业缺口对照与落地建议
 - **附录 E15：1a 期验收清单** —— 一期第一阶段完成判定标准
 
@@ -4611,15 +4611,15 @@ backend/app/
 
 #### E1.2.3 异步约束
 
-- 全异步：`async def` + `asyncpg` + `aioredis`
+- 数据库与 Redis I/O 采用 `async def`、`asyncpg` 和 `redis.asyncio`
 - 禁止同步 IO（`requests`、`time.sleep`）
 - HTTP 客户端用 `httpx.AsyncClient`
 - 长任务用 Celery，不阻塞请求线程
 
 #### E1.2.4 事务约束
 
-- 写操作必须 `async with db.transaction():` 包裹
-- 跨服务操作必须事务化（如订单创建+库存扣减）
+- 由服务层统一管理写事务，SQLAlchemy 使用 `async with session.begin()` 或等价工作单元
+- 创建订单和锁定库存必须在同一事务内，发货时同时扣减实际量和锁定量
 - 事件发布用 Outbox 模式，避免 DB 写成功事件丢失
 
 #### E1.2.5 数据规约
@@ -4668,7 +4668,9 @@ log.info('order_created',
 
 移动商城按 [移动商城与微信接入](架构说明.md#移动商城与微信接入) 组织。页面栈、生命周期、请求、存储和原生交互经 Taro 接入，页面仅依赖业务操作与自研控件。以下 Web 专属示例及 E6 的浏览器 SSE 不作为小程序实现约束。
 
-#### E1.3.1 目录结构（H5 端示例）
+#### E1.3.1 目录结构（存量 H5 端示例）
+
+新工程遵循 [项目编码规范](编码规范.md)。页面负责组合，局部组件与样式就近，跨场景业务逻辑归入对应领域，基础组件与宿主平台分离。下面只列出存量目录。
 
 ```
 packages/h5-app/src/
@@ -4695,10 +4697,10 @@ packages/h5-app/src/
 
 - 函数组件 + Hooks，禁止 class 组件
 - Props 必有 `interface XxxProps`，禁止 `any`
-- 服务端状态 React Query，客户端状态 Zustand，禁止 Context 滥用
+- 服务端状态用 React Query，跨页客户端状态按需用 Zustand。局部交互状态就近维护，派生值直接计算
 - 样式：Tailwind 静态类 + CSS 变量动态值，禁止动态拼接 class
 - 金额一律 `number`（分），展示前 `formatPrice()`
-- API 调用统一走 `src/api/*` + React Query，禁止组件内裸 axios
+- 新工程用 React Query 调用 `services/<业务域>`，由统一客户端处理传输及错误。存量 `src/api/*` 保留原入口。禁止在组件中直接发请求
 - 所有展示文本走 i18n key，禁止硬编码中文
 - 错误处理：拦截器统一处理 ApiError，组件层显示 toast
 - 路由 React Router v6，配置集中 `routes/`
@@ -4707,8 +4709,7 @@ packages/h5-app/src/
 
 #### E1.3.3 性能约束
 
-- `React.memo` 防止 props 未变化重渲染
-- `useMemo`/`useCallback` 缓存计算/函数引用
+- 对渲染成本高或确需稳定引用的场景，按需使用 `React.memo`、`useMemo` 或 `useCallback`
 - 列表 > 50 项用虚拟滚动（react-window）
 - 图片懒加载 + 固定宽高比占位防 CLS
 - 首屏只加载 above-fold 组件
@@ -4775,7 +4776,7 @@ packages/h5-app/src/
 | 可组合 | children 优于具体 props |
 | 可访问性 | Web 使用语义化 HTML 与 ARIA，小程序使用支持的原生语义与无障碍属性并真机读屏 |
 | 可测试 | 纯函数 + 易 mock |
-| 性能 | memo + useMemo + useCallback |
+| 性能 | 根据实际渲染成本与引用稳定性选择缓存，见 E1.3.3 |
 | 类型完整 | Props 必有 interface，禁 any |
 | i18n | 文本走 i18n key |
 | 样式隔离 | 共用设计变量，Web 用 CSS 变量和 Tailwind，小程序编译为作用域内可用样式 |
@@ -5257,91 +5258,41 @@ CREATE INDEX idx_operation_logs_created_at ON operation_logs(created_at);
 
 ### E4.1 注释原则
 
-| 原则 | 说明 |
-|---|---|
-| 代码自解释优先 | 好命名 + 类型 + 短函数胜过注释 |
-| 注释"为什么" | 而不是"是什么" |
-| 公共 API 必注释 | 函数/类/接口/类型导出必 JSDoc/TSDoc/docstring |
-| 复杂逻辑必注释 | 状态机/算法/兼容 hack 必加注释 |
-| TODO 必带 issue | `// TODO(#123): 支持部分退款` |
-| 业务规则必注释 | 如"30 分钟超时" `// PRD 4.1.4 订单超时 30 分钟自动取消` |
-| 不写废话注释 | `// 设置 name` 给 name 赋值——多余 |
+所有新增和改动的自有代码都用中文注释。按职责和逻辑块解释业务意图、限制及失败后果，简单函数用一句话。类型、组件、样式、脚本、测试和示例均在范围内。完整验收依据为 [项目编码规范](编码规范.md) 和 [AGENTS.md §4.0](../AGENTS.md)。
 
-### E4.2 文件头注释模板
+### E4.2 文件与模块
+
+文件开头交代职责、入口和协作关系。关键分支、并发、兼容和资源释放的原因就近说明。待办关联真实 issue，删除过期内容。
 
 ```typescript
 /**
- * @file ProductCard.tsx
- * @description 商品卡片组件，用于商品列表与搜索结果
- * @see PRD 4.1.2 商品模块
+ * 购物车查询与变更入口。页面传入当前店铺和用户范围，
+ * 变更确认后刷新对应购物车，切换身份时隔离旧响应。
  */
 ```
 
-```python
-# -*- coding: utf-8 -*-
-"""
-@file order/service.py
-@description 订单创建/查询/状态流转服务
-@see PRD D1.1 订单状态机
-"""
-```
+### E4.3 函数与接口
 
-### E4.3 函数注释模板
-
-```typescript
-/**
- * 创建订单
- *
- * 流程：
- * 1. 从 DB 读取 SKU 最新价格库存
- * 2. 校验价格快照一致性，不一致抛 PRICE_CHANGED
- * 3. 锁定库存（stock-=qty, locked+=qty）
- * 4. 写订单 + order_items 快照
- * 5. 清购物车对应项
- *
- * @param userId - 用户 ID
- * @param items - 订单项输入（含 SKU ID + 数量 + 客户端价格快照）
- * @returns 创建的订单
- * @throws ApiError PRICE_CHANGED / STOCK_INSUFFICIENT
- *
- * @see PRD D1.3.6 下单金额校验
- */
-export async function createOrder(userId: number, items: OrderItemInput[]): Promise<Order> {
-  // ...
-}
-```
+函数、类型、方法、组件和 Hook 说明用途，按需交代输入、输出、默认值、单位、回调时机、错误和副作用。公共接口用对应语言的文档注释。下例只展示库存读模型中的计算，写入另按 E3.1 校验批次、数量和条件更新。
 
 ```python
-async def create_order(user_id: int, items: list[OrderItemInput]) -> Order:
-    """创建订单
-
-    流程：
-    1. 从 DB 读取 SKU 最新价格库存
-    2. 校验价格快照一致性，不一致抛 PRICE_CHANGED
-    3. 锁定库存（stock-=qty, locked+=qty）
-    4. 写订单 + order_items 快照
-    5. 清购物车对应项
-
-    :param user_id: 用户 ID
-    :param items: 订单项输入（含 SKU ID + 数量 + 客户端价格快照）
-    :returns: 创建的订单
-    :raises ApiError: PRICE_CHANGED / STOCK_INSUFFICIENT
-
-    @see PRD D1.3.6 下单金额校验
-    """
+def available_quantity(physical_quantity: int, locked_quantity: int) -> int:
+    """返回可分配件数。在库和锁定均以件计，发现库存约束异常时拒绝报价。"""
+    if not 0 <= locked_quantity <= physical_quantity:
+        # 直接归零会把账实不符误报为售罄，调用方需要记录异常并停止本次报价。
+        raise ValueError("库存数量不满足约束")
+    return physical_quantity - locked_quantity
 ```
+
+下单增加锁定量，实际在库量保持不变。发货时扣减实际量与锁定量，取消只释放本单未发货的占用。
 
 ### E4.4 注释语言
 
-- 中文项目：注释用中文
-- 公共 API 文档（Storybook MDX / OpenAPI description）：中文为主，二期加英文
-- 代码标识符（变量/函数/类）：英文
+中文说明，英文标识符。公共 API、OpenAPI 和组件示例同步维护。避免重复代码字面含义，避免在注释或示例中记录真实用户数据和密钥。
 
-### E4.5 不需要注释的场景
+### E4.5 测试和非手写文件
 
-- 类型明确的 TS interface
-- 简短函数（< 10 行，命名清晰）
-- 测试用例（描述性 `it()` 即注释）
+测试标题概括场景，中文注释说明风险、关键时序和断言依据。无注释语法的配置由相邻文档说明。第三方、生成文件、锁文件和压缩产物保持原样，从源定义与生成脚本维护。
 
 ---
 

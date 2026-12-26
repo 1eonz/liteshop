@@ -3,6 +3,8 @@
 > 本文件是所有 Agent（主 Agent 与子 Agent）的强制约束。Agent 启动时必须先读本文件，再读 plans/plan-{i}.md。
 > 详细设计依据见 `docs/PRD-v1.3.md`（附录 D 数据模型/契约、附录 E 工程约束）。
 
+**开始编码前必读 [项目编码规范](docs/编码规范.md)**。每个任务先确认所属业务域、入口、相邻实现与调用方。所有新增或改动的自有代码都写准确的中文注释，含短函数、类型、组件、样式、底层工具、脚本、测试和示例。页面负责组装，业务按域收拢，局部组件就近放置，跨页复用再上提。验收时沿一次操作检查成功、失败、重试和退出路径，细则见 §4.0 和 §5.2。
+
 ---
 
 ## 一、技术栈（不可更改）
@@ -160,6 +162,14 @@ liteshop/
 
 ## 四、代码要求（硬约束，违反即返工）
 
+### 4.0 代码组织与中文注释
+
+- **职责与注释**　模块说明入口、职责和协作关系。函数、方法、组件、Hook 和类型用中文说明业务含义，简单职责一句话即可。公共 API 用文档注释。按实际情况写清参数、默认值、空值、单位、返回结果、失败行为、状态归属、回调时机和副作用。规则、特殊常量、兼容分支、并发顺序与清理点在实现旁说明原因和遗漏后果。测试解释风险和关键断言。禁逐行翻译、无意义模板和过期注释。
+- **范围**　随改随补，示例和测试同步更新。无注释语法的配置由相邻 README 说明。第三方、锁文件、生成文件和压缩产物不手改，维护其源文件、生成脚本和验证步骤。
+- **可读性**　主流程按执行顺序阅读，优先有业务含义的命名、具名中间值和提前返回。布尔量可读成判断，有单位的量写明单位。拆开嵌套三元、过深分支和过长调用链，清理失效代码及调试输出。
+- **组件与业务归属**　先查同域实现。页面协调数据和操作，有独立交互的列表、工具栏、弹窗、详情等放在场景旁 `components/`。同域跨场景复用提升到 `features/<业务域>/`，跨域且没有业务依赖才进入通用层。状态逻辑提为 Hook，纯函数和常量就近放置。基础组件以类型化属性和事件通信，禁读取业务 store、发请求或裁定交易资格。后端按相同业务语义分层归档，禁止把所有域塞进单个通用文件。
+- **执行依据**　目录、拆分判断、请求写法、注释实例和评审清单见 [项目编码规范](docs/编码规范.md)。局部维护尊重既有对外名称、工具链和格式，Plan 40 使用独立工程边界，禁止为统一风格改写旧版。
+
 ### 4.1 命名规约（PRD E1.1）
 
 | 类别 | 规约 | 示例 |
@@ -179,8 +189,8 @@ liteshop/
 ### 4.2 后端代码约束（PRD E1.2）
 
 - **分层**：`api → services → repositories → models`，禁止跨层调用
-- **异步**：全 `async def` + `asyncpg` + `aioredis`，禁同步 IO
-- **事务**：写操作必须 `async with db.transaction():` 包裹
+- **异步**　服务的数据库与 Redis I/O 使用 `asyncpg` 和 `redis.asyncio`，禁阻塞事件循环。
+- **事务**　业务写入由服务层统一控制事务。SQLAlchemy AsyncSession 用 `async with session.begin()` 或等价工作单元，仓储不得单独提交。
 - **Pydantic**：请求 `XxxCreate/Update/Query`，响应 `XxxResponse`，禁 ORM 直接返回
 - **金额**：DB Integer 分，Python Decimal 元，Pydantic 输出 int 分
 - **时间**：DB `TIMESTAMPTZ` 存 UTC，API ISO8601 带时区
@@ -192,15 +202,15 @@ liteshop/
 
 小程序用 Taro 的页面配置、分包、原生组件语义和端内生命周期。主题从共享设计变量生成端内可用样式，样式尺寸只转换一次。组件不得自行调用微信登录、支付或请求接口。按端隔离浏览器 API、HTML、Portal、Web UI 包与 `wx`，受限数据不得写入持久缓存。以下 Tailwind、DOM、React Router、React.lazy 和浏览器工具仅约束对应 Web 工程。
 
-- 函数组件 + Hooks，禁 class 组件
+- 具名函数组件 + Hooks，禁 class 组件。按属性与默认值、状态与引用、业务方法、订阅与清理、渲染组织。单组件文件默认导出，组件库集中具名导出。
 - Props 必有 `interface XxxProps`，禁 `any`
-- 服务端状态 React Query，客户端状态 Zustand，禁 Context 滥用
+- React Query 管理服务端状态。局部交互用 `useState`，实例和请求序号用 `useRef`，派生值直接计算。跨页共享的客户端状态再用 Zustand。
 - 样式：Tailwind 静态类 + CSS 变量动态值，禁动态拼接 class
 - **视觉规范：必须遵循 `docs/设计规范.md`，禁硬编码颜色/字号/间距/圆角/阴影值，一律用 `--color-*` / `--font-size-*` / `--spacing-*` / `--radius-*` / `--shadow-*` 等 CSS 变量**
 - **设计质量（impeccable skill）**：子 Agent 完成 UI 后，主 Agent 调用 impeccable `/audit` 做设计审查（排版/色彩/间距/对比度/a11y），上线前调 `/polish` 精细化 + `/harden` 生产就绪检查。CI 里跑 `npx impeccable detect` 60 条确定性规则（不调 LLM）。Impeccable 的反模式库（禁 Inter/Arial/紫色渐变/嵌套卡片/弹跳缓动）与项目设计规范互补，在 `.impeccable.md` 里加"优先遵循 docs/设计规范.md，主色 #ff6b6b"
 - **图表可视化（chart-visualization skill）**：plan-12 后台数据看板子 Agent 必须加载此 skill，基于看板数据生成 ECharts 规范配置。色板必须对齐 `docs/设计规范.md` 的 `--color-*` CSS 变量，禁硬编码颜色。图表组件按需懒加载（`React.lazy`），首屏 gzip 不超限
 - 金额一律 `number`（分），展示前 `formatPrice()`
-- API 调用统一走 `src/api/*` + React Query，禁组件内裸 axios
+- 新版由页面或业务 Hook 经 React Query 调用 `services/<业务域>` 的具名服务对象。`api/` 或 `services/http` 统一管理传输和错误，`platform/` 隔离宿主能力。普通 Promise 请求优先扁平 `.then()`，多步顺序操作与清理可用 `async/await`。存量 `src/api/*` 保留原入口。禁止页面和组件裸调网络。
 - 所有展示文本走 i18n key，禁硬编码中文
 - 错误处理：拦截器统一处理 ApiError，组件层 toast
 - 路由 React Router v6，配置集中 `routes/`
@@ -342,6 +352,8 @@ grep -r "var(--color-primary)" packages/
 
 ### 5.2 验证规则
 
+- 每次交付按 [编码验收清单](docs/编码规范.md#提交前检查) 自查并说明关键入口、验证结果与未测项。编译通过不能代替业务路径和中文注释检查。
+
 - **子 Agent 完成后必须真实运行验证命令**，把真实输出粘进 final summary
 - **主 Agent 5+1 步验收时自己再跑一遍**，数字对得上才算通过
 - 禁止通过 `.skip` / 注释断言 / 改测试迎合错误实现
@@ -429,9 +441,9 @@ grep -r "var(--color-primary)" packages/
 1. **查改动范围**：`git status` + `git diff --name-only`，越界则 reject
 2. **跑验证命令**：子 Agent 报告的命令，主 Agent 自己再跑一遍
 3. **查幻觉依赖**：Grep 查 import，对照 package.json / requirements
-4. **抽查 1-2 个文件**：Read 看是否真实实现（非 TODO 空壳）
+4. **抽查实现**　沿一个真实操作检查入口、组件、状态或服务与测试，核对中文注释和分层归属。检查成功、失败、反复点击与退出时的行为，发现空壳或不符合 §4.0 时退回修正。
 5. **类型检查/构建**：GetDiagnostics 或跑 tsc/mypy
-6. **重复检测**（project-radar skill）：Grep 搜索新代码是否有与 `.codex/project-context.md` 中已有代码重复的组件/函数/类型。发现重复则 reject，提示子 Agent 复用已有代码。检测规则：
+6. **重复检测**（project-radar skill）　按同一版本和可共享边界检查。Plan 40 不跨版本导入旧实现。Grep 搜索新代码是否有与 `.codex/project-context.md` 中已有代码重复的组件/函数/类型。发现重复则 reject，提示子 Agent 复用已有代码。检测规则：
    - 组件名重复 → reject，提示"复用已有组件 {file}"
    - 函数名重复 → reject，提示"复用已有函数 {file}"
    - 类型/interface 重复 → reject，提示"从 @liteshop/shared-types 导入"
