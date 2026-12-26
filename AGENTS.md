@@ -9,28 +9,33 @@
 
 ### 1.1 前端
 
+**移动首发**　微信小程序为 P0，采用已确认的 Taro + React + TypeScript。登录、支付调用微信小程序原生能力。H5 作为同一工程的可选产物，不阻塞小程序验收。移动端任务先看 PRD §4.7、架构说明「移动商城与微信接入」和设计规范 §27。沿用已具备相应经营资质的前提，按目标 AppID 核对获准范围。
+
 | 分类 | 选型 | 版本 |
 |---|---|---|
 | 框架 | React 18 | 18.x（函数组件 + Hooks，禁 class） |
 | 官网框架 | Next.js 14+ App Router | 14.x |
-| 构建 | Vite 5+ | 5.x |
+| 移动商城 | Taro + React 18 + TypeScript，`weapp` 必选、`h5` 可选 | 按 React 18 验证配套版本后统一锁定 |
+| 移动控件 | 基于 `@tarojs/components` 自研，原生能力经平台适配层调用 | 与 Taro 配套 |
+| Web 构建 | Vite 5+（后台、存量 H5） | 5.x |
 | 语言 | TypeScript 5+ | 5.x |
 | 包管理 | pnpm + workspace | 9.x |
-| H5 UI 库 | Ant Design Mobile 5 | 5.x |
-| 后台 UI 库 | Ant Design 5 | 5.x |
-| 官网 UI | Tailwind CSS v4 + shadcn/ui | v4 |
-| 样式方案 | Tailwind CSS v4 | v4 |
+| 存量 H5 UI 库 | 自研 `@liteshop/ui-kit`，移动交互按需使用 `/mobile` | workspace |
+| 后台 UI 库 | 自研 `@liteshop/ui-kit`，桌面交互按需使用 `/pc` | workspace |
+| 官网 UI | Tailwind CSS v4 + 自研展示组件，保留静态渲染 | v4 |
+| Web 样式方案 | Tailwind CSS v4 | v4 |
 | 动态样式 | CSS 变量 + 内联 style（禁 Tailwind 动态拼接类） | — |
 | 状态管理 | Zustand | 5.x |
 | 服务端状态 | React Query (TanStack Query) | 5.x |
 | 拖拽 | dnd-kit | 6.x |
 | 不可变更新 | Immer | 5.x |
-| UI 动画 | Framer Motion | 11.x |
+| Web UI 动画 | Framer Motion | 11.x |
 | 平滑滚动 | Lenis | 1.x（官网） |
 | 滚动动画 | GSAP + ScrollTrigger | 3.x（官网） |
-| 图标 | lucide-react | latest |
-| 路由 | React Router 6 | 6.x |
-| HTTP | Axios | 1.x |
+| Web 图标 | lucide-react | latest |
+| 移动路由与 HTTP | Taro 页面栈、导航与 `Taro.request` | 与 Taro 配套 |
+| Web 路由 | React Router 6（后台、存量 H5） | 6.x |
+| Web HTTP | Axios | 1.x |
 | 表单 | react-hook-form + zod | latest |
 | 代码规范 | ESLint + Prettier + Husky + lint-staged | latest |
 
@@ -46,7 +51,7 @@
 | 缓存/锁 | Redis | 7 |
 | 任务队列 | Celery + Redis | 5.x |
 | 认证 | python-jose（JWT）+ passlib（bcrypt） | latest |
-| 支付 | wechatpay-python + alipay-sdk | latest |
+| 支付 | 微信小程序支付 API v3，沿用 wechatpay-python。alipay-sdk 仅适用可选 H5 | 按实际兼容版本 |
 | 文件存储 | 阿里云 OSS / 腾讯云 COS | latest |
 | 短信 | 阿里云短信 / 腾讯云短信 | latest |
 | 邮件 | SMTP | — |
@@ -59,7 +64,7 @@
 ### 1.3 基础设施
 
 - 云服务器：阿里云/腾讯云 4C8G 起步
-- 官网部署：Vercel 或自托管 + CDN
+- 普通公开官网部署：Vercel 或自托管 + CDN。自建医疗器械网店按 PRD §4.6.2 核对境内服务器、数据存储和备份恢复条件
 - 对象存储：阿里云 OSS / 腾讯云 COS + CDN
 - 监控：Sentry + Prometheus + Grafana
 
@@ -72,7 +77,8 @@
 | 角色 | 只能修改的目录 |
 |---|---|
 | backend-agent | `backend/` |
-| h5-agent | `packages/h5-app/` |
+| mobile-agent | `packages/mobile-app/`（独立工程在 `storefront/`） |
+| h5-agent | `packages/h5-app/`（存量 Web 兼容） |
 | site-agent | `packages/site-app/` |
 | admin-agent | `packages/admin-app/` |
 | shared-agent | `packages/shared-types/`、`shared-tokens/`、`shared-components/` |
@@ -81,7 +87,7 @@
 | main-agent（主 Agent） | `plans/`、`docs/`、`AGENTS.md`（不写业务代码） |
 
 **类型一律从 `@liteshop/shared-types` 导入，禁止重复定义。**
-**API 一律遵循 `docs/api-contracts/v1/` 下的 OpenAPI 定义。**
+**旧版 API 遵循 `docs/api-contracts/v1/`。** 依据用户授权，Plan 40 独立从零实现，使用 `docs/api-contracts/v2/openapi.yaml`，保留旧实现、数据、依赖锁和 v1 契约。现有角色分别只在其目录内的 `v2/` 子目录工作，移动端和集成验证按上表使用各自新增目录。新版有独立的 `@liteshop/shared-types`，由 v2 契约生成。开发基址仅用本机，模拟支付不得进入真实环境。
 
 ---
 
@@ -112,9 +118,11 @@ liteshop/
 ├── packages/
 │   ├── shared-types/             # 【shared 领地】
 │   ├── shared-tokens/            # 【shared 领地】
-│   ├── shared-components/        # 【shared 领地】
+│   ├── shared-components/        # 【shared 领地】跨端业务和低代码组件
+│   ├── ui-kit/                   # 独立自研基础控件，设计规范 §19
 │   ├── shared-3d-components/     # 【3d 领地，三期】
-│   ├── h5-app/                   # 【h5 领地】
+│   ├── mobile-app/               # 【mobile 领地，规划】小程序与可选 H5
+│   ├── h5-app/                   # 【h5 领地】存量 Vite Web
 │   ├── site-app/                 # 【site 领地，二期】
 │   └── admin-app/                # 【admin 领地】
 ├── backend/                      # 【backend 领地】
@@ -182,6 +190,8 @@ liteshop/
 
 ### 4.3 前端代码约束（PRD E1.3）
 
+小程序用 Taro 的页面配置、分包、原生组件语义和端内生命周期。主题从共享设计变量生成端内可用样式，样式尺寸只转换一次。组件不得自行调用微信登录、支付或请求接口。按端隔离浏览器 API、HTML、Portal、Web UI 包与 `wx`，受限数据不得写入持久缓存。以下 Tailwind、DOM、React Router、React.lazy 和浏览器工具仅约束对应 Web 工程。
+
 - 函数组件 + Hooks，禁 class 组件
 - Props 必有 `interface XxxProps`，禁 `any`
 - 服务端状态 React Query，客户端状态 Zustand，禁 Context 滥用
@@ -200,12 +210,13 @@ liteshop/
 
 ### 4.4 公共代码约束与兼容性管理
 
-公共代码（`packages/shared-types/` / `packages/shared-tokens/` / `packages/shared-components/`）是全端依赖的基石，**破坏性变更会引发连锁返工**。子 Agent 改公共代码必须严格遵循以下兼容性规约。
+公共代码（`packages/shared-types/` / `packages/shared-tokens/` / `packages/shared-components/` / `packages/ui-kit/`）是全端依赖的基石，**破坏性变更会引发连锁返工**。子 Agent 改公共代码必须严格遵循以下兼容性规约。
 
 #### 4.4.1 基础约束
 
 - 公共 API 必须有 TSDoc/docstring 注释（PRD E4.3）
-- 共享组件全部 `"use client"`（PRD E2.3），禁 `import.meta.env` / `process.env`
+- Taro 移动控件按 §27 自研。存量 H5 与后台基础控件优先自研，按 `docs/设计规范.md` §19 检查真实导出、原生语义、焦点、触控、主题对比度和兼容性。独立 UI Kit 不依赖其他 LiteShop 包，宿主用 shared-tokens 桥接。业务类型、权限、请求、防重复提交与类目规则留在宿主或业务组件。官网共享主题和可公开的 Schema，已有页面按需迁移。
+- 面向 Web 的共享交互组件使用 `"use client"`（PRD E2.3），禁 `import.meta.env` / `process.env`
 - 低代码组件必含 `version` 字段（PRD D3.1），配合迁移函数
 
 #### 4.4.2 Props 变更兼容性（强制 SemVer）
@@ -323,6 +334,7 @@ grep -r "var(--color-primary)" packages/
 | 端 | 验证命令 |
 |---|---|
 | backend | `cd backend && ruff check . && mypy . && pytest -v --cov=app --cov-report=term-missing` |
+| mobile-app（规划） | 按实际脚本验证 `weapp` 编译、包分析与真机行为，详见 `docs/verify-commands.md` |
 | h5-app | `cd packages/h5-app && tsc --noEmit && eslint src --ext .ts,.tsx && pnpm test && pnpm build` |
 | admin-app | `cd packages/admin-app && tsc --noEmit && eslint src --ext .ts,.tsx && pnpm test && pnpm build` |
 | shared-* | `pnpm build && pnpm test` |
@@ -342,6 +354,7 @@ grep -r "var(--color-primary)" packages/
 - 18 项功能验收
 - 11 项非功能验收
 - 5 项代码质量验收
+- 移动端另验 PRD §4.7 M01–M08 及经营范围适用的 §4.6 C01–C12。开发者工具、Web E2E、微信真机和商户联调分别记录，未执行的项目不能计为通过
 
 ---
 
@@ -352,8 +365,8 @@ grep -r "var(--color-primary)" packages/
 3. **危险命令需用户批准**：`rm -rf` / `git push --force` / `DROP TABLE` 一律拒绝
 4. **支付/鉴权/迁移代码人工 review**：主 Agent 完成后用 AskUserQuestion 请用户 review
 5. **不让子 Agent 自行对外发布**：部署/发版/推送镜像全部用户手动
-6. **CSRF 防护**：Cookie `SameSite=Lax`，敏感写操作校验 Origin
-7. **XSS 防护**：富文本统一走 `DOMPurify` 白名单
+6. **CSRF 防护**：Web Cookie `SameSite=Lax`，敏感写操作校验 Origin。小程序按业务会话鉴权，不依赖浏览器 Cookie 或 Origin 证明身份
+7. **XSS 防护**：Web 富文本走 `DOMPurify` 白名单。小程序只渲染经服务端和端内白名单校验的内容及动作
 8. **JWT**：HS256，access 2h / refresh 7d
 9. **bcrypt cost**：12
 
@@ -381,8 +394,8 @@ grep -r "var(--color-primary)" packages/
 
 所有写操作接口必须实现幂等：
 
-- 请求带 `_requestId`（前端生成）
-- 后端用 `(userId, _requestId, action_type)` 作幂等键，存 Redis 5 分钟
+- 订单、支付、购物车和售后等客户端写请求按 v1 契约携带 `X-Request-Id`，同一业务意图的重试复用该值。第三方回调按渠道流水防重
+- 后端按调用主体、操作、资源及请求标识去重。Redis 有效期按 PRD E16.3 与各接口约定，数据库保留提交结果
 - DB 用 `client_request_id` 唯一索引兜底
 - 重复请求返回已创建的资源，不重复创建
 
@@ -507,11 +520,13 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 | 层次 | 谁读 | 读什么 | 估算 token | 用途 |
 |---|---|---|---|---|
-| 第 1 层 | 主 Agent 启动时 | PRD 目录 + §7.1 MVP 清单 + §D8.1 阶段表 | ~1 万 | 拆计划，确保覆盖所有需求 |
+| 第 1 层 | 主 Agent 启动时 | PRD 目录 + §4.7 + §7.1 MVP 清单 + §D8.1 阶段表 | ~1 万 | 拆计划，确保覆盖所有需求 |
 | 第 2 层 | 主 Agent 拆每个 plan 时 | plan 对应的 PRD 附录章节（如 plan-05 读 D1.1+E3.1） | ~0.5 万/plan | 把 PRD 需求翻译成 plan 的任务清单 |
 | 第 3 层 | 子 Agent 执行时 | 只读 plans/plan-{i}.md（含完整任务清单，主 Agent 已翻译好） | ~0.2 万 | 子 Agent 按 plan 执行，不需读 PRD |
 
 **关键**：主 Agent 拆计划时读第 1 层 + 第 2 层，把 PRD 需求翻译成 plan 的任务清单。子 Agent 只读 plan 文件，plan 文件里有完整的任务清单。
+
+下表保留原 plan 对照。plan-07～09 是存量 H5 范围。新增移动任务以 §4.7、§7.1 和 E15 为准，须覆盖微信登录、微信支付、发货与收货、售后受理和端内验证。移动端方案不授权直接改契约、使用正式凭据、上传小程序或对外发布。
 
 | Plan | PRD 章节 |
 |---|---|
@@ -612,7 +627,7 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 ### 11.2 售后独立状态机（after_sales.status）
 
-7+1 个状态：`PENDING_REVIEW → APPROVED → GOODS_RETURNED → REFUNDING → REFUNDED`，加 `REJECTED` / `REFUND_FAILED` / `CLOSED`。
+按 `docs/api-contracts/v1/after-sale.yaml` 与 PRD D1.1.2，售后单从 `PENDING_REVIEW` 进入 `APPROVED`，仅退款进入 `REFUNDING`，需寄回时先经过 `WAITING_RETURN → RETURNED`，最终处理完成为 `COMPLETED`。拒绝与撤销分别为 `REJECTED`、`CANCELLED`。退款单独立记录资金结果。`RETURNED` 仅表示买家已提交退货物流，不证明仓库验收或可再售。
 
 ### 11.3 库存三层模型（PRD E3.1）
 
@@ -622,9 +637,12 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 原子操作 SQL（PRD E3.1.2）：
 - 下单锁定：`UPDATE skus SET locked_stock = locked_stock + :qty WHERE ... AND (physical_stock - locked_stock) >= :qty`
-- 发货扣减：`UPDATE skus SET locked_stock -= :qty, physical_stock -= :qty`
-- 取消回滚：`UPDATE skus SET locked_stock -= :qty`
-- 售后回滚：`UPDATE skus SET physical_stock += :qty`
+- 发货扣减锁定量与实际量，取消仅释放本单未发货的锁定量。均检查原分配、数量及影响行数
+- 资金退款不增加库存。退回品先隔离，仅在允许再售且验收合格后按实收处置明细幂等入库。换出品另行锁定出库
+
+### 11.4 专营零售约束
+
+涉及成人用品、医疗器械或药品时，先核对 PRD §4.6–4.7、`docs/架构说明.md` 专营零售章节与 `docs/设计规范.md` §26。监管属性、隐私要求和展示分类独立。受限内容不得通过低代码、搜索、分享、静态缓存或日志泄露。资格、批次、处方和配送要求由服务端按动作复核，证据缺失时停止对应操作。类目设计不授权修改 v1 契约或直接开放经营。
 
 ---
 
@@ -640,18 +658,18 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 
 | 层 | 职责 |
 |---|---|
-| L4 业务页面 | H5/Admin 路由页 |
+| L4 业务页面 | Taro 页面、Web 路由页 |
 | L3 业务组合 | ProductCard + AddToCartButton |
 | L2 低代码 | SchemaRenderer / ProductGrid（可被搭建器配置） |
-| L1 原子 | Button/Input/Modal（基于 antd-mobile/antd 二次封装） |
-| L0 Tokens | CSS 变量 / Tailwind / 主题 |
+| L1 原子 | 自研 Taro 控件、Web UI Kit 与桌面交互 |
+| L0 Tokens | 共享语义变量与按端输出的主题 |
 
 ### 12.3 低代码组件规约
 
 - Schema 驱动：配置项可序列化为 JSON
-- 预览态 = 运行态：画布与 H5 用同一组件
+- 使用同一 Schema，按目标端预览。微信仅渲染已编译的白名单组件，使用体验版扫码验证
 - 不引用业务 store：数据通过 props 注入
-- 必含 Storybook Story（PRD E2.4）
+- Web 组件必含 Storybook Story（PRD E2.4），微信控件提供端内样例和真机记录
 
 ---
 
@@ -674,7 +692,7 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 |---|---|---|---|
 | 部署 | Docker Compose 单机 + tag 回滚脚本 + pg_dump 自动备份 | 同 1a | k8s / 蓝绿部署 |
 | 监控 | Sentry + /health + 结构化日志 | + Prometheus 基础指标 | + Grafana / SLO / 告警 |
-| 发布 | 脚本部署 + tag 回滚 + 备份后发布 | 同 1a | 4 阶段灰度 |
+| 发布 | 服务端脚本部署、备份与 tag 回滚。小程序单独审核、发布和版本兼容验证 | 同 1a | 4 阶段灰度 |
 | 值班 | 无（单人 = 随时响应） | 无 | 轮值 |
 
 **超配项归入增长期**（从 1a 期验收清单移除）：SLO 错误预算、7×24 值班、OTel 全链路 Trace、蓝绿部署（PRD E15.2 #28 已改为"回滚脚本演练"）。密钥管理同此：一期 `FIELD_ENCRYPTION_KEY` 文件密钥，KMS 为增长期（PRD D5.1 分期降级说明）。

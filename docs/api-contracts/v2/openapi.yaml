@@ -1,0 +1,3371 @@
+openapi: 3.1.0
+info:
+  title: LiteShop 栖和零售 API
+  version: 2.0.0
+  description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
+    code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
+servers:
+- url: /api/v2
+paths:
+  /shop:
+    get:
+      operationId: getShop
+      summary: 查询本店可公开的服务范围与公示
+      tags:
+      - 买家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ShopResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /age-confirmations:
+    post:
+      operationId: confirmAge
+      summary: 记录本次年满十八周岁声明
+      tags:
+      - 买家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgeConfirmationCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AgePassResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /sessions:
+    post:
+      operationId: login
+      summary: 微信登录或本地模拟登录，不要求手机号
+      tags:
+      - 买家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/SessionResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/sessions:
+    post:
+      operationId: adminLogin
+      summary: 独立运营账号登录
+      tags:
+      - 商家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSessionCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/SessionResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /sessions/current:
+    delete:
+      operationId: logout
+      summary: 注销当前买家或商家会话
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ResultResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /products:
+    get:
+      operationId: listProducts
+      summary: 按可见范围检索商品
+      tags:
+      - 买家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Age'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Query'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ProductsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /products/{productId}:
+    get:
+      operationId: getProduct
+      summary: 查看商品和可售规格，隐藏不可见商品
+      tags:
+      - 买家
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Age'
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ProductResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /cart:
+    get:
+      operationId: getCart
+      summary: 读取当前用户购物车
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Age'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CartResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /cart/items/{skuId}:
+    put:
+      operationId: setCartItem
+      summary: 添加或调整购物车数量
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: skuId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CartResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteCartItem
+      summary: 删除本人购物车行，受限行也允许删除
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: skuId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CartResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /addresses:
+    get:
+      operationId: listAddresses
+      summary: 查询收货地址
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AddressListResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAddress
+      summary: 按用户意愿新增并保存收货地址
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AddressResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /addresses/{addressId}:
+    put:
+      operationId: updateAddress
+      summary: 修改本人的收货地址
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AddressResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAddress
+      summary: 删除本人的收货地址，不改动订单快照
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: addressId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ResultResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /quotes:
+    post:
+      operationId: createQuote
+      summary: 按分组运费、价格和适用条件试算，不锁库存
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/QuoteResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders:
+    post:
+      operationId: createOrder
+      summary: 核对报价、购买确认和库存，按批次锁定
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: listOrders
+      summary: 按状态查询本人的订单摘要
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - $ref: '#/components/parameters/Status'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrdersResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: 查询原订单、支付状态、物流及服务进度
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}/cancellations:
+    post:
+      operationId: cancelOrder
+      summary: 确认未支付后取消订单
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}/payments:
+    post:
+      operationId: startPayment
+      summary: 创建或复用当前订单的支付尝试
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PaymentResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}/payment-checks:
+    post:
+      operationId: checkPayment
+      summary: 按原支付核对支付渠道结果
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /local/payments/{paymentId}/results:
+    post:
+      operationId: simulatePayment
+      summary: 本机模拟支付渠道，非本地模式禁用
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocalPaymentUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}/receipts:
+    post:
+      operationId: confirmReceipt
+      summary: 核验交付条件，适用微信收货组件的订单须额外核实
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /orders/{orderId}/tickets:
+    post:
+      operationId: createTicket
+      summary: 按订单行申请服务、质量反馈或退款
+      tags:
+      - 买家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TicketResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/summary:
+    get:
+      operationId: getSummary
+      summary: 查看当前店铺订单和库存汇总
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/DashboardResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/settings:
+    get:
+      operationId: getSettings
+      summary: 查询经营范围、核验依据与当前启用状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminSettingsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateSettings
+      summary: 按店铺版本更新两项类目开关和药师在岗状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreSettings'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminSettingsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/products:
+    get:
+      operationId: listAdminProducts
+      summary: 商品、上下架和批次明细
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Query'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/products/{productId}:
+    put:
+      operationId: updateProduct
+      summary: 按原版本调整商品上下架状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/skus/{skuId}/batches:
+    post:
+      operationId: addBatch
+      summary: 入库新批次
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: skuId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/batches/{batchId}/recalls:
+    post:
+      operationId: recallBatch
+      summary: 冻结批次并追溯关联订单
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecallCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/RecallResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders:
+    get:
+      operationId: listAdminOrders
+      summary: 查询本店订单摘要
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - $ref: '#/components/parameters/Status'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OrdersResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders/{orderId}:
+    get:
+      operationId: getAdminOrder
+      summary: 本店仓配与发货审核信息
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminOrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders/{orderId}/shipments:
+    post:
+      operationId: shipOrder
+      summary: 复核后逐组登记物流并出库
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminOrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders/{orderId}/shipping-checks:
+    post:
+      operationId: checkShipping
+      summary: 核对微信发货同步，不重走出库
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminOrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/tickets:
+    get:
+      operationId: listTickets
+      summary: 查询服务、质量与退款处理记录
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - $ref: '#/components/parameters/TicketStatus'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TicketsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/tickets/{ticketId}:
+    put:
+      operationId: replyTicket
+      summary: 处理售后，退款需要额外核对支付和履约状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: ticketId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TicketResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/audit-logs:
+    get:
+      operationId: listAudit
+      summary: 查看脱敏操作审计
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AuditResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /payments/wechat/callback:
+    post:
+      operationId: wechatCallback
+      tags:
+      - 微信支付
+      summary: 微信支付 API v3 通知。按原始请求体验签、解密和校验，成功持久化再应答。
+      security: []
+      parameters:
+      - name: Wechatpay-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Wechatpay-Nonce
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Wechatpay-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Wechatpay-Serial
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: 已确认，按微信支付协议应答。
+        default:
+          description: 未接受通知，不改变支付及库存。
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Shop:
+      name: X-Shop-Code
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[a-z0-9-]+$
+        default: qihe
+      description: 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: 一次业务意图生成一个 UUID，重试沿用该值。
+    Age:
+      name: X-Age-Pass
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+      description: 当前店铺的临时专区声明。只在内存保存。
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Query:
+      name: q
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 64
+      description: 关键词，仅匹配可见商品，禁止在日志记录。
+    Department:
+      name: department
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Department'
+    Status:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/OrderStatus'
+    TicketStatus:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/TicketStatus'
+  responses:
+    Error:
+      description: 按 HTTP 状态区分校验、鉴权、资源不可用、竞争和上游失败。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    Department:
+      type: string
+      enum:
+      - DAILY
+      - PRIVATE
+      - OTC
+    OrderStatus:
+      type: string
+      enum:
+      - PENDING_PAYMENT
+      - PAID
+      - SHIPPED
+      - COMPLETED
+      - CANCELLED
+    PaymentStatus:
+      type: string
+      enum:
+      - UNPAID
+      - PENDING
+      - SUCCESS
+      - CLOSED
+      - REFUNDING
+      - REFUNDED
+    TicketStatus:
+      type: string
+      enum:
+      - OPEN
+      - RESOLVED
+      - REJECTED
+    TicketKind:
+      type: string
+      enum:
+      - SERVICE
+      - QUALITY
+      - REFUND
+    PaymentMode:
+      type: string
+      enum:
+      - LOCAL
+      - WECHAT
+      - DISABLED
+    ApiError:
+      type: object
+      description: 按 HTTP 状态返回。禁止带原始微信报文、用户资料、收货信息或库存内部记录。
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - i18nKey
+      - requestId
+      properties:
+        code:
+          type: integer
+          minimum: 1
+        message:
+          type: string
+        i18nKey:
+          type: string
+        requestId:
+          type: string
+          format: uuid
+        field:
+          type: string
+        data:
+          type: 'null'
+    ShopResponse:
+      type: object
+      description: 公开能力为服务端裁剪后的有效值。药学人员离岗须明示，已售订单仍可办理服务。
+      additionalProperties: false
+      required:
+      - code
+      - name
+      - privateEnabled
+      - otcEnabled
+      - pharmacistOnDuty
+      - customerPhone
+      - pharmacyNotice
+      - qualification
+      - paymentMode
+      - revision
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+        privateEnabled:
+          type: boolean
+        otcEnabled:
+          type: boolean
+        pharmacistOnDuty:
+          type: boolean
+        customerPhone:
+          type: string
+        pharmacyNotice:
+          type: string
+        qualification:
+          type: string
+        paymentMode:
+          $ref: '#/components/schemas/PaymentMode'
+        revision:
+          type: integer
+          minimum: 1
+    AgeConfirmationCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - confirmed
+      properties:
+        confirmed:
+          type: boolean
+          enum:
+          - true
+    AgePassResponse:
+      type: object
+      description: 仅本店当次成人专区声明，短时放内存，不能替代登录或法定实名核验。
+      additionalProperties: false
+      required:
+      - agePass
+      - expiresAt
+      properties:
+        agePass:
+          type: string
+          minLength: 1
+        expiresAt:
+          type: string
+          format: date-time
+    SessionCreate:
+      type: object
+      description: WECHAT 使用 wx.login 临时凭证。LOCAL 仅显式本机演示使用随机的设备标识。
+      additionalProperties: false
+      required:
+      - mode
+      - code
+      properties:
+        mode:
+          type: string
+          enum:
+          - WECHAT
+          - LOCAL
+        code:
+          type: string
+          minLength: 1
+          maxLength: 256
+    AdminSessionCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    SessionResponse:
+      type: object
+      description: 独立业务会话，不返回第三方身份凭据。
+      additionalProperties: false
+      required:
+      - accessToken
+      - expiresAt
+      - role
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+        expiresAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+          enum:
+          - BUYER
+          - ADMIN
+    ResultResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+    ProductSummary:
+      type: object
+      description: imageKey 只允许映射已随包发布的静物素材，不解析成链接。
+      additionalProperties: false
+      required:
+      - id
+      - department
+      - title
+      - subtitle
+      - imageKey
+      - priceCents
+      - available
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        department:
+          $ref: '#/components/schemas/Department'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        subtitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        imageKey:
+          type: string
+          minLength: 1
+          maxLength: 64
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        available:
+          type: boolean
+    Sku:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - label
+      - priceCents
+      - availableStock
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        availableStock:
+          type: integer
+          minimum: 0
+    ProductResponse:
+      type: object
+      description: 商品资料与风险提示由商家审核。非药品的专属字段为空串。演示药品不可当作有效批准资料。
+      additionalProperties: false
+      required:
+      - id
+      - department
+      - title
+      - subtitle
+      - imageKey
+      - priceCents
+      - available
+      - description
+      - warning
+      - approvalNo
+      - manufacturer
+      - instructions
+      - returnPolicy
+      - maxPerOrder
+      - skus
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        department:
+          $ref: '#/components/schemas/Department'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        subtitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        imageKey:
+          type: string
+          minLength: 1
+          maxLength: 64
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        available:
+          type: boolean
+        description:
+          type: string
+        warning:
+          type: string
+        approvalNo:
+          type: string
+        manufacturer:
+          type: string
+        instructions:
+          type: string
+        returnPolicy:
+          type: string
+        maxPerOrder:
+          type: integer
+          minimum: 1
+          maximum: 99
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sku'
+          minItems: 1
+    LineInput:
+      type: object
+      additionalProperties: false
+      required:
+      - skuId
+      - quantity
+      properties:
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CartItemUpdate:
+      type: object
+      description: ADD 在现有数量上累加，SET 指定绝对数量。重复意图重放不得二次累加。
+      additionalProperties: false
+      required:
+      - mode
+      - quantity
+      properties:
+        mode:
+          type: string
+          enum:
+          - ADD
+          - SET
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CartLine:
+      type: object
+      description: 受限行仅保留删除所需引用与数量。标题、图片等置空，价格库存置零，blockedReason 给出不泄露明细的解释。
+      additionalProperties: false
+      required:
+      - skuId
+      - quantity
+      - productId
+      - title
+      - skuLabel
+      - department
+      - imageKey
+      - priceCents
+      - availableStock
+      - maxPerOrder
+      - blockedReason
+      properties:
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        quantity:
+          type: integer
+          minimum: 1
+        productId:
+          type: string
+        title:
+          type: string
+        skuLabel:
+          type: string
+        department:
+          $ref: '#/components/schemas/Department'
+        imageKey:
+          type: string
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        availableStock:
+          type: integer
+          minimum: 0
+        maxPerOrder:
+          type: integer
+          minimum: 1
+          maximum: 99
+        blockedReason:
+          type: string
+    CartResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+    Address:
+      type: object
+      description: 仅用于本单配送，不能自动绑定登录手机号。
+      additionalProperties: false
+      required:
+      - name
+      - phone
+      - province
+      - city
+      - district
+      - detail
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        phone:
+          type: string
+          minLength: 11
+          maxLength: 11
+          pattern: ^1[0-9]{10}$
+        province:
+          type: string
+          minLength: 1
+          maxLength: 32
+        city:
+          type: string
+          minLength: 1
+          maxLength: 32
+        district:
+          type: string
+          minLength: 1
+          maxLength: 32
+        detail:
+          type: string
+          minLength: 2
+          maxLength: 160
+    AddressResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - phone
+      - province
+      - city
+      - district
+      - detail
+      - isDefault
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        phone:
+          type: string
+          minLength: 11
+          maxLength: 11
+          pattern: ^1[0-9]{10}$
+        province:
+          type: string
+          minLength: 1
+          maxLength: 32
+        city:
+          type: string
+          minLength: 1
+          maxLength: 32
+        district:
+          type: string
+          minLength: 1
+          maxLength: 32
+        detail:
+          type: string
+          minLength: 2
+          maxLength: 160
+        isDefault:
+          type: boolean
+    AddressUpdate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - phone
+      - province
+      - city
+      - district
+      - detail
+      - isDefault
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        phone:
+          type: string
+          minLength: 11
+          maxLength: 11
+          pattern: ^1[0-9]{10}$
+        province:
+          type: string
+          minLength: 1
+          maxLength: 32
+        city:
+          type: string
+          minLength: 1
+          maxLength: 32
+        district:
+          type: string
+          minLength: 1
+          maxLength: 32
+        detail:
+          type: string
+          minLength: 2
+          maxLength: 160
+        isDefault:
+          type: boolean
+    AddressListResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressResponse'
+    QuoteCreate:
+      type: object
+      description: 每个 SKU 只允许出现一次。服务端按地区和履约组重新计费。
+      additionalProperties: false
+      required:
+      - items
+      - province
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+          minItems: 1
+          maxItems: 50
+        province:
+          type: string
+          minLength: 1
+          maxLength: 32
+    OrderLine:
+      type: object
+      additionalProperties: false
+      required:
+      - productId
+      - skuId
+      - title
+      - skuLabel
+      - imageKey
+      - department
+      - priceCents
+      - quantity
+      properties:
+        productId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+        skuLabel:
+          type: string
+        imageKey:
+          type: string
+        department:
+          $ref: '#/components/schemas/Department'
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        quantity:
+          type: integer
+          minimum: 1
+    DeliveryGroup:
+      type: object
+      additionalProperties: false
+      required:
+      - department
+      - packaging
+      - freightCents
+      - items
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        packaging:
+          type: string
+        freightCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+          minItems: 1
+    QuoteResponse:
+      type: object
+      description: 报价绑定身份、店铺、商品与数量、配送地区、金额及规则版本，提交前重新检查。
+      additionalProperties: false
+      required:
+      - groups
+      - subtotalCents
+      - freightCents
+      - totalCents
+      - quoteToken
+      - expiresAt
+      - requiresPrivateConsent
+      - requiresOtcConsent
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryGroup'
+          minItems: 1
+        subtotalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        freightCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        totalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        quoteToken:
+          type: string
+          minLength: 1
+        expiresAt:
+          type: string
+          format: date-time
+        requiresPrivateConsent:
+          type: boolean
+        requiresOtcConsent:
+          type: boolean
+    OrderCreate:
+      type: object
+      description: 逐类目确认适用限制。直接购买不清除购物车，从购物车下单只消耗已选数量。
+      additionalProperties: false
+      required:
+      - items
+      - address
+      - quoteToken
+      - totalCents
+      - privateConsent
+      - otcConsent
+      - fromCart
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+          minItems: 1
+          maxItems: 50
+        address:
+          $ref: '#/components/schemas/Address'
+        quoteToken:
+          type: string
+          minLength: 1
+        totalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        privateConsent:
+          type: boolean
+        otcConsent:
+          type: boolean
+        fromCart:
+          type: boolean
+    OrderSummary:
+      type: object
+      description: 订单列表始终隐藏品名、缩略图、收货电话和地址。
+      additionalProperties: false
+      required:
+      - id
+      - orderNo
+      - status
+      - paymentStatus
+      - totalCents
+      - itemCount
+      - createdAt
+      - expiresAt
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        orderNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        totalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        itemCount:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+    Shipment:
+      type: object
+      additionalProperties: false
+      required:
+      - department
+      - carrier
+      - trackingNo
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        carrier:
+          type: string
+          minLength: 1
+          maxLength: 40
+        trackingNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+    ShipmentCreate:
+      type: object
+      description: 逐个履约组登记物流。全组齐全且资格与批次有效才允许一次出库。
+      additionalProperties: false
+      required:
+      - shipments
+      properties:
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+          minItems: 1
+          maxItems: 3
+    TicketCreate:
+      type: object
+      description: 按订单行发起服务、质量反馈或退款请求。避免提交病情、证件和处方。
+      additionalProperties: false
+      required:
+      - skuId
+      - kind
+      - description
+      properties:
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          $ref: '#/components/schemas/TicketKind'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+    TicketResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - orderId
+      - skuId
+      - kind
+      - status
+      - description
+      - reply
+      - createdAt
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        orderId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          $ref: '#/components/schemas/TicketKind'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        description:
+          type: string
+        reply:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    TicketUpdate:
+      type: object
+      description: 答复与资金退款分别处理。首版仅支持未发货订单整单退款，不能按单个商品金额回库存。
+      additionalProperties: false
+      required:
+      - action
+      - reply
+      properties:
+        action:
+          type: string
+          enum:
+          - RESOLVE
+          - REJECT
+          - REFUND
+        reply:
+          type: string
+          minLength: 1
+          maxLength: 300
+    OrderResponse:
+      type: object
+      description: 订单归属鉴权后展示。receiverSummary 脱敏。商户支付单号仅供有权调确认收货组件的用户。受限明细需额外确认。
+      additionalProperties: false
+      required:
+      - id
+      - orderNo
+      - status
+      - paymentStatus
+      - totalCents
+      - itemCount
+      - createdAt
+      - expiresAt
+      - groups
+      - subtotalCents
+      - freightCents
+      - receiverSummary
+      - shipments
+      - tickets
+      - canPay
+      - canCancel
+      - canConfirm
+      - canRequestService
+      - holdReason
+      - receiptMode
+      - merchantTradeNo
+      - shippingSync
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        orderNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        totalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        itemCount:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryGroup'
+        subtotalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        freightCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        receiverSummary:
+          type: string
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketResponse'
+        canPay:
+          type: boolean
+        canCancel:
+          type: boolean
+        canConfirm:
+          type: boolean
+        canRequestService:
+          type: boolean
+        holdReason:
+          type: string
+        receiptMode:
+          type: string
+          enum:
+          - LOCAL
+          - WECHAT
+          - DISABLED
+        merchantTradeNo:
+          type: string
+        shippingSync:
+          type: string
+          enum:
+          - NOT_REQUIRED
+          - PENDING
+          - SYNCED
+          - FAILED
+    WechatPaymentArgs:
+      type: object
+      additionalProperties: false
+      required:
+      - timeStamp
+      - nonceStr
+      - package
+      - signType
+      - paySign
+      properties:
+        timeStamp:
+          type: string
+          minLength: 1
+        nonceStr:
+          type: string
+          minLength: 1
+        package:
+          type: string
+          minLength: 1
+        signType:
+          type: string
+          enum:
+          - RSA
+        paySign:
+          type: string
+          minLength: 1
+    PaymentResponse:
+      type: object
+      description: 真实支付只用服务端签名参数。客户端调起结果不能直接改变订单状态。
+      additionalProperties: false
+      required:
+      - orderId
+      - paymentId
+      - mode
+      - status
+      - wechat
+      properties:
+        orderId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        paymentId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        mode:
+          $ref: '#/components/schemas/PaymentMode'
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        wechat:
+          anyOf:
+          - $ref: '#/components/schemas/WechatPaymentArgs'
+          - type: 'null'
+    LocalPaymentUpdate:
+      type: object
+      description: 仅本机模拟。成功、取消、延迟三种结果可复现，真实模式不注册该路由。
+      additionalProperties: false
+      required:
+      - outcome
+      properties:
+        outcome:
+          type: string
+          enum:
+          - SUCCESS
+          - CANCEL
+          - PENDING
+    StoreSettings:
+      type: object
+      description: 店铺级经营开关，不得高于部署时核定的经营范围。版本冲突需刷新。
+      additionalProperties: false
+      required:
+      - privateEnabled
+      - otcEnabled
+      - pharmacistOnDuty
+      - revision
+      properties:
+        privateEnabled:
+          type: boolean
+        otcEnabled:
+          type: boolean
+        pharmacistOnDuty:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+    AdminSettingsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - privateEnabled
+      - otcEnabled
+      - pharmacistOnDuty
+      - revision
+      - privateAllowed
+      - otcAllowed
+      - name
+      - code
+      - paymentMode
+      - qualification
+      - customerPhone
+      - pharmacyNotice
+      properties:
+        privateEnabled:
+          type: boolean
+        otcEnabled:
+          type: boolean
+        pharmacistOnDuty:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+        privateAllowed:
+          type: boolean
+        otcAllowed:
+          type: boolean
+        name:
+          type: string
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        paymentMode:
+          $ref: '#/components/schemas/PaymentMode'
+        qualification:
+          type: string
+        customerPhone:
+          type: string
+        pharmacyNotice:
+          type: string
+    StockBatch:
+      type: object
+      description: 同一库存批次的在库与锁定数量，召回或过期后不能参与可售计算。
+      additionalProperties: false
+      required:
+      - id
+      - lotNo
+      - expiresOn
+      - physical
+      - locked
+      - recalled
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        lotNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        expiresOn:
+          type: string
+          format: date
+        physical:
+          type: integer
+          minimum: 0
+        locked:
+          type: integer
+          minimum: 0
+        recalled:
+          type: boolean
+    AdminSku:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - label
+      - priceCents
+      - availableStock
+      - batches
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        availableStock:
+          type: integer
+          minimum: 0
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockBatch'
+    AdminProductResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - department
+      - title
+      - subtitle
+      - imageKey
+      - priceCents
+      - available
+      - description
+      - warning
+      - approvalNo
+      - manufacturer
+      - instructions
+      - returnPolicy
+      - maxPerOrder
+      - published
+      - revision
+      - skus
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        department:
+          $ref: '#/components/schemas/Department'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        subtitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        imageKey:
+          type: string
+          minLength: 1
+          maxLength: 64
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        available:
+          type: boolean
+        description:
+          type: string
+        warning:
+          type: string
+        approvalNo:
+          type: string
+        manufacturer:
+          type: string
+        instructions:
+          type: string
+        returnPolicy:
+          type: string
+        maxPerOrder:
+          type: integer
+          minimum: 1
+          maximum: 99
+        published:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSku'
+    ProductUpdate:
+      type: object
+      description: 修改上架状态。发布重新校验资质、资料和店铺范围。
+      additionalProperties: false
+      required:
+      - revision
+      - published
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        published:
+          type: boolean
+    StockCreate:
+      type: object
+      description: 登记新批次，批号重复不能静默累加。
+      additionalProperties: false
+      required:
+      - lotNo
+      - expiresOn
+      - quantity
+      properties:
+        lotNo:
+          type: string
+          minLength: 1
+          maxLength: 48
+        expiresOn:
+          type: string
+          format: date
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+    RecallCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 160
+    RecallResponse:
+      type: object
+      description: 受影响的已付款、已交付订单均可反查，不披露处方和顾客信息。
+      additionalProperties: false
+      required:
+      - batchId
+      - affectedOrders
+      properties:
+        batchId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        affectedOrders:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+    AdminOrderResponse:
+      type: object
+      description: 仅具备仓配权限且满足相应发货条件时返回履约所需的完整收件资料。
+      additionalProperties: false
+      required:
+      - id
+      - orderNo
+      - status
+      - paymentStatus
+      - totalCents
+      - itemCount
+      - createdAt
+      - expiresAt
+      - groups
+      - subtotalCents
+      - freightCents
+      - receiverSummary
+      - shipments
+      - tickets
+      - canPay
+      - canCancel
+      - canConfirm
+      - canRequestService
+      - holdReason
+      - receiptMode
+      - merchantTradeNo
+      - shippingSync
+      - deliveryAddress
+      - canShip
+      - batchNumbers
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        orderNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        totalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        itemCount:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryGroup'
+        subtotalCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        freightCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        receiverSummary:
+          type: string
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketResponse'
+        canPay:
+          type: boolean
+        canCancel:
+          type: boolean
+        canConfirm:
+          type: boolean
+        canRequestService:
+          type: boolean
+        holdReason:
+          type: string
+        receiptMode:
+          type: string
+          enum:
+          - LOCAL
+          - WECHAT
+          - DISABLED
+        merchantTradeNo:
+          type: string
+        shippingSync:
+          type: string
+          enum:
+          - NOT_REQUIRED
+          - PENDING
+          - SYNCED
+          - FAILED
+        deliveryAddress:
+          anyOf:
+          - $ref: '#/components/schemas/Address'
+          - type: 'null'
+        canShip:
+          type: boolean
+        batchNumbers:
+          type: array
+          items:
+            type: string
+    DashboardResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - pendingShipment
+      - openTickets
+      - lowStock
+      - paidCents
+      - orderCount
+      - activeProducts
+      properties:
+        pendingShipment:
+          type: integer
+          minimum: 0
+        openTickets:
+          type: integer
+          minimum: 0
+        lowStock:
+          type: integer
+          minimum: 0
+        paidCents:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: 人民币整数分。
+        orderCount:
+          type: integer
+          minimum: 0
+        activeProducts:
+          type: integer
+          minimum: 0
+    AuditEntry:
+      type: object
+      description: 仅保留操作标识、资源引用和追踪号，不记录请求正文或敏感标识。
+      additionalProperties: false
+      required:
+      - id
+      - action
+      - resourceId
+      - createdAt
+      - requestId
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        action:
+          type: string
+        resourceId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+          format: uuid
+    ProductsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    OrdersResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    AdminProductsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminProductResponse'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    TicketsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketResponse'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    AuditResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100

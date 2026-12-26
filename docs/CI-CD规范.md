@@ -10,13 +10,15 @@
 > | 能力 | 1a 期（必须） | 1b 期 | 增长期（触发：日订单 > 2000） |
 > |---|---|---|---|
 > | CI | lint/测试/类型/构建/安全扫描门禁（每 PR 必跑） | 同 1a | 同 1a |
-> | 发布 | 脚本部署（scripts/deploy.ps1）+ tag 回滚 + 备份后发布 | 同 1a | 4 阶段灰度（1% → 10% → 50% → 100%） |
+> | 发布 | 服务端脚本部署、备份与 tag 回滚。小程序单独审核、发布和版本兼容验证 | 同 1a | 4 阶段灰度（1% → 10% → 50% → 100%） |
 >
 > 本文部署流水线中的多阶段灰度为**增长期参考**；1a 期发布 = 构建产物 + 备份 + 脚本部署 + 健康检查 + 失败 tag 回滚。
 
 ---
 
 ## 一、流水线总览
+
+**微信小程序**　以下为目标门禁设计。移动工程接入后，PR 校验 `weapp` 构建与端内行为，按 [验证要求](verify-commands.md#微信小程序首发验证) 区分构建、真机与商户联调。镜像流水线只部署服务端和对应 Web 产物。微信上传、提审和发布单独授权执行。H5 检查仅在该目标启用或涉及存量兼容变更时执行。
 
 ```
 开发者推送 feat/plan-* 分支
@@ -25,7 +27,7 @@
   ├─ 代码质量（lint + format check）
   ├─ 单元测试 + 覆盖率门禁
   ├─ 类型检查
-  ├─ 构建（所有端）
+  ├─ 构建（含 weapp，H5 按需）
   ├─ 安全扫描（SAST + SCA）
   ├─ OpenAPI 契约校验
   └─ 包体积门禁
@@ -60,12 +62,12 @@ on:
 |---|---|---|
 | `lint` | 所有 PR | ruff + eslint + prettier --check |
 | `backend-test` | 所有 PR | pytest + mypy + 覆盖率门禁 ≥ 80% |
-| `frontend-test` | 所有 PR | h5-app/admin-app/shared-* vitest + tsc + 覆盖率 ≥ 70% |
-| `build` | 所有 PR | 所有端 pnpm build |
+| `frontend-test` | 所有 PR | 移动工程、Admin、共享包和受影响 Web 的单测、类型检查与覆盖率 ≥ 70% |
+| `build` | 所有 PR | 按实际工程脚本构建 weapp 和对应 Web 目标 |
 | `security-scan` | 所有 PR | bandit + pip-audit + pnpm audit + trufflehog |
 | `contract-check` | 所有 PR | Spectral lint OpenAPI + 枚举同步检查 |
-| `bundle-size` | 所有 PR | H5 首屏 gzip ≤ 200KB，Admin ≤ 500KB |
-| `e2e` | 仅 feat/plan-* 合并到 main 时 | Playwright 冒烟 |
+| `bundle-size` | 所有 PR | 小程序检查主包、分包、全包和重复依赖。按 Web 目标单独检查 gzip |
+| `e2e` | 仅 feat/plan-* 合并到 main 时 | Playwright 负责 Web，微信真机验证另记 |
 
 ### 2.3 质量门禁阈值
 
@@ -73,7 +75,8 @@ on:
 |---|---|---|
 | backend 覆盖率 | ≥ 80%（支付/库存/订单模块 ≥ 95%） | CI fail |
 | frontend 覆盖率 | ≥ 70% | CI fail |
-| H5 首屏 JS gzip | ≤ 200KB | CI fail |
+| 微信小程序 | 包体满足目标 AppID 当前限制，保留开发者工具分析结果 | 超限阻止提交微信审核 |
+| H5 首屏 JS gzip（按需） | ≤ 200KB | CI fail |
 | Admin 总 JS gzip | ≤ 500KB | CI fail |
 | ruff/eslint 错误 | 0 | CI fail |
 | mypy 错误 | 0 | CI fail |
