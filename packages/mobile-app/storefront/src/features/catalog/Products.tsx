@@ -1,0 +1,88 @@
+/** 首页与分类页共用商品检索。可见性在服务器分页前裁剪，前端只展示当前有效身份返回的页面。 */
+import { useEffect, useState } from 'react';
+import { Image, Text, View } from '@tarojs/components';
+import { useQuery } from '@tanstack/react-query';
+import type { Department, ProductSummary, ShopResponse } from '@liteshop/shared-types';
+import { useBuyer } from '../../store/session';
+import { usePageActive } from '../../hooks/usePageActive';
+import { openScene } from '../../navigation';
+import { catalogService } from '../../services/catalog';
+import { errorText } from '../../api/protocol';
+import { formatPrice } from '../../utils/display';
+import { catalogWords } from '../../words/catalog';
+import ShopButton from '../../components/ShopButton';
+import Pagination from '../../components/Pagination';
+import { Notice, Waiting } from '../../components/Feedback';
+import { productArt } from './artwork';
+import { availableDepartments } from './model';
+import './catalog.css';
+
+/** 每个商品卡只持有公开摘要，点击后重新发起详情授权与规格查询。 */
+interface ProductTileProps {
+  product: ProductSummary;
+}
+
+/** 价格显示服务端最低价。不可购买的合规商品仍可查看说明和药学咨询。 */
+function ProductTile({ product }: ProductTileProps) {
+  const art = productArt(product.imageKey);
+  return (
+    <ShopButton variant="plain" className="product-tile" onClick={() => openScene('product', product.id)}>
+      {art && <Image className="product-tile__image" src={art} mode="aspectFill" aria-hidden />}
+      <Text className="product-tile__name">{product.title}</Text>
+      <Text className="shop-note">{product.subtitle}</Text>
+      <View className="product-tile__meta">
+        <Text className="product-tile__price">{formatPrice(product.priceCents)}</Text>
+        <Text className="product-tile__suffix">{product.available ? catalogWords.from : catalogWords.unavailable}</Text>
+      </View>
+    </ShopButton>
+  );
+}
+
+/** 由调用页提供搜索词与当前分类。首屏只展示前四件，搜索和完整分类页支持翻页。 */
+interface ProductsProps {
+  shop: ShopResponse;
+  search: string;
+  department?: Department;
+  featured?: boolean;
+}
+
+/** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
+export default function Products({ shop, search, department, featured }: ProductsProps) {
+  const { scope, pass } = useBuyer();
+  const active = usePageActive();
+  const [page, setPage] = useState(1);
+  const [term, setTerm] = useState('');
+  const text = search.trim();
+  const allowed = !department || (availableDepartments(shop).includes(department)
+    && (department !== 'PRIVATE' || Boolean(pass)));
+  useEffect(() => {
+    setPage(1);
+    const timer = setTimeout(() => setTerm(text), 240);
+    return () => clearTimeout(timer);
+  }, [text, department, scope]);
+
+  const size = featured ? 4 : 12;
+  const results = useQuery({
+    queryKey: ['buyer', scope, 'products', department, term, page, size],
+    queryFn: ({ signal }) => catalogService.list({ q: term, department, page, size }, signal),
+    enabled: active && allowed && term === text,
+  });
+  if (!allowed) return <Notice text={catalogWords.closed} />;
+  if (term !== text || results.isPending) return <Waiting />;
+  if (results.isError) return <Notice text={errorText(results.error)} onRetry={() => void results.refetch()} />;
+  const { list, total } = results.data;
+  return (
+    <View>
+      {!list.length && (
+        <View className="shop-empty">
+          <Text className="shop-title">{catalogWords.none}</Text>
+          <Text className="shop-note">{catalogWords.noneHint}</Text>
+        </View>
+      )}
+      <View className="product-grid">
+        {list.map((item) => <ProductTile key={item.id} product={item} />)}
+      </View>
+      {!featured && <Pagination page={page} total={total} size={size} onChange={setPage} />}
+    </View>
+  );
+}

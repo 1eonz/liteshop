@@ -1,19 +1,58 @@
-/** 分类页展示可公开浏览的服务主题，访客可检索或直接进入分包阅读。 */
+/** 分类页复用首页检索和分页。专区未声明时只提供确认或离开，不挂载受限列表。 */
 import { useState } from 'react';
 import { View } from '@tarojs/components';
-import { GuideLinks } from '../../components/GuideLinks';
-import GuideSearch from '../../components/GuideSearch';
-import ShopHeader from '../../components/ShopHeader';
-import { messages } from '../../i18n';
+import type { ShopResponse } from '@liteshop/shared-types';
+import ShopButton from '../../components/ShopButton';
+import SearchField from '../../components/SearchField';
+import StoreScreen from '../../features/store/StoreScreen';
+import StoreDisclosure from '../../features/store/StoreDisclosure';
+import { AgePanel } from '../../features/store/Access';
+import { availableDepartments } from '../../features/catalog/model';
+import Products from '../../features/catalog/Products';
+import { useBuyer } from '../../store/session';
+import { catalogWords } from '../../words/catalog';
+import { feedback } from '../../words/feedback';
 
-/** 搜索状态仅由当前 tab 持有，避免跨页面共享搜索词。 */
-export default function StorefrontCatalog() {
+/** 当前店铺决定可用分类，页面只维护临时搜索词。 */
+interface CatalogContentProps {
+  shop: ShopResponse;
+}
+
+/** 首页分类跳转和本页筛选共享选中分类，重选时清空检索词。 */
+function CatalogContent({ shop }: CatalogContentProps) {
+  const { department, pass } = useBuyer();
   const [query, setQuery] = useState('');
+  const departments = availableDepartments(shop);
+  const gated = department === 'PRIVATE' && shop.privateEnabled && !pass;
   return (
-    <View className="shop-page">
-      <ShopHeader title={messages.catalog} />
-      <GuideSearch value={query} onChange={setQuery} />
-      <GuideLinks query={query} />
+    <View>
+      {!gated && <SearchField value={query} onChange={setQuery} placeholder={catalogWords.search} />}
+      <View className="catalog-tabs">
+        {[undefined, ...departments].map((item) => (
+          <ShopButton
+            key={item ?? 'all'}
+            variant={department === item ? 'soft' : 'plain'}
+            className="catalog-tabs__item"
+            onClick={() => {
+              setQuery('');
+              useBuyer.setState({ department: item });
+            }}
+          >
+            {item ? catalogWords.department[item] : feedback.all}
+          </ShopButton>
+        ))}
+      </View>
+      {gated ? <AgePanel onDismiss={() => useBuyer.setState({ department: undefined })} /> : (
+        <>
+          <StoreDisclosure shop={shop} expanded={department === 'OTC'} />
+          <Products shop={shop} search={query} department={department} />
+        </>
+      )}
     </View>
   );
+}
+
+/** 门店版本或授权失效后由统一页面端清除旧内容。 */
+export default function StorefrontCatalog() {
+  return <StoreScreen tab="catalog">{(shop) => <CatalogContent shop={shop} />}</StoreScreen>;
 }

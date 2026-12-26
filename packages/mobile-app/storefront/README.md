@@ -1,31 +1,53 @@
 # 栖和移动商城
 
-在本目录使用 Node 22.22.0、pnpm 9.15.0。这里是独立工作区，安装和构建不使用旧工程的锁文件。Taro 4.3.3、React 18.3.1 和 webpack 5.91.0 在本目录统一锁定。仅安装 Taro 所需的 React 预设，不要求安装其他 UI 框架或样式预处理器。
+本工程位于 `packages/mobile-app/storefront/`。小程序和可选 H5 使用相同的 Taro 4.3.3、React 18.3.1、TypeScript 与 webpack 5.91.0。通过本目录的 `pnpm-workspace.yaml`、`.npmrc` 和锁文件独立安装，`link:../../shared-types/v2` 与 `link:../../shared-tokens/v2` 读取本版契约和主题。仓库中已包含生成结果，无需安装共享包生成器。不要在外层工作区安装本工程依赖。
+
+## 在本机运行
+
+先按[独立服务端说明](../../../backend/v2/README.md)启动本地 API。只使用隔离演示数据。以下命令在当前目录执行，实测 Node 22.22.0、pnpm 9.15.0。脚本依赖 Node 的 TypeScript 类型擦除能力。
 
 ```powershell
+# 首次安装按本目录锁文件解析，生成微信开发者工具可导入的目录。
 pnpm install --frozen-lockfile
+pnpm build:weapp
+pnpm inspect:weapp
+
+# 可选的浏览器预览。仅绑定回环地址，启动后打开 http://127.0.0.1:4180/。
+pnpm build:h5
+python -m http.server 4180 --bind 127.0.0.1 --directory dist/h5
+```
+
+- 微信开发者工具导入 `dist/weapp/`。本机包使用 `touristappid`，保留合法域名检查。游客工具环境需按微信本地调试条件单独配置回环访问。真机的 `127.0.0.1` 指向手机自身，无法直连电脑上的演示服务。
+- `pnpm dev:weapp` 监听源码并更新微信目录。H5 开发期可改用 `pnpm dev:h5`，和静态预览二选一。开发服务器与静态预览均使用 `127.0.0.1:4180`，后端只允许指定的本地来源。
+- 两端本机模式均标明“本地模拟”，API 固定为 `http://127.0.0.1:8110/api/v2`。查阅[接口与权限说明](../../../docs/api-contracts/v2/README.md)和 [OpenAPI](../../../docs/api-contracts/v2/openapi.yaml)可核对请求、费用和状态。请求失败时页面提供重试，支付结果始终以服务端核实为准。
+
+## 从入口走通购买和服务
+
+1. 首页公开浏览、搜索、进入分类或查看服务指南均无需登录。默认门店为栖和（`qihe`）。本机可在“我的”切换到松屿（`songyu`），其余门店和经营开关以服务端配置为准。
+2. 商品详情可选规格与数量。选择加购或立即购买时才要求登录，登录成功后需要再次确认购买动作。只在本机演示模式按店保存随机设备标识以找回模拟订单。会话、年龄声明、地址草稿、购物清单与受限结果均不写入持久缓存。
+3. 私密专区先确认年满 18 周岁。首次登录和声明保留分类。退出专区、声明过期、停业版本变化和切店会清理旧资料，隐藏历史分组时仍显示原单总额。非处方药详情展示药师状态、说明书、警示和退换要求。模拟资质、名称和咨询号码均为演示资料。
+4. 购物车可增减数量、移除或分批选择。结算可手填地址或选择地址簿记录。微信端还可主动授权使用微信收货地址。手填内容默认仅用于本单。点击“核算运费与总额”，检查包装、分组运费和总额，分别确认适用条款后提交。若提交后断线，先查原订单，必要时点击“重试原提交”复用原请求标识。
+5. 演示收银台支持“模拟成功”“模拟取消”“模拟待核实”。取消付款后需要主动选择继续支付，待核实期间只查原订单。未付款可以取消订单。商家完成发货后，买家在订单页逐项核对包裹并确认收货。已付未发货时可申请整单原路退款，审核与退款状态分开显示。售后和质量反馈可在原订单查看进度。
+6. “我的”可管理地址、筛选订单和退出登录。即使门店无法连接，也能在加载失败的页面退出。退出时立即清除本地身份，服务器未确认会单独提示。新登录不消费旧请求的迟到响应。
+
+## 商品码与平台边界
+
+- 普通商品链接为 `/browse/product/index?id=<商品引用>`，引用长度为 1 至 64 个字符，使用单个安全路径段。小程序码的 `page` 为 `browse/product/index`，`scene` 填当前店铺的 32 位十六进制商品引用。不得附加查询串、店号或跳转地址。非法值或与 `id` 冲突时不请求商品，可返回首页。有效引用仍由服务端核验当前店铺和专区权限。受限详情、结算及订单页禁用主动分享。
+- `src/app.config.ts` 管理四个原生 tab 与 `browse`、`trade`、`orders`、`service` 四个分包。入口页只处理页面状态。共用业务组件和纯逻辑在 `src/features/`，接口服务在 `src/services/`，统一请求在 `src/api/`，身份与临时购买意图在 `src/store/session.ts`。页面隐藏时查询停止，返回时先复核店铺。样式尺寸使用共享逻辑像素，禁用二次换算。
+- `src/platform/` 隔离微信能力与 H5 原生输入、按钮。微信使用 Taro 登录、选择地址、原生支付和[微信确认收货组件](https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/order-shipping/order-shipping-half.html)。组件回传需匹配来源、状态、商户号和原支付商户单号，随后让服务端核对。H5 无法替代微信身份、收银台或收货组件。
+- `pnpm build:weapp:release` 和 `pnpm build:h5:release` 仅向 `dist/release/<平台>/` 构建，不上传、不发布。构建使用 `STOREFRONT_API_ORIGIN` 指定无路径的 HTTPS 来源。可选公开店号 `STOREFRONT_SHOP_CODE` 默认 `qihe`，只接受 1 至 40 位小写字母、数字或短横线。发布包无法通过页面参数切店。微信额外需要 `STOREFRONT_APP_ID`，原生收货还需公开的 `STOREFRONT_MERCHANT_ID`。不得将商户私钥、平台密钥、用户令牌或服务端环境文件交给终端。
+- `art/` 保存原创静物与图标的 SVG 原稿。静物按原稿尺寸导出 JPEG 至 `src/assets/`，图标按透明背景导出 PNG，微信 tab 使用 81 × 81 PNG。商品封面由本地白名单选取，私密类目使用中性外盒。
+
+## 验证
+
+```powershell
+# 类型和规则检查只针对本工程。纯逻辑测试独立运行，不连接微信或商户。
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm build:weapp
-pnpm inspect:weapp
-pnpm build:h5
+pnpm test:coverage
 ```
 
-| 操作 | 用途 |
-| --- | --- |
-| `pnpm dev:weapp` | 监听源码并更新 `dist/weapp/`。微信开发者工具导入此产物目录 |
-| `pnpm dev:h5` | 启动仅监听本机的 H5 开发服务，默认 `http://127.0.0.1:4180/` |
-| `pnpm build:weapp` | 本地模拟包，使用游客 AppID，保留合法域名校验 |
-| `pnpm inspect:weapp` | 检查已构建包的页面、分包、图标、游客身份与域名校验。输出为未压缩文件字节数，相同文件只统计超过 1 KiB 的内容 |
-| `pnpm build:h5` | 生成本机模拟静态站点 `dist/h5/`，需在站点根目录提供 HTTP 服务 |
-| `pnpm build:weapp:release`、`pnpm build:h5:release` | 仅在明确配置正式环境时离线构建到 `dist/release/<平台>/`，不上传、不发布 |
-
-## 配置与验证范围
-
-- `package.json` 和 `pnpm-workspace.yaml` 声明独立工程。锁文件由 pnpm 生成。TypeScript 严格检查项目源码，允许 Node 原生测试直接导入带扩展名的纯逻辑。
-- `config/environment.ts` 将本地服务固定为 `http://127.0.0.1:8110/api/v2`。本地预览以“本地模拟”标记，首版提供选购指南、站内搜索、访客购物车和服务分包。尚未对接身份、商品与交易，未取得店铺资格或授权时不预置受限内容。
-- 微信 `project.config.json` 仅保留游客 AppID 和本地开发选项。Taro 依据平台构建入口写入实际工程目录。正式构建通过环境注入 `STOREFRONT_API_ORIGIN`，仅接受无路径的 HTTPS 域名。微信额外需要 `STOREFRONT_APP_ID`。这些格式检查不能证明已取得该渠道经营权限或完成域名备案。禁止把商户私钥、平台密钥或用户令牌写入客户端。
-- `src/app.config.ts` 统一声明四个 tab 与服务分包。页面使用原生组件，自研控件在 `src/components/`。浏览器键盘适配只在 `src/platform/*.h5.*` 中实现。主题尺寸使用逻辑像素，两端禁用重复转换。系统导航与 tabBar 在编译阶段读取调色板。
-- `art/` 存放原创静物和图标的 SVG 原稿，`src/assets/` 使用同名导出的本地资源。将静物按原稿尺寸导出 JPEG，图标按透明背景导出 PNG。微信 tab 使用 81 × 81 PNG，原稿和绘图工具不进端内依赖图。
-- 开发者工具、iOS 与 Android 真机、微信登录支付和商户联调需分别记录。H5 静态预览与编译只覆盖其实际运行范围。
+- Node 覆盖率只统计测试实际加载的 TypeScript 纯逻辑、状态和环境模块。页面交互需另用浏览器验证。审查本机 H5 产物时可临时设置 `STOREFRONT_COVERAGE=1` 运行 `pnpm build:h5`，把浏览器 V8 的脚本执行范围按同次构建的隐藏源码映射关联到本工程 `src/` 下的 TypeScript 和 TSX。测量后取消该变量并用普通构建恢复。发布和普通构建默认不生成这些映射。
+- 正常构建结束时 `scripts/build.mjs` 核对入口时间与脚本语法。微信检查统计未压缩文件字节数、分包和超过 1 KiB 的重复文件。H5 的 webpack 默认警告按未压缩体积计算，首屏脚本 gzip 须按浏览器真正加载的文件另计。
+- 浏览器自动化、微信包离线检查、微信开发者工具、iOS 与 Android 真机、微信登录支付和商户联调分别验收。格式和构建检查无法证明真实资质、域名或平台权限已就绪。

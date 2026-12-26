@@ -3,14 +3,21 @@
  * 预检在 Taro 清理输出前执行，缺少发布参数不会覆盖上次构建。
  */
 import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { Script } from 'node:vm';
 import { resolveEnvironment } from '../config/environment.ts';
 
 const [platform, mode, watch] = process.argv.slice(2);
-const environment = resolveEnvironment(platform, mode, process.env.STOREFRONT_API_ORIGIN, process.env.STOREFRONT_APP_ID);
+const environment = resolveEnvironment(
+  platform, mode, process.env.STOREFRONT_API_ORIGIN, process.env.STOREFRONT_APP_ID, process.env.STOREFRONT_MERCHANT_ID,
+  process.env.STOREFRONT_SHOP_CODE,
+);
 const require = createRequire(import.meta.url);
 const args = [require.resolve('@tarojs/cli/bin/taro'), 'build', '--type', environment.platform];
 if (watch === '--watch' && environment.local) args.push('--watch');
+const started = Date.now();
 const result = spawnSync(process.execPath, args, {
   // Taro 生成微信工程文件时优先读取 TARO_APP_ID，因此必须覆盖开发机可能残留的值。
   env: { ...process.env, STOREFRONT_MODE: mode, TARO_APP_ID: environment.appId ?? '' },
@@ -18,3 +25,24 @@ const result = spawnSync(process.execPath, args, {
 });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
+
+/**
+ * 部分 CLI 配置失败也会返回退出码 0。正式结束前检查本次入口及每个脚本的语法，
+ * 避免把旧产物、空目录或被压缩器破坏的私有字段当作可用小程序；校验时不执行脚本。
+ */
+function verifyArtifacts() {
+  const root = join(environment.local ? 'dist' : 'dist/release', environment.platform);
+  const entry = join(root, environment.platform === 'weapp' ? 'app.json' : 'index.html');
+  const metadata = statSync(entry);
+  if (!metadata.size || metadata.mtimeMs < started) throw new Error('入口并非本次构建生成，请检查 Taro 输出');
+  const scripts = readdirSync(root, { recursive: true }).filter((file) => file.endsWith('.js'));
+  if (!scripts.length) throw new Error('未找到页面脚本');
+  for (const filename of scripts) {
+    const source = readFileSync(join(root, filename), 'utf8');
+    new Script(source, { filename });
+  }
+  console.log('已核验本次构建入口和 ' + scripts.length + ' 个脚本的语法。');
+}
+
+// 开发监听由 CLI 自行逐次更新，不能在监听阶段把尚未写完的文件视作正式产物。
+if (!process.exitCode && !args.includes('--watch')) verifyArtifacts();

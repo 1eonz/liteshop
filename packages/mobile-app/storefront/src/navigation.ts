@@ -1,8 +1,10 @@
 /** 导航能力集中处理失败。跨页只传公开主题标识，避免把搜索词等个人输入带到地址栏。 */
 import Taro from '@tarojs/taro';
-import type { GuideKey } from './guides';
+import type { GuideKey } from './features/guides/model';
 import { messages } from './i18n';
-import { guidePath, serviceRoot, tabPath, type tabs } from './routes';
+import { guidePath, serviceRoot, tabPath, sceneUrl, type subpages, type tabs } from './routes';
+import { useBuyer, type Selection } from './store/session';
+import type { Department } from '@liteshop/shared-types';
 
 /** 由平台展示短提示，不回显内部错误或原始路由。 */
 function notifyNavigationFailure() {
@@ -18,4 +20,29 @@ export function switchSection(tab: typeof tabs[number]) {
 export function openGuide(key?: GuideKey) {
   const url = '/' + serviceRoot + '/' + guidePath + (key ? '?topic=' + key : '');
   return Taro.navigateTo({ url }).catch(notifyNavigationFailure);
+}
+
+/** 订单创建后替换确认页，避免系统返回重复提交已消费的报价。 */
+export function openScene(scene: keyof typeof subpages, id?: string, replace = false) {
+  const url = sceneUrl(scene, id);
+  const result = replace ? Taro.redirectTo({ url }) : Taro.navigateTo({ url });
+  return result.catch(notifyNavigationFailure);
+}
+
+/** 原生 tab 路由不能携带查询参数，分类意图暂存于会话，换店或退出专区时清空。 */
+export function openCatalog(department?: Department) {
+  useBuyer.setState({ department });
+  return switchSection('catalog');
+}
+
+/** 新选择覆盖上一份未提交的意图，详情页直接购买不清空购物车。 */
+export function openCheckout(selection: Selection) {
+  useBuyer.setState({ selection });
+  return openScene('checkout');
+}
+
+/** 二级页具有原生返回栈时返回原页，扫码和 H5 深链无上页时回首页。 */
+export function returnToStore() {
+  if (Taro.getCurrentPages().length < 2) return switchSection('home');
+  return Taro.navigateBack().catch(() => switchSection('home'));
 }

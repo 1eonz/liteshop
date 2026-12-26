@@ -7,15 +7,21 @@ export function resolveEnvironment(
   mode: string | undefined,
   origin?: string,
   appId?: string,
+  merchantId?: string,
+  shopCode = 'qihe',
 ) {
   if (platform !== 'weapp' && platform !== 'h5') {
     throw new Error('请选择 weapp 或 h5 构建目标');
   }
   if (mode === 'local') {
-    return { platform, local: true, apiBase: 'http://127.0.0.1:8110/api/v2', appId: 'touristappid' };
+    return { platform, local: true, origin: 'http://127.0.0.1:8110', appId: 'touristappid', merchantId: '', shopCode: 'qihe' };
   }
   if (mode !== 'release' || !origin) {
     throw new Error('请通过 pnpm 构建脚本运行，正式构建需指定 STOREFRONT_API_ORIGIN');
+  }
+  // 发布包只接受构建时的公开门店标识。扫码和路由均不能把会话带往另一个商家。
+  if (!/^[a-z0-9-]{1,40}$/.test(shopCode)) {
+    throw new Error('STOREFRONT_SHOP_CODE 只接受 1 至 40 个小写字母、数字或短横线');
   }
 
   // 只接受根域名形式的 HTTPS 地址。排除 IP、用户名、片段和本机开发后缀。
@@ -30,5 +36,9 @@ export function resolveEnvironment(
   if (platform === 'weapp' && !/^wx[0-9a-f]{16}$/.test(appId ?? '')) {
     throw new Error('正式微信构建需指定 STOREFRONT_APP_ID');
   }
-  return { platform, local: false, apiBase: url.origin + '/api/v2', appId };
+  // 仅商户号参与微信收货组件的定位。未部署时保留查单能力，禁止客户端自行补全。
+  if (platform === 'weapp' && merchantId && !/^\d{1,32}$/.test(merchantId)) {
+    throw new Error('STOREFRONT_MERCHANT_ID 必须是公开商户号');
+  }
+  return { platform, local: false, origin: url.origin, appId, shopCode, merchantId: platform === 'weapp' ? merchantId ?? '' : '' };
 }

@@ -1,31 +1,31 @@
-/** 首页只展示公开的护理与购物指引。检索期间替换首页陈列，清空可还原。 */
+/** 门店首页。公开商品、条件入口与资质公示来自同一家店的实际能力。 */
 import { useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
-import { GuideLinks, GuideShortcuts } from '../../components/GuideLinks';
-import GuideSearch from '../../components/GuideSearch';
+import type { ShopResponse } from '@liteshop/shared-types';
+import SearchField from '../../components/SearchField';
 import ShopButton from '../../components/ShopButton';
-import ShopHeader from '../../components/ShopHeader';
+import StoreScreen from '../../features/store/StoreScreen';
+import StoreDisclosure from '../../features/store/StoreDisclosure';
+import Products from '../../features/catalog/Products';
 import ritual from '../../assets/ritual.jpg';
-import health from '../../assets/health.jpg';
-import care from '../../assets/care.jpg';
 import arrow from '../../assets/icons/arrow.png';
 import next from '../../assets/icons/next.png';
-import { openGuide, switchSection } from '../../navigation';
+import { openCatalog } from '../../navigation';
 import { messages } from '../../i18n';
+import { catalogWords } from '../../words/catalog';
+import ShopEntrance from './components/ShopEntrance';
 import './index.css';
 
-const highlights = [{ topic: 'health', cover: health }, { topic: 'care', cover: care }] as const;
-
-/** 用独立原生文字覆盖留白区域，图中不写死文案，方便文字缩放和读屏。 */
+/** 独立原生文字叠在静物留白区，点击进入本店日用品区。 */
 function CareBanner() {
   return (
-    <ShopButton variant="plain" className="care-banner" onClick={() => openGuide('care')}>
+    <ShopButton variant="plain" className="care-banner" onClick={() => openCatalog('DAILY')}>
       <Image className="care-banner__image" src={ritual} mode="aspectFill" aria-hidden />
       <View className="care-banner__copy">
         <Text className="care-banner__title">{messages.banner}</Text>
         <Text className="care-banner__body">{messages.bannerBody}</Text>
         <View className="care-banner__action">
-          <Text>{messages.readGuide}</Text>
+          <Text>{catalogWords.browse}</Text>
           <Image className="shop-chevron" src={arrow} mode="aspectFit" aria-hidden />
         </View>
       </View>
@@ -33,44 +33,36 @@ function CareBanner() {
   );
 }
 
-/** 两个重点主题以静物陈列，禁止用静态价格、库存或虚构商品冒充在售数据。 */
-function GuideHighlights() {
+/** 页面从当前授权范围获得公开店铺资料。 */
+interface HomeContentProps {
+  shop: ShopResponse;
+}
+
+/** 在权限边界内保留检索词，退出专区或切换门店后组件卸载并清除。 */
+function HomeContent({ shop }: HomeContentProps) {
+  const [query, setQuery] = useState('');
+  const searching = Boolean(query.trim());
   return (
     <View>
-      <View className="guide-heading">
-        <Text className="shop-title">{messages.guides}</Text>
-        <ShopButton variant="plain" className="guide-heading__more" onClick={() => switchSection('catalog')}>
-          <Text>{messages.more}</Text>
-          <Image src={next} className="shop-chevron" mode="aspectFit" aria-hidden />
-        </ShopButton>
-      </View>
-      <View className="guide-gallery">
-        {highlights.map(({ topic, cover }) => (
-          <ShopButton key={topic} className="guide-gallery__item" variant="plain" onClick={() => openGuide(topic)}>
-            <Image className="guide-gallery__cover" src={cover} mode="aspectFill" aria-hidden />
-            <Text className="shop-subtitle">{messages.topics[topic].title}</Text>
-            <Text className="shop-note">{messages.topics[topic].subtitle}</Text>
+      <SearchField value={query} placeholder={catalogWords.search} onChange={setQuery} />
+      {!searching && <CareBanner />}
+      {!searching && <ShopEntrance shop={shop} />}
+      <StoreDisclosure shop={shop} />
+      {!searching && (
+        <View className="guide-heading">
+          <Text className="shop-title">{catalogWords.featured}</Text>
+          <ShopButton variant="plain" className="guide-heading__more" onClick={() => openCatalog()}>
+            <Text>{catalogWords.all}</Text>
+            <Image src={next} className="shop-chevron" mode="aspectFit" aria-hidden />
           </ShopButton>
-        ))}
-      </View>
+        </View>
+      )}
+      <Products shop={shop} search={query} featured={!searching} />
     </View>
   );
 }
 
-/** 输入框保持挂载，用户在结果区和首页间切换时不会丢失输入焦点。 */
+/** 首次访问直接浏览公开货架，不索取登录或手机号。 */
 export default function StorefrontHome() {
-  const [query, setQuery] = useState('');
-  return (
-    <View className="shop-page">
-      <ShopHeader />
-      <GuideSearch value={query} onChange={setQuery} />
-      {query.trim() ? <GuideLinks query={query} /> : (
-        <>
-          <CareBanner />
-          <GuideShortcuts />
-          <GuideHighlights />
-        </>
-      )}
-    </View>
-  );
+  return <StoreScreen tab="home">{(shop) => <HomeContent shop={shop} />}</StoreScreen>;
 }

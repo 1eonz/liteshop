@@ -1,0 +1,5 @@
+/* 将图片限制在可用宽度的一部分，为长规格、数量与移除保留可换行的区域。 */
+.cart-entry { display: flex; gap: var(--spacing-3); align-items: center; padding: var(--spacing-3) 0; }
+.cart-entry__art { width: var(--spacing-24); max-width: 28%; height: var(--spacing-24); border-radius: var(--radius-md); }
+.cart-entry__title { justify-content: flex-start; text-align: left; color: var(--color-text); font-weight: var(--font-weight-heading); }
+.cart-entry__blocked { display: block; color: var(--color-danger); font-size: var(--font-size-small); }

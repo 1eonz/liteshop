@@ -1,38 +1,48 @@
-/** 服务分包只读取白名单中的公开词条。直接访问缺少上页时也能通过首页入口离开。 */
+/** 购物服务与公开指南。直接访问缺少上页时也能通过首页入口离开。 */
 import { useState } from 'react';
 import { Text, View } from '@tarojs/components';
 import { useRouter } from '@tarojs/taro';
-import { GuideLinks } from '../../components/GuideLinks';
+import { GuideLinks } from '../../features/guides/GuideLinks';
+import StoreScreen from '../../features/store/StoreScreen';
+import StoreDisclosure from '../../features/store/StoreDisclosure';
 import ShopButton from '../../components/ShopButton';
-import { readGuideKey } from '../../guides';
+import SearchField from '../../components/SearchField';
+import { readGuideKey } from '../../features/guides/model';
 import { messages } from '../../i18n';
-import { switchSection } from '../../navigation';
 
-/** 切换主题只修改局部阅读状态，微信左上角返回仍回到打开指引的页面。 */
+/** 使用白名单查找公开词条，未匹配时保留检索和本店联系方式。 */
 export default function PublicGuide() {
   const { params } = useRouter();
   const [key, setKey] = useState(() => readGuideKey(params.topic));
+  const [query, setQuery] = useState('');
   const topic = key && messages.topics[key];
   return (
-    <View className="shop-page">
-      <View className="guide-intro">
-        <Text className="shop-title">{topic?.title ?? messages.guideIntro}</Text>
-        <Text className="shop-note">{topic?.subtitle ?? messages.guideHint}</Text>
-      </View>
-      {topic ? (
-        <View className="guide-article">
-          {topic.sections.map(([heading, paragraph]) => (
-            <View key={heading} className="guide-article__section">
-              <Text className="shop-subtitle">{heading}</Text>
-              <Text>{paragraph}</Text>
+    <StoreScreen>
+      {(shop) => (
+        <>
+          <View className="guide-intro">
+            <Text className="shop-title">{topic?.title ?? messages.guideIntro}</Text>
+            <Text className="shop-note">{topic?.subtitle ?? messages.guideHint}</Text>
+          </View>
+          <StoreDisclosure shop={shop} expanded />
+          {topic ? (
+            <View className="guide-article">
+              {topic.sections.map(([heading, paragraph]) => (
+                <View key={heading} className="guide-article__section">
+                  <Text className="shop-subtitle">{heading}</Text>
+                  <Text>{paragraph}</Text>
+                </View>
+              ))}
+              <ShopButton onClick={() => setKey(undefined)}>{messages.more}</ShopButton>
             </View>
-          ))}
-          <ShopButton onClick={() => setKey(undefined)}>{messages.more}</ShopButton>
-        </View>
-      ) : <GuideLinks onSelect={setKey} />}
-      <ShopButton className="guide-home" variant="plain" onClick={() => switchSection('home')}>
-        {messages.backHome}
-      </ShopButton>
-    </View>
+          ) : (
+            <>
+              <SearchField value={query} onChange={setQuery} placeholder={messages.search} />
+              <GuideLinks query={query} onSelect={setKey} />
+            </>
+          )}
+        </>
+      )}
+    </StoreScreen>
   );
 }

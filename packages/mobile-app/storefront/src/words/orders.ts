@@ -1,0 +1,32 @@
+/** 订单进度、资金结果和服务进度互相独立。模拟入口只由本机条件启用。 */
+export const orderWords = {
+  statuses: {
+    PENDING_PAYMENT: '待付款', PAID: '待发货', SHIPPED: '待收货', COMPLETED: '已完成', CANCELLED: '已取消',
+  },
+  payments: {
+    UNPAID: '未支付', PENDING: '支付待核实', SUCCESS: '已支付', CLOSED: '支付已关闭', REFUNDING: '退款中', REFUNDED: '已退款',
+  },
+  shipping: { NOT_REQUIRED: '无需同步', PENDING: '正在同步', SYNCED: '已同步', FAILED: '需商家核实' },
+  kinds: { SERVICE: '申请售后', QUALITY: '反馈质量问题', REFUND: '申请整单退款' },
+  progress: { OPEN: '待处理', RESOLVED: '已处理', REJECTED: '已拒绝' },
+  empty: '暂无相关订单', number: '订单号', detail: '查看订单', missing: '未找到可查看的订单。',
+  receiver: '收货信息', delivery: '物流进度', sync: '微信物流', confirm: '确认收货', confirmAgain: '已经收到全部包裹',
+  receiptQuestion: '请在核对所有包裹并确认收货后继续。', submitted: '已提交，正在核实。',
+  receiptUnknown: '未收到有效的收货确认，请刷新原订单或联系门店。',
+  pay: '微信支付', demoPay: '模拟支付', payAgain: '继续支付', cancel: '取消订单', cancelConfirm: '确认取消订单',
+  cancelHint: '取消后将释放本单占用的库存。', payment: '支付结果', check: '查询结果',
+  localTitle: '本地模拟支付', localHint: '仅用于演示，不会产生实际扣款。',
+  outcomes: { SUCCESS: '模拟成功', CANCEL: '模拟取消', PENDING: '模拟待核实' },
+  remaining: '剩余支付时间', timeout: '订单已到期，请查询原订单。',
+  payUnknown: '正在确认支付结果。请勿重复付款，可按原订单查询。',
+  refundUnknown: '正在核实原路退款结果，可按原订单查询进度。',
+  payCancelled: '已取消本次支付，订单仍保留。', payUnavailable: '当前环境不能发起这笔支付。',
+  orderList: '返回订单列表', created: '下单时间', history: '查看隐藏明细',
+  service: '售后与质量反馈', status: '服务进度', line: '选择相关商品', issue: '问题描述',
+  request: '提交申请', textRequired: '请简要描述需要门店处理的问题。', reply: '门店答复',
+  helpHint: '请勿填写病历、证件号码或处方。最多 500 字。', submittedTicket: '已提交申请，可在下方查看处理进度。',
+  complaint: '如遇质量问题，请保留相关凭证并及时反馈。', refundTotal: '整单原路退款金额',
+  refundHint: '审批通过后将按整单金额原路退款。退款进度与门店答复分别更新。',
+  hiddenTicket: '确认访问条件后可查看申请内容及答复。', amountReturned: '退款金额',
+  minutes: (minutes: number, seconds: number) => minutes + ' 分 ' + seconds + ' 秒',
+} as const;

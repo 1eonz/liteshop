@@ -1,0 +1,8 @@
+/* 缩略图与说明分列，商品名称和数量不截断。 */
+.order-line { display: flex; align-items: center; gap: var(--spacing-3); margin-top: var(--spacing-4); }
+.order-line__image {
+  width: var(--spacing-16);
+  height: var(--spacing-16);
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}

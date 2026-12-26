@@ -1,31 +1,18 @@
 /** 公开主题与图标显式对应，短入口、列表和搜索结果复用同一组导航。 */
 import { Image, Text, View } from '@tarojs/components';
-import health from '../assets/icons/health.png';
-import care from '../assets/icons/care.png';
-import delivery from '../assets/icons/delivery.png';
-import service from '../assets/icons/service.png';
-import next from '../assets/icons/next.png';
-import { guideKeys, matchGuides, type GuideKey } from '../guides';
-import { messages } from '../i18n';
-import { openGuide } from '../navigation';
-import ShopButton from './ShopButton';
+import health from '../../assets/icons/health.png';
+import care from '../../assets/icons/care.png';
+import delivery from '../../assets/icons/delivery.png';
+import service from '../../assets/icons/service.png';
+import next from '../../assets/icons/next.png';
+import { matchGuides, type GuideKey } from './model';
+import { messages } from '../../i18n';
+import { openGuide } from '../../navigation';
+import ShopButton from '../../components/ShopButton';
 
 const icons = { health, care, delivery, service };
 
-/** 首页四个快捷入口，图标仅作装饰，读屏以可见文本为准。 */
-export function GuideShortcuts() {
-  return (
-    <View className="guide-shortcuts">
-      {guideKeys.map((key) => (
-        <ShopButton key={key} className="guide-shortcuts__item" variant="plain" onClick={() => openGuide(key)}>
-          <Image className="guide-shortcuts__image" src={icons[key]} mode="aspectFit" aria-hidden />
-          <Text>{messages.topics[key].label}</Text>
-        </ShopButton>
-      ))}
-    </View>
-  );
-}
-
+/** 调用方控制检索文本和选中后的行为。 */
 interface GuideLinksProps {
   query?: string;
   /** 服务分包内直接更新同页主题，避免连续阅读时不断压入页面栈。 */

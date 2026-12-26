@@ -1,7 +1,8 @@
 /** 公开指引按词条键白名单索引，防止查询参数当成对象字段或任意跳转路径。 */
-import { messages } from './i18n.ts';
+import { messages } from '../../i18n.ts';
 
 export const guideKeys = ['health', 'care', 'delivery', 'service'] as const;
+/** 公开主题键仅用于分包跳转和本地检索，不能传商品引用。 */
 export type GuideKey = typeof guideKeys[number];
 
 /** 深链不传主题或主题无效时返回总览，不能通过参数直达受限页面。 */

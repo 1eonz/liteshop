@@ -1,0 +1,11 @@
+/* 地址字段标签固定占一列，输入可收缩，键盘弹出后保留足够触摸空间。 */
+.address-fields { margin: var(--spacing-4) 0; }
+.address-fields__line {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-12);
+  border-bottom: var(--size-stroke) solid var(--color-line);
+}
+.address-fields__label { flex: 0 0 var(--spacing-24); color: var(--color-muted); }
+.address-fields__input { flex: 1; min-width: 0; height: var(--size-touch); font-size: var(--font-size-body); }
+.address-fields__line:focus-within { border-color: var(--color-accent); }

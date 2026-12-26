@@ -1,0 +1,16 @@
+/* 独立商品陈列不裁切包装，规格和警示留在可滚动正文，不放进遮罩。 */
+.product-detail__hero {
+  width: 100%;
+  height: calc(var(--size-banner) + var(--spacing-24));
+  background: var(--color-background);
+  border-radius: var(--radius-lg);
+}
+.product-detail__title { margin-top: var(--spacing-4); }
+.product-detail__title .shop-title { margin-top: var(--spacing-2); }
+/* 规格相邻排列，短规格不分散到两端。窄屏较长规格自动折行。 */
+.product-detail__choices { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+/* 按钮利用可用行宽，窄屏减少横向留白。系统放大文字后换行的按钮独占整行。 */
+.product-detail__actions { display: flex; width: 100%; flex-wrap: wrap; gap: var(--spacing-2); }
+.product-detail__actions .shop-button { flex: 1 1 auto; }
+.product-detail__actions .shop-button--soft,
+.product-detail__actions .shop-button--solid { padding-inline: var(--spacing-2); }

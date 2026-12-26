@@ -1,0 +1,96 @@
+/** 原订单是恢复支付、物流确认与售后的唯一页面，通过登录和访问范围复核后才查看明细。 */
+import { useState } from 'react';
+import { useRouter } from '@tarojs/taro';
+import { Text, View } from '@tarojs/components';
+import { useQuery } from '@tanstack/react-query';
+import type { OrderResponse, ShopResponse } from '@liteshop/shared-types';
+import { useBuyer } from '../../store/session';
+import { usePageActive } from '../../hooks/usePageActive';
+import { queryClient } from '../../api/query';
+import { errorText } from '../../api/protocol';
+import { orderService } from '../../services/orders';
+import { orderWords } from '../../words/orders';
+import { storeWords } from '../../words/store';
+import { feedback } from '../../words/feedback';
+import { openScene } from '../../navigation';
+import { formatPrice, localTime } from '../../utils/display';
+import { hasHiddenGroup } from '../../features/orders/model';
+import OrderGroups from '../../features/orders/OrderGroups';
+import StoreScreen from '../../features/store/StoreScreen';
+import StoreDisclosure from '../../features/store/StoreDisclosure';
+import { AgePanel } from '../../features/store/Access';
+import { Notice, Waiting } from '../../components/Feedback';
+import ShopButton from '../../components/ShopButton';
+import PaymentActions from './components/PaymentActions';
+import DeliveryProgress from './components/DeliveryProgress';
+import OrderSupport from './components/OrderSupport';
+import './index.css';
+
+/** 业务引用仅用于请求，页面不得从 URL 接受金额、付款人、商户号或状态。 */
+interface OrderDetailProps {
+  id: string;
+  shop: ShopResponse;
+}
+
+/** 按原订单拉取资金、发货与服务进度，无法查证时保留重新查询入口。 */
+function BuyerOrder({ id, shop }: OrderDetailProps) {
+  const scope = useBuyer((state) => state.scope);
+  const active = usePageActive();
+  const [showGate, setShowGate] = useState(false);
+  const key = ['buyer', scope, 'order', id];
+  const result = useQuery({
+    queryKey: key, queryFn: ({ signal }) => orderService.detail(id, signal), enabled: active && Boolean(id),
+  });
+
+  /** 接受已授权的本单响应，取消更早发出的旧查询，避免支付完成后又变回待付款。 */
+  function update(order: OrderResponse) {
+    if (order.id !== id || scope !== useBuyer.getState().scope) return;
+    void queryClient.cancelQueries({ queryKey: key });
+    queryClient.setQueryData(key, order);
+    void queryClient.invalidateQueries({ queryKey: ['buyer', scope, 'orders'] });
+  }
+
+  if (!id) return <Notice text={orderWords.missing} />;
+  if (result.isPending) return <Waiting />;
+  if (result.isError) return <Notice text={errorText(result.error)} onRetry={() => void result.refetch()} />;
+  const order = result.data;
+  return (
+    <View>
+      <View className="shop-section">
+        <View className="shop-row">
+          <Text className="shop-title">{orderWords.statuses[order.status]}</Text>
+          <Text className="shop-pill">{orderWords.payments[order.paymentStatus]}</Text>
+          <ShopButton variant="plain" loading={result.isFetching} onClick={() => void result.refetch()}>{feedback.refresh}</ShopButton>
+        </View>
+        <Text className="shop-note">{orderWords.number} {order.orderNo}</Text>
+        <Text className="shop-note">{orderWords.created} {localTime(order.createdAt)}</Text>
+        <Text className="shop-note">{orderWords.receiver} · {order.receiverSummary}</Text>
+        <Text className="shop-price">{formatPrice(order.totalCents)}</Text>
+        {order.paymentStatus === 'REFUNDED' && (
+          <Text className="shop-note">{orderWords.amountReturned} {formatPrice(order.totalCents)}</Text>
+        )}
+        <Notice text={order.holdReason} />
+      </View>
+      <PaymentActions order={order} mode={shop.paymentMode} onResult={update} />
+      <DeliveryProgress order={order} onResult={update} />
+      {hasHiddenGroup(order) && (
+        <View className="shop-section">
+          <Text className="shop-note">{storeWords.historyHidden}</Text>
+          {showGate ? <AgePanel history onDismiss={() => setShowGate(false)} /> : (
+            <ShopButton variant="plain" onClick={() => setShowGate(true)}>{orderWords.history}</ShopButton>
+          )}
+        </View>
+      )}
+      <OrderGroups groups={order.groups} totals={order} />
+      <OrderSupport order={order} onRefresh={() => void result.refetch()} />
+      <StoreDisclosure shop={shop} expanded />
+      <ShopButton variant="plain" onClick={() => openScene('orders', undefined, true)}>{orderWords.orderList}</ShopButton>
+    </View>
+  );
+}
+
+/** 深链与首次提交进入同一受保护页面，不依赖上一页是否仍在栈中。 */
+export default function OrderDetailPage() {
+  const { params } = useRouter();
+  return <StoreScreen buyerOnly>{(shop) => <BuyerOrder id={params.id ?? ''} shop={shop} />}</StoreScreen>;
+}

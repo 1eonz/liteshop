@@ -1,7 +1,6 @@
 /* 主图右侧静物与左侧独立文案互不覆盖。长标题可自然撑高按钮。 */
 .care-banner {
   width: 100%;
-  aspect-ratio: 1080 / 474;
   min-height: var(--size-banner);
   margin-top: var(--spacing-4);
   border-radius: var(--radius-lg);
@@ -10,7 +9,17 @@
   justify-content: flex-start;
   overflow: hidden;
 }
-.care-banner__image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* 原稿比例只控制背景插画。大字模式由正文撑开按钮，避免按钮的固定宽高比裁掉文字。 */
+.care-banner::before { content: ''; padding-top: 43.89%; }
+.care-banner__image {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1080 / 474;
+  min-height: var(--size-banner);
+  height: auto;
+}
 .care-banner__copy {
   position: relative;
   box-sizing: border-box;
@@ -29,7 +38,7 @@
   font-weight: var(--font-weight-heading);
 }
 
-/* 指引区使用同一图片高度减小加载跳动。两列宽度交给内容区分配，窄屏不压缩字体。 */
+/* 精选标题和全部商品入口保持相同基线。 */
 .guide-heading {
   display: flex;
   align-items: center;
@@ -37,19 +46,3 @@
   margin: var(--spacing-3) 0 var(--spacing-2);
 }
 .guide-heading__more { font-size: var(--font-size-small); gap: var(--spacing-1); }
-.guide-gallery { display: flex; gap: var(--spacing-3); }
-.guide-gallery__item {
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  text-align: left;
-}
-.guide-gallery__cover {
-  width: 100%;
-  /* 不支持比例约束的旧环境沿用固定高度，原图按 aspectFill 居中。 */
-  height: var(--size-cover);
-  margin-bottom: var(--spacing-3);
-  border-radius: var(--radius-md);
-  background: var(--color-background);
-}

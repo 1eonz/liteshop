@@ -1,0 +1,77 @@
+/** 结算阶段只提交省份和选择来试算，手填内容不自动保存到地址簿。 */
+import { useState } from 'react';
+import { Text, View } from '@tarojs/components';
+import type { Address, QuoteResponse } from '@liteshop/shared-types';
+import AddressFields from '../../../features/address/AddressFields';
+import { addressError, addressSummary, cleanAddress } from '../../../features/address/model';
+import { useAddresses } from '../../../features/address/useAddresses';
+import { Notice } from '../../../components/Feedback';
+import ShopButton from '../../../components/ShopButton';
+import { checkoutService } from '../../../services/checkout';
+import { useDebounceAction } from '../../../hooks/useDebounceAction';
+import { addressWords } from '../../../words/address';
+import { checkoutWords } from '../../../words/checkout';
+import { errorText } from '../../../api/protocol';
+import type { Selection } from '../../../store/session';
+
+/** 表单与当前结算意图由父页持有，报价失败后保留原地址。 */
+interface DeliveryFormProps {
+  selection: Selection;
+  value: Address;
+  onChange: (address: Address) => void;
+  onReady: (quote: QuoteResponse) => void;
+}
+
+/** 选择已保存地址时复制六项收货字段，买家仍可单独修改本单信息。 */
+export default function DeliveryForm({ selection, value, onChange, onReady }: DeliveryFormProps) {
+  const addresses = useAddresses();
+  const [invalid, setInvalid] = useState('');
+  const quote = useDebounceAction(checkoutService.quote);
+
+  /** 变更地址时移除上一次错误，下一次按新省份重新计算。 */
+  function edit(address: Address) {
+    setInvalid('');
+    quote.clearError();
+    onChange(cleanAddressFields(address));
+  }
+
+  /** 只在实际提交时规范化空白，输入期间保留空格和光标位置。 */
+  function cleanAddressFields(address: Address) {
+    const { name, phone, province, city, district, detail } = address;
+    return { name, phone, province, city, district, detail };
+  }
+
+  /** 收货信息格式有效后，按本次选择申请有时效的报价。 */
+  function estimate() {
+    const reason = addressError(value);
+    setInvalid(reason);
+    if (reason) return;
+    const { province } = cleanAddress(value);
+    void quote.run({ province, items: selection.items }).then((result) => {
+      if (result) onReady(result);
+    });
+  }
+
+  return (
+    <View>
+      {addresses.isError && <Notice text={errorText(addresses.error)} onRetry={() => void addresses.refetch()} />}
+      {!!addresses.data?.items.length && (
+        <View className="shop-section shop-stack">
+          <Text className="shop-subtitle">{addressWords.saved}</Text>
+          {addresses.data.items.map((address) => (
+            <ShopButton key={address.id} disabled={quote.busy} variant="soft" onClick={() => edit(address)}>
+              {address.isDefault ? addressWords.standard + ' · ' : ''}{addressSummary(address)}
+            </ShopButton>
+          ))}
+        </View>
+      )}
+      <AddressFields value={value} disabled={quote.busy} onChange={edit} />
+      <Text className="shop-note">{addressWords.transient}</Text>
+      <Text className="shop-note">{checkoutWords.beforeQuote}</Text>
+      <Notice text={invalid || quote.error} />
+      <View className="shop-actions">
+        <ShopButton loading={quote.busy} onClick={estimate}>{checkoutWords.quote}</ShopButton>
+      </View>
+    </View>
+  );
+}

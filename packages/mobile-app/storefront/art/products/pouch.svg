@@ -1,0 +1,30 @@
+<!-- 栖和原创商品静物。遵循中性包装，原图按 600×560 导出 JPEG，商品信息由端内服务单独提供。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560">
+  <defs>
+    <linearGradient id="wall" x2="80%" y2="96%"><stop stop-color="#e6e3d6"/><stop offset="1" stop-color="#efebe2"/></linearGradient>
+    <linearGradient id="tint"><stop stop-color="#8aab9a"/><stop offset=".21" stop-color="#8aab9a"/><stop offset=".92" stop-color="#416e61"/><stop offset="1" stop-color="#416e61"/></linearGradient>
+    <linearGradient id="ivory"><stop stop-color="#e2dfd4"/><stop offset=".18" stop-color="#fffdf7"/><stop offset=".55" stop-color="#f7f6f0"/><stop offset="1" stop-color="#d3d5cc"/></linearGradient>
+    <linearGradient id="shade" x2="0%" y2="100%"><stop stop-color="#416e61"/><stop offset="1" stop-color="#8aab9a"/></linearGradient>
+    <pattern id="rib" width="6" height="12" patternUnits="userSpaceOnUse"><path d="M3 0V12" stroke="#9b9f92" stroke-width="2" opacity=".55"/></pattern>
+    <filter id="soft" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="11"/></filter>
+    <g id="logo"><path d="M-24 3Q8 2 16 -21Q34 27 -11 22Q-24 15 -24 3" fill="#416e61"/><path d="M-15 22Q9 9 15 -10" stroke="white" stroke-width="3" fill="none"/></g>
+    <g id="sprig" fill="#788d5c"><path d="M0 0Q-45 -167 10 -295" stroke="#64754c" stroke-width="4" fill="none"/>
+      <path d="M10 -295Q-14 -348 26 -377Q54 -323 10 -295M-13 -217Q-92 -224 -89 -316Q-33 -296 -13 -217M-15 -158Q-16 -235 73 -252Q67 -182 -15 -158M-7 -73Q24 -174 112 -140Q72 -81 -7 -73"/></g>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H600V560H0Z"/>
+  <path d="M300 -70L-70 478V581L404 -70ZM570 -50L141 587H305L650 103V-50" fill="#fff" opacity=".35" filter="url(#soft)"/>
+  <path d="M0 409L600 351V560H0Z" fill="#efebe2" opacity=".7"/>
+  <ellipse cx="330" cy="451" rx="188" ry="22" fill="#416e61" opacity=".27" filter="url(#soft)"/>
+  <use href="#sprig" transform="translate(366 390) rotate(15)"/>
+  <g transform="rotate(-6 295 290)">
+    <path d="M176 221Q152 75 247 75H317Q402 75 392 221" fill="none" stroke="#537d6b" stroke-width="30"/>
+    <path d="M136 194L383 171Q487 161 495 254V407L420 453H133Z" fill="url(#shade)"/>
+    <rect x="89" y="198" width="363" height="253" rx="49" fill="url(#tint)"/>
+    <path d="M114 219Q131 201 169 201H388Q477 202 478 273V383" fill="none" stroke="#d6b993" stroke-width="9"/>
+    <path d="M102 329Q280 355 439 329L441 413Q428 442 402 442H144Q111 441 101 412Z" fill="#a4bbab"/>
+    <path d="M111 341Q269 362 430 341" stroke="white" stroke-dasharray="7 5" stroke-width="2" fill="none"/>
+    <rect x="209" y="300" width="112" height="60" rx="7" fill="#efe2ca"/>
+    <use href="#logo" transform="translate(265 329) scale(.8)"/>
+    <rect x="393" y="203" width="24" height="70" rx="9" fill="#c78f54" stroke="#e0b07d" stroke-width="5"/>
+  </g>
+</svg>

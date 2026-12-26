@@ -1,0 +1,75 @@
+/* 可复用基础控件由 Taro 跨端输出，按下、禁用和错误都有独立状态。 */
+.shop-button--soft, .shop-button--danger {
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-tint);
+  color: var(--color-accent);
+}
+.shop-button--danger { color: var(--color-danger); background-color: var(--color-danger-soft); }
+.shop-button--solid[disabled], .shop-button--soft[disabled] {
+  background: var(--color-background);
+  color: var(--color-muted);
+  opacity: 1;
+}
+.shop-button--plain[disabled] { color: var(--color-muted); }
+.shop-notice, .shop-waiting {
+  display: flex;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--spacing-3) 0;
+  padding: var(--spacing-3);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-small);
+}
+.shop-notice--ok { background-color: var(--color-tint); color: var(--color-accent); }
+.shop-waiting { color: var(--color-muted); background: var(--color-background); }
+.shop-waiting__bar { width: 100%; height: var(--spacing-4); background-color: var(--color-line); }
+.shop-waiting__bar--short { width: 60%; }
+
+/* 结算、详情与表单使用相同的窄屏换行规则；金额不挤压操作，必要时单独占一行。 */
+.shop-section { padding: var(--spacing-5) 0; border-bottom: var(--size-stroke) solid var(--color-line); }
+.shop-section:last-child { border: 0; }
+.shop-stack { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.shop-row, .shop-actions, .shop-bar, .shop-choice, .quantity-input {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.shop-row, .shop-actions, .shop-bar { flex-wrap: wrap; }
+.shop-row, .shop-bar { justify-content: space-between; }
+.shop-grow { flex: 1; min-width: 0; }
+.shop-actions { margin-top: var(--spacing-3); }
+.shop-actions .shop-button { flex-grow: 1; }
+.shop-price { color: var(--color-accent); font-weight: var(--font-weight-heading); font-size: var(--font-size-title); }
+.shop-pill {
+  font-size: var(--font-size-caption);
+  color: var(--color-accent);
+  background-color: var(--color-tint);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.shop-bar {
+  position: sticky;
+  bottom: 0;
+  padding: var(--spacing-3) 0;
+  background-color: var(--color-paper);
+  border-top: var(--size-stroke) solid var(--color-line);
+}
+.shop-bar--safe { padding-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom)); }
+.shop-choice { width: 100%; justify-content: flex-start; font-size: var(--font-size-small); text-align: left; color: var(--color-text); }
+.shop-choice__mark {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  background: var(--color-background);
+  border: var(--size-stroke) solid var(--color-line);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+.shop-choice__mark--checked { color: var(--color-paper); background-color: var(--color-accent); }
+.quantity-input { border-radius: var(--radius-md); background-color: var(--color-background); }
+.quantity-input .shop-button { font-size: var(--font-size-title); }
+.quantity-input__value { min-width: var(--spacing-5); text-align: center; font-weight: var(--font-weight-heading); }

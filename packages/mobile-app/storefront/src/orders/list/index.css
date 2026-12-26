@@ -1,0 +1,3 @@
+/* 筛选项可换行，使用可见文字表达状态，保留每项最小触摸尺寸。 */
+.order-filters { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-top: var(--spacing-2); }
+.order-filters__item { font-size: var(--font-size-small); padding: 0 var(--spacing-2); }

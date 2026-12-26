@@ -1,0 +1,50 @@
+/** 单个购物车行受当前列表控制，数量始终展示服务端已确认值。 */
+import { Image, Text, View } from '@tarojs/components';
+import type { CartLine } from '@liteshop/shared-types';
+import { productArt } from '../../../features/catalog/artwork';
+import { Choice } from '../../../components/Feedback';
+import QuantityInput from '../../../components/QuantityInput';
+import ShopButton from '../../../components/ShopButton';
+import { cartWords } from '../../../words/cart';
+import { feedback } from '../../../words/feedback';
+import { formatPrice } from '../../../utils/display';
+import { openScene } from '../../../navigation';
+
+/** 行组件只上报选中、调整数量和删除意图，受阻项不暴露购买或勾选入口。 */
+interface CartEntryProps {
+  line: CartLine;
+  checked: boolean;
+  disabled: boolean;
+  onToggle: (checked: boolean) => void;
+  onQuantity: (quantity: number) => void;
+  onRemove: () => void;
+}
+
+/** 受限项仅保留说明与删除。可见但超量的行仍能手动调整。 */
+export default function CartEntry({ line, checked, disabled, onToggle, onQuantity, onRemove }: CartEntryProps) {
+  const art = productArt(line.imageKey);
+  const visible = Boolean(line.productId && line.title);
+  const max = Math.min(line.maxPerOrder, line.availableStock);
+  return (
+    <View className="cart-entry">
+      {art && visible && <Image className="cart-entry__art" src={art} mode="aspectFill" aria-hidden />}
+      <View className="shop-grow">
+        {visible ? (
+          <ShopButton variant="plain" className="cart-entry__title" onClick={() => openScene('product', line.productId)}>
+            {line.title}
+          </ShopButton>
+        ) : <Text className="shop-subtitle">{cartWords.hidden}</Text>}
+        {visible && <Text className="shop-note">{line.skuLabel} · {formatPrice(line.priceCents)}</Text>}
+        {line.blockedReason ? <Text className="cart-entry__blocked">{line.blockedReason}</Text> : (
+          <Choice checked={checked} disabled={disabled} onChange={onToggle}>{formatPrice(line.priceCents * line.quantity)}</Choice>
+        )}
+        <View className="shop-row">
+          {visible && max > 0 ? (
+            <QuantityInput value={line.quantity} max={max} disabled={disabled} onChange={onQuantity} />
+          ) : <Text className="shop-note">{feedback.count(line.quantity)}</Text>}
+          <ShopButton variant="plain" disabled={disabled} onClick={onRemove}>{feedback.remove}</ShopButton>
+        </View>
+      </View>
+    </View>
+  );
+}

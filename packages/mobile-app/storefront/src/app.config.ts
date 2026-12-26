@@ -1,11 +1,16 @@
 /** Taro 按平台生成系统导航和四个原生入口。公开指引放服务分包，不进入首屏页面代码。 */
 import { messages } from './i18n';
-import { serviceRoot, guidePath, tabPath, tabs } from './routes';
-import { palette } from './theme/palette';
+import { serviceRoot, guidePath, subpages, tabPath, tabs } from './routes';
+import { palette } from '@liteshop/shared-tokens';
 
 export default defineAppConfig({
   pages: tabs.map(tabPath),
-  subPackages: [{ root: serviceRoot, pages: [guidePath] }],
+  subPackages: [
+    { root: serviceRoot, pages: [guidePath] },
+    ...['browse', 'trade', 'orders'].map((root) => ({
+      root, pages: Object.values(subpages).filter((path) => path.startsWith(root + '/')).map((path) => path.slice(root.length + 1)),
+    })),
+  ],
   window: {
     navigationBarTitleText: messages.brand,
     navigationBarBackgroundColor: palette.paper,

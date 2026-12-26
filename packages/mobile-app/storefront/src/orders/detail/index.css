@@ -1,0 +1,10 @@
+/* 售后留言上下留足编辑空间，隐藏分组时不保留旧文字或隐形录入区。 */
+.order-support__message {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--size-cover);
+  padding: var(--spacing-3);
+  font-size: var(--font-size-body);
+  background-color: var(--color-background);
+  border-radius: var(--radius-sm);
+}

@@ -1,0 +1,6 @@
+/* 公示不省略、无悬停依赖，窄屏允许资质与服务入口分行。 */
+.store-disclosure { margin: var(--spacing-2) 0; font-size: var(--font-size-caption); }
+.store-disclosure__name { color: var(--color-muted); }
+.store-disclosure__status { display: block; color: var(--color-accent); }
+.store-disclosure__status--off { display: block; color: var(--color-danger); }
+.store-disclosure__toggle { font-size: var(--font-size-small); }

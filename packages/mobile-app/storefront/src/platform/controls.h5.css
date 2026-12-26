@@ -1,9 +1,43 @@
-/* H5 的 Taro 输入框内嵌原生 input，触摸和键盘命中区域均覆盖整行。 */
-.guide-search__input .weui-input {
-  height: 100%;
+/* H5 原生字段的点击区域覆盖整行。覆盖浏览器默认的边框和内间距，不覆盖业务留言框的留白。 */
+/* Taro 的样式编译器会把原生标签选择器重写成自定义元素，必须用业务容器限定字段类。 */
+.guide-search .guide-search__input,
+.address-fields .address-fields__input,
+.shop-stack .order-support__message {
+  box-sizing: border-box;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-label);
+  color: var(--color-text);
+  min-height: var(--size-touch);
 }
-.guide-search__input .weui-input::placeholder {
-  color: var(--color-muted);
+.guide-search .guide-search__input,
+.address-fields .address-fields__input {
+  padding: 0;
+  background: transparent;
+}
+.shop-stack .order-support__message {
+  min-height: var(--size-cover);
+  resize: vertical;
+}
+.guide-search__input::placeholder,
+.address-fields__input::placeholder,
+.order-support__message::placeholder { color: var(--color-muted); }
+.guide-search__input:focus { outline: 0; }
+.address-fields__input:focus-visible, .order-support__message:focus-visible {
+  outline: var(--size-focus) solid var(--color-accent);
+  outline-offset: var(--size-focus);
 }
 .shop-button:not([disabled]) { cursor: pointer; }
 .shop-button[disabled] { cursor: default; }
+
+/* H5 的原生 tabBar 默认写死高度。改由图标和文字共同撑高，路由面板自动留出底栏与安全区。 */
+.taro-tabbar__container .taro-tabbar__tabbar-bottom {
+  height: auto;
+  flex: 0 0 auto;
+}
+.taro-tabbar__tabbar-bottom .weui-tabbar {
+  position: relative;
+  height: auto;
+  min-height: var(--spacing-12);
+  padding-bottom: env(safe-area-inset-bottom);
+}
