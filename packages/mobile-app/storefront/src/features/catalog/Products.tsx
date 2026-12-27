@@ -15,6 +15,7 @@ import Pagination from '../../components/Pagination';
 import { Notice, Waiting } from '../../components/Feedback';
 import { productArt } from './artwork';
 import { availableDepartments } from './model';
+import CategoryFilter from './CategoryFilter';
 import './catalog.css';
 
 /** 每个商品卡只持有公开摘要，点击后重新发起详情授权与规格查询。 */
@@ -24,7 +25,7 @@ interface ProductTileProps {
 
 /** 价格显示服务端最低价。不可购买的合规商品仍可查看说明和药学咨询。 */
 function ProductTile({ product }: ProductTileProps) {
-  const art = productArt(product.imageKey);
+  const art = productArt(product);
   return (
     <ShopButton variant="plain" className="product-tile" onClick={() => openScene('product', product.id)}>
       {art && <Image className="product-tile__image" src={art} mode="aspectFill" aria-hidden />}
@@ -53,6 +54,7 @@ export default function Products({ tab, shop, search, department, featured }: Pr
   const { scope, pass } = useBuyer();
   const active = usePageReadable();
   const [page, setPage] = useState(1);
+  const [categoryId, setCategory] = useState<string>();
   const [term, setTerm] = useState('');
   const text = search.trim();
   const allowed = !department || (availableDepartments(shop).includes(department)
@@ -65,17 +67,37 @@ export default function Products({ tab, shop, search, department, featured }: Pr
 
   const size = featured ? 4 : 12;
   const results = useQuery({
-    queryKey: ['buyer', scope, 'products', tab, department, term, page, size],
-    queryFn: ({ signal }) => catalogService.list({ q: term, department, page, size }, signal),
+    queryKey: ['buyer', scope, 'products', tab, department, categoryId, term, page, size],
+    queryFn: ({ signal }) => catalogService.list({ q: term, department, categoryId, page, size }, signal),
     enabled: active && allowed && term === text,
   });
+  /** 切换展示分组只复位页码。原检索词继续在本类目内起效。 */
+  function changeCategory(id?: string) {
+    setCategory(id);
+    setPage(1);
+  }
+
+  // 门店可能停用原分组。移除过期标识后重读当前类目，任何时候都不缓存旧分组名称。
+  useEffect(() => {
+    if (!categoryId || !results.isSuccess) return;
+    if (!results.data.categories?.some((item) => item.id === categoryId)) changeCategory();
+  }, [categoryId, results.data, results.isSuccess]);
   if (!allowed) return <Notice text={catalogWords.closed} />;
   if (term !== text || results.isPending) return <Waiting />;
-  if (results.isError) return <Notice text={errorText(results.error)} onRetry={() => void results.refetch()} />;
-  const { list, total } = results.data;
+  if (results.isError) return (
+    <>
+      <Notice text={errorText(results.error)} onRetry={() => void results.refetch()} />
+      {categoryId && <ShopButton variant="plain" onClick={() => changeCategory()}>{catalogWords.allGroups}</ShopButton>}
+    </>
+  );
+  const { list, total, missingArtwork } = results.data;
   return (
     <View>
-      {!list.length && (
+      {tab === 'catalog' && department && (
+        <CategoryFilter categories={results.data.categories ?? []} selected={categoryId} onChange={changeCategory} />
+      )}
+      {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={() => void results.refetch()} />}
+      {!list.length && !missingArtwork && (
         <View className="shop-empty">
           <Text className="shop-title">{catalogWords.none}</Text>
           <Text className="shop-note">{catalogWords.noneHint}</Text>

@@ -25,7 +25,7 @@ interface SkuPickerProps {
 export default function SkuPicker({
   product, sku, quantity, max, disabled, reason, onSelect, onQuantity,
 }: SkuPickerProps) {
-  const art = productArt(product.imageKey);
+  const art = productArt(product);
   return (
     <View className="shop-stack">
       <View className="shop-row">

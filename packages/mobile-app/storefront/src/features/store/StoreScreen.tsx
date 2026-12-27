@@ -16,6 +16,7 @@ import { supportsWeChat } from '../../platform/capabilities';
 import TabRefresh from '../../platform/TabRefresh';
 import { LoginPanel } from './Access';
 import StoreDisclosure from './StoreDisclosure';
+import StoreSwitcher from './StoreSwitcher';
 import { useDeparture } from './useDeparture';
 import { useStoreReview } from './useStoreReview';
 
@@ -80,10 +81,18 @@ export default function StoreScreen(props: StoreScreenProps) {
       )}
       {!error && !revealed && <Waiting />}
       {!__PUBLIC_BROWSE_ONLY__ && logoutUnconfirmed && <Notice text={storeWords.logoutFailed} />}
-      {error && <Notice text={errorText(error)} onRetry={() => refresh()} />}
-      {!__PUBLIC_BROWSE_ONLY__ && error && session && (
-        <ShopButton variant="danger" loading={busy} onClick={() => void leaveShop(shop)}>{storeWords.logout}</ShopButton>
-      )}
+      {/* 固定失败区在 Taro 数据树中的位置。恢复后立即隐藏并卸载操作，避免多个兄弟节点同时移除时残留切店入口。 */}
+      <View style={{ display: error ? '' : 'none' }}>
+        {error && (
+          <>
+            <Notice text={errorText(error)} onRetry={() => refresh()} />
+            <StoreSwitcher key={wipe} current={shop} busy={busy} onConfirm={leaveShop} />
+            {!__PUBLIC_BROWSE_ONLY__ && session && (
+              <ShopButton variant="danger" loading={busy} onClick={() => void leaveShop(shop)}>{storeWords.logout}</ShopButton>
+            )}
+          </>
+        )}
+      </View>
       {store && (
         <PageActivity.Provider key={wipe} value={activity}>
           <View style={{ display: revealed ? '' : 'none' }}>

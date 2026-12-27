@@ -89,8 +89,13 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         </View>
       )}
       <OrderGroups groups={order.groups} totals={order} />
-      {/* 同单混合履约时隐藏行消失也要丢弃原行的选中与留言，不能误投给其他可见商品。 */}
-      <OrderSupport key={String(hidden)} order={order} onRefresh={() => void result.refetch()} />
+      {/* 交运前后申请范围不同。原单进入新状态或有行隐藏时，丢弃先前选择、留言和整退确认。 */}
+      <OrderSupport
+        key={order.status + String(hidden)}
+        order={order}
+        onRefresh={() => void result.refetch({ cancelRefetch: false })}
+        refreshing={result.isFetching}
+      />
       <StoreDisclosure shop={shop} expanded />
       <ShopButton variant="plain" onClick={() => openScene('orders', undefined, true)}>{orderWords.orderList}</ShopButton>
     </View>

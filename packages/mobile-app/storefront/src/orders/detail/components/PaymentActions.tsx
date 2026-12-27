@@ -32,13 +32,17 @@ export default function PaymentActions({ order, mode, onResult }: PaymentActions
   const [choosing, setChoosing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [priceChanged, setPriceChanged] = useState(false);
   const [remaining, setRemaining] = useState(() => secondsLeft(order, Date.now()));
   const visible = usePageActive();
+  const beforeLaunch = useRef(visible);
+  const previousTotal = useRef(order.totalCents);
   const [checks, setChecks] = useState(0);
   const scope = useBuyer((state) => state.scope);
   const pay = useDebounceAction((choice: PaymentChoice, id) => runPayment(choice, id, {
-    ...paymentService, local: __LOCAL_SIMULATION__, weapp: supportsWeChat, native: payByWeChat,
+    ...paymentService, detail: orderService.detail, local: __LOCAL_SIMULATION__, weapp: supportsWeChat, native: payByWeChat,
     active: () => useBuyer.getState().scope === scope,
+    canLaunch: () => beforeLaunch.current,
   }), 800);
   const check = useDebounceAction(paymentService.check, 500);
   const cancel = useDebounceAction(orderService.cancel, 500);
@@ -60,6 +64,19 @@ export default function PaymentActions({ order, mode, onResult }: PaymentActions
   }
   checkRef.current = checkOriginal;
 
+  // 若在查原单期间退出页面，迟到结果不能拉起收银台。平台已经打开后的查证仍遵循原订单身份。
+  useEffect(() => {
+    beforeLaunch.current = visible;
+    return () => { beforeLaunch.current = false; };
+  }, [visible]);
+  // 定时刷新也可能先于主动操作拿到新金额，此时关闭尚未确认的模拟选项，要求重新核对明细。
+  useEffect(() => {
+    if (previousTotal.current === order.totalCents) return;
+    previousTotal.current = order.totalCents;
+    setChoosing(false);
+    setPriceChanged(true);
+  }, [order.totalCents]);
+
   useEffect(() => {
     if (!visible || order.status !== 'PENDING_PAYMENT') return;
     const timer = setInterval(() => setRemaining(secondsLeft(order, Date.now())), 1000);
@@ -77,9 +94,12 @@ export default function PaymentActions({ order, mode, onResult }: PaymentActions
     setChecks(0);
     setCancelled(false);
     setChoosing(false);
-    void pay.run({ orderId: order.id, mode, outcome }).then((updated) => {
+    setPriceChanged(false);
+    void pay.run({ orderId: order.id, totalCents: order.totalCents, mode, outcome }).then((updated) => {
       if (!updated) return;
-      setCancelled(updated.paymentStatus === 'UNPAID');
+      const changed = updated.totalCents !== order.totalCents;
+      setPriceChanged(changed);
+      setCancelled(!changed && updated.paymentStatus === 'UNPAID' && updated.canPay);
       onResult(updated);
     });
   }
@@ -104,6 +124,7 @@ export default function PaymentActions({ order, mode, onResult }: PaymentActions
         </Text>
       )}
       <Notice text={check.error || cancel.error || pay.error} />
+      {priceChanged && <Notice text={orderWords.priceChanged + ' ' + formatPrice(order.totalCents)} />}
       {unresolved && (
         <Notice text={order.paymentStatus === 'REFUNDING' ? orderWords.refundUnknown : orderWords.payUnknown} positive />
       )}

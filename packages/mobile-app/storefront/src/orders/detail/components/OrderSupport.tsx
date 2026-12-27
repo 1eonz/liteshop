@@ -4,31 +4,36 @@ import { Text, View } from '@tarojs/components';
 import FieldControl from '../../../platform/FieldControl';
 import type { OrderResponse, TicketCreate, TicketKind } from '@liteshop/shared-types';
 import { orderService } from '../../../services/orders';
-import { permitsRefund } from '../../../features/orders/model';
+import { permitsRefund, permitsReturn } from '../../../features/orders/model';
 import { orderWords } from '../../../words/orders';
 import { feedback } from '../../../words/feedback';
-import { formatPrice, localTime } from '../../../utils/display';
+import { formatPrice } from '../../../utils/display';
 import { useDebounceAction } from '../../../hooks/useDebounceAction';
-import { Notice } from '../../../components/Feedback';
+import { Choice, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
+import TicketProgress from './TicketProgress';
 
 /** 申请完成后原订单重新查询，避免把受理误显示成处理完成。 */
 interface OrderSupportProps {
   order: OrderResponse;
   onRefresh: () => void;
+  refreshing: boolean;
 }
 
 /** 留言只保存在当前受控页面，退出专区和切店时跟随访问边界销毁。 */
-export default function OrderSupport({ order, onRefresh }: OrderSupportProps) {
+export default function OrderSupport({ order, onRefresh, refreshing }: OrderSupportProps) {
   const [kind, setKind] = useState<TicketKind>();
   const [skuId, setSku] = useState('');
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const ticket = useDebounceAction((input: TicketCreate, id) => orderService.ticket(order.id, input, id));
   const items = order.groups.flatMap((group) => group.items);
   const kinds: TicketKind[] = ['SERVICE', 'QUALITY'];
-  if (permitsRefund(order)) kinds.push('REFUND');
+  const canReturn = permitsReturn(order);
+  const returning = kind === 'REFUND' && canReturn;
+  if (permitsRefund(order) || canReturn) kinds.push('REFUND');
   const canApply = order.canRequestService && items.length > 0;
 
   /** 每次主动开始新申请均重置上一次的内容，不把质量反馈误提交为退款。 */
@@ -38,17 +43,19 @@ export default function OrderSupport({ order, onRefresh }: OrderSupportProps) {
     setDescription('');
     setSubmitted(false);
     setInvalid(false);
+    setConfirmed(false);
     ticket.clearError();
   }
 
   /** 选择必须属于当前可见订单行；服务端仍会复核本人、商品和申请条件。 */
   function handleSubmit() {
-    if (!kind || !kinds.includes(kind) || !items.some((line) => line.skuId === skuId)) return;
+    if (!kind || !kinds.includes(kind) || !items.some((line) => line.skuId === skuId) || (returning && !confirmed)) return;
     if (!description.trim()) {
       setInvalid(true);
       return;
     }
-    void ticket.run({ kind, skuId, description: description.trim() }).then((result) => {
+    // 只在明确选择并确认已交运整退时携带新字段，旧的未发货退款和质量反馈维持原请求。
+    void ticket.run({ kind, skuId, description: description.trim(), ...(returning && { returnRequested: true }) }).then((result) => {
       if (!result) return;
       resetTicket();
       setSubmitted(true);
@@ -64,14 +71,14 @@ export default function OrderSupport({ order, onRefresh }: OrderSupportProps) {
           <Text className="shop-note">{orderWords.complaint}</Text>
           {kind && kinds.includes(kind) ? (
             <View className="shop-stack">
-              <Text className="shop-subtitle">{orderWords.kinds[kind]}</Text>
+              <Text className="shop-subtitle">{returning ? orderWords.returnRequest : orderWords.kinds[kind]}</Text>
               {kind === 'REFUND' && (
                 <>
                   <Text>{orderWords.refundTotal} {formatPrice(order.totalCents)}</Text>
-                  <Notice text={orderWords.refundHint} />
+                  <Notice text={returning ? orderWords.returnHint : orderWords.refundHint} />
                 </>
               )}
-              <Text>{orderWords.line}</Text>
+              <Text>{returning ? orderWords.returnLine : orderWords.line}</Text>
               {items.map((line) => (
                 <ShopButton
                   key={line.skuId}
@@ -96,35 +103,32 @@ export default function OrderSupport({ order, onRefresh }: OrderSupportProps) {
                   setDescription(next);
                 }}
               />
+              {returning && (
+                <Choice checked={confirmed} onChange={setConfirmed} disabled={ticket.busy}>
+                  {orderWords.returnConsent(order.itemCount)}
+                </Choice>
+              )}
               <Notice text={invalid ? orderWords.textRequired : ticket.error} />
               <View className="shop-actions">
                 <ShopButton variant="plain" disabled={ticket.busy} onClick={() => resetTicket()}>{feedback.cancel}</ShopButton>
-                <ShopButton loading={ticket.busy} onClick={handleSubmit}>{orderWords.request}</ShopButton>
+                <ShopButton loading={ticket.busy} disabled={returning && !confirmed} onClick={handleSubmit}>
+                  {returning ? orderWords.confirmReturn : orderWords.request}
+                </ShopButton>
               </View>
             </View>
           ) : (
             <View className="shop-actions">
               {kinds.map((item) => (
-                <ShopButton key={item} variant="soft" onClick={() => resetTicket(item)}>{orderWords.kinds[item]}</ShopButton>
+                <ShopButton key={item} variant="soft" disabled={ticket.busy || refreshing} onClick={() => resetTicket(item)}>
+                  {item === 'REFUND' && canReturn ? orderWords.returnRequest : orderWords.kinds[item]}
+                </ShopButton>
               ))}
             </View>
           )}
           {submitted && <Notice text={orderWords.submittedTicket} positive />}
         </View>
       )}
-      {!!order.tickets.length && <Text className="shop-title">{orderWords.status}</Text>}
-      {order.tickets.map((item) => (
-        <View key={item.id} className="shop-section">
-          <View className="shop-row">
-            <Text className="shop-subtitle">{orderWords.kinds[item.kind]}</Text>
-            <Text className="shop-pill">{orderWords.progress[item.status]}</Text>
-          </View>
-          <Text className="shop-note">{localTime(item.createdAt)}</Text>
-          <Text>{item.description || orderWords.hiddenTicket}</Text>
-          {item.reply && <Text className="shop-note">{orderWords.reply} · {item.reply}</Text>}
-          {item.kind === 'REFUND' && <Text className="shop-note">{orderWords.payments[order.paymentStatus]}</Text>}
-        </View>
-      ))}
+      <TicketProgress order={order} onRefresh={onRefresh} refreshing={refreshing} />
     </View>
   );
 }

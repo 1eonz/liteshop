@@ -13,12 +13,24 @@ import './components/controls.css';
 export default function Storefront({ children }: PropsWithChildren) {
   const sessionEnd = useBuyer((state) => state.session?.expiresAt);
   const passEnd = useBuyer((state) => state.pass?.expiresAt);
+  const privateEnd = useBuyer((state) => state.access?.privateEnabled ? state.access.privateUntil : undefined);
+  const otcEnd = useBuyer((state) => state.access?.otcEnabled ? state.access.otcUntil : undefined);
   useEffect(() => {
-    const end = Math.min(sessionEnd ? Date.parse(sessionEnd) : Infinity, passEnd ? Date.parse(passEnd) : Infinity);
+    const end = Math.min(...[sessionEnd, passEnd, privateEnd, otcEnd].map((at) => at ? Date.parse(at) : Infinity));
     if (end === Infinity) return;
-    const timer = setTimeout(() => expireCredentials(), Math.max(0, end - Date.now()));
+    let timer: ReturnType<typeof setTimeout>;
+    /** 长期资质可能超过平台单次定时上限，按天复算剩余毫秒，不能溢出成零延迟循环。 */
+    function scheduleExpiry() {
+      const remaining = end - Date.now();
+      if (!(remaining > 0)) {
+        expireCredentials();
+        return;
+      }
+      timer = setTimeout(scheduleExpiry, Math.min(remaining, 86400000));
+    }
+    scheduleExpiry();
     return () => clearTimeout(timer);
-  }, [sessionEnd, passEnd]);
+  }, [sessionEnd, passEnd, privateEnd, otcEnd]);
 
   useDidShow(() => {
     // 应用恢复时只负责收回过期身份。前台页面核对门店后自行恢复查询，避免唤醒整条页面栈。

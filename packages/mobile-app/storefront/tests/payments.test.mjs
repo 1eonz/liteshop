@@ -5,8 +5,8 @@ import { StoreError } from '../src/api/protocol.ts';
 import { runPayment, supportsPayment } from '../src/orders/detail/paymentFlow.ts';
 import { isConfirmedReturn } from '../src/platform/receipt.ts';
 
-const wechat = { orderId: 'order', mode: 'WECHAT' };
-const local = { orderId: 'order', mode: 'LOCAL', outcome: 'SUCCESS' };
+const wechat = { orderId: 'order', mode: 'WECHAT', totalCents: 4980 };
+const local = { orderId: 'order', mode: 'LOCAL', outcome: 'SUCCESS', totalCents: 4980 };
 const request = 'intent';
 
 /** 每次测试独占一次尝试，记录服务动作、原单和幂等域，替身不替用户决定最终付款状态。 */
@@ -17,7 +17,12 @@ function paymentFixture(isLocal = false) {
     mode: isLocal ? 'LOCAL' : 'WECHAT', paymentId: 'payment', orderId: 'order', status: 'PENDING', wechat: {},
   };
   const ports = {
-    local: isLocal, weapp: true, active: () => true,
+    local: isLocal, weapp: true, active: () => true, canLaunch: () => true,
+    // 只读查询独立于交易事件，既有断言仍逐个校验真正支付、模拟和渠道查证的次序。
+    detail: async (id) => ({
+      id, status: 'PENDING_PAYMENT', paymentStatus: events.length ? 'PENDING' : 'UNPAID',
+      canPay: !events.length, totalCents: 4980,
+    }),
     // 确认订单引用和请求号均来自最初的主动点击。
     start: async (orderId, id) => {
       events.push(['start', orderId, id]);
@@ -117,6 +122,41 @@ test('本机三种结果仅由演示接口决定，取消和模拟断线回查�
   const { ports, finalOrder } = paymentFixture(true);
   ports.simulate = async () => { throw new Error('模拟断线'); };
   assert.equal(await runPayment(local, request, ports), finalOrder);
+});
+
+test('买家点击前已改价或订单不再可付时只刷新原单，不发起支付', async () => {
+  for (const change of [{ totalCents: 4680 }, { canPay: false }, { paymentStatus: 'PENDING' }]) {
+    const { ports, events } = paymentFixture();
+    const changed = { ...await ports.detail('order'), ...change };
+    ports.detail = async () => changed;
+    assert.equal(await runPayment(wechat, request, ports), changed);
+    assert.deepEqual(events, []);
+  }
+});
+
+test('预支付创建期间发生改价时核实原尝试，不调原生收银台也不提交模拟付款', async () => {
+  for (const choice of [wechat, local]) {
+    const { ports, events } = paymentFixture(choice === local);
+    const read = ports.detail;
+    const reads = [];
+    ports.detail = async (id) => {
+      reads.push(id);
+      return { ...await read(id), totalCents: reads.length === 1 ? 4980 : 4680 };
+    };
+    await runPayment(choice, request, ports);
+    assert.deepEqual(reads, ['order', 'order']);
+    assert.deepEqual(events, [['start', 'order', request], ['check', 'order', request]]);
+  }
+});
+
+test('支付核对期间离开页面，未创建时中止，已创建时仅查证原尝试', async () => {
+  const { ports, events } = paymentFixture();
+  ports.canLaunch = () => false;
+  await assert.rejects(runPayment(wechat, request, ports), StoreError);
+  assert.deepEqual(events, []);
+  ports.canLaunch = () => !events.length;
+  await runPayment(wechat, request, ports);
+  assert.deepEqual(events, [['start', 'order', request], ['check', 'order', request]]);
 });
 
 test('微信收货必须同时匹配组件来源、操作状态、公开商户号和原支付单', () => {

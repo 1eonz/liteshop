@@ -1,10 +1,11 @@
 /** 商品选购与药品专用提示，具体描述、价格、库存和警示由本店审核资料返回。 */
 export const catalogWords = {
-  search: '搜索商品名称', featured: '精选商品', all: '全部商品', none: '没有找到商品',
+  search: '搜索商品名称', featured: '精选商品', all: '全部商品', allGroups: '全部分组', none: '没有找到商品',
   noneHint: '可更换关键词或查看其他分类。', closed: '本店暂未开放该分类。', browse: '去选购',
   department: { DAILY: '日常护理', PRIVATE: '私密专区', OTC: '非处方药' },
   services: '购物服务', from: '起', unavailable: '暂不可购买', stockOut: '当前规格暂时无货',
   refreshProduct: '商品可能已下架或需要确认访问条件。', details: '商品介绍',
+  artworkPending: '部分商品资料暂未更新，可重新加载、查看其他分组或更新商城版本。',
   notPublic: '本页暂时无法展示该商品。请回首页查看其他商品，或前往微信小程序。',
   publicBrowse: '查看商品', prices: '规格与价格',
   approvalNo: '批准信息', manufacturer: '生产单位', instructions: '说明书', warning: '使用提示',

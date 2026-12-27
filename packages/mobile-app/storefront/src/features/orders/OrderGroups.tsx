@@ -25,7 +25,7 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
           </View>
           <Text className="shop-note">{group.packaging}</Text>
           {group.items.map((item) => {
-            const art = productArt(item.imageKey);
+            const art = productArt(item);
             return (
               <View key={item.skuId} className="order-line">
                 {art && <Image className="order-line__image" src={art} mode="aspectFill" aria-hidden />}
@@ -33,6 +33,11 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
                   <Text className="shop-subtitle">{item.title}</Text>
                   <Text className="shop-note">{item.skuLabel}</Text>
                   <Text>{formatPrice(item.priceCents)} × {item.quantity}</Text>
+                  {/* 历史原单可能未存单件重量和成交条款，不能使用今天的在售资料回填。 */}
+                  {item.weightGrams !== undefined && item.weightGrams > 0 && (
+                    <Text className="shop-note">{checkoutWords.perUnitWeight(item.weightGrams)}</Text>
+                  )}
+                  {item.returnPolicy && <Text className="shop-note">{catalogWords.returns} · {item.returnPolicy}</Text>}
                 </View>
               </View>
             );

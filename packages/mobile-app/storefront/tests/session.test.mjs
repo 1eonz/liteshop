@@ -5,6 +5,7 @@ import test, { beforeEach } from 'node:test';
 import { queryClient } from '../src/api/query.ts';
 
 globalThis.__SHOP_CODE__ = 'qihe';
+globalThis.__APPROVED_SHOPS__ = [{ code: 'qihe' }, { code: 'songyu' }];
 const { useBuyer, changePass, signIn, signOut, expireCredentials, syncStoreAccess, endVisit } =
   await import('../src/store/session.ts');
 const pass = { expiresAt: '2030-01-01T00:00:00Z' };
@@ -116,6 +117,42 @@ test('按服务端绝对到期时间撤销声明与登录，格式不可读时�
   changePass({ expiresAt: '' });
   expireCredentials();
   assert.equal(useBuyer.getState().pass, undefined);
+});
+
+test('未列入清单的店号不能替换当前店或清理当前操作', () => {
+  signIn(session);
+  useBuyer.setState({ selection });
+  const before = useBuyer.getState();
+  signOut('other');
+  assert.equal(useBuyer.getState(), before);
+});
+
+test('按门店分项有效期撤回过期入口，清除购买意图，保留查原单权限', () => {
+  const privateUntil = '2099-08-10T00:00:00+08:00';
+  const otcUntil = '2099-08-11T00:00:00+08:00';
+  const buyer = { expiresAt: '2099-08-12T00:00:00+08:00' };
+  syncStoreAccess({ ...shop, privateUntil, otcUntil });
+  signIn(buyer);
+  changePass(buyer);
+  useBuyer.setState({ department: 'PRIVATE', selection });
+  const initial = useBuyer.getState();
+  expireCredentials(Date.parse(privateUntil) - 1);
+  assert.equal(useBuyer.getState(), initial);
+  expireCredentials(Date.parse(privateUntil));
+  const next = useBuyer.getState();
+  assert.equal(next.access.privateEnabled, false);
+  assert.equal(next.access.otcEnabled, true);
+  assert.equal(next.access.pharmacistOnDuty, true);
+  assert.equal(next.session, buyer);
+  assert.equal(next.pass, undefined);
+  assert.equal(next.selection, undefined);
+  assert.equal(next.department, undefined);
+  expireCredentials(Date.parse(otcUntil));
+  assert.equal(useBuyer.getState().access.otcEnabled, false);
+  assert.equal(useBuyer.getState().access.pharmacistOnDuty, false);
+  syncStoreAccess({ ...shop, privateUntil: '', otcUntil: null });
+  assert.equal(useBuyer.getState().access.privateEnabled, false);
+  assert.equal(useBuyer.getState().access.otcEnabled, false);
 });
 
 test('远端注销失败依然立即清理本机，只有当前代次收到未确认提示', async () => {

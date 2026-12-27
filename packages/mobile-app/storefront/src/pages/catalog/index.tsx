@@ -54,5 +54,7 @@ function CatalogContent({ shop }: CatalogContentProps) {
 
 /** 门店版本或授权失效后由统一页面端清除旧内容。 */
 export default function StorefrontCatalog() {
-  return <StoreScreen tab="catalog">{(shop) => <CatalogContent shop={shop} />}</StoreScreen>;
+  // 从首页切换类目时分类 tab 可能仍在页面栈中，必须连同上个类目的检索词、展示分组和页码一起清空。
+  const department = useBuyer((state) => state.department);
+  return <StoreScreen tab="catalog">{(shop) => <CatalogContent key={department ?? 'all'} shop={shop} />}</StoreScreen>;
 }

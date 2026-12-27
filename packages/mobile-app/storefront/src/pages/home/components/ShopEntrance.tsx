@@ -6,11 +6,11 @@ import { availableDepartments } from '../../../features/catalog/model';
 import { openCatalog, openGuide } from '../../../navigation';
 import { catalogWords } from '../../../words/catalog';
 import care from '../../../assets/icons/care.png';
-import pouch from '../../../assets/icons/private.png';
 import health from '../../../assets/icons/health.png';
 import help from '../../../assets/icons/service.png';
 
-const logos = { DAILY: care, PRIVATE: pouch, OTC: health };
+// 正式 H5 不复制专区入口图，也不会展示该入口。
+const logos = { DAILY: care, PRIVATE: __PUBLIC_BROWSE_ONLY__ ? '' : '/artwork/private.png', OTC: health };
 
 /** 公开条件下只能看见中性的专区入口，不显示受限商品资料或数量。 */
 interface ShopEntranceProps {

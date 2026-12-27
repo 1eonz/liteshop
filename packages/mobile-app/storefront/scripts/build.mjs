@@ -9,12 +9,14 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
 import { resolveEnvironment } from '../config/environment.ts';
+import { buildArtwork } from '../config/artwork.ts';
 
 const [platform, mode, watch] = process.argv.slice(2);
 const environment = resolveEnvironment(
   platform, mode, process.env.STOREFRONT_API_ORIGIN, process.env.STOREFRONT_APP_ID, process.env.STOREFRONT_MERCHANT_ID,
-  process.env.STOREFRONT_SHOP_CODE,
+  process.env.STOREFRONT_SHOP_CODE, process.env.STOREFRONT_SHOPS,
 );
+const artwork = buildArtwork(environment, process.env.QIHE_APPROVED_ARTWORK, process.env.STOREFRONT_ARTWORK_DIR);
 const require = createRequire(import.meta.url);
 const args = [require.resolve('@tarojs/cli/bin/taro'), 'build', '--type', environment.platform];
 if (watch === '--watch' && environment.local) args.push('--watch');
@@ -36,6 +38,13 @@ function verifyArtifacts() {
   const entry = join(root, environment.platform === 'weapp' ? 'app.json' : 'index.html');
   const metadata = statSync(entry);
   if (!metadata.size || metadata.mtimeMs < started) throw new Error('入口并非本次构建生成，请检查 Taro 输出');
+  // 构建后再核对每张图，避免复制配置失效、额外素材或旧包残留进入用户设备。
+  const assets = readdirSync(root, { recursive: true }).map((path) => path.replaceAll('\\', '/'))
+    .filter((file) => file.startsWith('artwork/'));
+  assert.deepEqual(assets.sort(), [...artwork.files.keys()].sort(), '请检查发布包素材范围');
+  for (const [target, source] of artwork.files) {
+    assert.ok(readFileSync(join(root, target)).equals(readFileSync(source)), '请核对核准图片与随包文件');
+  }
   if (environment.platform === 'weapp') {
     // 本机与发布模式都核对最终产物。漏声明会导致授权失败，额外声明会意外扩大隐私接口范围。
     const app = JSON.parse(readFileSync(entry, 'utf8'));

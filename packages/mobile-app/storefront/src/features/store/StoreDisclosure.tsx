@@ -4,6 +4,8 @@ import { Text, View } from '@tarojs/components';
 import type { ShopResponse } from '@liteshop/shared-types';
 import { storeWords } from '../../words/store';
 import ShopButton from '../../components/ShopButton';
+import ContactButton from '../../platform/ContactButton';
+import { localTime } from '../../utils/display';
 import './store.css';
 
 /** 完整模式用于药品详情和服务页，首屏紧凑模式仍保留资质、药师状态与咨询入口。 */
@@ -20,7 +22,7 @@ export default function StoreDisclosure({ shop, expanded }: StoreDisclosureProps
     <View className="store-disclosure">
       <View className="shop-row">
         <View className="shop-grow">
-          <Text className="store-disclosure__name">{shop.qualification}</Text>
+          <Text className="store-disclosure__name">{shop.qualification || storeWords.pendingNotice}</Text>
           {pharmacy && (
             <Text className={shop.pharmacistOnDuty ? 'store-disclosure__status' : 'store-disclosure__status--off'}>
               {shop.pharmacistOnDuty ? storeWords.onDuty : storeWords.offDuty}
@@ -34,9 +36,21 @@ export default function StoreDisclosure({ shop, expanded }: StoreDisclosureProps
         )}
       </View>
       {(expanded || opened) && (
-        <View>
-          {pharmacy && <Text className="shop-note">{shop.pharmacyNotice}</Text>}
-          <Text className="shop-note">{storeWords.servicePhone} {shop.customerPhone}</Text>
+        <View className="shop-stack">
+          {shop.privateEnabled && shop.privateUntil && (
+            <Text className="shop-note">{storeWords.privateUntil} {localTime(shop.privateUntil)}</Text>
+          )}
+          {pharmacy && shop.otcUntil && <Text className="shop-note">{storeWords.otcUntil} {localTime(shop.otcUntil)}</Text>}
+          {pharmacy && (
+            <>
+              {shop.pharmacyNotice && <Text className="shop-note">{shop.pharmacyNotice}</Text>}
+              <Text className="shop-note">{storeWords.pharmacistAdvice}</Text>
+            </>
+          )}
+          <Text className="shop-note">
+            {shop.customerPhone ? storeWords.servicePhone + ' ' + shop.customerPhone : storeWords.phonePending}
+          </Text>
+          <ContactButton />
         </View>
       )}
     </View>

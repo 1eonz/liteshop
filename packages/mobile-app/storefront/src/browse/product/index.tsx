@@ -122,7 +122,7 @@ function Detail({ shop, id }: DetailProps) {
       }} />
     );
   }
-  const art = productArt(product.imageKey);
+  const art = productArt(product);
   const information = (
     <>
       <ItemInformation product={product} />

@@ -13,6 +13,7 @@ function matchesProduct(product: ProductResponse, lines: OrderLine[]) {
     const sku = product.skus.find((item) => item.id === line.skuId);
     return product.id === line.productId && product.department === line.department
       && product.title === line.title && product.imageKey === line.imageKey
+      && (line.returnPolicy === undefined || product.returnPolicy === line.returnPolicy)
       && sku?.label === line.skuLabel && sku.priceCents === line.priceCents && sku.availableStock >= line.quantity;
   });
 }

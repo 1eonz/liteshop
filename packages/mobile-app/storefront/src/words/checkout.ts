@@ -10,4 +10,6 @@ export const checkoutWords = {
   submit: '提交订单', unknown: '暂时未能确认是否下单。请先查看我的订单，未找到时可用原信息重试。',
   retry: '重试原提交', verify: '查看我的订单', package: '包裹', review: '核对商品与费用',
   stale: '商品、库存或配送条件可能已发生变化。请重新核算或返回调整选择。',
+  // 单件克重仅作运费核对，整单费用由服务端按履约组确定。
+  perUnitWeight: (grams: number) => '单件重量 ' + grams + ' 克',
 } as const;

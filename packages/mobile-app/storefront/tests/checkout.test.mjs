@@ -6,7 +6,7 @@ import { addressError, addressSummary, cleanAddress, fieldLimits } from '../src/
 import { addressWords } from '../src/words/address.ts';
 import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
 import { hasConsents, prepareOrder } from '../src/trade/checkout/model.ts';
-import { hasHiddenGroup, permitsRefund, secondsLeft } from '../src/features/orders/model.ts';
+import { hasHiddenGroup, permitsRefund, permitsReturn, secondsLeft } from '../src/features/orders/model.ts';
 import { formatPrice, localTime } from '../src/utils/display.ts';
 import { checkQuoteItems } from '../src/services/checkout/checkQuoteItems.ts';
 import { StoreError } from '../src/api/protocol.ts';
@@ -135,6 +135,10 @@ test('报价复核按原商品去重，任一规格撤回、改价、召回或�
     return product;
   }), true);
   assert.deepEqual(reads, ['one']);
+  // 旧报价没有快照仍兼容，新报价的成交退回条款变化后必须重新核价。
+  const reviewed = { groups: [{ items: items.map((line) => ({ ...line, returnPolicy: '原条款' })) }] };
+  assert.equal(await checkQuoteItems(reviewed, async () => ({ ...product, returnPolicy: '原条款' })), true);
+  assert.equal(await checkQuoteItems(reviewed, async () => ({ ...product, returnPolicy: '新条款' })), false);
   // 不重算总价。任何已展示行发生变化均须用户重新报价并确认。
   for (const change of [
     { available: false }, { maxPerOrder: 3 }, { title: '另一项' }, { department: 'PRIVATE' },
@@ -178,4 +182,21 @@ test('隐藏分组、整单退款资格、过期时间均以原单为准，超�
   assert.equal(secondsLeft({ expiresAt }, end - 1), 1);
   assert.equal(secondsLeft({ expiresAt }, end), 0);
   assert.equal(secondsLeft({ expiresAt: 'invalid' }, end), 0);
+});
+
+test('交运和签收后仅允许整单退回，开放中或已实收的退回申请不能重复建立', () => {
+  const order = { status: 'SHIPPED', paymentStatus: 'SUCCESS', canRequestService: true, tickets: [] };
+  const pending = { kind: 'REFUND', status: 'OPEN', returnRequested: true };
+  for (const status of ['SHIPPED', 'COMPLETED']) {
+    const shipped = { ...order, status };
+    assert.equal(permitsRefund(shipped), false);
+    assert.equal(permitsReturn(shipped), true);
+    assert.equal(permitsReturn({ ...shipped, tickets: [{ kind: 'QUALITY', status: 'OPEN' }] }), true);
+    assert.equal(permitsReturn({ ...shipped, tickets: [{ ...pending, status: 'REJECTED' }] }), true);
+    for (const change of [
+      { paymentStatus: 'REFUNDING' }, { paymentStatus: 'REFUNDED' }, { canRequestService: false },
+      { tickets: [pending] }, { tickets: [{ ...pending, status: 'RESOLVED', inspection: { received: 3 } }] },
+    ]) assert.equal(permitsReturn({ ...shipped, ...change }), false);
+  }
+  assert.equal(permitsReturn({ ...order, status: 'PAID' }), false);
 });

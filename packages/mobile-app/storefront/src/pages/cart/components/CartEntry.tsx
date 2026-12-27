@@ -24,7 +24,7 @@ interface CartEntryProps {
 
 /** 受限项仅保留说明与删除。可见但超量的行仍能手动调整。 */
 export default function CartEntry({ line, checked, disabled, quantityLocked, onToggle, onQuantity, onRemove }: CartEntryProps) {
-  const art = productArt(line.imageKey);
+  const art = productArt(line);
   const visible = Boolean(line.productId && line.title);
   const max = Math.min(line.maxPerOrder, line.availableStock);
   return (

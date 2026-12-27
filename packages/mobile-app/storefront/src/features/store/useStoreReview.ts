@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDidHide, useDidShow } from '@tarojs/taro';
 import { useQuery } from '@tanstack/react-query';
-import { expireCredentials, sameAccess, syncStoreAccess, useBuyer } from '../../store/session';
+import { effectiveAccess, expireCredentials, sameAccess, syncStoreAccess, useBuyer } from '../../store/session';
 import { refreshPageReads, waitForPageReads } from '../../api/query';
 import { storeService } from '../../services/store';
 import { createRefreshCycle } from '../../platform/refreshCycle';
@@ -27,7 +27,7 @@ export function useStoreReview() {
       return result;
     }),
   });
-  const store = details.data?.code === shop ? details.data : undefined;
+  const store = details.data?.code === shop ? effectiveAccess(details.data) : undefined;
   const readable = visible && confirmedShop === shop && details.isSuccess
     && Boolean(store && access && sameAccess(access, store));
 

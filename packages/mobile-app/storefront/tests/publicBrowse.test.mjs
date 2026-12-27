@@ -9,7 +9,7 @@ import { channelShop, publicDepartment, publicProducts } from '../src/platform/c
 // 用示例域名和虚构应用标识构造四类构建选项。测试不加载商户资料，也不接入平台。
 const origin = 'https://shop.example.org';
 const appId = 'wx0000000000000000';
-const release = resolveEnvironment('h5', 'release', origin);
+const release = resolveEnvironment('h5', 'release', origin, undefined, undefined, 'qihe');
 const shop = { code: 'qihe', revision: 1, privateEnabled: true, otcEnabled: true, pharmacistOnDuty: true };
 // 即使调用方误传演示会话和声明，正式 H5 的请求层仍须完全去掉这些头。
 const identity = { shop: shop.code, token: 'example', agePass: 'example' };
@@ -17,7 +17,7 @@ const identity = { shop: shop.code, token: 'example', agePass: 'example' };
 test('仅正式 H5 限定公开浏览，微信及两端本机包保留原声明与账号能力', () => {
   assert.equal(release.publicOnly, true);
   for (const config of [
-    resolveEnvironment('weapp', 'release', origin, appId),
+    resolveEnvironment('weapp', 'release', origin, appId, undefined, 'qihe'),
     resolveEnvironment('h5', 'local'),
     resolveEnvironment('weapp', 'local'),
   ]) {
@@ -61,6 +61,7 @@ test('正式 H5 只能匿名读取门店、列表和商品，拒绝非公开查�
 test('同店范围按公开渠道比较，营业版本、OTC 开关与药师状态照常生效', () => {
   const current = channelShop(shop, release.publicOnly);
   assert.equal(current.privateEnabled, false);
+  assert.equal(channelShop({ ...shop, privateUntil: '2030-01-01T00:00:00Z' }, true).privateUntil, null);
   assert.equal(shop.privateEnabled, true);
   assert.deepEqual(channelShop({ ...shop, privateEnabled: false }, true), current);
   for (const change of [{ revision: 2 }, { otcEnabled: false }, { pharmacistOnDuty: false }]) {
@@ -79,4 +80,7 @@ test('正式 H5 目录与直链只显示日用及已开放的药品，混入受�
   const mixed = { ...products, list: [...products.list, { department: 'PRIVATE' }] };
   assert.deepEqual(publicProducts(mixed, true), { ...products, total: 2 });
   assert.deepEqual(publicProducts(mixed, false), { ...products, list: [daily], total: 1 });
+  const categories = [daily, pharmacy, { department: 'PRIVATE' }];
+  assert.deepEqual(publicProducts({ ...mixed, categories }, true).categories, [daily, pharmacy]);
+  assert.deepEqual(publicProducts({ ...products, categories }, false).categories, [daily]);
 });

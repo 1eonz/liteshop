@@ -14,6 +14,13 @@ export function permitsRefund(order: Pick<OrderResponse, 'status' | 'paymentStat
     && !order.tickets.some((item) => item.kind === 'REFUND' && item.status === 'OPEN');
 }
 
+/** 已交运整单退回与未发货退款分开。已实收即使尚未退款，也不能再建立第二张退回申请。 */
+export function permitsReturn(order: Pick<OrderResponse, 'status' | 'paymentStatus' | 'tickets' | 'canRequestService'>) {
+  const shipped = order.status === 'SHIPPED' || order.status === 'COMPLETED';
+  return order.canRequestService && shipped && order.paymentStatus === 'SUCCESS'
+    && !order.tickets.some((item) => item.kind === 'REFUND' && (item.status === 'OPEN' || item.inspection));
+}
+
 /** 以服务器绝对时间计算剩余支付秒数。倒计时到零不能在客户端直接取消订单。 */
 export function secondsLeft(order: Pick<OrderSummary, 'expiresAt'>, now: number) {
   const end = Date.parse(order.expiresAt);

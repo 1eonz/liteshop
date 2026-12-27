@@ -36,3 +36,16 @@
 .product-tile__suffix { color: var(--color-muted); font-size: var(--font-size-caption); }
 .catalog-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin: var(--spacing-3) 0; }
 .catalog-tabs__item { flex: 1; padding: var(--spacing-1); font-size: var(--font-size-small); }
+/* 分组比监管分类低一级。名称可换行，不缩小触控区或横向挤出视口。 */
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  margin-bottom: var(--spacing-3);
+}
+.catalog-filters__item {
+  max-width: 100%;
+  word-break: break-all;
+  padding: var(--spacing-1) var(--spacing-3);
+  font-size: var(--font-size-small);
+}

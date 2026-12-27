@@ -4,6 +4,7 @@ import type { ShopResponse } from '@liteshop/shared-types';
 import ShopButton from '../../components/ShopButton';
 import StoreScreen from '../../features/store/StoreScreen';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
+import StoreSwitcher from '../../features/store/StoreSwitcher';
 import { LoginPanel } from '../../features/store/Access';
 import { openGuide, openScene } from '../../navigation';
 import { useDeparture } from '../../features/store/useDeparture';
@@ -37,16 +38,7 @@ function BuyerAccount({ shop }: BuyerAccountProps) {
       <View className="shop-section">
         <Text className="shop-subtitle">{storeWords.shop} · {shop.name}</Text>
         <StoreDisclosure shop={shop} expanded />
-        {__LOCAL_SIMULATION__ && (
-          <>
-            <Text className="shop-note">{storeWords.switchHint}</Text>
-            {Object.entries(storeWords.stores).filter(([code]) => code !== shop.code).map(([code, name]) => (
-              <ShopButton key={code} variant="plain" disabled={busy} onClick={() => void leaveShop(code)}>
-                {storeWords.change} · {name}
-              </ShopButton>
-            ))}
-          </>
-        )}
+        <StoreSwitcher current={shop.code} busy={busy} onConfirm={leaveShop} />
         {session && (
           <ShopButton variant="danger" loading={busy} onClick={() => void leaveShop(shop.code)}>
             {storeWords.logout}

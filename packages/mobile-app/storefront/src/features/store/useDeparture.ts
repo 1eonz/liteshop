@@ -15,7 +15,7 @@ export function useDeparture() {
 
   /** 即使设备无法生成请求标识，退出仍须生效。同步锁避免第二次点击抢先跳过远端注销。 */
   async function leaveShop(shop: string) {
-    if (leaving.current) return;
+    if (leaving.current || !__APPROVED_SHOPS__.some((entry) => entry.code === shop)) return;
     leaving.current = true;
     const current = useBuyer.getState();
     try {

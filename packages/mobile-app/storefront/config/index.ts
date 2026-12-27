@@ -3,12 +3,15 @@ import { defineConfig } from '@tarojs/cli';
 import { resolve } from 'node:path';
 import { ProvidePlugin } from 'webpack';
 import { resolveEnvironment } from './environment';
+import { buildArtwork } from './artwork';
 import { messages } from '../src/i18n';
 
 const options = resolveEnvironment(
   process.env.TARO_ENV, process.env.STOREFRONT_MODE, process.env.STOREFRONT_API_ORIGIN, process.env.STOREFRONT_APP_ID,
-  process.env.STOREFRONT_MERCHANT_ID, process.env.STOREFRONT_SHOP_CODE,
+  process.env.STOREFRONT_MERCHANT_ID, process.env.STOREFRONT_SHOP_CODE, process.env.STOREFRONT_SHOPS,
 );
+const artwork = buildArtwork(options, process.env.QIHE_APPROVED_ARTWORK, process.env.STOREFRONT_ARTWORK_DIR);
+const outputRoot = (options.local ? 'dist/' : 'dist/release/') + options.platform;
 
 // 主题尺寸已经按逻辑像素定义，布局由百分比和弹性盒子适配屏宽，关闭二次换算以保持 44px 触摸区域。
 const postcss = { pxtransform: { enable: false } };
@@ -20,7 +23,12 @@ export default defineConfig<'webpack5'>({
   // H5 运行时初始化原生 tabBar 时会读取该比例，业务样式仍使用逻辑像素。
   deviceRatio: { 750: 1 },
   sourceRoot: 'src',
-  outputRoot: (options.local ? 'dist/' : 'dist/release/') + options.platform,
+  outputRoot,
+  // 按单个源文件复制，目录内未核准的其他文件永远不进包。
+  copy: {
+    patterns: Array.from(artwork.files, ([target, from]) => ({ from, to: outputRoot + '/' + target })),
+    options: {},
+  },
   framework: 'react',
   compiler: { type: 'webpack5', prebundle: { enable: false } },
   // 默认 H5 quote_keys 会把外部模块的私有字段 #name 错写成非法的 #"name"。
@@ -33,6 +41,8 @@ export default defineConfig<'webpack5'>({
     __API_ORIGIN__: JSON.stringify(options.origin),
     __MERCHANT_ID__: JSON.stringify(options.merchantId),
     __SHOP_CODE__: JSON.stringify(options.shopCode),
+    __APPROVED_SHOPS__: JSON.stringify(options.shops),
+    __STORE_ARTWORK__: JSON.stringify(artwork.index),
   },
   mini: {
     compile,

@@ -10,7 +10,8 @@ export interface Selection {
 }
 
 /** 仅记住上一轮用来判定访问范围的值。公示正文、客服电话等仍由 React Query 持有。 */
-type StoreAccess = Pick<ShopResponse, 'revision' | 'privateEnabled' | 'otcEnabled' | 'pharmacistOnDuty'>;
+type StoreAccess = Pick<ShopResponse,
+  'revision' | 'privateEnabled' | 'otcEnabled' | 'pharmacistOnDuty' | 'privateUntil' | 'otcUntil'>;
 
 /** scope 隔离每次授权后的所有请求。wipe 只在需要清除界面输入时改变，首次登录可保留规格。 */
 interface BuyerState {
@@ -45,6 +46,7 @@ export function signIn(session: SessionResponse) {
 
 /** 切换店铺或退登同时移除旧会话、选择与专区资料。无论服务端是否可达，旧授权都不能恢复。 */
 export function signOut(shop = useBuyer.getState().shop, logoutUnconfirmed = false) {
+  if (!__APPROVED_SHOPS__.some((entry) => entry.code === shop)) return;
   const current = useBuyer.getState();
   // 同店退登后公示仍可见。保留比对基准，避免下一次复核前重新登录、选购时漏掉资质变化。
   const access = current.shop === shop ? current.access : undefined;
@@ -71,17 +73,29 @@ export function changePass(pass?: AgePassResponse) {
 /** 核准资料到期不会增加设置版本。按公开接口的有效开关与药师在岗状态一并判断能否沿用上次授权。 */
 export function sameAccess(previous: StoreAccess, next: StoreAccess) {
   return previous.revision === next.revision
+    && previous.privateUntil === next.privateUntil
+    && previous.otcUntil === next.otcUntil
     && previous.privateEnabled === next.privateEnabled
     && previous.otcEnabled === next.otcEnabled
     && previous.pharmacistOnDuty === next.pharmacistOnDuty;
 }
 
+/** 旧响应可省略期限。新版显式空值、无法解析或已到期都只能收窄对应营业范围。 */
+export function effectiveAccess<T extends StoreAccess>(shop: T, now = Date.now()): T {
+  const valid = (until?: string | null) => until === undefined || (until !== null && Date.parse(until) > now);
+  const privateEnabled = shop.privateEnabled && valid(shop.privateUntil);
+  const otcEnabled = shop.otcEnabled && valid(shop.otcUntil);
+  if (privateEnabled === shop.privateEnabled && otcEnabled === shop.otcEnabled) return shop;
+  return { ...shop, privateEnabled, otcEnabled, pharmacistOnDuty: otcEnabled && shop.pharmacistOnDuty };
+}
+
 /** 只接收本店公示。首个读数仅建立基准，后续范围变化清除旧声明、报价和查询，保留买家查原单的会话。 */
-export function syncStoreAccess(shop: ShopResponse) {
+export function syncStoreAccess(incoming: ShopResponse) {
+  const shop = effectiveAccess(incoming);
   const current = useBuyer.getState();
   if (shop.code !== current.shop || (current.access && sameAccess(current.access, shop))) return;
-  const { revision, privateEnabled, otcEnabled, pharmacistOnDuty } = shop;
-  const access = { revision, privateEnabled, otcEnabled, pharmacistOnDuty };
+  const { revision, privateEnabled, otcEnabled, pharmacistOnDuty, privateUntil, otcUntil } = shop;
+  const access = { revision, privateEnabled, otcEnabled, pharmacistOnDuty, privateUntil, otcUntil };
   if (!current.access) useBuyer.setState({ access });
   else replaceScope({ access, pass: undefined });
 }
@@ -91,4 +105,9 @@ export function expireCredentials(now = Date.now()) {
   const { session, pass } = useBuyer.getState();
   if (session && !(Date.parse(session.expiresAt) > now)) signOut();
   else if (pass && !(Date.parse(pass.expiresAt) > now)) changePass();
+  // 许可证只关闭相应货架。保留登录，允许买家重新确认历史明细、查询退款和联系门店。
+  const { access } = useBuyer.getState();
+  if (!access) return;
+  const allowed = effectiveAccess(access, now);
+  if (allowed !== access) replaceScope({ access: allowed, pass: undefined });
 }
