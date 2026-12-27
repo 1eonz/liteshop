@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.0.0
+  version: 2.1.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -224,6 +224,13 @@ paths:
       - $ref: '#/components/parameters/Size'
       - $ref: '#/components/parameters/Department'
       - $ref: '#/components/parameters/Query'
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
       responses:
         '200':
           description: 成功，金额一律为分。
@@ -1198,6 +1205,23 @@ paths:
       - $ref: '#/components/parameters/Size'
       - $ref: '#/components/parameters/Department'
       - $ref: '#/components/parameters/Query'
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: lowStock
+        in: query
+        required: false
+        schema:
+          type: boolean
       responses:
         '200':
           description: 成功，金额一律为分。
@@ -1220,6 +1244,49 @@ paths:
                     type: string
                   data:
                     $ref: '#/components/schemas/AdminProductsResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createProduct
+      summary: 创建下架商品和首批规格
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductResponse'
                   requestId:
                     type: string
                     format: uuid
@@ -1732,6 +1799,533 @@ paths:
           description: 已确认，按微信支付协议应答。
         default:
           description: 未接受通知，不改变支付及库存。
+  /admin/access:
+    get:
+      operationId: getAccess
+      summary: 读取本账号的店铺与有效权限
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AccessResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/staff:
+    get:
+      operationId: listStaff
+      summary: 查看本店员工及岗位
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StaffPageResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createStaff
+      summary: 新建本店员工
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StaffResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/staff/{staffId}:
+    put:
+      operationId: updateStaff
+      summary: 调整岗位、启停账号或重置密码并撤销旧会话
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: staffId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StaffResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/password:
+    put:
+      operationId: changePassword
+      summary: 修改本人密码并重新登录
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ResultResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/profile:
+    get:
+      operationId: getStoreProfile
+      summary: 查看本店经营公示与授权期限
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StoreProfileResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateStoreProfile
+      summary: 按复核依据维护公示和两类经营上限，变更后须重新开通
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreProfileUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StoreProfileResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/categories:
+    get:
+      operationId: listAdminCategories
+      summary: 读取本店全部分类和启停状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryListResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createCategory
+      summary: 创建固定类目下的展示分类
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/categories/{categoryId}:
+    put:
+      operationId: updateCategory
+      summary: 修改分类名称、顺序或启停状态
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CategoryResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/products/{productId}/draft:
+    put:
+      operationId: updateProductDraft
+      summary: 修改已下架资料及其规格
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductDraftUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/products/{productId}/archive:
+    put:
+      operationId: archiveProduct
+      summary: 归档或恢复已下架商品
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductArchiveUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminProductResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     Bearer:
@@ -1921,6 +2515,16 @@ components:
         revision:
           type: integer
           minimum: 1
+        privateUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        otcUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     AgeConfirmationCreate:
       type: object
       additionalProperties: false
@@ -2043,6 +2647,9 @@ components:
           description: 人民币整数分。
         available:
           type: boolean
+        categoryId:
+          type: string
+          maxLength: 64
     Sku:
       type: object
       additionalProperties: false
@@ -2135,6 +2742,9 @@ components:
           items:
             $ref: '#/components/schemas/Sku'
           minItems: 1
+        categoryId:
+          type: string
+          maxLength: 64
     LineInput:
       type: object
       additionalProperties: false
@@ -2888,6 +3498,16 @@ components:
           type: string
         pharmacyNotice:
           type: string
+        privateUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        otcUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     StockBatch:
       type: object
       description: 同一库存批次的在库与锁定数量，召回或过期后不能参与可售计算。
@@ -2949,6 +3569,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockBatch'
+        weightGrams:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        lowStockThreshold:
+          type: integer
+          minimum: 0
+          maximum: 1000000
     AdminProductResponse:
       type: object
       additionalProperties: false
@@ -3021,6 +3649,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminSku'
+        categoryId:
+          type: string
+          maxLength: 64
+        archived:
+          type: boolean
+        requiresOtherReviewer:
+          type: boolean
     ProductUpdate:
       type: object
       description: 修改上架状态。发布重新校验资质、资料和店铺范围。
@@ -3254,6 +3889,12 @@ components:
         requestId:
           type: string
           format: uuid
+        operator:
+          type: string
+          maxLength: 64
+        change:
+          type: string
+          maxLength: 240
     ProductsResponse:
       type: object
       additionalProperties: false
@@ -3277,6 +3918,10 @@ components:
           type: integer
           minimum: 1
           maximum: 100
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
     OrdersResponse:
       type: object
       additionalProperties: false
@@ -3369,3 +4014,574 @@ components:
           type: integer
           minimum: 1
           maximum: 100
+    StaffRole:
+      type: string
+      enum:
+      - OWNER
+      - MANAGER
+      - CATALOG
+      - REVIEWER
+      - WAREHOUSE
+      - SUPPORT
+      - FINANCE
+    Permission:
+      type: string
+      enum:
+      - SUMMARY
+      - SETTINGS
+      - PROFILE
+      - TEAM
+      - CATALOG
+      - EDIT
+      - PUBLISH
+      - INVENTORY
+      - ORDERS
+      - SHIP
+      - SERVICE
+      - REFUND
+      - AUDIT
+      - FREIGHT
+      - RECONCILE
+      - ADJUST
+      - RETURNS
+    AccessResponse:
+      type: object
+      description: 登录后读取本店权限。每次请求由服务端按当前账号重新授权。
+      additionalProperties: false
+      required:
+      - shop
+      - shopName
+      - username
+      - position
+      - permissions
+      properties:
+        shop:
+          type: string
+          minLength: 1
+          maxLength: 64
+        shopName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+        position:
+          $ref: '#/components/schemas/StaffRole'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+    StaffCreate:
+      type: object
+      description: 仅店主能新增店员，不允许通过业务接口创建店主。
+      additionalProperties: false
+      required:
+      - username
+      - password
+      - position
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 40
+          pattern: ^[a-z][a-z0-9_-]{2,39}$
+        password:
+          type: string
+          minLength: 12
+          maxLength: 72
+          format: password
+          writeOnly: true
+          description: 不超过 72 个 UTF-8 字节，只写入，禁止回显。
+        position:
+          type: string
+          enum:
+          - MANAGER
+          - CATALOG
+          - REVIEWER
+          - WAREHOUSE
+          - SUPPORT
+          - FINANCE
+    StaffUpdate:
+      type: object
+      description: 重置密码时同时撤销全部旧会话，不改密时省略 password。
+      additionalProperties: false
+      required:
+      - revision
+      - position
+      - active
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        position:
+          type: string
+          enum:
+          - MANAGER
+          - CATALOG
+          - REVIEWER
+          - WAREHOUSE
+          - SUPPORT
+          - FINANCE
+        active:
+          type: boolean
+        password:
+          type: string
+          minLength: 12
+          maxLength: 72
+          format: password
+          writeOnly: true
+          description: 不超过 72 个 UTF-8 字节，只写入，禁止回显。
+    StaffResponse:
+      type: object
+      description: 仅返回本店运营账号，无买家、口令或微信信息。
+      additionalProperties: false
+      required:
+      - id
+      - username
+      - position
+      - active
+      - revision
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+        position:
+          $ref: '#/components/schemas/StaffRole'
+        active:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+    StaffPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffResponse'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    PasswordUpdate:
+      type: object
+      description: 验证旧密码后修改本人密码，同时撤销本人全部会话。
+      additionalProperties: false
+      required:
+      - currentPassword
+      - newPassword
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 128
+          format: password
+          writeOnly: true
+        newPassword:
+          type: string
+          minLength: 12
+          maxLength: 72
+          format: password
+          writeOnly: true
+          description: 不超过 72 个 UTF-8 字节，只写入，禁止回显。
+    StoreProfileUpdate:
+      type: object
+      description: 店主依据线下核验结果维护。evidence 为内部依据编号，不得放证照原件或私密资料。总许可和分类有效期以较早者为准。
+      additionalProperties: false
+      required:
+      - revision
+      - name
+      - customerPhone
+      - qualification
+      - pharmacyNotice
+      - privateAllowed
+      - otcAllowed
+      - licensedUntil
+      - privateUntil
+      - otcUntil
+      - evidence
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        customerPhone:
+          type: string
+          minLength: 5
+          maxLength: 32
+        qualification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        pharmacyNotice:
+          type: string
+          maxLength: 500
+        privateAllowed:
+          type: boolean
+        otcAllowed:
+          type: boolean
+        licensedUntil:
+          type: string
+          format: date-time
+        privateUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        otcUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 120
+    StoreProfileResponse:
+      type: object
+      description: 本店存档资料。既有演示资料无分项日期时采用总有效期，未提供内部依据时按历史档案标识。
+      additionalProperties: false
+      required:
+      - code
+      - demonstration
+      - revision
+      - name
+      - customerPhone
+      - qualification
+      - pharmacyNotice
+      - privateAllowed
+      - otcAllowed
+      - licensedUntil
+      - privateUntil
+      - otcUntil
+      - evidence
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        demonstration:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        customerPhone:
+          type: string
+          minLength: 5
+          maxLength: 32
+        qualification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        pharmacyNotice:
+          type: string
+          maxLength: 500
+        privateAllowed:
+          type: boolean
+        otcAllowed:
+          type: boolean
+        licensedUntil:
+          type: string
+          format: date-time
+        privateUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        otcUntil:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 120
+    CategoryCreate:
+      type: object
+      description: 在固定监管类目下设置门店展示分组，同类目下有效名称唯一。
+      additionalProperties: false
+      required:
+      - name
+      - department
+      - position
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 32
+        department:
+          $ref: '#/components/schemas/Department'
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9999
+    CategoryUpdate:
+      type: object
+      description: 停用前需先移走未归档商品。修改名称和顺序不能改变监管属性。
+      additionalProperties: false
+      required:
+      - name
+      - position
+      - revision
+      - active
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 32
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9999
+        revision:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+    CategoryResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - department
+      - position
+      - revision
+      - active
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 32
+        department:
+          $ref: '#/components/schemas/Department'
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9999
+        revision:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+    CategoryListResponse:
+      type: object
+      description: 按监管类目、显示顺序和内部编号排列的门店分组。每店最多 100 个。
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
+    SkuDraft:
+      type: object
+      description: 新规格省略 id。金额为分，单件含包装重量为克。历史规格须保留原编号，已入库规格不得移除。
+      additionalProperties: false
+      required:
+      - label
+      - priceCents
+      - weightGrams
+      - lowStockThreshold
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        priceCents:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        weightGrams:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        lowStockThreshold:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+    ProductCreate:
+      type: object
+      description: 仅新建下架草稿。categoryId 空串表示固定大类下未分组。imageKey 为核准图片的资源键。
+      additionalProperties: false
+      required:
+      - department
+      - categoryId
+      - title
+      - subtitle
+      - imageKey
+      - description
+      - warning
+      - approvalNo
+      - manufacturer
+      - instructions
+      - returnPolicy
+      - maxPerOrder
+      - skus
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        categoryId:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        subtitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        imageKey:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        warning:
+          type: string
+          maxLength: 1000
+        approvalNo:
+          type: string
+          maxLength: 100
+        manufacturer:
+          type: string
+          maxLength: 160
+        instructions:
+          type: string
+          maxLength: 6000
+        returnPolicy:
+          type: string
+          minLength: 1
+          maxLength: 500
+        maxPerOrder:
+          type: integer
+          minimum: 1
+          maximum: 99
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkuDraft'
+          minItems: 1
+          maxItems: 50
+    ProductDraftUpdate:
+      type: object
+      description: 只编辑未发布商品，监管类目不可更换。完整提交规格，不能改写历史订单与库存。
+      additionalProperties: false
+      required:
+      - department
+      - categoryId
+      - title
+      - subtitle
+      - imageKey
+      - description
+      - warning
+      - approvalNo
+      - manufacturer
+      - instructions
+      - returnPolicy
+      - maxPerOrder
+      - skus
+      - revision
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        categoryId:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        subtitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+        imageKey:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        warning:
+          type: string
+          maxLength: 1000
+        approvalNo:
+          type: string
+          maxLength: 100
+        manufacturer:
+          type: string
+          maxLength: 160
+        instructions:
+          type: string
+          maxLength: 6000
+        returnPolicy:
+          type: string
+          minLength: 1
+          maxLength: 500
+        maxPerOrder:
+          type: integer
+          minimum: 1
+          maximum: 99
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkuDraft'
+          minItems: 1
+          maxItems: 50
+        revision:
+          type: integer
+          minimum: 1
+    ProductArchiveUpdate:
+      type: object
+      description: 只归档或恢复下架商品，保留库存、批次、原单和工单引用。
+      additionalProperties: false
+      required:
+      - revision
+      - archived
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        archived:
+          type: boolean
