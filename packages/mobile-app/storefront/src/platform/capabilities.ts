@@ -5,6 +5,7 @@ import { StoreError } from '../api/protocol';
 import { feedback } from '../words/feedback';
 import { isConfirmedReturn } from './receipt';
 import { platformResult } from './bridge';
+import { mapWechatAddress } from './wechatAddress';
 
 export const supportsWeChat = true;
 
@@ -18,10 +19,8 @@ export function wechatCode(): Promise<string> {
 
 /** 授权选择地址需买家明确点击，手机号仅用于收货，不存在地址簿时保留手填入口。 */
 export function chooseDeliveryAddress(): Promise<Address> {
-  return platformResult<Taro.chooseAddress.SuccessCallbackResult>((callbacks) => Taro.chooseAddress(callbacks)).then((data) => ({
-    name: data.userName, phone: data.telNumber, province: data.provinceName, city: data.cityName,
-    district: data.countyName, detail: data.detailInfo,
-  }));
+  return platformResult<Taro.chooseAddress.SuccessCallbackResult>((callbacks) => Taro.chooseAddress(callbacks))
+    .then(mapWechatAddress);
 }
 
 /** 微信回调仅表示收银台交互结束。即使用户取消，调用方也要查询原单。 */

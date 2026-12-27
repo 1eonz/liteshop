@@ -54,6 +54,12 @@ python -m http.server 4180 --bind 127.0.0.1 --directory dist/h5
 - `pnpm build:weapp:release` 和 `pnpm build:h5:release` 仅向 `dist/release/<平台>/` 构建，不上传、不发布。构建使用 `STOREFRONT_API_ORIGIN` 指定无路径的 HTTPS 来源。可选公开店号 `STOREFRONT_SHOP_CODE` 默认 `qihe`，只接受 1 至 40 位小写字母、数字或短横线。发布包无法通过页面参数切店。微信额外需要 `STOREFRONT_APP_ID`，原生收货还需公开的 `STOREFRONT_MERCHANT_ID`。不得将商户私钥、平台密钥、用户令牌或服务端环境文件交给终端。
 - `art/` 保存原创静物与图标的 SVG 原稿。静物按原稿尺寸导出 JPEG 至 `src/assets/`，图标按透明背景导出 PNG，微信 tab 使用 81 × 81 PNG。商品封面由本地白名单选取，私密类目使用中性外盒。
 
+### 微信收货地址
+
+- [应用配置](src/app.config.ts) 按[微信全局配置](https://developers.weixin.qq.com/miniprogram/dev/reference/configuration/app.html#requiredPrivateInfos)仅声明 `requiredPrivateInfos: ['chooseAddress']`。本机和发布模式的微信构建都会检查最终 `app.json`。真机联调前还要按[平台侧要求](../../../docs/部署发布规范.md#新版微信联调准备)核对目标 AppID 的接口权限与隐私指引。小程序不申请定位或登录手机号。
+- 只有点击“使用微信收货地址”才调用[微信选择器](https://developers.weixin.qq.com/miniprogram/dev/api/open-api/address/wx.chooseAddress.html)。[字段适配](src/platform/wechatAddress.ts)优先使用含街道的 `detailInfo`，仅在该项为空时读取 `detailInfoNew`，按需补入 `streetName`。核对省市区、街道和门牌后仍可修改。结算只用于本单，地址簿须另点保存。
+- [选址状态](src/features/address/useAddressChoice.ts)阻止连点及在途保存和报价。取消、拒绝、资料不全、超长或等待超过两分钟都保留手填内容，不自动重试。结束编辑、切换买家或离开表单后，迟到结果不能覆盖新草稿。回归步骤见[微信首发验证](../../../docs/verify-commands.md#微信小程序首发验证)。
+
 ## 验证
 
 ```powershell

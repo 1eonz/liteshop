@@ -5,6 +5,7 @@ import type { AddressResponse, AddressUpdate } from '@liteshop/shared-types';
 import StoreScreen from '../../features/store/StoreScreen';
 import AddressFields from '../../features/address/AddressFields';
 import { useAddresses } from '../../features/address/useAddresses';
+import { useAddressChoice } from '../../features/address/useAddressChoice';
 import { addressError, addressSummary, blankAddress, cleanAddress } from '../../features/address/model';
 import { addressService } from '../../services/address';
 import { Choice, Notice, Waiting } from '../../components/Feedback';
@@ -28,6 +29,7 @@ function AddressBook() {
   const [validation, setValidation] = useState('');
   const save = useDebounceAction((input: Draft, id) => addressService.save(input.id, input.body, id));
   const remove = useDebounceAction(addressService.remove, 500);
+  const picker = useAddressChoice(draft?.body, save.busy);
 
   /** 创建新地址或复制已有地址到独立表单，避免误写查询缓存。 */
   function editAddress(address?: AddressResponse) {
@@ -42,7 +44,7 @@ function AddressBook() {
 
   /** 只有格式通过的地址才提交；错误和断网重试期间保留全部输入。 */
   function handleSave() {
-    if (!draft) return;
+    if (!draft || picker.choosing) return;
     const reason = addressError(draft.body);
     setValidation(reason);
     if (reason) return;
@@ -70,13 +72,14 @@ function AddressBook() {
         <AddressFields
           value={draft.body}
           disabled={save.busy}
+          picker={picker}
           onChange={(value) => {
             setDraft({ ...draft, body: { ...value, isDefault: draft.body.isDefault } });
             setValidation('');
           }}
         />
         <Choice
-          disabled={save.busy}
+          disabled={save.busy || picker.choosing}
           checked={draft.body.isDefault}
           onChange={(isDefault) => setDraft({ ...draft, body: { ...draft.body, isDefault } })}
         >
@@ -85,7 +88,7 @@ function AddressBook() {
         <Notice text={validation || save.error} />
         <View className="shop-actions">
           <ShopButton variant="plain" disabled={save.busy} onClick={() => setDraft(undefined)}>{feedback.cancel}</ShopButton>
-          <ShopButton loading={save.busy} onClick={handleSave}>{feedback.save}</ShopButton>
+          <ShopButton loading={save.busy} disabled={picker.choosing} onClick={handleSave}>{feedback.save}</ShopButton>
         </View>
       </View>
     );

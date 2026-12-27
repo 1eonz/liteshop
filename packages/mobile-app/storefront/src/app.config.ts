@@ -5,6 +5,8 @@ import { palette } from '@liteshop/shared-tokens';
 
 export default defineAppConfig({
   pages: tabs.map(tabPath),
+  // 微信按编译后 app.json 检查地址接口权限。仅在买家主动选址时读取，不申请定位或手机号授权。
+  requiredPrivateInfos: ['chooseAddress'],
   subPackages: [
     { root: serviceRoot, pages: [guidePath] },
     ...['browse', 'trade', 'orders'].map((root) => ({

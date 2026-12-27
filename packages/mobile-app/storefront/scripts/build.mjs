@@ -2,6 +2,7 @@
  * 在独立 Node 进程执行 Taro CLI，显式传入环境，避免开发机的全局 CLI 或 NODE_ENV 误选发布配置。
  * 预检在 Taro 清理输出前执行，缺少发布参数不会覆盖上次构建。
  */
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -35,6 +36,11 @@ function verifyArtifacts() {
   const entry = join(root, environment.platform === 'weapp' ? 'app.json' : 'index.html');
   const metadata = statSync(entry);
   if (!metadata.size || metadata.mtimeMs < started) throw new Error('入口并非本次构建生成，请检查 Taro 输出');
+  if (environment.platform === 'weapp') {
+    // 本机与发布模式都核对最终产物。漏声明会导致授权失败，额外声明会意外扩大隐私接口范围。
+    const app = JSON.parse(readFileSync(entry, 'utf8'));
+    assert.deepEqual(app.requiredPrivateInfos, ['chooseAddress'], '小程序应仅声明微信收货地址接口');
+  }
   const scripts = readdirSync(root, { recursive: true }).filter((file) => file.endsWith('.js'));
   if (!scripts.length) throw new Error('未找到页面脚本');
   for (const filename of scripts) {

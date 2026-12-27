@@ -5,6 +5,7 @@ import type { Address, QuoteResponse } from '@liteshop/shared-types';
 import AddressFields from '../../../features/address/AddressFields';
 import { addressError, addressSummary, cleanAddress } from '../../../features/address/model';
 import { useAddresses } from '../../../features/address/useAddresses';
+import { useAddressChoice } from '../../../features/address/useAddressChoice';
 import { Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
 import { checkoutService } from '../../../services/checkout';
@@ -27,6 +28,7 @@ export default function DeliveryForm({ selection, value, onChange, onReady }: De
   const addresses = useAddresses();
   const [invalid, setInvalid] = useState('');
   const quote = useDebounceAction(checkoutService.quote);
+  const picker = useAddressChoice(value, quote.busy);
 
   /** 变更地址时移除上一次错误，下一次按新省份重新计算。 */
   function edit(address: Address) {
@@ -43,6 +45,7 @@ export default function DeliveryForm({ selection, value, onChange, onReady }: De
 
   /** 收货信息格式有效后，按本次选择申请有时效的报价。 */
   function estimate() {
+    if (picker.choosing) return;
     const reason = addressError(value);
     setInvalid(reason);
     if (reason) return;
@@ -60,18 +63,18 @@ export default function DeliveryForm({ selection, value, onChange, onReady }: De
         <View className="shop-section shop-stack">
           <Text className="shop-subtitle">{addressWords.saved}</Text>
           {addresses.data.items.map((address) => (
-            <ShopButton key={address.id} disabled={quote.busy} variant="soft" onClick={() => edit(address)}>
+            <ShopButton key={address.id} disabled={quote.busy || picker.choosing} variant="soft" onClick={() => edit(address)}>
               {address.isDefault ? addressWords.standard + ' · ' : ''}{addressSummary(address)}
             </ShopButton>
           ))}
         </View>
       )}
-      <AddressFields value={value} disabled={quote.busy} onChange={edit} />
+      <AddressFields value={value} disabled={quote.busy} picker={picker} onChange={edit} />
       <Text className="shop-note">{addressWords.transient}</Text>
       <Text className="shop-note">{checkoutWords.beforeQuote}</Text>
       <Notice text={invalid || quote.error} />
       <View className="shop-actions">
-        <ShopButton loading={quote.busy} onClick={estimate}>{checkoutWords.quote}</ShopButton>
+        <ShopButton loading={quote.busy} disabled={picker.choosing} onClick={estimate}>{checkoutWords.quote}</ShopButton>
       </View>
     </View>
   );
