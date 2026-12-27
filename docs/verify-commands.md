@@ -118,7 +118,21 @@ try {
 }
 ```
 
-从 `backend/v2` 执行 `python -m tools.local sandbox` 可单独启动临时验收环境。`python -m tools.local serve` 使用持久演示数据，两者都只占用本机 `8110` 端口，不能同时启动。用 [健康检查](http://127.0.0.1:8110/health) 确认服务就绪。浏览器验收不得指向旧版、演示数据或生产。
+从 `backend/v2` 执行 `python -m tools.local sandbox` 可单独启动临时验收环境。`python -m tools.local serve` 使用持久演示数据，两者都只占用本机 `8110` 端口，不能同时启动。本机 [健康检查](http://127.0.0.1:8110/health) 应返回 `{"status":"ok"}`，[就绪检查](http://127.0.0.1:8110/ready) 应返回 `{"status":"ready"}`。两个入口都只核对当前服务和本机依赖，不能证明渠道已经可用。浏览器验收不得指向旧版、演示数据或生产。
+
+### 从空店复核经营与退款
+
+仅需复现时，优先在已启动容器且 `LOCAL` 配置就绪的 `backend/v2` 运行下列测试。每例在新版测试库申请独立空间，无须先对已有演示店执行 `prepare`。空店建立、两次历史升级、建品、资金与库存操作均在测试空间进行。普通试用与受控开店的区别见[服务端说明](../backend/v2/README.md)。
+
+```powershell
+# 在 backend/v2 分别复核数据升级、开店分权和审核建品，再测试计价、验收及核账。
+python -X utf8 -m pytest -q tests/test_order_migration.py tests/test_staff.py tests/test_merchandise.py --show-capture=no --tb=short
+if ($LASTEXITCODE -ne 0) { throw '升级、分权或建品验证失败' }
+python -X utf8 -m pytest -q tests/test_freight.py tests/test_return_inspections.py tests/test_books.py tests/test_trade_integrity.py --show-capture=no --tb=short
+if ($LASTEXITCODE -ne 0) { throw '计价、库存或原单核对失败' }
+```
+
+确认新店不带商品和演示材料，核对未授权员工的页面和请求范围。对出库后整退的订单，将同一批次中已开封的件数单独登记，验收后核对隔离和复入件数。退款前后再读库存和日账，重复提交不应导致新出库、退款或库存变化。结果示例见 [Plan 41](../plans/plan-41.md#订单库存和日账)。
 
 ### 查看测试库占用
 
