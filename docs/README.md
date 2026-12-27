@@ -5,7 +5,7 @@
 | 要了解什么 | 入口 |
 |---|---|
 | 开发规则与交付检查 | [AGENTS.md](../AGENTS.md)、[项目编码规范](编码规范.md)，含中文注释、组件拆分、业务归类及评审清单 |
-| 新版开发 | [Plan 40](../plans/plan-40.md)、[v2 业务约束](api-contracts/v2/README.md)、[v2 OpenAPI](api-contracts/v2/openapi.yaml) |
+| 新版开发 | [Plan 41 自营多店](../plans/plan-41.md)、[Plan 40 交易基础](../plans/plan-40.md)、[v2 业务约束](api-contracts/v2/README.md)、[v2 OpenAPI](api-contracts/v2/openapi.yaml) |
 | 首批范围和验收结果 | [一期对照表](../plans/plan-40.md#与一期清单的对应关系)、[各端实测记录](../plans/plan-40.md#验证记录)、[人工复核顺序](../plans/plan-40.md#人工复核清单) |
 | 微信小程序首发与可选 H5 | [PRD §4.7](PRD-v1.3.md#47-微信小程序首发) 含 AppID 类目映射、登录、支付、履约和 M01–M08 验收 |
 | Taro 工程与微信能力 | [移动商城与微信接入](架构说明.md#移动商城与微信接入)、[微信小程序交互](设计规范.md#二十七微信小程序交互) |
