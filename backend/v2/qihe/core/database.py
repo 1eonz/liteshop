@@ -23,10 +23,11 @@ def database(config: Settings) -> AsyncEngine:
 
 
 def cache(config: Settings) -> Redis:
-    """只连本机专用 Redis，短时声明与限流键还需携带本轮前缀。"""
+    """宿主机端口和容器服务名分别固定，短时声明与限流键仍须携带本轮前缀。"""
+    host = config.profile == "HOST"
     return Redis(
-        host="127.0.0.1",
-        port=56380,
+        host="127.0.0.1" if host else "redis",
+        port=56380 if host else 6379,
         password=config.values["QIHE_REDIS_PASSWORD"],
         socket_connect_timeout=2,
         socket_timeout=3,

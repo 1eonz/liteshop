@@ -12,7 +12,6 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from qihe.api import (
     books,
@@ -26,7 +25,7 @@ from qihe.api import (
     storefront,
 )
 from qihe.api.dependencies import runtime
-from qihe.core.config import LOCAL_ORIGINS, ROOT, Settings
+from qihe.core.config import ROOT, Settings
 from qihe.platform.channel import Channel
 from qihe.services.jobs import monitor
 from qihe.services.runtime import open_runtime, ready
@@ -86,10 +85,12 @@ def create_app(
     app.state.mode = settings.mode
     app.add_exception_handler(RequestValidationError, http.public_error)
     app.add_exception_handler(HTTPException, http.public_error)
+    app.state.origins = settings.origins
+    # 实际请求产生的鉴权或交易错误也要带上获准站点的 CORS 响应头，前端才能读取并处理。
     app.middleware("http")(http.guard)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=LOCAL_ORIGINS,
+        allow_origins=settings.origins,
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=[
             "Authorization",
@@ -100,7 +101,8 @@ def create_app(
         ],
         expose_headers=["X-Request-Id"],
     )
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    # Host 与 Origin 均需在预检响应前核实，避免重复字段在不同中间件被解释为不同来源。
+    app.add_middleware(http.HostGuard, host=settings.host)
     for router in (
         storefront.router,
         checkout.router,

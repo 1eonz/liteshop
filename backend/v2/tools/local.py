@@ -7,11 +7,10 @@ import secrets
 import subprocess
 
 import uvicorn
-from alembic import command
-from alembic.config import Config
 from cryptography.fernet import Fernet
 
 from qihe.core.config import ENV, ROOT, Settings
+from tools.migration import migrate as migrate
 
 
 def initialize() -> None:
@@ -33,13 +32,6 @@ def initialize() -> None:
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as target:
         target.writelines(f"{k}={v}\n" for k, v in values.items())
     print("已生成本机 .env，请妥善保管")
-
-
-def migrate(config: Settings) -> None:
-    """由迁移配置接收受限的目标库，始终升级到当前版，绝不执行清表。"""
-    migration = Config(str(ROOT / "alembic.ini"))
-    migration.attributes["settings"] = config
-    command.upgrade(migration, "head")
 
 
 def prepare(config: Settings) -> None:

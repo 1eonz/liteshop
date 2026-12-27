@@ -1,0 +1,104 @@
+# 由 tools.release 提供固定项目名及显式参数。不要直接复用宿主机演示配置或用 compose config 输出敏感值。
+services:
+  postgres:
+    image: postgres:16-alpine
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${QIHE_DATABASE:?}
+    # 超级用户使用独立的随机口令，只经本容器的本地套接字维护；应用使用 bootstrap.sh 创建的普通角色。
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export POSTGRES_PASSWORD="$$(od -An -N 32 -tx1 /dev/urandom | tr -d ' \n')"
+        exec docker-entrypoint.sh postgres
+    secrets: [pg_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./bootstrap.sh:/docker-entrypoint-initdb.d/10-bootstrap.sh:ro
+      - ./archive.sh:/opt/archive.sh:ro
+      - archives:/archives:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [internal]
+  redis:
+    image: redis:7-alpine
+    pull_policy: never
+    restart: unless-stopped
+    user: redis
+    secrets: [redis_password]
+    volumes:
+      - cache:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\nappendonly yes\n' "$$(cat /run/secrets/redis_password)" >/tmp/cache.conf
+        exec redis-server /tmp/cache.conf
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [internal]
+  backup:
+    image: postgres:16-alpine
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${QIHE_DATABASE:?}
+    secrets: [pg_password]
+    # 单独的归档卷，应用容器没有访问权限。每次重启后和随后每 24 小时自动导出。
+    volumes:
+      - archives:/archives
+      - ./archive.sh:/opt/archive.sh:ro
+    entrypoint: ["/bin/sh", "/opt/archive.sh"]
+    command: ["schedule"]
+    healthcheck:
+      test: ["CMD-SHELL", "find /archives -name checksum -mtime -2 | grep -q ."]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    networks: [internal]
+  api:
+    image: ${QIHE_IMAGE:?}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # 只挂载本次配置。数据库与缓存口令不会出现在 API 镜像或容器的命令行。
+    secrets: [settings]
+    environment:
+      QIHE_PROFILE: ${QIHE_PROFILE:?}
+    ports:
+      - "127.0.0.1:${QIHE_PORT:?}:8110"
+    healthcheck:
+      test: ["CMD", "python", "-m", "tools.hosted", "probe"]
+      interval: 8s
+      timeout: 6s
+      start_period: 4s
+      retries: 5
+    networks: [internal, gateway]
+
+# 资源名由项目名派生，各实例不共享卷与服务 DNS。只有 API 连接网关网络。
+volumes:
+  pgdata:
+  cache:
+  archives:
+networks:
+  internal:
+    internal: true
+  gateway:
+secrets:
+  settings:
+    file: ${QIHE_ENV_FILE:?}
+  pg_password:
+    environment: QIHE_DB_PASSWORD
+  redis_password:
+    environment: QIHE_REDIS_PASSWORD

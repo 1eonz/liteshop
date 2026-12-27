@@ -13,6 +13,7 @@ from httpx import AsyncClient, Request, Response
 from wechatpayv3.async_ import AsyncWeChatPay, WeChatPayType  # type: ignore[import-untyped]
 
 from qihe.core.config import Settings
+from qihe.core.deployment import CALLBACK
 from qihe.core.errors import forbidden, upstream
 from qihe.platform.channel import RefundResult, Trade
 from qihe.platform.mini_program import MiniProgram
@@ -255,7 +256,11 @@ async def open_wechat(config: Settings) -> AsyncIterator[Wechat]:
     if (
         notify.scheme != "https"
         or not notify.hostname
-        or notify.path != "/api/v2/payments/wechat/callback"
+        or notify.path != CALLBACK
+        or notify.username is not None
+        or notify.password is not None
+        or notify.query
+        or notify.fragment
         or len(values["WX_API_V3_KEY"].encode()) != 32
     ):
         raise RuntimeError("微信支付通知地址或密钥格式无效")

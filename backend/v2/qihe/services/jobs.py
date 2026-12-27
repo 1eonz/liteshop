@@ -35,6 +35,7 @@ async def sweep(runtime: Runtime) -> None:
                 elif row.status == "SHIPPED" and row.shipping_sync in ("PENDING", "FAILED"):
                     await shipping.sync(work, row)
         except Exception as error:
+            runtime.incidents.record("order_reconcile_deferred", trace)
             log.warning(
                 "order_reconcile_deferred",
                 request_id=str(trace),
@@ -49,9 +50,11 @@ async def monitor(runtime: Runtime) -> None:
         try:
             await sweep(runtime)
         except Exception as error:
+            trace = uuid4()
+            runtime.incidents.record("reconcile_unavailable", trace)
             log.warning(
                 "reconcile_unavailable",
-                request_id=str(uuid4()),
+                request_id=str(trace),
                 user_id="system",
                 kind=type(error).__name__,
             )

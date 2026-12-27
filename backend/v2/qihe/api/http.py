@@ -1,5 +1,6 @@
 """请求标识、来源限制、脱敏记录和统一错误信封。任何错误都不回显输入或第三方原文。"""
 
+import re
 from uuid import UUID, uuid4
 
 import structlog
@@ -7,19 +8,56 @@ from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
+from starlette.types import ASGIApp, Receive, Scope, Send
 
-from qihe.core.config import LOCAL_ORIGINS
+from qihe.core.deployment import CALLBACK
 from qihe.core.errors import ApiError, conflict, forbidden, invalid
 from qihe.schemas.common import ApiErrorResponse
 
 log = structlog.get_logger()
 
 
+def valid_origin(headers: Headers, allowed: tuple[str, ...]) -> bool:
+    """原生请求无需 Origin。浏览器必须只发送一个精确匹配的来源，重复和空值均拒绝。"""
+    origins = headers.getlist("origin")
+    return not origins or (len(origins) == 1 and origins[0] in allowed)
+
+
+class HostGuard:
+    """在 CORS 预检及业务路由前检查唯一 Host，忽略所有代理转交的替代主机头。"""
+
+    def __init__(self, app: ASGIApp, host: str) -> None:
+        """发布只接受核准域名和默认 HTTPS 端口，本机保留临时回环端口。"""
+        self.app = app
+        self.host = host
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """重复主机、错误端口或其他主机均原地拒绝，不生成重定向。"""
+        if scope["type"] == "http":
+            headers = Headers(scope=scope)
+            hosts = headers.getlist("host")
+            host = hosts[0].lower() if len(hosts) == 1 else ""
+            if self.host:
+                valid = host in (self.host, f"{self.host}:443")
+            else:
+                valid = bool(re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", host))
+            if not valid:
+                await Response(status_code=400)(scope, receive, send)
+                return
+            if scope["method"] == "OPTIONS" and not valid_origin(
+                headers, scope["app"].state.origins
+            ):
+                await Response(status_code=403)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
 def error_response(request: Request, error: ApiError) -> Response:
     """只输出约定的公共错误字段。微信回调失败使用平台可识别的失败应答。"""
-    if request.url.path == "/api/v2/payments/wechat/callback":
+    if request.url.path == CALLBACK:
         return JSONResponse({"code": "FAIL", "message": "未接受通知"}, status_code=error.status)
     data = ApiErrorResponse(
         code=error.code,
@@ -62,8 +100,7 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
     _identify(request)
     failure = ""
     try:
-        origin = request.headers.get("origin")
-        if origin and origin not in LOCAL_ORIGINS:
+        if not valid_origin(request.headers, request.app.state.origins):
             raise forbidden()
         for header in ("authorization", "x-age-pass", "x-shop-code"):
             if len(request.headers.getlist(header)) > 1:
@@ -82,6 +119,10 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
         # 未知异常也不记录 traceback 中可能附带的请求参数或渠道报文。
         failure = type(error).__name__
         response = error_response(request, ApiError(500, 50001, "internal", "处理失败，请稍后查询"))
+    if response.status_code >= 500:
+        request.app.state.runtime.incidents.record(
+            "http_failure", request.state.request_id, response.status_code
+        )
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Request-Id"] = str(request.state.request_id)
     log.info(

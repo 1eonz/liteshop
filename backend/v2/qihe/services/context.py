@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from qihe.core.config import Settings
 from qihe.core.database import cache, database
 from qihe.core.errors import conflict, forbidden, missing, unauthorized
+from qihe.core.incidents import Incidents, destination
 from qihe.core.publication import DEMO_ARTWORK, approved
 from qihe.core.security import Security
 from qihe.platform.channel import Channel
@@ -31,6 +32,9 @@ class Runtime:
         if (config.mode == "WECHAT") != (channel is not None):
             raise RuntimeError("渠道与运行模式不匹配")
         self.config = config
+        self.incidents = Incidents(
+            destination(config.profile, config.values.get("QIHE_SENTRY_DSN", ""))
+        )
         self.security = Security(config)
         self.channel = channel
         self.artwork = approved(config.values.get("QIHE_APPROVED_ARTWORK", ""))
@@ -40,6 +44,7 @@ class Runtime:
 
     async def close(self) -> None:
         """退出时释放 Redis 和数据库连接，避免悬挂事务。"""
+        await self.incidents.close()
         await self.cache.aclose()
         await self.engine.dispose()
 

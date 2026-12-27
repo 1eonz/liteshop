@@ -1,8 +1,9 @@
 """共享的仓储写入和事务锁。只负责刷新，不提交上层业务事务。"""
 
-from sqlalchemy import BigInteger, Select, func, literal, select, true
+from sqlalchemy import BigInteger, Select, func, literal, select, text, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from qihe.core.deployment import SCHEMA_HEAD
 from qihe.models.base import Record
 from qihe.models.base import identifier as identifier
 from qihe.models.base import now as now
@@ -50,6 +51,10 @@ async def ping(db: AsyncSession) -> None:
     from qihe.models.identity import Store
     from qihe.models.orders import Order
 
+    # 不仅检查列是否存在，也拒绝多头、旧版或未知的新版本。全程只读，避免探活改动业务。
+    versions = await db.scalars(text("SELECT version_num FROM alembic_version"))
+    if versions.all() != [SCHEMA_HEAD]:
+        raise OSError("数据库版本不兼容")
     await db.execute(
         select(
             Order.wechat_app_id,

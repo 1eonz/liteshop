@@ -1,0 +1,2 @@
+# 运行在 Linux 容器里的脚本需要统一行尾；Windows 宿主机也不得改写。
+ops/*.sh text eol=lf

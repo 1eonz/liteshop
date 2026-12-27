@@ -117,3 +117,8 @@ async def conflicting_store(
         Store.wechat_merchant_id.is_distinct_from(merchant),
     )
     return await db.scalar(select(Store.code).where(mismatch).limit(1)) is not None
+
+
+async def outside_storefront(db: AsyncSession, codes: frozenset[str]) -> bool:
+    """检查是否遗漏已开店号。停业和下架不应切断历史订单、售后和申诉入口。"""
+    return await db.scalar(select(Store.code).where(Store.code.not_in(codes)).limit(1)) is not None

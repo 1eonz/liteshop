@@ -11,13 +11,13 @@ from qihe.core.errors import ApiError
 from qihe.services.provision import open_shop
 
 
-def main() -> None:
+def main(config: Settings | None = None, args_list: list[str] | None = None) -> None:
     """由维护人确认店号、店主和独立随机口令；失败只输出固定提示，不展开数据库异常。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--owner", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(args_list)
     if not sys.stdin.isatty():
         raise SystemExit("请从本机交互终端开店")
     with warnings.catch_warnings():
@@ -28,7 +28,9 @@ def main() -> None:
         if password != getpass.getpass("请再次输入"):
             raise SystemExit("两次输入不一致")
     try:
-        asyncio.run(open_shop(Settings.load(), args.code, args.name, args.owner, password))
+        asyncio.run(
+            open_shop(config or Settings.load(), args.code, args.name, args.owner, password)
+        )
     except (ValueError, ApiError):
         raise SystemExit("开店未完成，请核对是否重复、门店所属渠道和输入要求") from None
     except Exception:

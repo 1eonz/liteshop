@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from qihe.core.config import Settings
 from qihe.core.database import database
+from qihe.core.deployment import release_shops
 from qihe.core.publication import plain
 from qihe.core.security import hash_password
 from qihe.repositories import identity as repo
@@ -20,6 +21,8 @@ async def open_shop(config: Settings, code: str, name: str, username: str, passw
     """新店和店主同事务落库。空库不代填资质和商品，既有门店、环境冲突或无效凭据均拒绝。"""
     if config.mode not in ("LOCAL", "WECHAT") or not re.fullmatch(r"[a-z0-9-]{1,40}", code):
         raise ValueError("请核对渠道模式和店号")
+    if config.profile == "RELEASE" and code not in release_shops(config.values):
+        raise ValueError("开店前请核对小程序门店清单")
     if not name.strip() or len(name) > 80:
         raise ValueError("请核对门店名称")
     try:
