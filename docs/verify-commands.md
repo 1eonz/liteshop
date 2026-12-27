@@ -82,6 +82,7 @@ try {
 }
 ```
 
+- 要核对运营端单测覆盖率，从 `packages/admin-app/v2` 执行 `node --experimental-strip-types --test --experimental-test-coverage "--test-coverage-include=src/**/*.ts" "tests/*.test.ts"`。只反映单测载入的 TS，未计入 TSX 页面、未载入模块和浏览器交互。整站回归另看[跨端覆盖率](#新版跨端验收)。
 - 先启动[本机 API](#新版-api-与本地交易)。从仓库根执行 `python -m http.server 4181 --bind 127.0.0.1 --directory packages/admin-app/v2/dist`，在同一台电脑的浏览器访问 `http://127.0.0.1:4181/`。只提供 `dist`，不能把源码目录或环境文件暴露成静态下载。
 - 按 [开店核验](v2开店与商用核验.md) 和[原运营台任务](../plans/plan-40.md#运营台的验收任务)逐项核对。记录真实请求次数、订单和库存前后变化。遇到业务拒绝时核对预期状态码、用户可见反馈与恢复入口。无障碍检查覆盖登录、十个工作区、切店与嵌套确认弹窗。进入子对话框后按一次 Esc 应只返回上一层，提交中不得关闭。窄屏要能找到各个导航与表格末列。
 - 可在临时本机构建时给子进程设置 `ADMIN_COVERAGE=1`，对同一次构建的 JS 和隐藏映射文件做 V8 覆盖率测量。正常启动不需要该变量。验收后用未设置该变量的新终端重建，检查普通输出没有 `.map`。不得把带源码的测量包作为常规预览或发布产物。
@@ -112,10 +113,10 @@ try {
 
 ## 新版 API 与本地交易
 
-先按 [环境清单](环境准备清单.md#新版本机环境) 在当前 PowerShell 选择解释器。这里的 `prepare` 会启动本机 `qihe-v2` 容器，执行仅向前的迁移和演示数据初始化。要求已具备两个镜像，具体隔离方式、管理员登录和开发模式见 [后端说明](../backend/v2/README.md)。终端不要显示环境文件内容。
+先按 [环境清单](环境准备清单.md#新版本机环境) 在当前 PowerShell 选择解释器。下列步骤将迁移和测试限制在 `qihe_v2_test` 的独立空间。只需本机 `LOCAL` 配置及已有 PostgreSQL 16 和 Redis 7 镜像。持久演示库单独管理，`prepare` 会升级该库并导入样例，已有数据时先[备份和复核](数据库迁移规范.md#独立-v2-迁移)。已有卷但遗失 `.env` 时应恢复对应配置。终端不要显示环境文件内容。
 
 ```powershell
-# 从根目录进入新工程。安装、准备测试数据、只读校验和运行验收分别执行，失败立即停止。
+# 从根目录进入新工程。先核对依赖，已有本机配置保留。首次运行或本机依赖停用时才需要启动容器。
 Push-Location -LiteralPath 'backend/v2'
 try {
   $python = (Get-Command python -CommandType Application | Select-Object -First 1).Source
@@ -123,18 +124,45 @@ try {
   if ($LASTEXITCODE -ne 0) { throw '请先核对新版 Python 环境' }
   & $python -m tools.local init
   if ($LASTEXITCODE -ne 0) { throw '初始化失败' }
-  & $python -m tools.local prepare
-  if ($LASTEXITCODE -ne 0) { throw '容器、迁移或初始化数据失败' }
+  # 防止当前终端的同名变量覆盖本机文件。已运行且健康的容器可跳过启动步骤。
+  if ($env:QIHE_DB_PASSWORD -or $env:QIHE_REDIS_PASSWORD) { throw '请在未注入容器口令的新终端启动依赖' }
+  docker compose -p qihe-v2 -f compose.yaml --env-file .env up -d --wait --pull never
+  if ($LASTEXITCODE -ne 0) { throw '请检查本机镜像、端口和两个容器的健康状态' }
 
-  # 静态检查先执行。alembic check 对比当前表与模型，不在此步骤生成迁移。
+  # 先检查自有代码格式和类型，再在专库验证迁移和业务流程。
   & $python -m ruff check .
   if ($LASTEXITCODE -ne 0) { throw 'Ruff 检查失败' }
   & $python -m ruff format . --check
   if ($LASTEXITCODE -ne 0) { throw '格式检查失败' }
   & $python -m mypy .
   if ($LASTEXITCODE -ne 0) { throw '类型检查失败' }
-  & $python -m alembic check
-  if ($LASTEXITCODE -ne 0) { throw '迁移与数据模型不一致' }
+
+  # 传入本次测试空间，避免直接执行 alembic check 时读到另一个版本的持久演示库。
+  $OutputEncodingBefore = $OutputEncoding
+  try {
+    $OutputEncoding = [System.Text.UTF8Encoding]::new()
+    @'
+"""只在本次新建的空白测试空间验证迁移和模型，保留原演示库版本。"""
+import asyncio
+
+from alembic import command
+from alembic.config import Config
+from tools.testing import new_sandbox
+
+# 首次分配时已经迁至最新版本。复用同一份隔离配置，再跑一次确认没有待执行的结构更新。
+settings = asyncio.run(new_sandbox(with_samples=False))
+if not settings.test_schema or settings.mode != "LOCAL":
+    raise RuntimeError("没有取得本机隔离空间")
+config = Config("alembic.ini")
+config.attributes["settings"] = settings
+command.upgrade(config, "head")
+command.current(config)
+command.check(config)
+'@ | & $python -X utf8 -
+    if ($LASTEXITCODE -ne 0) { throw '测试空间迁移或模型核对失败' }
+  } finally {
+    $OutputEncoding = $OutputEncodingBefore
+  }
 
   # 真实数据库在新版测试库中分配独立 schema。微信协议测试在内存中拦截请求。
   & $python -m pytest -v --cov=qihe --cov-report=term-missing
@@ -186,7 +214,7 @@ if ($LASTEXITCODE -ne 0) { throw '未能读取新版测试库大小' }
 
 ### 数据量与分页
 
-可选执行 [本机读取基准](../backend/v2/tools/benchmark.py)。从 `backend/v2` 运行，依赖已通过 `prepare` 的 PostgreSQL 和 Redis。每次创建新的测试 schema，生成 1,000 件商品、2,000 个规格、5,000 笔订单及工单。合成的历史记录只用于读取验证，不用于核对账目。保留测试空间，重复执行会增加本机磁盘占用。
+可选执行 [本机读取基准](../backend/v2/tools/benchmark.py)。从 `backend/v2` 运行，依赖已启动的[本机 PostgreSQL 和 Redis](#新版-api-与本地交易)，无需升级持久演示库。每次创建新的测试 schema，生成 1,000 件商品、2,000 个规格、5,000 笔订单及工单。合成的历史记录只用于读取验证，不用于核对账目。保留测试空间，重复执行会增加本机磁盘占用。
 
 `python -m tools.benchmark` 先经真实报价、模拟付款和售后入口生成样单，再填充读取样本。脚本检查状态码、列表页长及汇总口径。每项预热两次，再取七次中位数。该命令使用进程内 ASGI，计时包含数据库和业务处理，不含真实套接字、浏览器或微信网络。与 [回环 HTTP 结果](../plans/plan-40.md#服务端二轮专项复验) 分开比较。
 
@@ -235,6 +263,31 @@ try {
 - `check` 核对自有代码的声明、中文职责和分层。`test` 对接本机 PostgreSQL、Redis、API 和实际编译产物。微信登录、地址、收银台、通知与收货由离线替身驱动，浏览器用 Chromium。每条链独立核对已提交的结果。
 - `test:templates` 另用腾讯离线编译器执行微信模板，检查抽屉与背景滚动状态。不能代替微信端真实渲染、触控或商户验签。
 - `test:coverage` 在独立临时目录构建带映射的浏览器副本。分端计算场景触达的可映射源码行，未加载块计入分母。此值与单测覆盖率分开记录。
+
+### 自营门店和售后回归
+
+在 `tests/e2e/v2` 使用上文的独立测试配置，先确认有微信双包和运营台、本机 H5 产物。以下六组场景自动进入 `pnpm test` 和 `pnpm test:coverage`。微信专项单独运行。
+
+| 场景 | 复跑时应看到的结果 |
+|---|---|
+| [positions](../tests/e2e/v2/scenarios/positions.browser.mjs) | 七个岗位分别登录，核对菜单、只读请求、退出与宽度。店主十个工作区各加验一次窄屏 |
+| [management](../tests/e2e/v2/scenarios/management.browser.mjs) | 错误电话被拒，正确档案保存后两类关闭。员工降权后原登录失效，改密后用新口令重新进入 |
+| [merchandise](../tests/e2e/v2/scenarios/merchandise.browser.mjs) | 分类改名，建品回执丢失后沿用原请求，编辑与归档恢复只保留一件草稿。异人复核后上架，低库存可查 |
+| [returns](../tests/e2e/v2/scenarios/returns.browser.mjs) | 买家取得报价后店长调整运费，按原报价提交不会创建订单。新报价 76.60 元，减价至 52.96 元，必须重新确认。按两个原批次验收，4 件中 3 件复入、1 件隔离。整退后保留签收状态，9 条库存流水不变。七日报表收、退各 52.96 元。排行不计运费，原本 4 件合计 43.96 元，整退后不再上榜。退款少 1 分可查差异且不改账 |
+| [statement](../tests/e2e/v2/scenarios/statement.browser.mjs) | 重复或超限行不发请求。5,000 行标准账单可导入并翻页。第二店在同一记账日无这份比较 |
+| [storefront](../tests/e2e/v2/scenarios/storefront.browser.mjs) | 买家清空搜索仍保留分组，可回本类全部分组。退出专区和换店后不留受限内容。空车可继续浏览 |
+
+```powershell
+# 六项都已包含在 pnpm test 中。单独回归时只保留需要重查的编号。
+pnpm test positions management merchandise returns statement storefront
+if ($LASTEXITCODE -ne 0) { throw '门店经营、售后或买家切换验证失败' }
+
+# 在两个独立的本机实例中验证实际微信包。微信平台与支付为离线替身。
+node wechat/retail.mjs
+if ($LASTEXITCODE -ne 0) { throw '微信检索或整退专项验证失败' }
+```
+
+[微信专项](../tests/e2e/v2/wechat/retail.mjs)在本机包核查首页和分类搜索，另在示例发布包核查 49.80 元改至 45.80 元后确认、取消重付、交运后整退、实收前拒退及渠道丢失回执后的补查。此单仍为已交运，和上表的已签收后整退分开核对。真机、真实 AppID 和商户服务另验。
 
 ## 存量 H5 / Admin
 

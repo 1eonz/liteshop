@@ -1,6 +1,6 @@
 # LiteShop 一期计划索引（1a + 1b）
 
-> **当前入口**　[Plan 41 自营多店经营与商用验收](plan-41.md)。首批交易实现与验证证据见 [Plan 40](plan-40.md)。先看 [项目编码规范](../docs/编码规范.md)、[架构说明](../docs/架构说明.md) 和 [v2 契约](../docs/api-contracts/v2/README.md)。新版从独立环境启动，旧业务、旧表与旧依赖锁保持原样。
+> **当前入口**　[Plan 41 自营多店经营与商用验收](plan-41.md)。[本机试用](../docs/交接文档-当前阶段.md#本机试用)、[经营回归结果](plan-41.md#经营与售后跨端验收)和[商用核验](../docs/v2开店与商用核验.md)分别列出操作、证据与待验事项。首批交易见 [Plan 40](plan-40.md)。先看 [项目编码规范](../docs/编码规范.md)、[架构说明](../docs/架构说明.md) 和 [v2 契约](../docs/api-contracts/v2/README.md)。新版从独立环境启动，旧业务、旧表与旧依赖锁保持原样。
 
 历史计划 [Plan 39](plan-39.md)、[Plan 38](plan-38.md) 及下方批次保留原记录。历史测试数字仅适用于当时的存量实现，不作为本次验收证据。
 
@@ -66,7 +66,7 @@
 
 ## 存量自动验收记录
 
-下文的验收基线和未决风险保留原阶段口径，不能套用到新版。新版见 [Plan 40 验证记录](plan-40.md#验证记录) 和 [人工复核清单](plan-40.md#人工复核清单)。
+下文的验收基线和未决风险保留原阶段口径，不能套用到新版。新版见 [Plan 41 分批验收](plan-41.md#分批验收记录) 和 [人工复核入口](../docs/v2开店与商用核验.md#人工复核入口)。
 
 - 后端：`ruff check`、`ruff format --check`、`python -m mypy .`、`pytest -q` 通过（84 passed；真实 PostgreSQL/Redis 集成 9 passed，覆盖率约 62%，低于 CI 80% 门禁）。
 - Workspace：`pnpm -r typecheck`、`pnpm -r lint`、`pnpm -r test`、`pnpm -r build` 均通过；官网类型检查由 Turbo 先执行本包 build，保证 `.next/types` 可用。
