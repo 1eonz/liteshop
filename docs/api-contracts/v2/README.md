@@ -105,8 +105,10 @@
 | INVENTORY | `listInventory` | 分页读取本店库存流水，支持规格与原单筛选。变化量有符号，结余量非负，实收待检和隔离不计入可售 |
 | SUMMARY | `getSalesReport` | 七个东八区自然日含今天，订单数、核实收退款和销量分别按约定口径统计。无数据补零 |
 | ADJUST | `changeOrder` | 一次只执行备注、撤销、同省改址或降价之一。状态、归属、修订号和原渠道均需复核。不把在途订单当成未支付订单 |
-| RETURNS | `inspectReturn` | 退回单逐一核对发货规格、批号、数量和状态。全部实收后才持久化验收。没有显式合格复入的货物必须隔离 |
+| RETURNS | `inspectReturn` | 按发货规格、批号核对实收总数。同批可按封签状态与去向拆行。相同的 `skuId`、`lotNo`、`condition`、`restock` 组合仅列一次。未确认合格的货物必须隔离 |
 | RECONCILE | `listFunds`、`compareStatement`、`getStatement` | 仅本店的完整账单。按方向与商户单号、渠道流水和金额核对。保留差异，不能以账单上传代替渠道核实 |
+
+仓配提交的 `restock=true` 表示已核实原条款允许再售、货品仍合格且密封。默认不勾选。只有有效日用品允许复入，`OPENED`、`DAMAGED`、私密品、药品一律隔离。同一发货批号内不同状态分别记录，各处置数量合计须与该批出库件数相符。按批次和动作汇总库存流水，不能将“退回”和“可售复入”同时计为库存增加。
 
 买家 `createTicket` 传 `kind=REFUND` 时，未出库沿用原流程。已发货或完成的订单须额外声明 `returnRequested=true`，申请整单退回。受理后用 `getOrder` 跟踪工单、实收和资金进度。`inspection` 为实收凭据，`paymentStatus` 为资金凭据。退货核实不自动退款，退款完成不重复入库。历史订单行缺少重量或条款时，不以现行商品资料补造过去的购买确认。
 
