@@ -39,6 +39,15 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## v2.2.0 兼容说明
+
+与 v2.0 相比，v2.1 和 v2.2 累计增加 22 个运营操作。当前契约共 61 个操作（含微信通知）和 95 个具名模型。原接口补充的字段可选，旧客户端仍可按原参数调用。使用新增能力前先确认服务端版本。
+
+- 运营台登录后调用 `getAccess`，用本店的 `permissions` 决定可见入口。未能取得权限时仅提供重试与退出。员工写入的 `position` 排除店主，密码只用于提交。门店档案与营业开关共用修订号，未授权类目的截止时间可显式传 `null`。
+- 新规格必须提交单件含包装重量（克）和预警件数。历史规格没有重量时保留缺失状态。买家侧展示分组使用 `categories`，旧响应可退回原大类。内部归档筛选和库存预警只在运营端开放。
+- 同批退回商品可按封签状态与去向拆行，每行明确填写 `restock`。验收结果见工单的 `inspection`，资金进度另查原单。旧订单可以缺少重量、退换条款和验收记录。
+- 对账按本店记账日 `day`（`YYYY-MM-DD`）提交完整清单。收款和退款用 `kind` 区分，金额均为正整数分。差异中缺失的一侧为 `null`。TypeScript 将整数映射为 `number`，运行时仍需检查整数和取值范围。
+
 ## 生成和校验
 
 在本目录使用 Node 22 与 pnpm 9.15.0。`package.json` 固定 `openapi-typescript`、`yaml` 和 TypeScript 的开发版本，`tsconfig.json` 采用严格模式和 Bundler 解析，仅检查声明与消费示例，不输出测试代码。消费端使用 TypeScript 5.4 以上，`NoInfer` 使错误参数无法反向扩大操作名范围。

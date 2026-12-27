@@ -17,7 +17,10 @@ import {
   type OperationId,
   type OrderStatus,
   type PaymentResponse,
+  type Permission,
   type ProductsResponse,
+  type ReturnReceiptResponse,
+  type StaffRole,
   type WechatPaymentArgs,
   type operations,
   type paths,
@@ -54,6 +57,18 @@ type CheckOrder = Assert<Same<ApiData<'getOrder'>['status'], OrderStatus>>;
 type CheckPrice = Assert<Same<ApiData<'getOrder'>['totalCents'], number>>;
 type CheckDate = Assert<Same<ApiData<'getOrder'>['createdAt'], string>>;
 type CheckDepartment = Assert<Same<Department, 'DAILY' | 'PRIVATE' | 'OTC'>>;
+
+// 门店授权中保留全部岗位，员工写入仅允许分配普通岗位。权限清单不能退化为任意字符串。
+type CheckPosition = Assert<Same<ApiData<'getAccess'>['position'], StaffRole>>;
+type CheckPermissions = Assert<Same<ApiData<'getAccess'>['permissions'], Permission[]>>;
+type CheckNewStaff = Assert<Same<ApiBody<'createStaff'>['position'], Exclude<StaffRole, 'OWNER'>>>;
+type CheckStaffChange = Assert<Same<ApiBody<'updateStaff'>['position'], Exclude<StaffRole, 'OWNER'>>>;
+// 旧工单可以缺少验收信息，未验收可返回 null。差异金额缺失的一侧也不能折算成零元。
+type CheckInspection = Assert<Same<
+  ApiData<'getOrder'>['tickets'][number]['inspection'], ReturnReceiptResponse | null | undefined
+>>;
+type CheckLocalAmount = Assert<Same<ApiData<'getStatement'>['differences'][number]['localCents'], number | null>>;
+type CheckChannelAmount = Assert<Same<ApiData<'compareStatement'>['differences'][number]['channelCents'], number | null>>;
 
 // 通过统一函数推断分页查询和写操作的返回值。声明的业务意图标识只作类型样例。
 declare const request: ApiClient;

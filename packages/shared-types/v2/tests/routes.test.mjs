@@ -7,6 +7,7 @@ import { parse } from 'yaml';
 
 const file = new URL('../../../../docs/api-contracts/v2/openapi.yaml', import.meta.url);
 const contract = parse(await readFile(file, 'utf8'));
+const schemas = contract.components.schemas;
 
 // 从原始路径反查每个操作，兼顾不同 HTTP 方法共用路径和导出多余旧路由两种回归。
 test('运行时路由完整保留方法、路径、授权条件和相对前缀', () => {
@@ -53,11 +54,80 @@ test('所有业务写入要求防重标识，平台通知保留独立协议', ()
 // 同时核对具名枚举和 DTO 内联枚举，避免生成器改前缀、改大小写导致调用方失配。
 test('每个业务模型均可具名导入，枚举保持大写字面量约定', async () => {
   const types = await readFile(new URL('../generated/openapi.d.ts', import.meta.url), 'utf8');
-  for (const [name, model] of Object.entries(contract.components.schemas)) {
+  for (const [name, model] of Object.entries(schemas)) {
     assert.ok(types.includes(`export type ${name} = components['schemas']['${name}'];`), name);
     for (const property of [model, ...Object.values(model.properties ?? {})]) {
       if (property.type !== 'string') continue;
       for (const option of property.enum ?? []) assert.match(option, /^[A-Z][A-Z0-9_]*$/);
     }
+  }
+});
+
+// 逐项覆盖两批经营增量，防止重生成时遗漏某个操作，或在 Bearer 之外意外允许匿名访问。
+test('建店、商品、履约和对账的新增操作均限运营端登录后调用', () => {
+  const operations = [
+    'getAccess', 'listStaff', 'createStaff', 'updateStaff', 'changePassword',
+    'getStoreProfile', 'updateStoreProfile', 'listAdminCategories', 'createCategory', 'updateCategory',
+    'createProduct', 'updateProductDraft', 'archiveProduct', 'getFreight', 'updateFreight',
+    'listInventory', 'getSalesReport', 'changeOrder', 'inspectReturn', 'listFunds',
+    'compareStatement', 'getStatement',
+  ];
+  for (const id of operations) {
+    const route = routes[id];
+    assert.ok(route, id);
+    assert.match(route.path, /^\/admin\//, id);
+    assert.equal(route.bearer, true, id);
+    const operation = contract.paths[route.path][route.method.toLowerCase()];
+    assert.deepEqual(operation.security ?? contract.security, [{ Bearer: [] }], id);
+  }
+});
+
+// 生成后的 string 类型无法体现只写约束，单独核对密码字段及对外可见的资料边界。
+test('七种岗位中仅普通岗位可分配，员工凭据和档案依据不进入公开响应', () => {
+  const staff = ['CATALOG', 'FINANCE', 'MANAGER', 'REVIEWER', 'SUPPORT', 'WAREHOUSE'];
+  assert.deepEqual([...schemas.StaffRole.enum].sort(), [...staff, 'OWNER'].sort());
+  for (const model of [schemas.StaffCreate, schemas.StaffUpdate]) {
+    assert.deepEqual([...model.properties.position.enum].sort(), staff);
+    assert.equal(model.properties.password.writeOnly, true);
+  }
+  assert.equal(schemas.PasswordUpdate.properties.currentPassword.writeOnly, true);
+  assert.equal(schemas.PasswordUpdate.properties.newPassword.writeOnly, true);
+  for (const model of [schemas.AccessResponse, schemas.StaffResponse, schemas.ShopResponse]) {
+    assert.equal(model.additionalProperties, false);
+    for (const field of ['password', 'currentPassword', 'newPassword', 'evidence']) {
+      assert.equal(Object.hasOwn(model.properties, field), false, field);
+    }
+  }
+});
+
+// 件、克和分都映射成 number。显式检查单位下限，允许免运费和零阈值，禁止零重量与零计费步长。
+test('运营端的重量、运费、库存预警和验收件数保留整数下限', () => {
+  const { weightGrams, lowStockThreshold } = schemas.SkuDraft.properties;
+  const { firstUnits, stepUnits, firstCents, stepCents } = schemas.FreightRule.properties;
+  for (const field of [weightGrams, firstUnits, stepUnits, schemas.ReturnItem.properties.quantity]) {
+    assert.equal(field.type, 'integer');
+    assert.equal(field.minimum, 1);
+  }
+  for (const field of [lowStockThreshold, firstCents, stepCents]) {
+    assert.equal(field.type, 'integer');
+    assert.equal(field.minimum, 0);
+  }
+});
+
+// 单笔金额必须为正，按日汇总可能超过普通整数列的上限，但不能超过 JS 安全整数。
+test('账单按自然日传输，单笔收退款和报表汇总使用各自的整数范围', () => {
+  for (const model of [schemas.StatementCreate, schemas.StatementResponse, schemas.ReportDay]) {
+    assert.equal(model.properties.day.format, 'date');
+  }
+  assert.deepEqual([...schemas.FundKind.enum].sort(), ['CHARGE', 'REFUND']);
+  for (const model of [schemas.StatementLine, schemas.BookEntry]) {
+    assert.equal(model.properties.amountCents.type, 'integer');
+    assert.equal(model.properties.amountCents.minimum, 1);
+  }
+  const { paidCents, refundCents } = schemas.ReportDay.properties;
+  for (const field of [paidCents, refundCents, schemas.ReportProduct.properties.subtotalCents]) {
+    assert.equal(field.type, 'integer');
+    assert.equal(field.minimum, 0);
+    assert.equal(field.maximum, Number.MAX_SAFE_INTEGER);
   }
 });
