@@ -136,6 +136,52 @@ if ($LASTEXITCODE -ne 0) { throw '未能读取新版测试库大小' }
 
 `python -m tools.benchmark` 先经真实报价、模拟付款和售后入口生成样单，再填充读取样本。脚本检查状态码、列表页长及汇总口径。每项预热两次，再取七次中位数。该命令使用进程内 ASGI，计时包含数据库和业务处理，不含真实套接字、浏览器或微信网络。与 [回环 HTTP 结果](../plans/plan-40.md#服务端二轮专项复验) 分开比较。
 
+## 新版跨端验收
+
+[验收工程](../tests/e2e/v2/README.md) 使用独立锁文件，命令在仓库根目录执行。上文的共享包、运营台、本机移动双包与本机 API 依赖应已准备完毕。Docker Desktop 保持运行。下列请求都转发给本轮新建的回环测试实例。无需启动 `serve`，不会沿用演示账号口令。每个场景留存一个隔离的测试 schema，反复执行前注意[磁盘占用](#查看测试库占用)。
+
+```powershell
+# 仅在当前 PowerShell 会话使用示例公开构建参数和本机编译器。不要传入真实商户或 AppID。
+$env:STOREFRONT_API_ORIGIN = 'https://shop.example.org'
+$env:STOREFRONT_SHOP_CODE = 'qihe'
+$env:STOREFRONT_APP_ID = 'wx0000000000000000'
+$env:STOREFRONT_MERCHANT_ID = '1000000001'
+$env:QIHE_TEST_PYTHON = 'E:\LiteShop\tools\python312\Scripts\python.exe'
+$env:PLAYWRIGHT_BROWSERS_PATH = 'E:\LiteShop\tools\playwright'
+$env:WCC_EXEC = 'E:\LiteShop\tools\WeChatDevTools-2.02.2612020\resources\app.asar.unpacked\node_modules\wcc-exec'
+
+# 额外生成两份示例发布包，离线模拟微信和仅匿名浏览的正式模式 H5 分别使用。
+Push-Location -LiteralPath 'packages/mobile-app/storefront'
+try {
+  foreach ($step in @('build:weapp:release', 'build:h5:release')) {
+    pnpm run $step
+    if ($LASTEXITCODE -ne 0) { throw "示例包构建失败 $step" }
+  }
+} finally {
+  Pop-Location
+}
+
+# 在独立工作区执行，成功和失败都恢复原来的缓存位置和目录。
+$originalStore = $env:npm_config_store_dir
+Push-Location -LiteralPath 'tests/e2e/v2'
+try {
+  $env:npm_config_store_dir = 'E:\LiteShop\cache\pnpm'
+  pnpm install --frozen-lockfile --offline
+  if ($LASTEXITCODE -ne 0) { throw '请核实本机 pnpm 缓存和验收依赖' }
+  foreach ($step in @('check', 'test', 'test:templates', 'test:coverage')) {
+    pnpm run $step
+    if ($LASTEXITCODE -ne 0) { throw "本机跨端验收失败 $step" }
+  }
+} finally {
+  $env:npm_config_store_dir = $originalStore
+  Pop-Location
+}
+```
+
+- `check` 核对自有代码的声明、中文职责和分层。`test` 对接本机 PostgreSQL、Redis、API 和实际编译产物。微信登录、地址、收银台、通知与收货由离线替身驱动，浏览器用 Chromium。每条链独立核对已提交的结果。
+- `test:templates` 另用腾讯离线编译器执行微信模板，检查抽屉与背景滚动状态。不能代替微信端真实渲染、触控或商户验签。
+- `test:coverage` 在独立临时目录构建带映射的浏览器副本。分端计算场景触达的可映射源码行，未加载块计入分母。此值与单测覆盖率分开记录。
+
 ## 存量 H5 / Admin
 
 在仓库根目录执行；Admin 将路径改为 `packages/admin-app`。每条必须单独检查退出码。

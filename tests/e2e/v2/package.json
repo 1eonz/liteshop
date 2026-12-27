@@ -1,0 +1,24 @@
+{
+  "name": "@liteshop/commerce-verification",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": "22.x",
+    "pnpm": "9.x"
+  },
+  "scripts": {
+    "check": "node checks/review.mjs",
+    "test": "node run.mjs",
+    "test:templates": "node run.mjs --templates",
+    "test:coverage": "node run.mjs --coverage"
+  },
+  "devDependencies": {
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@liteshop/shared-types": "link:../../../packages/shared-types/v2",
+    "@playwright/test": "1.62.1",
+    "axe-core": "4.11.1",
+    "typescript": "5.9.3"
+  }
+}
