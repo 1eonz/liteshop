@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.1.0
+  version: 2.2.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -2326,6 +2326,409 @@ paths:
                     format: uuid
         default:
           $ref: '#/components/responses/Error'
+  /admin/freight:
+    get:
+      operationId: getFreight
+      summary: 查看门店分组运费规则和当前版本
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/FreightResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateFreight
+      summary: 按原版本整体提交运费与禁运地区
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreightUpdate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/FreightResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/inventory-entries:
+    get:
+      operationId: listInventory
+      summary: 按订单或规格查看本店逐批次库存流水
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - name: skuId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: orderId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InventoryPageResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/reports/sales:
+    get:
+      operationId: getSalesReport
+      summary: 读取近七天收退款趋势与商品销量前十
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ReportResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders/{orderId}/changes:
+    post:
+      operationId: changeOrder
+      summary: 复核版本后备注、取消、同省改址或单行减价
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderChange'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/AdminOrderResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/tickets/{ticketId}/inspections:
+    post:
+      operationId: inspectReturn
+      summary: 按发货批次登记实收并判定隔离或合格入库
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: ticketId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnInspection'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ReturnReceiptResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/funds:
+    get:
+      operationId: listFunds
+      summary: 按东八区记账日查看本店收退款明细
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - name: day
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/BookPageResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/reconciliations:
+    post:
+      operationId: compareStatement
+      summary: 按本店和记账日逐笔比对标准账单并保留结果
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatementCreate'
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StatementResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: getStatement
+      summary: 按记账日重看最近一次核对结果
+      tags:
+      - 商家
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - name: day
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: 成功，金额一律为分。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - code
+                - message
+                - data
+                - requestId
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                    - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/StatementResponse'
+                  requestId:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     Bearer:
@@ -3020,6 +3423,13 @@ components:
         quantity:
           type: integer
           minimum: 1
+        weightGrams:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        returnPolicy:
+          type: string
+          maxLength: 500
     DeliveryGroup:
       type: object
       additionalProperties: false
@@ -3195,7 +3605,7 @@ components:
           maxItems: 3
     TicketCreate:
       type: object
-      description: 按订单行发起服务、质量反馈或退款请求。避免提交病情、证件和处方。
+      description: 未交运整单退款仍用 REFUND。已发货或已收货需显式 returnRequested=true 申请整单退回。质量反馈独立受理。
       additionalProperties: false
       required:
       - skuId
@@ -3212,6 +3622,8 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+        returnRequested:
+          type: boolean
     TicketResponse:
       type: object
       additionalProperties: false
@@ -3248,9 +3660,15 @@ components:
         createdAt:
           type: string
           format: date-time
+        inspection:
+          anyOf:
+          - $ref: '#/components/schemas/ReturnReceiptResponse'
+          - type: 'null'
+        returnRequested:
+          type: boolean
     TicketUpdate:
       type: object
-      description: 答复与资金退款分别处理。首版仅支持未发货订单整单退款，不能按单个商品金额回库存。
+      description: 售后答复与资金退回独立。未交运的整单退款走原程序，已交运订单整单退款需要本店仓配完成原批次验收，退回实物另行隔离或复入。
       additionalProperties: false
       required:
       - action
@@ -3833,6 +4251,16 @@ components:
           type: array
           items:
             type: string
+        revision:
+          type: integer
+          minimum: 1
+        internalNote:
+          type: string
+          maxLength: 300
+        dispatchLots:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchLot'
     DashboardResponse:
       type: object
       additionalProperties: false
@@ -4585,3 +5013,575 @@ components:
           minimum: 1
         archived:
           type: boolean
+    FreightRule:
+      type: object
+      description: 空地区列表表示该类目的缺省规则，同类目省级简称不能重叠。COUNT 按件，WEIGHT 按克，BLOCK 禁止配送，金额为整数分。
+      additionalProperties: false
+      required:
+      - department
+      - regions
+      - mode
+      - firstUnits
+      - firstCents
+      - stepUnits
+      - stepCents
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        regions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 10
+          minItems: 0
+          maxItems: 31
+        mode:
+          type: string
+          enum:
+          - COUNT
+          - WEIGHT
+          - BLOCK
+        firstUnits:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        firstCents:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+        stepUnits:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        stepCents:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+    FreightResponse:
+      type: object
+      description: 每个类目恰好一条缺省规则。先按地区精确匹配，余量向上取整。变更后旧报价需重新核算。
+      additionalProperties: false
+      required:
+      - revision
+      - rules
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreightRule'
+          minItems: 3
+          maxItems: 96
+    FreightUpdate:
+      type: object
+      description: 每个类目恰好一条缺省规则。先按地区精确匹配，余量向上取整。变更后旧报价需重新核算。
+      additionalProperties: false
+      required:
+      - revision
+      - rules
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreightRule'
+          minItems: 3
+          maxItems: 96
+    InventoryEntry:
+      type: object
+      description: 库存变化量可为负。召回、待检、隔离未进入可售，另以 quantity 记录涉及件数。订单以内部编号关联。
+      additionalProperties: false
+      required:
+      - id
+      - createdAt
+      - productId
+      - skuId
+      - title
+      - skuLabel
+      - batchId
+      - lotNo
+      - kind
+      - physicalDelta
+      - lockedDelta
+      - physical
+      - locked
+      - quantity
+      - orderId
+      - requestId
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        createdAt:
+          type: string
+          format: date-time
+        productId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+        skuLabel:
+          type: string
+        batchId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        lotNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          type: string
+          enum:
+          - RECEIVE
+          - RESERVE
+          - RELEASE
+          - SHIP
+          - RECALL
+          - RETURN
+          - QUARANTINE
+          - RESTOCK
+        physicalDelta:
+          type: integer
+          minimum: -1000000
+          maximum: 1000000
+        lockedDelta:
+          type: integer
+          minimum: -1000000
+          maximum: 1000000
+        physical:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        locked:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        orderId:
+          type: string
+          maxLength: 64
+        requestId:
+          type: string
+          format: uuid
+    InventoryPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryEntry'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    ReportDay:
+      type: object
+      additionalProperties: false
+      required:
+      - day
+      - orderCount
+      - paidCents
+      - refundCents
+      properties:
+        day:
+          type: string
+          format: date
+        orderCount:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        paidCents:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        refundCents:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    ReportProduct:
+      type: object
+      additionalProperties: false
+      required:
+      - productId
+      - title
+      - quantity
+      - subtotalCents
+      properties:
+        productId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        subtotalCents:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    ReportResponse:
+      type: object
+      description: 最近七个东八区自然日含今天，零值补齐。趋势按本地核实时间，排行按期内已付款且未全退的订单快照，不含运费。
+      additionalProperties: false
+      required:
+      - days
+      - products
+      properties:
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDay'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportProduct'
+    OrderChange:
+      type: object
+      description: 只执行一个动作。PRICE 仅允许待付款且无在途交易的订单行减价。ADDRESS 仅同配送省份且未发货。NOTE 只记内部文字。CANCEL 只撤销核实未付款的订单。
+      additionalProperties: false
+      required:
+      - revision
+      - action
+      - reason
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+          - NOTE
+          - CANCEL
+          - ADDRESS
+          - PRICE
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+        address:
+          $ref: '#/components/schemas/Address'
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        priceCents:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    ReturnItem:
+      type: object
+      description: 按原出库的规格和批次逐条核验。仅密封、合格且仍可售的日用品可复入，其他一律隔离。
+      additionalProperties: false
+      required:
+      - skuId
+      - lotNo
+      - quantity
+      - condition
+      - restock
+      properties:
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        lotNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+        condition:
+          type: string
+          enum:
+          - SEALED
+          - DAMAGED
+          - OPENED
+        restock:
+          type: boolean
+    ReturnInspection:
+      type: object
+      description: 按原单完整验收。已出库的实体先核对实收量和批次，不能按退款结果增加可售数。
+      additionalProperties: false
+      required:
+      - items
+      - evidence
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnItem'
+          minItems: 1
+          maxItems: 4950
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 120
+    ReturnReceiptResponse:
+      type: object
+      description: 仅保留已验收数量，验收成功不说明已退款。
+      additionalProperties: false
+      required:
+      - id
+      - ticketId
+      - createdAt
+      - received
+      - restocked
+      - quarantined
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        ticketId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        createdAt:
+          type: string
+          format: date-time
+        received:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        restocked:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        quarantined:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    FundKind:
+      type: string
+      enum:
+      - CHARGE
+      - REFUND
+    StatementLine:
+      type: object
+      description: 本店的渠道账单标准行。reference 是商户支付单号或商户退款单号，channelId 是相应渠道流水号。只接受人民币整数分。
+      additionalProperties: false
+      required:
+      - kind
+      - reference
+      - channelId
+      - amountCents
+      properties:
+        kind:
+          $ref: '#/components/schemas/FundKind'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 64
+        channelId:
+          type: string
+          minLength: 1
+          maxLength: 96
+        amountCents:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    BookEntry:
+      type: object
+      description: 本店核实过的收款、原路退款与迟到款退款。只供授权财务对账。
+      additionalProperties: false
+      required:
+      - kind
+      - reference
+      - channelId
+      - amountCents
+      - orderId
+      - recordedAt
+      - needsReview
+      properties:
+        kind:
+          $ref: '#/components/schemas/FundKind'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 64
+        channelId:
+          type: string
+          minLength: 1
+          maxLength: 96
+        amountCents:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        orderId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        recordedAt:
+          type: string
+          format: date-time
+        needsReview:
+          type: boolean
+    BookPageResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - list
+      - total
+      - page
+      - size
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookEntry'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    StatementCreate:
+      type: object
+      description: 导入本店指定日期的完整标准行，一次最多 5000 行。拒绝重复流水，不接收顾客身份或账单正文。
+      additionalProperties: false
+      required:
+      - day
+      - entries
+      properties:
+        day:
+          type: string
+          format: date
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementLine'
+          minItems: 0
+          maxItems: 5000
+    FundMismatch:
+      type: object
+      description: 未匹配项不展示其他门店的订单或流水。
+      additionalProperties: false
+      required:
+      - kind
+      - reference
+      - reason
+      - localCents
+      - channelCents
+      properties:
+        kind:
+          $ref: '#/components/schemas/FundKind'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 64
+        reason:
+          type: string
+          enum:
+          - LOCAL_ONLY
+          - CHANNEL_ONLY
+          - AMOUNT
+          - CHANNEL_ID
+          - REVIEW
+        localCents:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 2147483647
+            description: 人民币整数分。
+          - type: 'null'
+        channelCents:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 2147483647
+            description: 人民币整数分。
+          - type: 'null'
+    StatementResponse:
+      type: object
+      description: 比较结果仅供复核。不得据此直接改写入账、订单、出库或退款状态。
+      additionalProperties: false
+      required:
+      - id
+      - day
+      - createdAt
+      - matched
+      - localCount
+      - channelCount
+      - differences
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        day:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+        matched:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        localCount:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        channelCount:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        differences:
+          type: array
+          items:
+            $ref: '#/components/schemas/FundMismatch'
+    DispatchLot:
+      type: object
+      description: 已实际交运的出库分配。仓配人员按原批次逐一核对，不以录入的退款金额反推数量。
+      additionalProperties: false
+      required:
+      - skuId
+      - lotNo
+      - quantity
+      properties:
+        skuId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        lotNo:
+          type: string
+          minLength: 1
+          maxLength: 64
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
