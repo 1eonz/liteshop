@@ -67,12 +67,14 @@ class Security:
 
 
 async def hash_password(password: str) -> str:
-    """仅用于管理员初始化；计算成本 12，在独立线程执行。"""
+    """运营账号创建与改密共用，按成本 12 计算，超长输入严禁由 bcrypt 静默截断。"""
+    if len(password.encode()) > 72 or "\0" in password:
+        raise ValueError("管理员口令格式错误")
     return await asyncio.to_thread(bcrypt.using(rounds=12).hash, password)
 
 
 async def verify_password(password: str, stored: str) -> bool:
     """bcrypt 最多处理 72 字节，超过时直接拒绝，避免截断后误匹配。"""
-    if len(password.encode()) > 72:
+    if not stored or "\0" in password or len(password.encode()) > 72:
         return False
     return await asyncio.to_thread(bcrypt.verify, password, stored)

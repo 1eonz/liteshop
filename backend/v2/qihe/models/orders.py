@@ -24,6 +24,8 @@ class Order(Record):
     # 仅保存建单时的微信公开身份。旧单无法证明归属时保持 NULL，不从新商户配置反推。
     wechat_app_id: Mapped[str | None]
     wechat_merchant_id: Mapped[str | None]
+    revision: Mapped[int] = mapped_column(default=1)
+    internal_note_secret: Mapped[str] = mapped_column(default="")
     subtotal_cents: Mapped[int]
     freight_cents: Mapped[int]
     total_cents: Mapped[int]
@@ -47,6 +49,7 @@ class Order(Record):
             "subtotal_cents >= 0 AND freight_cents >= 0 AND total_cents = subtotal_cents + freight_cents"
         ),
         CheckConstraint("item_count > 0"),
+        CheckConstraint("revision > 0"),
         Index("ix_orders_expire", "status", "expires_at"),
         Index("ix_orders_owner_time", "account_id", "created_at"),
         Index("ix_orders_shop_time", "shop", "created_at"),
@@ -65,4 +68,23 @@ class Allocation(Record):
         UniqueConstraint("order_id", "batch_id"),
         CheckConstraint("quantity > 0"),
         CheckConstraint("state IN ('RESERVED','SHIPPED','RELEASED')"),
+    )
+
+
+class Adjustment(Record):
+    """在原单保留版本化修改原因和改价前后单价，地址前值与原因仅以密文保存。"""
+
+    __tablename__ = "order_adjustments"
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
+    actor: Mapped[str] = mapped_column(ForeignKey("accounts.id"))
+    revision: Mapped[int]
+    action: Mapped[str]
+    reason_secret: Mapped[str]
+    previous_address_secret: Mapped[str] = mapped_column(default="")
+    sku_id: Mapped[str | None] = mapped_column(ForeignKey("skus.id"))
+    previous_cents: Mapped[int | None]
+    revised_cents: Mapped[int | None]
+    __table_args__ = (
+        UniqueConstraint("order_id", "revision"),
+        CheckConstraint("action IN ('PRICE','ADDRESS','NOTE','CANCEL')"),
     )

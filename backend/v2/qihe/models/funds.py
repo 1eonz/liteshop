@@ -1,7 +1,10 @@
 """渠道支付尝试、服务工单与原路整单退款明细，均可按订单对账。"""
 
+from datetime import date, datetime
+
 from sqlalchemy import CheckConstraint, ForeignKey, Index, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from qihe.models.base import Record
 
@@ -48,6 +51,7 @@ class LateRefund(Record):
     amount_cents: Mapped[int]
     channel_id: Mapped[str | None] = mapped_column(unique=True)
     verified: Mapped[bool] = mapped_column(default=False)
+    verified_at: Mapped[datetime | None]
     __table_args__ = (CheckConstraint("amount_cents > 0"),)
 
 
@@ -62,6 +66,8 @@ class Ticket(Record):
     status: Mapped[str] = mapped_column(default="OPEN")
     description_secret: Mapped[str]
     reply_secret: Mapped[str] = mapped_column(default="")
+    return_requested: Mapped[bool] = mapped_column(default=False)
+    inspection: Mapped["ReturnReceipt | None"] = relationship(lazy="selectin")
     __table_args__ = (
         CheckConstraint("kind IN ('SERVICE','QUALITY','REFUND')"),
         CheckConstraint("status IN ('OPEN','RESOLVED','REJECTED')"),
@@ -83,6 +89,41 @@ class Refund(Record):
     ticket_id: Mapped[str] = mapped_column(ForeignKey("tickets.id"), unique=True)
     amount_cents: Mapped[int]
     submitted: Mapped[bool] = mapped_column(default=False)
+    verified_at: Mapped[datetime | None]
     channel_id: Mapped[str | None] = mapped_column(unique=True)
     verified: Mapped[bool] = mapped_column(default=False)
     __table_args__ = (CheckConstraint("amount_cents > 0"),)
+
+
+class ReturnReceipt(Record):
+    """按原单唯一登记仓库核验，隔离货物和可售回库分别计数，交接依据加密。"""
+
+    __tablename__ = "return_receipts"
+    ticket_id: Mapped[str] = mapped_column(ForeignKey("tickets.id"), unique=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), unique=True)
+    actor: Mapped[str] = mapped_column(ForeignKey("accounts.id"))
+    evidence_secret: Mapped[str]
+    items: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    received: Mapped[int]
+    restocked: Mapped[int]
+    quarantined: Mapped[int]
+    __table_args__ = (
+        CheckConstraint(
+            "received > 0 AND restocked >= 0 AND quarantined >= 0 AND received = restocked + quarantined"
+        ),
+    )
+
+
+class Reconciliation(Record):
+    """本店按日核账结果；仅持久化差异与核对时标准行的密文，不直接改写资金。"""
+
+    __tablename__ = "reconciliations"
+    shop: Mapped[str] = mapped_column(ForeignKey("stores.code"))
+    actor: Mapped[str] = mapped_column(ForeignKey("accounts.id"))
+    day: Mapped[date]
+    matched: Mapped[int]
+    local_count: Mapped[int]
+    channel_count: Mapped[int]
+    evidence_secret: Mapped[str]
+    differences: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    __table_args__ = (Index("ix_reconciliation_day", "shop", "day", "created_at"),)

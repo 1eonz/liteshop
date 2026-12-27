@@ -97,6 +97,13 @@ class OrderLine(Output):
     department: Department
     price_cents: Cents
     quantity: Quantity
+    # 老订单缺失的字段在序列化时省略，禁止以当前资料伪造原确认。
+    weight_grams: int | None = Field(
+        default=None, ge=1, le=1000000, exclude_if=lambda value: value is None
+    )
+    return_policy: str | None = Field(
+        default=None, max_length=500, exclude_if=lambda value: value is None
+    )
 
 
 class DeliveryGroup(Output):

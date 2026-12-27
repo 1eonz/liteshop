@@ -11,6 +11,7 @@ from qihe.repositories import orders as repo
 from qihe.repositories.base import now
 from qihe.schemas.checkout import Address, DeliveryGroup
 from qihe.schemas.common import OrderStatus, PaymentMode, PaymentStatus, TicketKind, TicketStatus
+from qihe.schemas.fulfillment import DispatchLot, ReturnReceiptResponse
 from qihe.schemas.orders import (
     AdminOrderResponse,
     OrderResponse,
@@ -20,8 +21,9 @@ from qihe.schemas.orders import (
     TicketResponse,
 )
 from qihe.services import catalog, channel_scope
+from qihe.services.access import permissions
 from qihe.services.context import Work
-from qihe.services.pricing import shipping_fee
+from qihe.services.freight import allowed_rule
 
 
 async def load(
@@ -55,6 +57,18 @@ def groups(order: repo.Order) -> list[DeliveryGroup]:
     return [DeliveryGroup.model_validate(item) for item in order.groups]
 
 
+def receipt(row: funds.ReturnReceipt) -> ReturnReceiptResponse:
+    """实收摘要与资金状态分别展示，隐藏仓库依据和可识别个人的细节。"""
+    return ReturnReceiptResponse(
+        id=row.id,
+        ticket_id=row.ticket_id,
+        created_at=row.created_at,
+        received=row.received,
+        restocked=row.restocked,
+        quarantined=row.quarantined,
+    )
+
+
 def ticket(work: Work, row: funds.Ticket, *, hidden: bool = False) -> TicketResponse:
     """私密行的留言可能包含商品名称，未声明时仅显示处理进度。"""
     return TicketResponse(
@@ -66,6 +80,8 @@ def ticket(work: Work, row: funds.Ticket, *, hidden: bool = False) -> TicketResp
         description="" if hidden else work.security.open(row.description_secret),
         reply=work.security.open(row.reply_secret) if row.reply_secret and not hidden else "",
         created_at=row.created_at,
+        return_requested=row.return_requested,
+        inspection=receipt(row.inspection) if row.return_requested and row.inspection else None,
     )
 
 
@@ -76,6 +92,7 @@ class Review:
     reason: str
     allocations: list[stock.Allocation]
     lots: list[str]
+    dispatched: list[DispatchLot]
 
     def require(self) -> None:
         """任何不满足条件的订单均需先处置异常。"""
@@ -93,7 +110,16 @@ async def review(
     batches = {b.id: b for choice in selections.values() for b in choice.sku.batches}
     allocations = await stock.allocations(work.db, order.id)
     lots = [batches[a.batch_id].lot_no for a in allocations if a.batch_id in batches]
-    result = Review("", allocations, lots)
+    dispatched = [
+        DispatchLot(
+            sku_id=batches[a.batch_id].sku_id,
+            lot_no=batches[a.batch_id].lot_no,
+            quantity=a.quantity,
+        )
+        for a in allocations
+        if a.state == "SHIPPED" and a.batch_id in batches
+    ]
+    result = Review("", allocations, lots, dispatched)
     if not channel_scope.matches(work.runtime.config, order):
         result.reason = channel_scope.HOLD_REASON
         return result
@@ -106,12 +132,13 @@ async def review(
     totals: Counter[str] = Counter()
     for group in original:
         try:
-            fee = shipping_fee(group.department, address.province)
+            # 成交运费按快照保留，重新核对地区是否禁运，禁止按新费率重算旧单。
+            allowed_rule(work, group.department, address.province)
         except ApiError:
             # 储运范围收窄时仍要支持查单、取消和退款，不能把可售性错误升级为详情不可用。
             result.reason = "当前配送条件已不适用，请联系门店"
             return result
-        if fee != group.freight_cents:
+        if sum(g.freight_cents for g in original) != order.freight_cents:
             result.reason = "配送条件已变化，请联系门店"
             return result
         if (group.department == "PRIVATE" and not order.private_consent) or (
@@ -149,6 +176,11 @@ async def review(
         reserved[batch.sku_id] += allocation.quantity
     if dict(reserved) != requested:
         result.reason = "库存分配异常，请联系门店"
+    elif (
+        sum(item.quantity * item.price_cents for g in original for item in g.items)
+        != order.subtotal_cents
+    ):
+        result.reason = "订购金额异常，请联系门店核对"
     return result
 
 
@@ -194,7 +226,17 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
         freight_cents=order.freight_cents,
         receiver_summary=f"{address.name[:1]}** · {address.phone[:3]}****{address.phone[-4:]} · {address.province}",
         shipments=[Shipment.model_validate(s) for s in order.shipments],
-        tickets=[ticket(work, t, hidden=t.sku_id in hidden) for t in tickets],
+        tickets=[
+            ticket(
+                work,
+                t,
+                hidden=t.sku_id in hidden or (admin and "SERVICE" not in permissions(work.account)),
+            )
+            for t in tickets
+            if not admin
+            or "SERVICE" in permissions(work.account)
+            or (t.return_requested and "RETURNS" in permissions(work.account))
+        ],
         can_pay=not admin and pending and order.payment_status == "UNPAID" and not check.reason,
         can_cancel=not admin
         and pending
@@ -210,12 +252,17 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
     )
     if not admin:
         return response
-    can_ship = paid and not check.reason
+    can_ship = paid and not check.reason and "SHIP" in permissions(work.account)
     return AdminOrderResponse(
         **response.model_dump(),
         can_ship=can_ship,
         delivery_address=address if can_ship else None,
         batch_numbers=check.lots,
+        dispatch_lots=check.dispatched if "RETURNS" in permissions(work.account) else [],
+        revision=order.revision,
+        internal_note=work.security.open(order.internal_note_secret)
+        if order.internal_note_secret and "ADJUST" in permissions(work.account)
+        else "",
     )
 
 

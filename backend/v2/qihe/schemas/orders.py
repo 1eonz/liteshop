@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, StrictBool
 
 from qihe.schemas.checkout import Address, DeliveryGroup
 from qihe.schemas.common import (
@@ -19,6 +19,7 @@ from qihe.schemas.common import (
     TicketKind,
     TicketStatus,
 )
+from qihe.schemas.fulfillment import DispatchLot, ReturnReceiptResponse
 
 # 物流平台同步独立于本地出库状态，可单独重试。
 type ShippingSync = Literal["NOT_REQUIRED", "PENDING", "SYNCED", "FAILED"]
@@ -57,6 +58,7 @@ class TicketCreate(Input):
     sku_id: Reference
     kind: TicketKind
     description: Nonempty = Field(max_length=500)
+    return_requested: StrictBool = False
 
 
 class TicketUpdate(Input):
@@ -77,6 +79,8 @@ class TicketResponse(Output):
     description: str
     reply: str
     created_at: AwareDatetime
+    return_requested: bool
+    inspection: ReturnReceiptResponse | None
 
 
 class OrderResponse(OrderSummary):
@@ -104,6 +108,9 @@ class AdminOrderResponse(OrderResponse):
     delivery_address: Address | None
     can_ship: bool
     batch_numbers: list[str]
+    revision: int
+    internal_note: str
+    dispatch_lots: list[DispatchLot]
 
 
 class WechatPaymentArgs(Output):
@@ -138,5 +145,7 @@ class AuditEntry(Output):
     id: Reference
     action: str
     resource_id: str
+    operator: str = Field(max_length=64)
+    change: str = Field(max_length=240)
     created_at: AwareDatetime
     request_id: UUID

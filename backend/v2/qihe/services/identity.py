@@ -16,6 +16,7 @@ from qihe.schemas.identity import (
     SessionCreate,
     SessionResponse,
 )
+from qihe.services.access import permissions
 from qihe.services.context import Work
 from qihe.services.shops import enabled
 
@@ -113,9 +114,13 @@ async def _buyer(work: Work, body: SessionCreate) -> repo.Account:
 
 
 async def _admin(work: Work, body: AdminSessionCreate) -> repo.Account:
-    """只接受服务端预置的管理员和 bcrypt 校验通过的口令。"""
+    """本店运营账号须具有明确岗位并通过 bcrypt 口令校验。"""
     account = await repo.find_account(work.db, work.store.code, "ADMIN", body.username)
-    if account is None or not await verify_password(body.password, account.password_hash):
+    if (
+        account is None
+        or not permissions(account)
+        or not await verify_password(body.password, account.password_hash)
+    ):
         raise unauthorized()
     return account
 
@@ -164,7 +169,14 @@ async def _login(work: Work, body: SessionCreate | AdminSessionCreate) -> Sessio
         await work.record(action, session.id, body, issuer, audit=False)
         if account.role == "ADMIN":
             await repo.audit(
-                work.db, work.store.code, account.id, action, work.store.code, str(work.request_id)
+                work.db,
+                work.store.code,
+                account.id,
+                action,
+                work.store.code,
+                str(work.request_id),
+                operator=account.subject,
+                change="运营账号登录",
             )
     return SessionResponse(
         access_token=work.security.token(session.id, work.store.code, session.expires_at),

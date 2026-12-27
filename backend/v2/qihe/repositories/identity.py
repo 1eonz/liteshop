@@ -13,7 +13,7 @@ from qihe.repositories.base import insert, lock_key, page_query, page_records
 
 
 async def store(db: AsyncSession, code: str, editing: bool = False) -> Store | None:
-    """普通请求共享读取店铺条件，只有设置变更独占，避免操作中途切换核准范围。"""
+    """普通请求共享读取店铺条件，维护档案、授权等动作独占，避免操作中途切换核准范围。"""
     query = select(Store).where(Store.code == code).with_for_update(read=not editing)
     return await db.scalar(query.execution_options(populate_existing=True))
 
@@ -60,22 +60,60 @@ async def receipt(
 
 
 async def audit(
-    db: AsyncSession, shop: str, actor: str, action: str, resource: str, request_id: str
+    db: AsyncSession,
+    shop: str,
+    actor: str,
+    action: str,
+    resource: str,
+    request_id: str,
+    *,
+    operator: str = "",
+    change: str = "",
 ) -> None:
-    """审计只写动作和内部引用，绝不保存原始请求、金额参数或敏感字段。"""
+    """审计仅记录本店动作、内部引用与固定摘要，不保存原请求或敏感字段。"""
     await insert(
-        db, Audit(shop=shop, actor=actor, action=action, resource=resource, request_id=request_id)
+        db,
+        Audit(
+            shop=shop,
+            actor=actor,
+            action=action,
+            resource=resource,
+            request_id=request_id,
+            operator=operator,
+            change=change,
+        ),
     )
 
 
 async def audit_log(
     db: AsyncSession, shop: str, offset: int, limit: int
 ) -> tuple[list[Audit], int]:
-    """本店操作按最近发生时间优先，省去列表不展示的操作人标识。"""
+    """本店操作按最近发生时间优先，仅取授权运营人员标识和摘要。"""
     ordering = (Audit.created_at.desc(), Audit.id)
     ids = select(Audit.id).where(Audit.shop == shop).order_by(*ordering)
     columns = load_only(
-        Audit.id, Audit.action, Audit.resource, Audit.created_at, Audit.request_id, raiseload=True
+        Audit.id,
+        Audit.action,
+        Audit.resource,
+        Audit.created_at,
+        Audit.request_id,
+        Audit.operator,
+        Audit.change,
+        raiseload=True,
     )
     page = page_query(Audit, ids, offset, limit).options(columns).order_by(*ordering)
     return await page_records(db, page)
+
+
+async def conflicting_store(
+    db: AsyncSession, demonstration: bool, app_id: str | None, merchant: str | None
+) -> bool:
+    """同一部署不能混合演示与实店，也不可让其他商户或 AppID 管理已有门店。"""
+    from sqlalchemy import or_
+
+    mismatch = or_(
+        Store.demonstration != demonstration,
+        Store.wechat_app_id.is_distinct_from(app_id),
+        Store.wechat_merchant_id.is_distinct_from(merchant),
+    )
+    return await db.scalar(select(Store.code).where(mismatch).limit(1)) is not None

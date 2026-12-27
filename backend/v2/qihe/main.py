@@ -14,7 +14,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from qihe.api import checkout, http, operations, orders, storefront
+from qihe.api import (
+    books,
+    checkout,
+    fulfillment,
+    http,
+    merchandise,
+    operations,
+    orders,
+    staff,
+    storefront,
+)
 from qihe.api.dependencies import runtime
 from qihe.core.config import LOCAL_ORIGINS, ROOT, Settings
 from qihe.platform.channel import Channel
@@ -91,7 +101,16 @@ def create_app(
         expose_headers=["X-Request-Id"],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-    for router in (storefront.router, checkout.router, orders.router, operations.router):
+    for router in (
+        storefront.router,
+        checkout.router,
+        orders.router,
+        operations.router,
+        staff.router,
+        merchandise.router,
+        fulfillment.router,
+        books.router,
+    ):
         app.include_router(router, prefix="/api/v2")
     if settings.mode == "LOCAL":
         app.include_router(orders.local_router, prefix="/api/v2")
@@ -101,5 +120,11 @@ def create_app(
         """只返回当前实例数据库和缓存可用性，不泄漏连接或配置细节。"""
         await ready(runtime(request))
         return {"status": "ok"}
+
+    @app.get("/ready", include_in_schema=False)
+    async def readiness(request: Request) -> dict[str, str]:
+        """在接受流量前确认本版迁移、数据库和缓存均可用，失败由中间件统一返回 503。"""
+        await ready(runtime(request))
+        return {"status": "ready"}
 
     return app

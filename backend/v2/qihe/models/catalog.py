@@ -2,10 +2,26 @@
 
 from datetime import date
 
-from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from qihe.models.base import Record
+
+
+class Category(Record):
+    """分类仅调整展示层级，归属门店和监管类目一经创建不可变。"""
+
+    __tablename__ = "categories"
+    shop: Mapped[str] = mapped_column(ForeignKey("stores.code"), index=True)
+    name: Mapped[str]
+    department: Mapped[str]
+    position: Mapped[int]
+    active: Mapped[bool] = mapped_column(default=True)
+    revision: Mapped[int] = mapped_column(default=1)
+    __table_args__ = (
+        CheckConstraint("department IN ('DAILY','PRIVATE','OTC')"),
+        CheckConstraint("revision > 0 AND position BETWEEN 0 AND 9999"),
+    )
 
 
 class Product(Record):
@@ -15,6 +31,9 @@ class Product(Record):
     shop: Mapped[str] = mapped_column(ForeignKey("stores.code"), index=True)
     department: Mapped[str]
     position: Mapped[int]
+    category_id: Mapped[str | None] = mapped_column(ForeignKey("categories.id"), index=True)
+    editor_id: Mapped[str | None] = mapped_column(ForeignKey("accounts.id"))
+    archived: Mapped[bool] = mapped_column(default=False)
     title: Mapped[str]
     subtitle: Mapped[str]
     image_key: Mapped[str]
@@ -33,6 +52,7 @@ class Product(Record):
         CheckConstraint("department IN ('DAILY','PRIVATE','OTC')"),
         CheckConstraint("max_per_order BETWEEN 1 AND 99"),
         CheckConstraint("revision > 0"),
+        CheckConstraint("NOT (archived AND published)"),
     )
 
 
@@ -44,10 +64,16 @@ class Sku(Record):
     position: Mapped[int]
     label: Mapped[str]
     price_cents: Mapped[int]
+    weight_grams: Mapped[int | None]
+    low_stock_threshold: Mapped[int] = mapped_column(default=5)
     batches: Mapped[list["Batch"]] = relationship(
         lazy="raise", order_by="(Batch.expires_on, Batch.id)"
     )
-    __table_args__ = (CheckConstraint("price_cents >= 0"),)
+    __table_args__ = (
+        CheckConstraint("price_cents >= 0"),
+        CheckConstraint("weight_grams BETWEEN 1 AND 1000000"),
+        CheckConstraint("low_stock_threshold BETWEEN 0 AND 1000000"),
+    )
 
 
 class Batch(Record):
@@ -64,4 +90,32 @@ class Batch(Record):
     __table_args__ = (
         UniqueConstraint("sku_id", "lot_no"),
         CheckConstraint("physical >= locked AND locked >= 0"),
+    )
+
+
+class InventoryEntry(Record):
+    """逐批次库存流水，保存当时商品和规格名称；空订单号只用于入库、召回等操作。"""
+
+    __tablename__ = "inventory_entries"
+    shop: Mapped[str] = mapped_column(ForeignKey("stores.code"))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    sku_id: Mapped[str] = mapped_column(ForeignKey("skus.id"))
+    batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"))
+    order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"))
+    request_id: Mapped[str]
+    title: Mapped[str]
+    sku_label: Mapped[str]
+    lot_no: Mapped[str]
+    kind: Mapped[str]
+    quantity: Mapped[int]
+    physical_delta: Mapped[int]
+    locked_delta: Mapped[int]
+    physical: Mapped[int]
+    locked: Mapped[int]
+    __table_args__ = (
+        UniqueConstraint("batch_id", "order_id", "kind"),
+        CheckConstraint("quantity >= 0 AND physical >= locked AND locked >= 0"),
+        Index("ix_inventory_shop_time", "shop", "created_at"),
+        Index("ix_inventory_shop_sku", "shop", "sku_id", "created_at"),
+        Index("ix_inventory_shop_order", "shop", "order_id", "created_at"),
     )

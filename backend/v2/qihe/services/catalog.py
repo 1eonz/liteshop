@@ -5,14 +5,16 @@ from datetime import date, timedelta, timezone
 from typing import cast
 
 from qihe.core.errors import conflict, missing
-from qihe.core.publication import ARTWORK, COMMON_FIELDS, DEPARTMENT_FIELDS
+from qihe.core.publication import COMMON_FIELDS, DEPARTMENT_FIELDS
 from qihe.repositories import catalog as repo
 from qihe.repositories.base import now
 from qihe.schemas.catalog import (
     AdminProductResponse,
     AdminSku,
+    CategoryResponse,
     ProductInfo,
     ProductResponse,
+    ProductsResponse,
     ProductSummary,
     Sku,
     StockBatch,
@@ -40,9 +42,11 @@ def available(sku: repo.Sku) -> int:
     return sum(batch.physical - batch.locked for batch in sku.batches if usable(batch))
 
 
-def documented(product: repo.Product) -> bool:
+def documented(work: Work, product: repo.Product) -> bool:
     """缺少对应审核资料或引用未打包的图片时不发布。"""
-    if not product.skus or product.image_key not in ARTWORK:
+    if not product.skus or product.image_key not in work.artwork.get(
+        product.department, frozenset()
+    ):
         return False
     fields = DEPARTMENT_FIELDS.get(product.department)
     return fields is not None and all(
@@ -61,7 +65,12 @@ def departments(work: Work, *, age_required: bool = True) -> set[str]:
 
 def visible(work: Work, product: repo.Product, *, age_required: bool = True) -> bool:
     """店铺、资料、发布或年龄条件缺一时，不能通过检索、直链或重放获得明细。"""
-    if not product.published or not enabled(work, product.department) or not documented(product):
+    if (
+        product.archived
+        or not product.published
+        or not enabled(work, product.department)
+        or not documented(work, product)
+    ):
         return False
     return product.department != "PRIVATE" or not age_required or work.age_confirmed
 
@@ -114,6 +123,7 @@ def summary(work: Work, product: repo.Product, admin: bool = False) -> ProductSu
         title=product.title,
         subtitle=product.subtitle,
         image_key=product.image_key,
+        category_id=product.category_id or "",
         price_cents=min((s.price_cents for s in product.skus), default=0),
         available=not held(work, product, age_required=not admin)
         and any(available(s) for s in product.skus),
@@ -156,6 +166,8 @@ def admin_detail(work: Work, product: repo.Product) -> AdminProductResponse:
                 price_cents=sku.price_cents,
                 available_stock=available(sku),
                 batches=batches,
+                weight_grams=sku.weight_grams,
+                low_stock_threshold=sku.low_stock_threshold,
             )
         )
     return AdminProductResponse(
@@ -163,6 +175,8 @@ def admin_detail(work: Work, product: repo.Product) -> AdminProductResponse:
         skus=skus,
         revision=product.revision,
         published=product.published,
+        archived=product.archived,
+        requires_other_reviewer=product.department != "DAILY" and product.editor_id == work.actor,
     )
 
 
@@ -179,12 +193,38 @@ async def detail(work: Work, product_id: str) -> ProductResponse:
     return ProductResponse(**_info(work, product).model_dump(), skus=skus)
 
 
+def category_detail(row: repo.Category) -> CategoryResponse:
+    """管理与买家共用分类输出，查询范围由各入口限制。"""
+    return CategoryResponse(
+        id=row.id,
+        name=row.name,
+        department=cast(Department, row.department),
+        position=row.position,
+        revision=row.revision,
+        active=row.active,
+    )
+
+
 async def search(
-    work: Work, page: PaginationQuery, department: Department | None, q: str
-) -> PageResponse[ProductSummary]:
+    work: Work,
+    page: PaginationQuery,
+    department: Department | None,
+    q: str,
+    category_id: str | None,
+) -> ProductsResponse:
     """公开列表只返回裁剪后的简要资料。"""
+    visible_names = departments(work)
     values, total = await repo.public_page(
-        work.db, work.store.code, departments(work), department, q, page.offset, page.size, cutoff()
+        work.db,
+        work.store.code,
+        visible_names,
+        department,
+        q,
+        page.offset,
+        page.size,
+        cutoff(),
+        work.artwork,
+        category_id,
     )
     items = [
         ProductSummary(
@@ -193,19 +233,45 @@ async def search(
             title=p.title,
             subtitle=p.subtitle,
             image_key=p.image_key,
+            category_id=p.category_id or "",
             price_cents=price,
             available=in_stock and (p.department != "OTC" or work.store.pharmacist_on_duty),
         )
         for p, price, in_stock in values
     ]
-    return page.response(items, total)
+    names = visible_names if not department else visible_names.intersection({department})
+    categories = await repo.categories(work.db, work.store.code, names)
+    return ProductsResponse(
+        page=page.page,
+        size=page.size,
+        total=total,
+        list=items,
+        categories=[category_detail(row) for row in categories],
+    )
 
 
 async def admin_search(
-    work: Work, page: PaginationQuery, department: Department | None, q: str
+    work: Work,
+    page: PaginationQuery,
+    department: Department | None,
+    q: str,
+    category_id: str | None,
+    archived: bool,
+    low_stock: bool,
 ) -> PageResponse[AdminProductResponse]:
     """后台同时列出已下架商品，便于核实和恢复。"""
     values, total = await repo.admin_page(
-        work.db, work.store.code, department, q, page.offset, page.size
+        work.db,
+        work.store.code,
+        department,
+        q,
+        page.offset,
+        page.size,
+        category_id,
+        archived,
+        low_stock,
+        departments(work, age_required=False),
+        cutoff(),
+        work.artwork,
     )
     return page.response([admin_detail(work, p) for p in values], total)

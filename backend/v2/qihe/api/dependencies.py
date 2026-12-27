@@ -7,12 +7,14 @@ from fastapi import Depends, Header, Path, Query, Request
 
 from qihe.core.errors import forbidden, invalid, unauthorized
 from qihe.schemas.common import PaginationQuery
+from qihe.services.access import require
 from qihe.services.context import Runtime, Work, unit
 from qihe.services.identity import verify_age
 
 # 路径参数保持契约原名，所有不透明主键的长度上限一致。
 Identifier = Annotated[str, Path(min_length=1, max_length=64)]
 Search = Annotated[str, Query(max_length=64)]
+CategoryId = Annotated[str | None, Query(min_length=1, max_length=64)]
 ShopCode = Annotated[
     str, Header(alias="X-Shop-Code", min_length=1, max_length=40, pattern="^[a-z0-9-]+$")
 ]
@@ -33,9 +35,22 @@ async def current(
     writing = request.method != "GET"
     if writing and not request.state.valid_intent:
         raise invalid("X-Request-Id")
-    async with unit(
-        runtime(request), shop, request.state.request_id, action == "updateSettings"
-    ) as work:
+    # 先于会话行锁取得店铺独占锁，串行少量资质、岗位、分类与费率调整。
+    # 交易请求持共享锁；员工改密与停用不会穿过一个正在完成的写事务。
+    editing = action in {
+        "updateSettings",
+        "updateStoreProfile",
+        "createStaff",
+        "updateStaff",
+        "changePassword",
+        "createCategory",
+        "updateCategory",
+        "createProduct",
+        "updateProductDraft",
+        "archiveProduct",
+        "updateFreight",
+    }
+    async with unit(runtime(request), shop, request.state.request_id, editing) as work:
         auth = request.headers.get("authorization")
         if auth is not None and action not in ("login", "adminLogin"):
             scheme, _, token = auth.partition(" ")
@@ -68,10 +83,9 @@ def buyer(work: Authenticated) -> Work:
     return work
 
 
-def admin(work: Authenticated) -> Work:
-    """本人买家令牌不可进入店铺运营路由。"""
-    if not work.account or work.account.role != "ADMIN":
-        raise forbidden()
+def admin(work: Authenticated, request: Request) -> Work:
+    """按本次声明的操作名授权，禁止通过直达资源绕过前端菜单。"""
+    require(work.account, request.scope["route"].operation_id)
     return work
 
 

@@ -12,13 +12,13 @@ from qihe.services.context import Work
 
 
 async def summary(work: Work) -> DashboardResponse:
-    """已付款金额剔除完成退款的订单；低库存按在售规格剩余不超过 5 件统计。"""
+    """已付款金额剔除完成退款的订单；低库存按在售规格独立的预警件数统计。"""
     metrics = await operations.metrics(
         work.db,
         work.store.code,
         catalog.departments(work, age_required=False),
         catalog.cutoff(),
-        threshold=5,
+        artwork=work.artwork,
     )
     if metrics.paid_cents > 2147483647:
         raise conflict("汇总金额超过当前报表范围")
@@ -33,7 +33,7 @@ async def summary(work: Work) -> DashboardResponse:
 
 
 async def list_audit(work: Work, page: PaginationQuery) -> PageResponse[AuditEntry]:
-    """不输出账号、买家身份、受限明细、操作参数和客服正文。"""
+    """仅展示本店操作员和有限摘要，排除买家身份、受限明细、操作参数与客服正文。"""
     rows, total = await identity.audit_log(work.db, work.store.code, page.offset, page.size)
     return page.response(
         [
@@ -41,6 +41,8 @@ async def list_audit(work: Work, page: PaginationQuery) -> PageResponse[AuditEnt
                 id=row.id,
                 action=row.action,
                 resource_id=row.resource,
+                operator=row.operator,
+                change=row.change,
                 created_at=row.created_at,
                 request_id=UUID(row.request_id),
             )

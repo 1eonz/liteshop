@@ -10,6 +10,7 @@ from qihe.schemas.common import (
     Input,
     Nonempty,
     Output,
+    PageResponse,
     Quantity,
     Reference,
     Revision,
@@ -24,6 +25,7 @@ class ProductSummary(Output):
     title: Nonempty = Field(max_length=80)
     subtitle: Nonempty = Field(max_length=120)
     image_key: Reference
+    category_id: str = Field(max_length=64)
     price_cents: Cents
     available: bool
 
@@ -52,6 +54,11 @@ class AdminSku(Sku):
     """保留不可售批次供运营追溯。"""
 
     batches: list[StockBatch]
+    # 旧库缺称重依据时不下发该键，不以 0 克冒充实重。
+    weight_grams: int | None = Field(
+        default=None, ge=1, le=1000000, exclude_if=lambda value: value is None
+    )
+    low_stock_threshold: int = Field(ge=0, le=1000000)
 
 
 class ProductInfo(ProductSummary):
@@ -78,6 +85,8 @@ class AdminProductResponse(ProductInfo):
     published: bool
     revision: Revision
     skus: list[AdminSku]
+    archived: bool
+    requires_other_reviewer: bool
 
 
 class ProductUpdate(Input):
@@ -125,3 +134,84 @@ class DashboardResponse(Output):
     paid_cents: Cents
     order_count: int
     active_products: int
+
+
+class CategoryCreate(Input):
+    """展示分类的门店归属由会话指定，监管类目仅创建时确定。"""
+
+    name: str = Field(min_length=1, max_length=32)
+    department: Department
+    position: int = Field(strict=True, ge=0, le=9999)
+
+
+class CategoryUpdate(Input):
+    """调整分组名称、显示顺序和状态，禁止跨监管类目迁移。"""
+
+    name: str = Field(min_length=1, max_length=32)
+    position: int = Field(strict=True, ge=0, le=9999)
+    revision: Revision
+    active: StrictBool
+
+
+class CategoryResponse(Output):
+    """仅含当前门店的分类展示信息及修订号。"""
+
+    id: Reference
+    name: str
+    department: Department
+    position: int
+    revision: Revision
+    active: bool
+
+
+class CategoryListResponse(Output):
+    """每店最多一百项，后台一次读取，含停用分类。"""
+
+    items: list[CategoryResponse]
+
+
+class ProductsResponse(PageResponse[ProductSummary]):
+    """公开货架按声明与资格补充当前可见的展示分类。"""
+
+    categories: list[CategoryResponse]
+
+
+class SkuDraft(Input):
+    """新增规格省略 id，旧规格提交原编号，重量以克、价格以分、预警以件。"""
+
+    id: Reference = ""
+    label: str = Field(min_length=1, max_length=80)
+    price_cents: int = Field(strict=True, ge=1, le=2147483647)
+    weight_grams: int = Field(strict=True, ge=1, le=1000000)
+    low_stock_threshold: int = Field(strict=True, ge=0, le=1000000)
+
+
+class ProductCreate(Input):
+    """商品资料与完整规格；新建后维持下架，库存通过单独进货动作录入。"""
+
+    department: Department
+    category_id: str = Field(max_length=64)
+    title: str = Field(min_length=1, max_length=80)
+    subtitle: str = Field(min_length=1, max_length=120)
+    image_key: Reference
+    description: str = Field(min_length=1, max_length=2000)
+    warning: str = Field(max_length=1000)
+    approval_no: str = Field(max_length=100)
+    manufacturer: str = Field(max_length=160)
+    instructions: str = Field(max_length=6000)
+    return_policy: str = Field(min_length=1, max_length=500)
+    max_per_order: Quantity
+    skus: list[SkuDraft] = Field(min_length=1, max_length=50)
+
+
+class ProductDraftUpdate(ProductCreate):
+    """以读取时的修订号覆盖下架资料，不更新历史订单快照。"""
+
+    revision: Revision
+
+
+class ProductArchiveUpdate(Input):
+    """只改变归档状态，不影响已有批次、订单与售后依据。"""
+
+    revision: Revision
+    archived: StrictBool

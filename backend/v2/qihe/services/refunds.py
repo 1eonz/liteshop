@@ -1,14 +1,28 @@
-"""只支持未发货整单原路退款。渠道资金、仓配释放和工单处理依次核对。"""
+"""未交运整退释放原占用，交运后整退需先核验实收且不重复动库存。"""
 
 from dataclasses import dataclass
 
 from qihe.core.errors import conflict, missing
 from qihe.platform.channel import RefundResult
 from qihe.repositories import funds, orders
-from qihe.repositories.base import insert
+from qihe.repositories.base import insert, now
 from qihe.services import channel_scope, inventory, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
+
+
+def receipt_matches(order: orders.Order, ticket: funds.Ticket) -> bool:
+    """退回凭据必须同时匹配原单、工单、件数；普通退款只能在尚未出库时发起。"""
+    if not ticket.return_requested:
+        return order.status == "PAID"
+    receipt = ticket.inspection
+    return bool(
+        order.status in ("SHIPPED", "COMPLETED")
+        and receipt
+        and receipt.order_id == order.id
+        and receipt.ticket_id == ticket.id
+        and receipt.received == order.item_count
+    )
 
 
 async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.Payment:
@@ -17,14 +31,14 @@ async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.
     payment = await funds.payment(work.db, order.id)
     if (
         ticket.kind != "REFUND"
-        or order.status != "PAID"
+        or not receipt_matches(order, ticket)
         or order.payment_status != "SUCCESS"
         or not payment
         or not payment.transaction_id
         or payment.status != "SUCCESS"
         or await funds.needs_review(work.db, order.id)
     ):
-        raise conflict("仅支持已核实付款且未发货的整单退款")
+        raise conflict("请先核实付款及退回实收情况")
     if await funds.refund(work.db, payment.id):
         raise conflict("退款申请正在处理")
     await insert(
@@ -84,8 +98,6 @@ async def _target(work: Work, order: orders.Order, payment: funds.Payment) -> Re
         if order.status != "CANCELLED" or order.mode != "WECHAT":
             raise conflict()
         return RefundTarget(event, payment.transaction_id, None)
-    if order.status != "PAID":
-        raise conflict()
     ticket = await funds.ticket(work.db, order.shop, event.ticket_id)
     if (
         not ticket
@@ -94,6 +106,8 @@ async def _target(work: Work, order: orders.Order, payment: funds.Payment) -> Re
         or ticket.status != "OPEN"
     ):
         raise missing()
+    if not receipt_matches(order, ticket):
+        raise conflict()
     return RefundTarget(event, payment.transaction_id, ticket)
 
 
@@ -126,11 +140,14 @@ async def verify(
         return
     # 普通退款要与原分配和工单在同一事务推进。迟到款取消时已经释放，不能再碰后续订单的占用。
     if target.ticket:
-        check = await views.review(work, order, editing=True, age_required=False)
-        await inventory.finish(work, check.allocations, shipping=False)
+        if not target.ticket.return_requested:
+            check = await views.review(work, order, editing=True, age_required=False)
+            await inventory.finish(work, check.allocations, shipping=False)
+            await settlement.advance(work, order, "PAID", "CANCELLED")
+        # 出库后的实收已由仓库登记，财务退款不能再次增加实物或撤销历史物流。
         target.ticket.status = "RESOLVED"
-        await settlement.advance(work, order, "PAID", "CANCELLED")
     target.event.verified = True
+    target.event.verified_at = now()
     target.event.channel_id = result.reference
     order.payment_status = "REFUNDED"
     payment.status = "REFUNDED"

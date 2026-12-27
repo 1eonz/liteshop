@@ -47,6 +47,17 @@ async def lock_key(db: AsyncSession, key: str) -> None:
 
 async def ping(db: AsyncSession) -> None:
     """检查数据库和本版迁移末端表均已就绪，空库不报告就绪。"""
+    from qihe.models.identity import Store
     from qihe.models.orders import Order
 
-    await db.execute(select(Order.wechat_app_id, Order.wechat_merchant_id).limit(1))
+    await db.execute(
+        select(
+            Order.wechat_app_id,
+            Order.wechat_merchant_id,
+            Store.private_until,
+            Store.freight_revision,
+            Order.revision,
+        )
+        .join(Store, Store.code == Order.shop)
+        .limit(1)
+    )

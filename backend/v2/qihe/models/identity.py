@@ -3,13 +3,14 @@
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from qihe.models.base import Base, Record
 
 
 class Store(Base):
-    """核准范围只供部署方维护，日常开关和药师状态允许本店运营员按版本调整。"""
+    """店主依据凭据维护核准上限，店主及店长可另行按版本收窄日常经营范围。"""
 
     __tablename__ = "stores"
     code: Mapped[str] = mapped_column(primary_key=True)
@@ -18,6 +19,15 @@ class Store(Base):
     private_allowed: Mapped[bool]
     otc_allowed: Mapped[bool]
     licensed_until: Mapped[datetime]
+    # 历史演示店只有总期限，分项空值不代表新店获得无限期许可。
+    private_until: Mapped[datetime | None]
+    otc_until: Mapped[datetime | None]
+    evidence: Mapped[str] = mapped_column(default="")
+    wechat_app_id: Mapped[str | None]
+    wechat_merchant_id: Mapped[str | None]
+    # 运费独立修订，修改后阻止旧报价，不主动撤回仍有效的年龄凭据。
+    freight_revision: Mapped[int] = mapped_column(default=1)
+    freight_rules: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB)
     private_enabled: Mapped[bool]
     otc_enabled: Mapped[bool]
     pharmacist_on_duty: Mapped[bool]
@@ -25,7 +35,7 @@ class Store(Base):
     qualification: Mapped[str]
     customer_phone: Mapped[str]
     pharmacy_notice: Mapped[str]
-    __table_args__ = (CheckConstraint("revision > 0"),)
+    __table_args__ = (CheckConstraint("revision > 0"), CheckConstraint("freight_revision > 0"))
 
 
 class Account(Record):
@@ -38,8 +48,15 @@ class Account(Record):
     openid_secret: Mapped[str] = mapped_column(default="")
     password_hash: Mapped[str] = mapped_column(default="")
     active: Mapped[bool] = mapped_column(default=True)
+    # 买家和历史未核实管理员不赋岗位，API 对无岗位的管理员拒绝授权。
+    position: Mapped[str | None]
+    revision: Mapped[int] = mapped_column(default=1)
     __table_args__ = (
         UniqueConstraint("shop", "role", "subject"),
+        CheckConstraint("revision > 0"),
+        CheckConstraint(
+            "position IS NULL OR (role='ADMIN' AND position IN ('OWNER','MANAGER','CATALOG','REVIEWER','WAREHOUSE','SUPPORT','FINANCE'))"
+        ),
         CheckConstraint("role IN ('BUYER','ADMIN')"),
     )
 
@@ -67,11 +84,14 @@ class Receipt(Record):
 
 
 class Audit(Record):
-    """只留必要的内部关联，查询响应不暴露账号、设备、地址或投诉文本。"""
+    """只留必要的内部关联，查询响应不暴露买家、设备、地址或投诉文本。"""
 
     __tablename__ = "audit_logs"
     shop: Mapped[str] = mapped_column(ForeignKey("stores.code"))
     actor: Mapped[str]
+    # 只记录本店运营身份和服务选择的摘要；买家与平台回调均无操作员名。
+    operator: Mapped[str] = mapped_column(default="")
+    change: Mapped[str] = mapped_column(default="")
     action: Mapped[str]
     resource: Mapped[str]
     request_id: Mapped[str]

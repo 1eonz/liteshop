@@ -8,6 +8,7 @@ from qihe.models.funds import Charge as Charge
 from qihe.models.funds import LateRefund as LateRefund
 from qihe.models.funds import Payment as Payment
 from qihe.models.funds import Refund as Refund
+from qihe.models.funds import ReturnReceipt as ReturnReceipt
 from qihe.models.funds import Ticket as Ticket
 from qihe.models.orders import Order
 from qihe.repositories.base import page_query, page_records
@@ -71,6 +72,7 @@ async def ticket_page(
         Ticket.sku_id,
         Ticket.kind,
         Ticket.status,
+        Ticket.return_requested,
         Ticket.description_secret,
         Ticket.reply_secret,
         Ticket.created_at,
@@ -106,3 +108,15 @@ async def refund(db: AsyncSession, payment_id: str) -> Refund | None:
         .where(Refund.payment_id == payment_id)
         .execution_options(populate_existing=True)
     )
+
+
+async def attempted(db: AsyncSession, order_id: str) -> bool:
+    """任何支付尝试（含已关闭）都可能收到迟到款，禁止调整原交易金额。"""
+    return (
+        await db.scalar(select(Payment.id).where(Payment.order_id == order_id).limit(1)) is not None
+    )
+
+
+async def returned(db: AsyncSession, order_id: str) -> ReturnReceipt | None:
+    """在原订单锁内核实该订单是否已经做过整单退回验收。"""
+    return await db.scalar(select(ReturnReceipt).where(ReturnReceipt.order_id == order_id))

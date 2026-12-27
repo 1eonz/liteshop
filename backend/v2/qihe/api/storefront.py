@@ -2,9 +2,9 @@
 
 from fastapi import APIRouter
 
-from qihe.api.dependencies import Authenticated, Identifier, Page, Public, Search
-from qihe.schemas.catalog import ProductResponse, ProductSummary
-from qihe.schemas.common import Department, PageResponse, ResultResponse, Success
+from qihe.api.dependencies import Authenticated, CategoryId, Identifier, Page, Public, Search
+from qihe.schemas.catalog import ProductResponse, ProductsResponse
+from qihe.schemas.common import Department, ResultResponse, Success
 from qihe.schemas.identity import (
     AdminSessionCreate,
     AgeConfirmationCreate,
@@ -50,10 +50,14 @@ async def logout(work: Authenticated) -> Success[ResultResponse]:
 
 @router.get("/products", operation_id="listProducts")
 async def list_products(
-    work: Public, page: Page, department: Department | None = None, q: Search = ""
-) -> Success[PageResponse[ProductSummary]]:
+    work: Public,
+    page: Page,
+    department: Department | None = None,
+    q: Search = "",
+    categoryId: CategoryId = None,
+) -> Success[ProductsResponse]:
     """公开检索仅在当前可见范围内匹配。"""
-    return work.success(await catalog.search(work, page, department, q))
+    return work.success(await catalog.search(work, page, department, q, categoryId))
 
 
 @router.get("/products/{productId}", operation_id="getProduct")

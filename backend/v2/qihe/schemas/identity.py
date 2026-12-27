@@ -28,6 +28,8 @@ class ShopResponse(Output):
     pharmacy_notice: str
     qualification: str
     payment_mode: PaymentMode
+    private_until: AwareDatetime | None
+    otc_until: AwareDatetime | None
     revision: Revision
 
 

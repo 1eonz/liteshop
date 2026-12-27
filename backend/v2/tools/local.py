@@ -80,12 +80,21 @@ def prepare(config: Settings) -> None:
 def main() -> None:
     """明确选择初始化、启动依赖、提供 HTTP 或单独执行超时补偿。"""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "prepare", "serve", "sandbox", "expire"))
+    parser.add_argument(
+        "action", choices=("init", "prepare", "migrate", "seed", "serve", "sandbox", "expire")
+    )
     action = parser.parse_args().action
     if action == "init":
         initialize()
     elif action == "prepare":
         prepare(Settings.load())
+    elif action == "migrate":
+        # 单独升级，不导入任何演示资料。连接只能由本版本地受限配置提供。
+        migrate(Settings.load())
+    elif action == "seed":
+        from tools.seed import seed
+
+        asyncio.run(seed(Settings.load()))
     elif action in ("serve", "sandbox"):
         from qihe.main import create_app
         from tools.testing import new_sandbox

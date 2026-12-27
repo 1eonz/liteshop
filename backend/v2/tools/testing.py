@@ -13,7 +13,7 @@ from tools.local import migrate
 from tools.seed import seed
 
 
-async def new_sandbox() -> Settings:
+async def new_sandbox(*, with_samples: bool = True) -> Settings:
     """在本机同一新版容器创建独立测试库；测试轮次以唯一 schema 和 Redis 前缀隔离。"""
     demo = Settings.load()
     if demo.mode != "LOCAL":
@@ -41,5 +41,7 @@ async def new_sandbox() -> Settings:
         await engine.dispose()
     # Alembic 自行创建事件循环，因此放在独立线程，避免与 pytest 的循环嵌套。
     await asyncio.to_thread(migrate, test)
-    await seed(test)
+    # 开店验收显式要求空库，其他既有场景继续使用独立的两店演示数据。
+    if with_samples:
+        await seed(test)
     return test

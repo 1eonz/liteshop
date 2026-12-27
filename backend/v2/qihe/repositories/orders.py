@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
 from qihe.models.identity import Account
+from qihe.models.orders import Adjustment as Adjustment
 from qihe.models.orders import Order as Order
 from qihe.repositories.base import now, page_query, page_records
 
@@ -51,7 +52,7 @@ async def transition(db: AsyncSession, row: Order, old: str, new: str) -> bool:
     change = (
         update(Order)
         .where(Order.id == row.id, Order.status == old)
-        .values(status=new)
+        .values(status=new, revision=Order.revision + 1)
         .returning(Order.id)
     )
     return await db.scalar(change) is not None

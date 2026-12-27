@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from qihe.api.dependencies import Admin, Identifier, Page, Search
+from qihe.api.dependencies import Admin, CategoryId, Identifier, Page, Search
 from qihe.schemas.catalog import (
     AdminProductResponse,
     DashboardResponse,
@@ -46,10 +46,18 @@ async def update_settings(work: Admin, body: StoreSettings) -> Success[AdminSett
 
 @router.get("/products", operation_id="listAdminProducts")
 async def products(
-    work: Admin, page: Page, department: Department | None = None, q: Search = ""
+    work: Admin,
+    page: Page,
+    department: Department | None = None,
+    q: Search = "",
+    categoryId: CategoryId = None,
+    archived: bool = False,
+    lowStock: bool = False,
 ) -> Success[PageResponse[AdminProductResponse]]:
     """运营商品与规格批次列表。"""
-    return work.success(await catalog.admin_search(work, page, department, q))
+    return work.success(
+        await catalog.admin_search(work, page, department, q, categoryId, archived, lowStock)
+    )
 
 
 @router.put("/products/{productId}", operation_id="updateProduct")

@@ -3,20 +3,24 @@
 from collections.abc import Collection
 from datetime import date
 
-from sqlalchemy import Select, and_, exists, false, func, or_, select, update
+from sqlalchemy import Select, and_, case, exists, false, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, load_only, selectinload
 
-from qihe.core.publication import ARTWORK, COMMON_FIELDS, DEPARTMENT_FIELDS, WHITESPACE
+from qihe.core.publication import COMMON_FIELDS, DEPARTMENT_FIELDS, WHITESPACE
 from qihe.models.catalog import Batch as Batch
+from qihe.models.catalog import Category as Category
 from qihe.models.catalog import Product as Product
 from qihe.models.catalog import Sku as Sku
+from qihe.models.checkout import CartLine
 from qihe.models.orders import Allocation as Allocation
 from qihe.models.orders import Order
 from qihe.repositories.base import insert, page_query, page_records
 
 
-def listed_ids(shop: str, departments: Collection[str]) -> Select[str]:
+def listed_ids(
+    shop: str, departments: Collection[str], artwork: dict[str, frozenset[str]]
+) -> Select[str]:
     """按当前店铺允许展示的类目检查商品资料，SQL 和单品复核读取同一套必填字段。"""
     eligible = []
     for department, fields in DEPARTMENT_FIELDS.items():
@@ -24,13 +28,14 @@ def listed_ids(shop: str, departments: Collection[str]) -> Select[str]:
             eligible.append(
                 and_(
                     Product.department == department,
+                    Product.image_key.in_(artwork.get(department, frozenset())),
                     *(func.btrim(getattr(Product, key), WHITESPACE) != "" for key in fields),
                 )
             )
     return select(Product.id).where(
         Product.shop == shop,
         Product.published.is_(True),
-        Product.image_key.in_(ARTWORK),
+        Product.archived.is_(False),
         Product.skus.any(),
         or_(false(), *eligible),
         *(func.btrim(getattr(Product, key), WHITESPACE) != "" for key in COMMON_FIELDS),
@@ -44,13 +49,21 @@ def _search(
     if department:
         ids = ids.where(Product.department == department)
     text = keyword.strip()
+    ordering = (Product.position, Product.id)
     if "\x00" in text:
         # PostgreSQL 文本不可能包含 NUL，避免把这样的查询词传给驱动导致编码错误。
         ids = ids.where(false())
     elif text:
         content = func.lower(Product.title + " " + Product.subtitle)
-        ids = ids.where(func.strpos(content, func.lower(text)) > 0)
-    ordering = (Product.position, Product.id)
+        needle = func.lower(text)
+        ids = ids.where(func.strpos(content, needle) > 0)
+        # 先在数据库内排序再截页，避免前端仅重排当前页。字面搜索不引入 LIKE 通配符。
+        title = func.lower(Product.title)
+        start = func.strpos(title, needle)
+        rank = case((title == needle, 0), (start == 1, 1), (start > 1, 2), else_=3)
+        return page_query(Product, ids.order_by(rank, *ordering), offset, limit).order_by(
+            rank, *ordering
+        )
     return page_query(Product, ids.order_by(*ordering), offset, limit).order_by(*ordering)
 
 
@@ -63,14 +76,20 @@ async def public_page(
     offset: int,
     limit: int,
     cutoff: date,
+    artwork: dict[str, frozenset[str]],
+    category_id: str | None,
 ) -> tuple[list[tuple[Product, int, bool]], int]:
     """货架只取当页卡片字段。价签看全部规格，库存看可售批次，二者不互相过滤。"""
-    page = _search(listed_ids(shop, departments), department, keyword, offset, limit)
+    ids = listed_ids(shop, departments, artwork)
+    if category_id:
+        ids = ids.where(Product.category_id == category_id)
+    page = _search(ids, department, keyword, offset, limit)
     columns = load_only(
         Product.id,
         Product.title,
         Product.subtitle,
         Product.image_key,
+        Product.category_id,
         Product.department,
         raiseload=True,
     )
@@ -98,9 +117,19 @@ async def admin_page(
     keyword: str,
     offset: int,
     limit: int,
+    category_id: str | None,
+    archived: bool,
+    low_stock: bool,
+    departments: Collection[str],
+    cutoff: date,
+    artwork: dict[str, frozenset[str]],
 ) -> tuple[list[Product], int]:
     """先分页商品主键，再在一句 SQL 内加载当页规格、批次，避免锁整店和跨查询混读库存。"""
-    ids = select(Product.id).where(Product.shop == shop)
+    ids = select(Product.id).where(Product.shop == shop, Product.archived == archived)
+    if category_id:
+        ids = ids.where(Product.category_id == category_id)
+    if low_stock:
+        ids = ids.where(Product.id.in_(low_skus(shop, departments, cutoff, artwork)))
     page = _search(ids, department, keyword, offset, limit)
     info = load_only(
         Product.id,
@@ -109,6 +138,9 @@ async def admin_page(
         Product.subtitle,
         Product.image_key,
         Product.description,
+        Product.category_id,
+        Product.archived,
+        Product.editor_id,
         Product.warning,
         Product.approval_no,
         Product.manufacturer,
@@ -119,7 +151,14 @@ async def admin_page(
         Product.revision,
         raiseload=True,
     )
-    skus = joinedload(Product.skus).load_only(Sku.id, Sku.label, Sku.price_cents, raiseload=True)
+    skus = joinedload(Product.skus).load_only(
+        Sku.id,
+        Sku.label,
+        Sku.price_cents,
+        Sku.weight_grams,
+        Sku.low_stock_threshold,
+        raiseload=True,
+    )
     batches = skus.joinedload(Sku.batches).load_only(
         Batch.id,
         Batch.lot_no,
@@ -217,3 +256,76 @@ async def trace(db: AsyncSession, shop: str, batch_id: str) -> list[str]:
         .order_by(Order.id)
     )
     return list(await db.scalars(query))
+
+
+def low_skus(
+    shop: str, departments: Collection[str], cutoff: date, artwork: dict[str, frozenset[str]]
+) -> Select[str]:
+    """每个触发预警的规格返回一次商品编号。汇总按行计数，搜索用 IN 合并同一商品。"""
+    active = listed_ids(shop, departments, artwork).subquery()
+    # 必须在外连接条件中排除不可售批次，确保从未到货或全部召回的规格以零参与预警。
+    return (
+        select(Sku.product_id)
+        .join(active, active.c.id == Sku.product_id)
+        .outerjoin(
+            Batch,
+            and_(Batch.sku_id == Sku.id, Batch.recalled.is_(False), Batch.expires_on > cutoff),
+        )
+        .group_by(Sku.id)
+        .having(
+            func.coalesce(func.sum(Batch.physical - Batch.locked), 0) <= Sku.low_stock_threshold
+        )
+    )
+
+
+async def categories(
+    db: AsyncSession, shop: str, departments: Collection[str] | None = None
+) -> list[Category]:
+    """门店维护最多一百项；公开入口另按当前允许的类目和启用状态裁剪。"""
+    query = select(Category).where(Category.shop == shop)
+    if departments is not None:
+        query = query.where(Category.active.is_(True), Category.department.in_(departments))
+    return list(
+        await db.scalars(query.order_by(Category.department, Category.position, Category.id))
+    )
+
+
+async def category_in_use(db: AsyncSession, shop: str, category_id: str) -> bool:
+    """停用前查看同店非归档商品。包括尚未上架的草稿。"""
+    return (
+        await db.scalar(
+            select(Product.id)
+            .where(
+                Product.shop == shop,
+                Product.category_id == category_id,
+                Product.archived.is_(False),
+            )
+            .limit(1)
+        )
+        is not None
+    )
+
+
+async def next_position(db: AsyncSession, shop: str) -> int:
+    """建品在店铺维护锁内取下一展示顺序，不搬动历史商品。"""
+    current = await db.scalar(select(func.max(Product.position)).where(Product.shop == shop))
+    return 0 if current is None else current + 1
+
+
+async def retained_skus(db: AsyncSession, ids: list[str]) -> set[str]:
+    """查找店内已载入的规格哪些有购物行或批次。订单必须原子分配且分配永久保留批次。"""
+    return set(
+        await db.scalars(
+            select(Sku.id).where(
+                Sku.id.in_(ids),
+                or_(
+                    Sku.batches.any(), exists(select(CartLine.id).where(CartLine.sku_id == Sku.id))
+                ),
+            )
+        )
+    )
+
+
+async def remove_unused(db: AsyncSession, sku: Sku) -> None:
+    """只处理没有历史引用的草稿规格，持有商品更新锁时调用。"""
+    await db.delete(sku)

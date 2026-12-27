@@ -13,7 +13,6 @@ from qihe.core.config import ROOT, Settings
 from qihe.core.database import database
 from qihe.core.security import Security
 from qihe.models.orders import Order
-from tools.seed import seed
 
 
 async def test_identity_columns_are_forward_only_and_nullable(settings: Settings) -> None:
@@ -27,9 +26,24 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
         async with engine.begin() as connection:
             await connection.execute(CreateSchema(prior.test_schema))
         await asyncio.to_thread(command.upgrade, migration, "qihe_0003")
-        await seed(prior)
+
         # 按旧表结构准备已消费的报价和仍在支付中的历史记录，不让当前 ORM 自动带入新列。
         async with engine.begin() as db:
+            # 老版本固定列夹具不依赖当前 ORM，确保未知账号升级后没有意外提权。
+            await db.execute(
+                text("""
+                INSERT INTO stores (code,name,demonstration,private_allowed,otc_allowed,licensed_until,
+                  private_enabled,otc_enabled,pharmacist_on_duty,revision,qualification,customer_phone,pharmacy_notice)
+                VALUES ('qihe','历史演示门店',true,false,false,now(),false,false,false,1,'','','')
+            """)
+            )
+            await db.execute(
+                text("""
+                INSERT INTO accounts (id, created_at, shop, role, subject, openid_secret, password_hash, active)
+                VALUES ('original',now(),'qihe','ADMIN','operator','','',true),
+                       ('unknown',now(),'qihe','ADMIN','other','','',true)
+            """)
+            )
             await db.execute(
                 text("""
                 INSERT INTO accounts (id, created_at, shop, role, subject, openid_secret, password_hash, active)
@@ -56,6 +70,13 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
             await asyncio.to_thread(command.upgrade, migration, "head")
         await asyncio.to_thread(command.check, migration)
         async with engine.connect() as db:
+            assert (
+                await db.execute(
+                    text(
+                        "SELECT subject,position FROM accounts WHERE role='ADMIN' ORDER BY subject"
+                    )
+                )
+            ).all() == [("operator", "OWNER"), ("other", None)]
             row = (
                 await db.execute(
                     select(

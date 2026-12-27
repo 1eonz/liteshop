@@ -142,7 +142,13 @@ def make_product(shop: str, position: int) -> Product:
         skus=[],
     )
     for index, label in enumerate((first, second)):
-        sku = Sku(position=index, label=label, price_cents=cents + index * 500, batches=[])
+        sku = Sku(
+            position=index,
+            label=label,
+            weight_grams=100 * (index + 1),
+            price_cents=cents + index * 500,
+            batches=[],
+        )
         for batch_no, days in enumerate((180, 365)):
             sku.batches.append(
                 Batch(
@@ -182,7 +188,11 @@ async def seed_store(db: AsyncSession, config: Settings, code: str, name: str) -
     await db.flush()
     db.add(
         Account(
-            shop=code, role="ADMIN", subject="operator", password_hash=await hash_password(password)
+            shop=code,
+            role="ADMIN",
+            subject="operator",
+            position="OWNER",
+            password_hash=await hash_password(password),
         )
     )
     db.add_all(make_product(code, i) for i in range(len(PRODUCTS)))

@@ -14,11 +14,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from qihe.core.config import Settings
 from qihe.core.database import cache, database
 from qihe.core.errors import conflict, forbidden, missing, unauthorized
+from qihe.core.publication import DEMO_ARTWORK, approved
 from qihe.core.security import Security
 from qihe.platform.channel import Channel
 from qihe.repositories import identity as repo
 from qihe.repositories.base import insert, now
 from qihe.schemas.common import Success
+from qihe.services.access import permissions
 
 
 class Runtime:
@@ -31,6 +33,7 @@ class Runtime:
         self.config = config
         self.security = Security(config)
         self.channel = channel
+        self.artwork = approved(config.values.get("QIHE_APPROVED_ARTWORK", ""))
         self.engine = database(config)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.cache = cache(config)
@@ -82,6 +85,15 @@ class Work:
         return self.account.id if self.account else "guest"
 
     @property
+    def artwork(self) -> dict[str, frozenset[str]]:
+        """只有演示店及受控的微信离线专库可使用演示素材。"""
+        if self.store.demonstration or (
+            self.runtime.config.test_schema and not self.store.wechat_app_id
+        ):
+            return DEMO_ARTWORK
+        return self.runtime.artwork.get(self.store.code, {})
+
+    @property
     def security(self) -> Security:
         """只向业务暴露必要的加密与签发能力。"""
         return self.runtime.security
@@ -97,10 +109,17 @@ class Work:
         """构造统一成功信封，禁止直接返回 ORM 对象。"""
         return Success(data=data, request_id=self.request_id)
 
-    async def audit(self, action: str, resource: str) -> None:
+    async def audit(self, action: str, resource: str, change: str = "") -> None:
         """记录已通过校验的操作，无正文和平台凭证。"""
         await repo.audit(
-            self.db, self.store.code, self.actor, action, resource, str(self.request_id)
+            self.db,
+            self.store.code,
+            self.actor,
+            action,
+            resource,
+            str(self.request_id),
+            operator=self.account.subject if self.account and self.account.role == "ADMIN" else "",
+            change=change,
         )
 
     async def intent(
@@ -128,6 +147,7 @@ class Work:
         resource: str = "",
         *,
         audit: bool = True,
+        change: str = "",
     ) -> repo.Receipt:
         """回执与资源同事务，默认只把内部引用写入审计，登录与声明不记录令牌。"""
         row = repo.Receipt(
@@ -140,7 +160,7 @@ class Work:
         )
         await insert(self.db, row)
         if audit:
-            await self.audit(action, result)
+            await self.audit(action, result, change)
         return row
 
     @asynccontextmanager
@@ -158,8 +178,7 @@ class Work:
         store = await repo.store(self.db, self.store.code)
         if store is None:
             raise missing()
-        if self.runtime.config.mode == "WECHAT" and store.demonstration:
-            raise forbidden()
+        verify_store(self.runtime.config, store)
         self.store = store
         if self.login:
             await self.authorize(self.login.id, True)
@@ -176,8 +195,29 @@ class Work:
         login, account = row
         if not account.active or login.expires_at <= now() or (login.revoked and not allow_revoked):
             raise unauthorized()
+        if account.role == "ADMIN" and not permissions(account):
+            raise unauthorized()
         self.login = login
         self.account = account
+
+
+def verify_store(config: Settings, store: repo.Store) -> None:
+    """按店核对渠道绑定，原有离线测试夹具只在显式隔离 schema 内允许未绑定身份。"""
+    if config.mode == "DISABLED":
+        return
+    if (config.mode == "LOCAL") != store.demonstration:
+        raise forbidden()
+    if config.mode != "WECHAT":
+        return
+    if config.test_schema and not store.wechat_app_id and not store.wechat_merchant_id:
+        return
+    if (
+        not store.wechat_app_id
+        or not store.wechat_merchant_id
+        or store.wechat_app_id != config.values.get("WX_APP_ID")
+        or store.wechat_merchant_id != config.values.get("WX_MERCHANT_ID")
+    ):
+        raise forbidden()
 
 
 @asynccontextmanager
@@ -192,11 +232,7 @@ async def unit(
             if store is None:
                 raise missing()
             # 演示资料与正式模式互斥，切换环境绝不自动沿用旧店配置。
-            if (
-                runtime.config.mode != "DISABLED"
-                and (runtime.config.mode == "LOCAL") != store.demonstration
-            ):
-                raise forbidden()
+            verify_store(runtime.config, store)
             work = Work(runtime, session, store, request_id)
             yield work
             await session.commit()

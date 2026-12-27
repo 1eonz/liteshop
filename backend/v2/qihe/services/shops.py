@@ -1,9 +1,21 @@
 """店铺核准范围、公开状态和可编辑开关的统一判断。"""
 
-from qihe.core.errors import conflict, forbidden
+import re
+from datetime import datetime
+
+from qihe.core.errors import conflict, forbidden, invalid
+from qihe.core.publication import plain
 from qihe.repositories.base import now
 from qihe.schemas.identity import AdminSettingsResponse, ShopResponse, StoreSettings
+from qihe.schemas.staff import StoreProfileResponse, StoreProfileUpdate
 from qihe.services.context import Work
+
+
+def deadline(work: Work, department: str) -> datetime:
+    """旧门店只有总期限，新增分项后取两者更早的截止时刻。"""
+    store = work.store
+    specific = store.private_until if department == "PRIVATE" else store.otc_until
+    return min(store.licensed_until, specific or store.licensed_until)
 
 
 def allowed(work: Work, department: str) -> bool:
@@ -11,7 +23,7 @@ def allowed(work: Work, department: str) -> bool:
     store = work.store
     if department == "DAILY":
         return True
-    if store.licensed_until <= now() or not store.qualification.strip():
+    if deadline(work, department) <= now() or not store.qualification.strip():
         return False
     if department == "PRIVATE":
         return store.private_allowed
@@ -43,6 +55,8 @@ def public(work: Work) -> ShopResponse:
         customer_phone=store.customer_phone,
         qualification=store.qualification,
         pharmacy_notice=store.pharmacy_notice if otc else "",
+        private_until=deadline(work, "PRIVATE") if enabled(work, "PRIVATE") else None,
+        otc_until=deadline(work, "OTC") if otc else None,
         payment_mode=work.runtime.config.mode,
         revision=store.revision,
     )
@@ -60,6 +74,8 @@ def settings(work: Work) -> AdminSettingsResponse:
         customer_phone=store.customer_phone,
         qualification=store.qualification,
         pharmacy_notice=store.pharmacy_notice,
+        private_until=deadline(work, "PRIVATE") if store.private_allowed else None,
+        otc_until=deadline(work, "OTC") if store.otc_allowed else None,
         payment_mode=work.runtime.config.mode,
         revision=store.revision,
         private_allowed=allowed(work, "PRIVATE"),
@@ -82,5 +98,69 @@ async def update(work: Work, body: StoreSettings) -> AdminSettingsResponse:
     store.otc_enabled = body.otc_enabled
     store.pharmacist_on_duty = body.pharmacist_on_duty
     store.revision += 1
-    await work.record("updateSettings", store.code, body)
+    await work.record(
+        "updateSettings", store.code, body, change=f"营业开关已修改，版本 {store.revision}"
+    )
     return settings(work)
+
+
+def profile(work: Work) -> StoreProfileResponse:
+    """仅向获准店主返回原始期限；历史门店分项许可沿用总期限。"""
+    store = work.store
+    return StoreProfileResponse(
+        code=store.code,
+        demonstration=store.demonstration,
+        revision=store.revision,
+        name=store.name,
+        customer_phone=store.customer_phone,
+        qualification=store.qualification,
+        pharmacy_notice=store.pharmacy_notice,
+        private_allowed=store.private_allowed,
+        otc_allowed=store.otc_allowed,
+        licensed_until=store.licensed_until,
+        private_until=store.private_until
+        or (store.licensed_until if store.private_allowed else None),
+        otc_until=store.otc_until or (store.licensed_until if store.otc_allowed else None),
+        evidence=store.evidence,
+    )
+
+
+async def change_profile(work: Work, body: StoreProfileUpdate) -> StoreProfileResponse:
+    """门店独占锁内核对原版本和分项实据，改档案同时撤回两类营业开关与旧声明。"""
+    store = work.store
+    if await work.intent("updateStoreProfile", body):
+        return profile(work)
+    if body.revision != store.revision:
+        raise conflict()
+    if (
+        not re.fullmatch(r"[\d +()\-]{5,32}", body.customer_phone, re.ASCII)
+        or sum(c.isdigit() for c in body.customer_phone) < 5
+    ):
+        raise invalid("customerPhone")
+    if body.private_allowed and body.private_until is None:
+        raise invalid("privateUntil")
+    if body.otc_allowed and body.otc_until is None:
+        raise invalid("otcUntil")
+    store.name = plain(body.name, "name")
+    store.qualification = plain(body.qualification, "qualification")
+    store.evidence = plain(body.evidence, "evidence")
+    if "尚未核验" in (store.qualification, store.evidence):
+        raise invalid("evidence")
+    store.customer_phone = body.customer_phone.strip()
+    store.pharmacy_notice = plain(
+        body.pharmacy_notice, "pharmacyNotice", optional=not body.otc_allowed
+    )
+    store.licensed_until = body.licensed_until
+    store.private_until = body.private_until
+    store.otc_until = body.otc_until
+    store.private_allowed = body.private_allowed
+    store.otc_allowed = body.otc_allowed
+    store.private_enabled = store.otc_enabled = store.pharmacist_on_duty = False
+    store.revision += 1
+    await work.record(
+        "updateStoreProfile",
+        store.code,
+        body,
+        change=f"经营档案更新，已暂停受限销售，版本 {store.revision}",
+    )
+    return profile(work)
