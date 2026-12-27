@@ -160,6 +160,20 @@ if ($LASTEXITCODE -ne 0) { throw '计价、库存或原单核对失败' }
 
 确认新店不带商品和演示材料，核对未授权员工的页面和请求范围。对出库后整退的订单，将同一批次中已开封的件数单独登记，验收后核对隔离和复入件数。退款前后再读库存和日账，重复提交不应导致新出库、退款或库存变化。结果示例见 [Plan 41](../plans/plan-41.md#订单库存和日账)。
 
+### 单机备份与回退验证
+
+先在 `backend/v2` 使用已有开发配置。以下命令不会初始化新的部署实例或联络微信。用例仅使用合成配置、隔离临时目录及回环接收器。
+
+```powershell
+# 先查本机配置，再分别核对微信参数与来源、错误接收和恢复脚本的失败处理。
+python -X utf8 -m tools.release preflight --host
+if ($LASTEXITCODE -ne 0) { throw '本机配置核对失败' }
+python -X utf8 -m pytest -q tests/test_release_profile.py tests/test_incidents.py tests/test_rollout.py --show-capture=no --tb=short
+if ($LASTEXITCODE -ne 0) { throw '配置、事件或恢复验证失败' }
+```
+
+实际容器演练按[从空白实例开始](../backend/v2/ops/README.md#从空白实例开始)运行，选择尚未使用的实例名与端口。`start` 与 `rollback` 可能中断该实例写入，操作前核对目标和维护窗口。`seed` 和 `tests.release_sample` 只用于新的演练实例。确认初次自动备份、手工归档、独立库恢复，换版和回退前后核对原单、收件资料可见范围、占用和实际镜像。`stop` 保留卷和镜像。预期见[单机验收记录](../plans/plan-41.md#单机镜像与隔离恢复)。
+
 ### 查看测试库占用
 
 每次集成测试用 [new_sandbox](../backend/v2/tools/testing.py) 分配新的 schema 与缓存前缀。`pytest` 一轮会创建多个 schema。数据保留方便比对，多次运行会占用 Docker 磁盘。无需反复跑全套来启动日常预览。以下命令从根目录只读查询新版测试库大小，不读取业务行，不改变演示数据和历史测试。需已启动新版容器并至少分配过一次测试环境。
