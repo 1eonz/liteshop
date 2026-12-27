@@ -6,7 +6,9 @@
   color: var(--color-accent);
   padding-block: var(--spacing-2);
 }
-.product-info p { margin-bottom: var(--spacing-3); }
+/* 发布复核弹窗在表格内挂载，恢复正文换行，避免长说明和商品名造成整页横向滚动。 */
+.product-info .facts { margin-top: var(--spacing-3); }
+td dialog { white-space: normal; text-align: left; font-size: var(--font-size-body); }
 /* 大屏确保输入、查询与重置在同一行，避免把重置按钮单独挤到第二行。 */
 @media (min-width: 701px) {
   .product-filters > div { display: grid; grid-template-columns: var(--admin-sidebar-width) auto auto; }

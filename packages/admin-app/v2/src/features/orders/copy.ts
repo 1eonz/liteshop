@@ -1,5 +1,15 @@
 /** 订单进度、资金和平台物流分别表达，避免把已出库误读为同步完成。 */
 export const orderCopy = {
+  adjusted: '已登记变更，请复核原单。', received: '已登记实收，请由财务复核退款。',
+  change: '变更订单', changeType: '变更类型', reason: '变更依据', note: '内部备注',
+  actions: { NOTE: '更新内部备注', PRICE: '降低单价', ADDRESS: '同省改址', CANCEL: '取消待付款订单' },
+  changeHint: '一次仅变更一项。订单或支付状态变化时，请重新查单。请勿在备注和依据中填写个人信息。',
+  confirmChange: '确认已核对原单、依据和修改内容。', pendingCancel: '已发起支付的交易请先核实原支付状态。',
+  priceHint: '仅允许从未尝试支付的待付款订单减价。无法改价时请核实后取消重下。',
+  price: '新单价（分）', sku: '商品规格', revised: '预计新总额（含原运费）',
+  name: '收件人', phone: '收件电话', province: '省级地区', city: '市', district: '区县', detail: '详细地址',
+  addressHint: '仅可在原省份内更正，未显示的收件资料请向买家重新核实。',
+  original: '原单引用', invalidChange: '请填写变更依据并核实本次变更是否合法。',
   intro: '按订单状态核对履约。已付款订单仍需检查退款申请、经营范围和批次。',
   title: '订单详情',
   open: '查看订单',

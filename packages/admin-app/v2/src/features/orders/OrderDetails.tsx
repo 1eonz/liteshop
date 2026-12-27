@@ -27,11 +27,12 @@ export default function OrderDetails({ order, hideAddress }: OrderDetailsProps) 
         <span className="badge">{orderName[order.status]}</span>
       </div>
       <dl className="facts">
+        <dt>{copy.original}</dt><dd className="select-all">{order.id}</dd>
         <dt>{copy.payment}</dt><dd>{paymentName[order.paymentStatus]}</dd>
         <dt>{copy.logistics}</dt><dd>{shippingName[order.shippingSync]}</dd>
       </dl>
       {order.holdReason && <Notice tone="risk">{copy.hold} · {order.holdReason}</Notice>}
-      {!order.holdReason && order.status === 'PAID' && !mayShip(order) && <Notice>{copy.blocked}</Notice>}
+      {!hideAddress && !order.holdReason && order.status === 'PAID' && !mayShip(order) && <Notice>{copy.blocked}</Notice>}
       {needsShippingCheck(order) && <Notice tone="risk">{copy.review}</Notice>}
       <section className="section stack">
         <h3>{copy.groups}</h3>

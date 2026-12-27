@@ -1,6 +1,7 @@
 /** 从商品逐级核对规格和批次。入库与召回分别交给本场景的独立表单。 */
 import { useState } from 'react'
 import type { AdminProductResponse, AdminSku, RecallResponse, StockBatch } from '@liteshop/shared-types'
+import { usePermission } from '../../../features/session/access'
 import Button from '../../../components/Button'
 import Dialog from '../../../components/Dialog'
 import EmptyState from '../../../components/EmptyState'
@@ -11,6 +12,7 @@ import { departmentName } from '../../../i18n/status'
 import { formatPrice } from '../../../utils/format'
 import { productCopy as copy } from '../copy'
 import { lotStatus, stockTotals } from '../inventory'
+import ProductFacts from './ProductFacts'
 import RecallDialog from './RecallDialog'
 import ReceiveDialog from './ReceiveDialog'
 
@@ -26,6 +28,7 @@ interface InventoryDialogProps {
 /** 可售数量以接口为准，实物与锁定数量取该规格所有批次合计。 */
 export default function InventoryDialog(props: InventoryDialogProps) {
   const { product, syncing, onRefresh, onRecalled, onClose } = props
+  const canManage = usePermission('INVENTORY')
   const [receiving, setReceiving] = useState<AdminSku>()
   const [recalling, setRecalling] = useState<{ batch: StockBatch, label: string }>()
   const [received, setReceived] = useState(false)
@@ -48,14 +51,7 @@ export default function InventoryDialog(props: InventoryDialogProps) {
       </div>
       <details className="product-info">
         <summary>{copy.detail}</summary>
-        <p>{product.description}</p>
-        <dl className="facts">
-          {product.manufacturer && <><dt>{copy.maker}</dt><dd>{product.manufacturer}</dd></>}
-          {product.approvalNo && <><dt>{copy.approval}</dt><dd>{product.approvalNo}</dd></>}
-          {product.instructions && <><dt>{copy.instruction}</dt><dd>{product.instructions}</dd></>}
-          {product.warning && <><dt>{copy.warning}</dt><dd>{product.warning}</dd></>}
-          <dt>{copy.policy}</dt><dd>{product.returnPolicy}</dd>
-        </dl>
+        <ProductFacts product={product} />
       </details>
       <p className="hint">{copy.stockHint}</p>
       {received && <Notice tone="success">{copy.received}</Notice>}
@@ -67,25 +63,28 @@ export default function InventoryDialog(props: InventoryDialogProps) {
               <div>
                 <div className="row">
                   <h3>{sku.label} · {formatPrice(sku.priceCents)}</h3>
-                  {total.available <= 5 && <span className="badge" data-tone="risk">{copy.low}</span>}
+                  {total.available <= (sku.lowStockThreshold ?? 5) && <span className="badge" data-tone="risk">{copy.low}</span>}
                 </div>
                 <div className="row numeric small">
                   <strong className="accent">{copy.available} {total.available}</strong>
                   <span>{copy.physical} {total.physical}</span>
+                  <span>{copy.weight} {sku.weightGrams || common.noValue}</span>
+                  <span>{copy.threshold} {sku.lowStockThreshold ?? 5}</span>
                   <span>{copy.locked} {total.locked}</span>
                 </div>
               </div>
-              <Button disabled={syncing} onClick={() => {
+              <p className="muted select-all">{copy.skuId} {sku.id}</p>
+              {canManage && !product.archived && <Button disabled={syncing} onClick={() => {
                 setReceived(false)
                 setReceiving(sku)
-              }}>{copy.add}</Button>
+              }}>{copy.add}</Button>}
             </div>
             {sku.batches.length ? (
-              <Table actionColumn label={sku.label + ' · ' + copy.lots}>
+              <Table actionColumn={canManage} label={sku.label + ' · ' + copy.lots}>
                 <thead><tr>
                   <th>{copy.lot}</th><th>{copy.expiry}</th>
                   <th className="number">{copy.physical}</th><th className="number">{copy.locked}</th>
-                  <th>{copy.status}</th><th className="number">{common.action}</th>
+                  <th>{copy.status}</th>{canManage && <th className="number">{common.action}</th>}
                 </tr></thead>
                 <tbody>{sku.batches.map(batch => {
                   const status = lotStatus(batch)
@@ -96,10 +95,10 @@ export default function InventoryDialog(props: InventoryDialogProps) {
                       <td><span className="badge" data-tone={status === 'availableLot' ? undefined : 'risk'}>
                         {copy[status]}
                       </span></td>
-                      <td className="number">
+                      {canManage && <td className="number">
                         {!batch.recalled && <Button disabled={syncing} variant="outline-danger"
                           onClick={() => setRecalling({ batch, label: sku.label })}>{copy.recall}</Button>}
-                      </td>
+                      </td>}
                     </tr>
                   )
                 })}</tbody>

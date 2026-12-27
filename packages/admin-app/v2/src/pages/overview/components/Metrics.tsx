@@ -2,6 +2,7 @@
 import type { DashboardResponse } from '@liteshop/shared-types'
 import { ArrowUpRight, Boxes, Headset, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { usePermission } from '../../../features/session/access'
 import { formatPrice } from '../../../utils/format'
 import { destinations } from '../../../routes/areas'
 import { overviewCopy as copy } from '../copy'
@@ -14,24 +15,27 @@ interface MetricsProps {
 
 /** 金额单位由格式化工具从分转为元，不添加未提供的同比、环比或日趋势。 */
 export default function Metrics({ summary, onStock }: MetricsProps) {
+  const canOrder = usePermission('ORDERS')
+  const canServe = usePermission('SERVICE')
+  const canCatalog = usePermission('CATALOG')
   return (
     <>
       <div className="metrics">
-        <Link to={destinations.orders} className="metric">
+        {canOrder && <Link to={destinations.orders} className="metric">
           <Truck aria-hidden />
           <span>{copy.waiting}<strong>{summary.pendingShipment}</strong></span>
           <ArrowUpRight aria-hidden />
-        </Link>
-        <Link to={destinations.tickets} className="metric">
+        </Link>}
+        {canServe && <Link to={destinations.tickets} className="metric">
           <Headset aria-hidden />
           <span>{copy.open}<strong>{summary.openTickets}</strong></span>
           <ArrowUpRight aria-hidden />
-        </Link>
-        <button type="button" className="metric" onClick={onStock} data-alert={summary.lowStock > 0}>
+        </Link>}
+        {canCatalog && <button type="button" className="metric" onClick={onStock} data-alert={summary.lowStock > 0}>
           <Boxes aria-hidden />
           <span>{copy.stock}<strong>{summary.lowStock}</strong></span>
           <ArrowUpRight aria-hidden />
-        </button>
+        </button>}
       </div>
       <div className="totals">
         <span>{copy.countNote}</span>

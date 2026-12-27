@@ -2,7 +2,6 @@
 export const common = {
   brand: 'LiteShop',
   app: '门店运营台',
-  demo: '本机演示',
   navigation: '运营导航',
   skip: '跳到主内容',
   switchShop: '切换门店',
@@ -37,15 +36,18 @@ export const common = {
   time: '时间',
   selectAll: '全部',
   unknown: '暂时无法确认操作结果。请核对当前记录，原内容重试会沿用本次请求标识。',
-  offline: '连接失败，请检查本机服务后重试。',
+  offline: '连接失败，请检查网络和服务后重试。',
   invalid: '未能识别服务返回的结果，请刷新核对。',
   requestId: '请求标识',
-  shopNames: { qihe: '栖和', songyu: '松屿' },
+  confirm: '确认保存',
+  draftConflict: '请核对业务条件。若版本已变化，请刷新后再操作。',
   routes: {
+    team: '团队与岗位', freight: '运费规则', funds: '资金对账', ledger: '库存流水',
     overview: '工作台', settings: '门店经营', products: '商品与批次',
     orders: '订单与履约', tickets: '服务与退款', audit: '操作记录',
   },
   session: {
+    changed: '密码已更新，原会话已撤销。请使用新密码登录。',
     expired: '会话已失效，请重新登录。',
     switched: '已退出原门店。请选择门店并重新登录。',
     signedOut: '已退出当前账号。',

@@ -1,15 +1,10 @@
 /** 批次展示和录入预检。库存是否能分配仍以服务端 availableStock 与交易复核为准。 */
 import type { AdminSku, StockBatch, StockCreate } from '@liteshop/shared-types'
+import { businessDate } from '../../utils/businessTime.ts'
+export { businessDate }
 
 // 门店按东八区自然日计算，30 天临期边界日同样停止销售。
-const BUSINESS_OFFSET_MS = 8 * 60 * 60 * 1000
-const DAY_MS = 24 * 60 * 60 * 1000
 const NEAR_DAYS = 30
-
-/** 返回营业日及偏移后的 YYYY-MM-DD，不受后台操作者所在时区影响。 */
-export function businessDate(days = 0, now = Date.now()) {
-  return new Date(now + BUSINESS_OFFSET_MS + days * DAY_MS).toISOString().slice(0, 10)
-}
 
 /** 召回优先于效期提示，日期列仍保留原有效期以便追查。 */
 export function lotStatus(batch: Pick<StockBatch, 'recalled' | 'expiresOn'>, now = Date.now()) {

@@ -3,8 +3,8 @@ import { create } from 'zustand'
 import type { SessionResponse } from '@liteshop/shared-types'
 import type { common } from '../../i18n/common'
 
-/** 门店选项由演示入口明确选择，核准范围另由门店接口裁定。 */
-export type ShopCode = keyof typeof common.shopNames
+/** 店号由用户选择或手动输入，登录后与服务端返回的授权店号核对。 */
+export type ShopCode = string
 
 /** 每次登录生成独立的取消信号，退出瞬间停止该账号未完成的请求。 */
 export interface Operator {
@@ -22,7 +22,7 @@ interface SessionState {
   shop: ShopCode | ''
   notice: keyof typeof common.session | null
   enter: (operator: Operator) => void
-  leave: (operator: Operator, reason: 'expired' | 'switched' | 'signedOut', signOutId?: string) => void
+  leave: (operator: Operator, reason: 'expired' | 'switched' | 'signedOut' | 'changed', signOutId?: string) => void
 }
 
 /** 使用对象身份抵御旧请求晚到的 401，避免退出后误清新会话。 */

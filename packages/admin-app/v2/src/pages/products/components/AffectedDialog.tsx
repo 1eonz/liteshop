@@ -5,6 +5,7 @@ import Button from '../../../components/Button'
 import Dialog from '../../../components/Dialog'
 import EmptyState from '../../../components/EmptyState'
 import Notice from '../../../components/Notice'
+import { usePermission } from '../../../features/session/access'
 import OrderDialog from '../../../features/orders/OrderDialog'
 import { productCopy as copy } from '../copy'
 
@@ -16,20 +17,21 @@ interface AffectedDialogProps {
 
 /** 直接向已鉴权的本店订单入口传递引用，不将其拼进页面路由。 */
 export default function AffectedDialog({ result, onClose }: AffectedDialogProps) {
+  const canOrder = usePermission('ORDERS')
   const [orderId, setOrderId] = useState<string>()
   return (
     <Dialog title={copy.affected} onClose={onClose}>
       <Notice tone="success">{copy.done}</Notice>
       {result.affectedOrders.length ? (
         <>
-          <p className="muted">{copy.orderHint}</p>
+          {canOrder && <p className="muted">{copy.orderHint}</p>}
           <ul>{result.affectedOrders.map(id => (
-            <li key={id}><Button className="order-reference" variant="text" onClick={() => setOrderId(id)}>{id}</Button></li>
+            <li key={id}><Button className="order-reference" disabled={!canOrder} variant="text" onClick={() => setOrderId(id)}>{id}</Button></li>
           ))}</ul>
         </>
       ) : <EmptyState title={copy.noAffected} />}
       <div className="actions"><Button onClick={onClose}>{copy.end}</Button></div>
-      {orderId && <OrderDialog orderId={orderId} onClose={() => setOrderId(undefined)} />}
+      {canOrder && orderId && <OrderDialog orderId={orderId} onClose={() => setOrderId(undefined)} />}
     </Dialog>
   )
 }

@@ -66,6 +66,17 @@ fieldset { min-inline-size: 0; }
 label, legend { font-size: var(--font-size-small); }
 label input, label textarea { font-size: var(--font-size-body); }
 
+/* 同一业务表单内的短字段自动换行，长说明和动作保持整行。 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--admin-sidebar-width)), 1fr));
+  gap: var(--spacing-3);
+  align-items: start;
+}
+.form-grid .field select { width: 100%; }
+.check-line { display: flex; gap: var(--spacing-2); align-items: center; min-height: var(--size-touch); }
+.check-line input { flex: none; }
+
 /* 状态标签始终有文字，风险说明保留到操作者明确处理或离开当前页面。 */
 .badge {
   display: inline-flex;

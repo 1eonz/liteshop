@@ -7,9 +7,9 @@ import type { Operator } from '../../features/session/state'
 import { common } from '../../i18n/common'
 import { publicError, RequestError, resolvePath, unpack } from './protocol'
 
-// 端口只指向本机独立服务。禁止使用存量 Vite 代理、Cookie 或可从地址栏覆盖的来源。
+// 服务来源仅由构建配置决定。禁止使用存量 Vite 代理、Cookie 或可从地址栏覆盖的来源。
 const transport = axios.create({
-  baseURL: 'http://127.0.0.1:8110' + API_BASE,
+  baseURL: __API_ORIGIN__ + API_BASE,
   timeout: 15_000,
   withCredentials: false,
   validateStatus: () => true,

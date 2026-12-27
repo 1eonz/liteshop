@@ -9,6 +9,7 @@ import { common } from '../../i18n/common'
 import { ticketService } from '../../services/tickets'
 import { formatPrice } from '../../utils/format'
 import { ticketCopy as copy } from './copy'
+import { usePermission } from '../session/access'
 import { ticketPolicy } from './policy'
 
 /** 提交后父组件必须重新读取工单与原单，避免把已回复解释成已退款。 */
@@ -27,6 +28,9 @@ export default function ReplyForm(props: ReplyFormProps) {
   const [invalid, setInvalid] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const policy = ticketPolicy(ticket, order)
+  const allowed = usePermission('REFUND')
+  const service = usePermission('SERVICE')
+  const canRefund = allowed && policy.canRefund
   const action = useDebounceAction({
     perform: ticketService.reply,
     onSuccess: () => finish(),
@@ -43,14 +47,14 @@ export default function ReplyForm(props: ReplyFormProps) {
 
   /** 退款预览不能直接写入。确认时复用相同的答复并重新核对当前资格。 */
   function submit(kind: TicketUpdate['action']) {
-    if (!policy.editable || disabled) return
+    if (!service || !policy.editable || disabled || (kind === 'REJECT' && !policy.canReject)) return
     const reply = text.trim()
     if (!reply || reply.length > 300) {
       setInvalid(true)
       return
     }
     if (kind === 'REFUND') {
-      if (!policy.canRefund) return
+      if (!canRefund) return
       if (!confirming) {
         setConfirming(true)
         return
@@ -62,11 +66,12 @@ export default function ReplyForm(props: ReplyFormProps) {
   }
 
   if (policy.pending) return <Notice>{copy.pending}</Notice>
-  if (!policy.editable) return null
+  if (!service || !policy.editable) return null
+  if (!policy.canReject && !canRefund) return <Notice>{allowed ? copy.inspected : copy.finance}</Notice>
 
   return (
     <div className="section stack">
-      {!policy.canReply && !policy.canRefund && <Notice tone="risk">{copy.blocked}</Notice>}
+      {!policy.canReply && !canRefund && <Notice tone="risk">{allowed ? copy.blocked : copy.finance}</Notice>}
       <label className="field">
         <strong>{copy.reply}</strong>
         <span id="reply-hint" className="hint">{copy.hint}</span>
@@ -80,15 +85,15 @@ export default function ReplyForm(props: ReplyFormProps) {
       </label>
       {invalid && <Notice tone="risk"><span id="reply-error">{copy.missing}</span></Notice>}
       <div className="actions">
-        <Button disabled={disabled} onClick={() => submit('REJECT')}>{copy.reject}</Button>
+        {policy.canReject && <Button disabled={disabled} onClick={() => submit('REJECT')}>{copy.reject}</Button>}
         {policy.canReply && (
           <Button disabled={disabled} variant="primary" onClick={() => submit('RESOLVE')}>{copy.resolve}</Button>
         )}
-        {policy.canRefund && (
+        {canRefund && (
           <Button disabled={disabled} variant="outline-danger" onClick={() => submit('REFUND')}>{copy.refund}</Button>
         )}
       </div>
-      {confirming && policy.canRefund && (
+      {confirming && canRefund && (
         <Dialog title={copy.review} locked={action.pending} onClose={() => setConfirming(false)}>
           <Notice tone="risk">{copy.reviewHint}</Notice>
           <dl className="facts">

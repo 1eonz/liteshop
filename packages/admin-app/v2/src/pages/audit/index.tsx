@@ -49,15 +49,17 @@ export default function AuditPage() {
             {!result.list.length ? <EmptyState title={result.total ? common.overflow : copy.empty} /> : (
               <Table label={common.routes.audit}>
                 <thead><tr>
-                  <th>{common.time}</th><th>{copy.action}</th><th>{copy.resource}</th><th>{common.requestId}</th>
+                  <th>{common.time}</th><th>{copy.operator}</th><th>{copy.action}</th><th>{copy.change}</th><th>{copy.resource}</th><th>{common.requestId}</th>
                 </tr></thead>
                 <tbody>{result.list.map(entry => (
                   <tr key={entry.id}>
                     <td className="numeric">{formatTime(entry.createdAt)}</td>
+                    <td>{entry.operator || common.noValue}</td>
                     <td>
                       <span>{auditLabels.get(entry.action) ?? entry.action}</span>
                       {auditLabels.has(entry.action) && <p className="muted">{entry.action}</p>}
                     </td>
+                    <td>{entry.change || common.noValue}</td>
                     <td className="numeric">{entry.resourceId}</td>
                     <td>
                       <div className="row">

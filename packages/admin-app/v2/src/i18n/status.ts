@@ -1,7 +1,12 @@
 /** 契约状态与界面短语一一对应，新增枚举时类型检查会提示缺失的译文。 */
 import type {
-  AdminOrderResponse, Department, OrderStatus, PaymentMode, PaymentStatus, TicketKind, TicketStatus,
+  AdminOrderResponse, Department, OrderStatus, PaymentMode, PaymentStatus, StaffRole, TicketKind, TicketStatus,
 } from '@liteshop/shared-types'
+
+export const roleName = {
+  OWNER: '店主', MANAGER: '店长', CATALOG: '商品', REVIEWER: '复核', WAREHOUSE: '仓配',
+  SUPPORT: '客服', FINANCE: '财务',
+} satisfies Record<StaffRole, string>
 
 export const departmentName = {
   DAILY: '日用好物', PRIVATE: '成人用品', OTC: '非处方药',

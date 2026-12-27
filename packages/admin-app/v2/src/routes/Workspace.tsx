@@ -1,14 +1,20 @@
 /** 运营端权限守卫之后的导航外壳。账号切换立即撤下页面，再核实旧会话注销。 */
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeftRight, LogOut, Store, UserRound } from 'lucide-react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import Brand from '../components/Brand'
 import Button from '../components/Button'
 import { useSession } from '../features/session/state'
 import type { Operator } from '../features/session/state'
 import { common } from '../i18n/common'
 import { sessionService } from '../services/session'
+import LoadBoundary from '../components/LoadBoundary'
+import { AccessContext } from '../features/session/access'
+import PasswordDialog from '../features/session/PasswordDialog'
+import { accountCopy } from '../features/session/copy'
+import { roleName } from '../i18n/status'
+import { demoLabel } from '../pages/login/copy'
 import { areas } from './areas'
 import './workspace.css'
 
@@ -23,7 +29,15 @@ export default function Workspace({ owner }: WorkspaceProps) {
   const navigate = useNavigate()
   const leaving = useRef(false)
   const main = useRef<HTMLElement>(null)
-  const shop = common.shopNames[owner.shop]
+  const [password, setPassword] = useState(false)
+  // 失效、撤权和退出由传输层与会话层清场。授权加载失败时只保留重试及退出能力。
+  const access = useQuery({
+    queryKey: ['access'], queryFn: () => sessionService.access(owner),
+    refetchOnWindowFocus: true, refetchInterval: 60_000,
+  })
+  const shop = access.data?.shopName ?? owner.shop
+  const visible = areas.filter(area => access.data?.permissions.includes(area.right))
+  const first = visible[0]?.path
   const logout = useMutation({
     mutationFn: (id: string) => sessionService.logout(owner, id),
     retry: 0,
@@ -60,8 +74,15 @@ export default function Workspace({ owner }: WorkspaceProps) {
       <header className="topbar">
         <Brand />
         <strong className="shop-name"><Store aria-hidden />{shop}</strong>
-        <span className="badge">{common.demo}</span>
-        <span className="operator"><UserRound aria-hidden />{owner.username}</span>
+        {demoLabel && <span className="badge">{demoLabel}</span>}
+        <div className="operator">
+          {access.isSuccess && <>
+            <span>{access.data.shop} · {roleName[access.data.position]} · {access.data.username}</span>
+            <Button variant="text" onClick={() => setPassword(true)}>
+              <UserRound aria-hidden />{accountCopy.password}
+            </Button>
+          </>}
+        </div>
         <Button variant="text" onClick={() => leave('switched')}>
           <ArrowLeftRight aria-hidden />{common.switchShop}
         </Button>
@@ -69,21 +90,27 @@ export default function Workspace({ owner }: WorkspaceProps) {
           <LogOut aria-hidden />{common.logout}
         </Button>
       </header>
-      <nav aria-label={common.navigation} className="sidebar">
-        {areas.map(({ key, path, icon: Icon }) => (
-          <NavLink key={key} to={path} end><Icon aria-hidden />{common.routes[key]}</NavLink>
-        ))}
-      </nav>
-      <main id="main" tabIndex={-1} ref={main}>
-        <div className="work-area">
-          <Suspense fallback={<p role="status">{common.loading}</p>}>
-            <Routes>
-              {areas.map(({ key, path, view: Page }) => <Route key={key} path={path} element={<Page />} />)}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </div>
-      </main>
+      <LoadBoundary query={access}>{data => (
+        <AccessContext.Provider value={data}>
+          <nav aria-label={common.navigation} className="sidebar">
+            {visible.map(({ key, path, icon: Icon }) => (
+              <NavLink key={key} to={path} end><Icon aria-hidden />{common.routes[key]}</NavLink>
+            ))}
+          </nav>
+          <main id="main" tabIndex={-1} ref={main}>
+            <div className="work-area">
+              <Suspense fallback={<p role="status">{common.loading}</p>}>
+                <Routes>
+                  {visible.map(({ key, path, view: Page }) => <Route key={key} path={path} element={<Page />} />)}
+                  <Route path="*" element={first ? <Navigate to={first} replace /> : <p>{common.session.role}</p>} />
+                </Routes>
+              </Suspense>
+            </div>
+          </main>
+          {password && <PasswordDialog onClose={() => setPassword(false)}
+            onChanged={() => useSession.getState().leave(owner, 'changed')} />}
+        </AccessContext.Provider>
+      )}</LoadBoundary>
     </div>
   )
 }

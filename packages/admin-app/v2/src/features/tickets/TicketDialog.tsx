@@ -6,11 +6,14 @@ import Button from '../../components/Button'
 import Dialog from '../../components/Dialog'
 import LoadBoundary from '../../components/LoadBoundary'
 import Notice from '../../components/Notice'
+import { useSession } from '../session/state'
 import { common } from '../../i18n/common'
 import { kindName, orderName, paymentName, ticketName } from '../../i18n/status'
 import { orderService } from '../../services/orders'
 import { formatPrice } from '../../utils/format'
 import { orderCopy } from '../orders/copy'
+import Receipt from '../returns/Receipt'
+import { returnCopy } from '../returns/copy'
 import ReplyForm from './ReplyForm'
 import { ticketCopy as copy } from './copy'
 
@@ -38,10 +41,19 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
   function recheck(error?: Error) {
     setFailure(error)
     setSaved(!error)
-    void query.refetch()
-    for (const group of ['summary', 'tickets', 'orders']) {
-      void client.invalidateQueries({ queryKey: [group] })
-    }
+    refresh()
+  }
+
+  /** 查询可能确认未决退款。先读回原单，再刷新业务队列，防止仍显示查询前的状态。 */
+  function refresh() {
+    const owner = useSession.getState().operator
+    void query.refetch().then(() => {
+      // 切店后即便等待的原单此时才返回，也不能再触发另一家店的请求。
+      if (useSession.getState().operator !== owner) return
+      for (const group of ['summary', 'tickets', 'orders', 'report', 'ledger', 'funds', 'products']) {
+        void client.invalidateQueries({ queryKey: [group] })
+      }
+    })
   }
 
   return (
@@ -69,6 +81,9 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
               <dt>{copy.description}</dt><dd className="preserve">{latest.description}</dd>
               {latest.reply && <><dt>{copy.reply}</dt><dd className="preserve">{latest.reply}</dd></>}
             </dl>
+            {latest.returnRequested && (latest.inspection
+              ? <Receipt receipt={latest.inspection} />
+              : latest.status === 'OPEN' && <Notice>{returnCopy.pending}</Notice>)}
             <ReplyForm ticket={latest} order={order} syncing={query.isFetching} onLock={setLocked}
               onRecheck={recheck} />
           </>
@@ -76,7 +91,7 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
       }}</LoadBoundary>
       <div className="actions">
         <Button disabled={locked || query.isFetching} busy={query.isFetching}
-          onClick={() => void query.refetch()}>{copy.reviewOrder}</Button>
+          onClick={refresh}>{copy.reviewOrder}</Button>
       </div>
     </Dialog>
   )

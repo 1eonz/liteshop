@@ -54,6 +54,9 @@
   gap: var(--spacing-5);
   margin-top: var(--spacing-5);
 }
+/* 金额条和数字分行，避免图形压在文字背后。 */
+.trend-bar { display: block; height: var(--spacing-1); background: var(--color-accent); margin-block-end: var(--spacing-1); }
+.trend-bar[data-refund="true"] { background: var(--color-muted); }
 .queues header { border-bottom: var(--border); }
 .queues .empty-state { min-height: calc(var(--size-banner) + var(--spacing-8)); }
 @media (max-width: 1240px) { .queues { grid-template-columns: minmax(0, 1fr); } }

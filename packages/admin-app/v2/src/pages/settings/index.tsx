@@ -1,6 +1,10 @@
 /** 门店资料和范围设置共享一次读取。保存后使用服务端返回的修订号替换旧表单。 */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import Button from '../../components/Button'
+import { usePermission } from '../../features/session/access'
+import { formatTime } from '../../utils/format'
+import ProfileDialog from './components/ProfileDialog'
 import LoadBoundary from '../../components/LoadBoundary'
 import Notice from '../../components/Notice'
 import PageHeader from '../../components/PageHeader'
@@ -16,8 +20,10 @@ const settingsKey = ['settings'] as const
 /** 403 与 409 均不自动重试。先用最新配置替换冲突表单，再等待运营人员重新选择。 */
 export default function SettingsPage() {
   const client = useQueryClient()
+  const canEditProfile = usePermission('PROFILE')
+  const [profile, setProfile] = useState(false)
   const settings = useQuery({ queryKey: settingsKey, queryFn: settingsService.get })
-  const [message, setMessage] = useState<'saved' | 'conflict' | 'reloading' | 'forbidden'>()
+  const [message, setMessage] = useState<'profileSaved' | 'saved' | 'conflict' | 'reloading' | 'forbidden'>()
 
   /** 读取失败时展示查询错误，不能暗示已完成最新版本确认。 */
   function resolveConflict(status: 403 | 409) {
@@ -32,7 +38,7 @@ export default function SettingsPage() {
         refreshing={settings.isFetching} onRefresh={() => void settings.refetch()} />
       <LoadBoundary query={settings}>{data => (
         <div className="stack">
-          {message && <Notice tone={message === 'saved' ? 'success' : 'risk'}>{copy[message]}</Notice>}
+          {message && <Notice tone={message === 'saved' || message === 'profileSaved' ? 'success' : 'risk'}>{copy[message]}</Notice>}
           <div className="settings-grid">
             {/* 自然失效不一定变更修订号，许可变化同样需要丢弃旧草稿。 */}
             <SettingsForm key={[data.revision, data.privateAllowed, data.otcAllowed].join('-')} settings={data} syncing={settings.isFetching}
@@ -42,7 +48,10 @@ export default function SettingsPage() {
                 setMessage('saved')
               }} />
             <section className="surface padded stack">
-              <h2>{copy.identity}</h2>
+              <div className="spread">
+                <h2>{copy.identity}</h2>
+                {canEditProfile && <Button onClick={() => setProfile(true)}>{copy.edit}</Button>}
+              </div>
               <dl className="facts">
                 <dt>{copy.name}</dt><dd>{data.name}</dd>
                 <dt>{copy.code}</dt><dd>{data.code}</dd>
@@ -50,12 +59,20 @@ export default function SettingsPage() {
                 <dt>{copy.support}</dt><dd>{data.customerPhone || common.noValue}</dd>
                 <dt>{copy.qualification}</dt><dd>{data.qualification || common.noValue}</dd>
                 <dt>{copy.notice}</dt><dd>{data.pharmacyNotice || common.noValue}</dd>
+                <dt>{copy.privateUntil}</dt><dd>{data.privateUntil ? formatTime(data.privateUntil) : common.noValue}</dd>
+                <dt>{copy.otcUntil}</dt><dd>{data.otcUntil ? formatTime(data.otcUntil) : common.noValue}</dd>
                 <dt>{copy.revision}</dt><dd className="numeric">{data.revision}</dd>
               </dl>
             </section>
           </div>
         </div>
       )}</LoadBoundary>
+      {profile && canEditProfile && <ProfileDialog onClose={() => setProfile(false)} onSaved={() => {
+        setProfile(false)
+        setMessage('profileSaved')
+        void settings.refetch()
+        void client.invalidateQueries({ queryKey: ['access'] })
+      }} />}
     </>
   )
 }

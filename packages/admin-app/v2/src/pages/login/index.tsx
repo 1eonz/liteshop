@@ -11,7 +11,7 @@ import useDebounceAction from '../../hooks/useDebounceAction'
 import { common } from '../../i18n/common'
 import { sessionService } from '../../services/session'
 import StoreIllustration from './components/StoreIllustration'
-import { loginCopy as copy } from './copy'
+import { loginCopy as copy, demoLabel, demoNote, shortcuts } from './copy'
 import './login.css'
 
 /** 只在提交时读取 FormData，切换门店时卸载旧的账号密码输入，避免误用。 */
@@ -28,7 +28,7 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget)
     const username = String(form.get('username') ?? '').trim()
     const password = String(form.get('password') ?? '')
-    if (!shop || !username || !password) {
+    if (!/^[a-z0-9-]{1,40}$/.test(shop) || !username || !password) {
       setInvalid(true)
       return
     }
@@ -52,25 +52,31 @@ export default function LoginPage() {
           <h1>{common.app}</h1>
           <StoreIllustration />
         </div>
-        <p className="small">{copy.demo}</p>
+        {demoNote && <p className="small">{demoNote}</p>}
       </section>
       <section className="login-content">
         <form className="login-form" onSubmit={submit} autoComplete="off">
           <header>
-            <div className="row"><h2>{copy.title}</h2><span className="badge">{common.demo}</span></div>
+            <div className="row"><h2>{copy.title}</h2>{demoLabel && <span className="badge">{demoLabel}</span>}</div>
             <p className="muted">{copy.intro}</p>
           </header>
           {notice && !login.error && <Notice>{common.session[notice]}</Notice>}
-          <fieldset className="shop-choice" disabled={login.pending}>
+          {shortcuts.length > 0 && <fieldset className="shop-choice" disabled={login.pending}>
             <legend>{copy.store}</legend>
-            {(Object.keys(common.shopNames) as ShopCode[]).map(code => (
+            {shortcuts.map(({ code, name }) => (
               <label key={code}>
-                <input required type="radio" name="shop" value={code} checked={shop === code}
+                <input type="radio" name="shop" value={code} checked={shop === code}
                   onChange={() => choose(code)} />
-                <Store aria-hidden />{common.shopNames[code]}
+                <Store aria-hidden />{name}
               </label>
             ))}
-          </fieldset>
+          </fieldset>}
+          <label className="field">{copy.code}
+            <input name="shopCode" required value={shop} maxLength={40} autoCapitalize="none"
+              pattern="[a-z0-9\-]+" disabled={login.pending} onChange={event => choose(event.target.value)}
+              aria-describedby="shop-hint" />
+            <span className="hint" id="shop-hint">{copy.hint}</span>
+          </label>
           <div key={shop} className="stack">
             <label className="field">{copy.username}
               <input name="username" required autoComplete="off" disabled={login.pending}

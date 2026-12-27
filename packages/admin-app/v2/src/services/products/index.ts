@@ -1,8 +1,41 @@
-/** 商品后台只开放经营契约列明的发布、入库和召回动作。 */
-import type { ApiRequest, ProductUpdate, RecallCreate, StockCreate } from '@liteshop/shared-types'
+/** 商品领域统一处理分类、草稿、发布和批次，所有写入沿用同一意图头。 */
+import type {
+  ApiRequest, CategoryCreate, CategoryUpdate, ProductCreate, ProductDraftUpdate,
+  ProductUpdate, ProductArchiveUpdate, RecallCreate, StockCreate,
+} from '@liteshop/shared-types'
 import { request, writeHeader } from '../http'
 
+/** 服务入口通过资源号区分新建和带版本的更新。 */
+type CategoryWrite = { body: CategoryCreate } | { categoryId: string, body: CategoryUpdate }
+
+/** 只有更新稿可以传入版本，库存单独进行维护。 */
+type ProductWrite = { body: ProductCreate } | { productId: string, body: ProductDraftUpdate }
+
 export const productService = {
+  /** 列出本店所有启用和停用的展示分类，供编辑与筛选复用。 */
+  categories: () => request('listAdminCategories', {}),
+  /** 分类属于固定监管类目，编辑时不能变化。 */
+  saveCategory(input: CategoryWrite, id: string) {
+    const header = writeHeader(id)
+    if ('categoryId' in input) {
+      return request('updateCategory', { header, path: { categoryId: input.categoryId }, body: input.body })
+    }
+    return request('createCategory', { header, body: input.body })
+  },
+  /** 整稿提交，保留原规格 id 并让服务端确认是否存在不能移除的引用。 */
+  saveDraft(input: ProductWrite, id: string) {
+    const header = writeHeader(id)
+    if ('productId' in input) {
+      return request('updateProductDraft', { header, path: { productId: input.productId }, body: input.body })
+    }
+    return request('createProduct', { header, body: input.body })
+  },
+  /** 归档与恢复都要求未上架。 */
+  archive({ productId, body }: { productId: string, body: ProductArchiveUpdate }, id: string) {
+    return request('archiveProduct', { header: writeHeader(id), path: { productId }, body })
+  },
+  /** 按本店原单和规格查询批次流水。 */
+  ledger: (query: ApiRequest<'listInventory'>['query']) => request('listInventory', { query }),
   /** 按全店商品名和分类分页，关键词只作为 API 查询参数传输。 */
   list: (query: ApiRequest<'listAdminProducts'>['query']) => request('listAdminProducts', { query }),
 

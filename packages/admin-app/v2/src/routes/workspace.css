@@ -15,8 +15,10 @@
 }
 .topbar .brand { box-sizing: border-box; width: var(--admin-sidebar-width); padding-left: var(--spacing-6); }
 .shop-name, .operator { display: inline-flex; align-items: center; gap: var(--spacing-2); }
-.shop-name { white-space: nowrap; }
-.operator { margin-left: auto; font-size: var(--font-size-small); }
+.shop-name, .operator > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-name { max-width: var(--admin-sidebar-width); }
+.topbar .brand { flex: none; }
+.operator { margin-left: auto; min-width: 0; font-size: var(--font-size-small); }
 .operator .lucide { color: var(--color-muted); }
 .sidebar {
   display: flex;
@@ -51,9 +53,11 @@
 #main:focus-visible { outline-offset: calc(-1 * var(--size-focus)); }
 .work-area { max-width: var(--admin-max-width); margin-inline: auto; }
 
-/* 顶栏换行后六项导航在正常文档流内完整展示，避免当前页被横向裁剪。 */
-@media (max-width: 920px) {
+/* 顶栏换行后各项导航在正常文档流内完整展示，避免当前页被横向裁剪。 */
+@media (max-width: 1080px) {
   .topbar { padding-inline: var(--spacing-4); gap: var(--spacing-2); flex-wrap: wrap; }
+  .operator { flex-wrap: wrap; }
+  .operator > span { white-space: normal; }
   .topbar .brand { width: auto; padding: 0 var(--spacing-2) 0 0; }
   .sidebar {
     position: static;
