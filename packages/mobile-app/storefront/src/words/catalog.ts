@@ -1,7 +1,12 @@
 /** 商品选购与药品专用提示，具体描述、价格、库存和警示由本店审核资料返回。 */
 export const catalogWords = {
   search: '搜索商品名称', featured: '精选商品', all: '全部商品', allGroups: '全部分组', none: '没有找到商品',
-  noneHint: '可更换关键词或查看其他分类。', closed: '本店暂未开放该分类。', browse: '去选购',
+  noneHint: '试试其他关键词，或清空搜索继续浏览。', clearSearch: '清空搜索',
+  groupEmpty: '这个分组暂时没有商品', groupHint: '可以查看当前分类下的其他商品。', showGroups: '查看全部分组',
+  noDepartmentItems: '这个分类暂无可展示的商品', noStoreItems: '本店暂无可展示的商品',
+  reloadHint: '可以稍后再来，或刷新查看最新商品。', reload: '刷新商品',
+  pageEmpty: '本页已没有商品', pageHint: '商品列表已更新，可返回第一页继续浏览。', firstPage: '返回第一页',
+  closed: '本店暂未开放该分类。', browse: '去选购',
   department: { DAILY: '日常护理', PRIVATE: '私密专区', OTC: '非处方药' },
   services: '购物服务', from: '起', unavailable: '暂不可购买', stockOut: '当前规格暂时无货',
   refreshProduct: '商品可能已下架或需要确认访问条件。', details: '商品介绍',

@@ -11,10 +11,11 @@ import { errorText } from '../../api/protocol';
 import { formatPrice } from '../../utils/display';
 import { catalogWords } from '../../words/catalog';
 import ShopButton from '../../components/ShopButton';
+import EmptyState from '../../components/EmptyState';
 import Pagination from '../../components/Pagination';
 import { Notice, Waiting } from '../../components/Feedback';
 import { productArt } from './artwork';
-import { availableDepartments } from './model';
+import { availableDepartments, catalogRecovery } from './model';
 import CategoryFilter from './CategoryFilter';
 import './catalog.css';
 
@@ -45,12 +46,14 @@ interface ProductsProps {
   tab: 'home' | 'catalog';
   shop: ShopResponse;
   search: string;
+  /** 父页面持有输入原文，清空后首页还需恢复精选和分类入口。 */
+  onClearSearch: () => void;
   department?: Department;
   featured?: boolean;
 }
 
 /** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
-export default function Products({ tab, shop, search, department, featured }: ProductsProps) {
+export default function Products({ tab, shop, search, onClearSearch, department, featured }: ProductsProps) {
   const { scope, pass } = useBuyer();
   const active = usePageReadable();
   const [page, setPage] = useState(1);
@@ -61,6 +64,11 @@ export default function Products({ tab, shop, search, department, featured }: Pr
     && (department !== 'PRIVATE' || Boolean(pass)));
   useEffect(() => {
     setPage(1);
+    // 清空无需等待连续输入防抖。先撤销上一次定时器，避免旧关键词稍后重新触发查询。
+    if (!text) {
+      setTerm('');
+      return;
+    }
     const timer = setTimeout(() => setTerm(text), 240);
     return () => clearTimeout(timer);
   }, [text, department, scope]);
@@ -91,17 +99,38 @@ export default function Products({ tab, shop, search, department, featured }: Pr
     </>
   );
   const { list, total, missingArtwork } = results.data;
+  const recovery = !list.length && !missingArtwork ? catalogRecovery({
+    page, hasSearch: Boolean(term), hasGroup: Boolean(categoryId), hasDepartment: Boolean(department),
+  }) : undefined;
+
+  /** 仅读取本次门店、授权和监管类目下的商品，恢复筛选不登录、不申请声明、不切换门店。 */
+  function recoverCatalog() {
+    if (!active || !recovery || scope !== useBuyer.getState().scope) return;
+    if (recovery.action === 'clear') {
+      setPage(1);
+      onClearSearch();
+    } else if (recovery.action === 'groups') {
+      changeCategory();
+    } else if (recovery.action === 'first') {
+      setPage(1);
+    } else {
+      void results.refetch({ cancelRefetch: false });
+    }
+  }
   return (
     <View>
       {tab === 'catalog' && department && (
         <CategoryFilter categories={results.data.categories ?? []} selected={categoryId} onChange={changeCategory} />
       )}
       {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={() => void results.refetch()} />}
-      {!list.length && !missingArtwork && (
-        <View className="shop-empty">
-          <Text className="shop-title">{catalogWords.none}</Text>
-          <Text className="shop-note">{catalogWords.noneHint}</Text>
-        </View>
+      {recovery && (
+        <EmptyState
+          title={recovery.title}
+          description={recovery.description}
+          actionLabel={recovery.label}
+          onAction={recoverCatalog}
+          loading={recovery.action === 'reload' && results.isFetching}
+        />
       )}
       <View className="product-grid">
         {list.map((item) => <ProductTile key={item.id} product={item} />)}

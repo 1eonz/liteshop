@@ -1,9 +1,9 @@
 /** 购物车页面以服务端回传清单为准。选中状态只在本次访问内生效，禁止对受阻项报价。 */
 import { useState } from 'react';
-import { Image, Text, View } from '@tarojs/components';
+import { Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { CartLine, ShopResponse } from '@liteshop/shared-types';
-import empty from '../../assets/icons/empty.png';
+import EmptyState from '../../components/EmptyState';
 import ShopButton from '../../components/ShopButton';
 import { ActionBar, Notice, Waiting } from '../../components/Feedback';
 import StoreScreen from '../../features/store/StoreScreen';
@@ -23,18 +23,6 @@ import { formatPrice } from '../../utils/display';
 import { openCheckout, switchSection } from '../../navigation';
 import CartEntry from './components/CartEntry';
 import './index.css';
-
-/** 空状态只在购物车接口明确返回空数组时显示。 */
-function EmptyCart() {
-  return (
-    <View className="shop-empty">
-      <Image className="shop-empty__image" src={empty} mode="aspectFit" aria-hidden />
-      <Text className="shop-title">{messages.emptyCart}</Text>
-      <Text className="shop-note">{messages.emptyCartBody}</Text>
-      <ShopButton onClick={() => switchSection('home')}>{messages.continue}</ShopButton>
-    </View>
-  );
-}
 
 /** 前端操作意图，不带目标数量表示移除一行。 */
 interface CartChange {
@@ -93,7 +81,15 @@ function BuyerCart({ shop }: BuyerCartProps) {
     !line.blockedReason && isOtcEditBlocked(line, shop.pharmacistOnDuty)
       ? { ...line, blockedReason: storeWords.offDuty }
       : line);
-  if (!lines.length) return <EmptyCart />;
+  // 只有服务端明确返回空数组才展示空车。即使所有行都已受阻，也要保留逐行处理和删除入口。
+  if (!lines.length) return (
+    <EmptyState
+      title={messages.emptyCart}
+      description={messages.emptyCartBody}
+      actionLabel={messages.continue}
+      onAction={() => switchSection('home')}
+    />
+  );
   const usable = lines.filter((line) => !line.blockedReason);
   const blocked = lines.filter((line) => line.blockedReason);
   const { items, count, cents } = summarizeCart(lines, excluded);

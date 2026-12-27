@@ -57,7 +57,7 @@ function HomeContent({ shop }: HomeContentProps) {
           </ShopButton>
         </View>
       )}
-      <Products tab="home" shop={shop} search={query} featured={!searching} />
+      <Products tab="home" shop={shop} search={query} onClearSearch={() => setQuery('')} featured={!searching} />
     </View>
   );
 }

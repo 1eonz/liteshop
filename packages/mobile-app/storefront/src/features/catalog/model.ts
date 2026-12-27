@@ -1,5 +1,40 @@
 /** 客户端收窄当前店铺允许展示的入口，最终能否展示和交易仍由服务端逐步复核。 */
 import type { Department, ProductResponse, ShopResponse, Sku } from '@liteshop/shared-types';
+import { catalogWords } from '../../words/catalog.ts';
+
+/** 只传筛选条件是否存在，不需要关键词原文、分组名和任何买家身份信息。 */
+interface EmptyCatalogFilters {
+  page: number;
+  hasSearch: boolean;
+  hasGroup: boolean;
+  hasDepartment: boolean;
+}
+
+/** 空态的文案和按钮成对返回，页面根据明确的动作类型执行筛选重置或当前目录重读。 */
+interface CatalogRecovery {
+  action: 'first' | 'clear' | 'groups' | 'reload';
+  title: string;
+  description: string;
+  label: string;
+}
+
+/** 只为已成功读取、没有商品且未缺图的目录选择恢复动作。一次仅撤销一层筛选，始终保留所属监管类目。 */
+export function catalogRecovery({ page, hasSearch, hasGroup, hasDepartment }: EmptyCatalogFilters): CatalogRecovery {
+  if (page > 1) {
+    // 下架可能使原末页消失，先回第一页确认同一组结果，不擅自清空筛选。
+    return { action: 'first', title: catalogWords.pageEmpty, description: catalogWords.pageHint, label: catalogWords.firstPage };
+  }
+  if (hasSearch) {
+    return { action: 'clear', title: catalogWords.none, description: catalogWords.noneHint, label: catalogWords.clearSearch };
+  }
+  if (hasGroup) {
+    return { action: 'groups', title: catalogWords.groupEmpty, description: catalogWords.groupHint, label: catalogWords.showGroups };
+  }
+  return {
+    action: 'reload', title: hasDepartment ? catalogWords.noDepartmentItems : catalogWords.noStoreItems,
+    description: catalogWords.reloadHint, label: catalogWords.reload,
+  };
+}
 
 /** 每个经营开关独立决定相应的目录入口，普通日用品始终可浏览。 */
 export function availableDepartments(shop: Pick<ShopResponse, 'otcEnabled' | 'privateEnabled'>) {
