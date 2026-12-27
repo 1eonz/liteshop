@@ -4689,7 +4689,7 @@ components:
           maxLength: 120
     StoreProfileResponse:
       type: object
-      description: 本店存档资料。既有演示资料无分项日期时采用总有效期，未提供内部依据时按历史档案标识。
+      description: 本店存档资料。空店和迁移前未登记的资料返回空串，不代填电话、公示或内部依据。既有演示资料无分项日期时采用总有效期。变更仍需完整提交有效资料。
       additionalProperties: false
       required:
       - code
@@ -4721,11 +4721,9 @@ components:
           maxLength: 80
         customerPhone:
           type: string
-          minLength: 5
           maxLength: 32
         qualification:
           type: string
-          minLength: 1
           maxLength: 500
         pharmacyNotice:
           type: string
@@ -4749,7 +4747,6 @@ components:
           - type: 'null'
         evidence:
           type: string
-          minLength: 1
           maxLength: 120
     CategoryCreate:
       type: object
