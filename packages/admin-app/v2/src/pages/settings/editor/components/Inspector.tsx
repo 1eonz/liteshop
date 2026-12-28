@@ -97,38 +97,41 @@ function BlockFields({ block, onChange }: BlockFieldsProps) {
 
 /** 由主画布控制当前选择，属性栏仅保留内容与样式的切换。 */
 interface InspectorProps {
+  frozen: boolean
   current: LayoutHistory['current']
   dispatch: (action: LayoutAction) => void
 }
 
 /** 键盘和窄屏均可用按钮排序，不依赖鼠标拖放。 */
-export default function Inspector({ current, dispatch }: InspectorProps) {
+export default function Inspector({ current, dispatch, frozen }: InspectorProps) {
   const [style, setStyle] = useState(false)
   const { selected, blocks } = current
   const index = blocks.findIndex(item => item.id === selected)
   const block = blocks[index]
-  return <section className="studio-pane studio-inspector stack" aria-label={copy.properties}>
-    <h3>{block ? copy.types[block.type] : copy.properties}</h3>
-    {!block ? <p className="muted">{copy.noSelection}</p> : <>
-      <div className="studio-actions">
-        <Button disabled={!index} onClick={() => dispatch({ kind: 'up' })}><ArrowUp aria-hidden />{copy.up}</Button>
-        <Button disabled={index === blocks.length - 1} onClick={() => dispatch({ kind: 'down' })}>
-          <ArrowDown aria-hidden />{copy.down}
-        </Button>
-        <Button disabled={!canInsert(blocks, block.type)} onClick={() => dispatch({ kind: 'copy' })}>
-          <Copy aria-hidden />{copy.copy}
-        </Button>
-        <Button variant="outline-danger" onClick={() => dispatch({ kind: 'remove' })}>
-          <Trash2 aria-hidden />{copy.remove}
-        </Button>
-      </div>
-      <div className="studio-toggle">
-        <Button aria-pressed={!style} onClick={() => setStyle(false)}>{copy.content}</Button>
-        <Button aria-pressed={style} onClick={() => setStyle(true)}>{copy.style}</Button>
-      </div>
-      {style ? <LayoutChoice label={copy.background} value={block.preset} options={['PLAIN', 'TINT'] as const}
-        display={preset => copy.preset[preset]} onChange={preset => dispatch({ kind: 'edit', block: { ...block, preset } })} />
-        : <BlockFields block={block} onChange={next => dispatch({ kind: 'edit', block: next })} />}
-    </>}
+  return <section className="studio-pane studio-inspector" aria-label={copy.properties} tabIndex={0}>
+    <fieldset className="stack" disabled={frozen}>
+      <h3>{block ? copy.types[block.type] : copy.properties}</h3>
+      {!block ? <p className="muted">{copy.noSelection}</p> : <>
+        <div className="studio-actions">
+          <Button disabled={!index} onClick={() => dispatch({ kind: 'up' })}><ArrowUp aria-hidden />{copy.up}</Button>
+          <Button disabled={index === blocks.length - 1} onClick={() => dispatch({ kind: 'down' })}>
+            <ArrowDown aria-hidden />{copy.down}
+          </Button>
+          <Button disabled={!canInsert(blocks, block.type)} onClick={() => dispatch({ kind: 'copy' })}>
+            <Copy aria-hidden />{copy.copy}
+          </Button>
+          <Button variant="outline-danger" onClick={() => dispatch({ kind: 'remove' })}>
+            <Trash2 aria-hidden />{copy.remove}
+          </Button>
+        </div>
+        <div className="studio-toggle">
+          <Button aria-pressed={!style} onClick={() => setStyle(false)}>{copy.content}</Button>
+          <Button aria-pressed={style} onClick={() => setStyle(true)}>{copy.style}</Button>
+        </div>
+        {style ? <LayoutChoice label={copy.background} value={block.preset} options={['PLAIN', 'TINT'] as const}
+          display={preset => copy.preset[preset]} onChange={preset => dispatch({ kind: 'edit', block: { ...block, preset } })} />
+          : <BlockFields block={block} onChange={next => dispatch({ kind: 'edit', block: next })} />}
+      </>}
+    </fieldset>
   </section>
 }

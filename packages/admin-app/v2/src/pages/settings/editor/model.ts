@@ -30,13 +30,17 @@ export type TemplateName = keyof typeof templates
 
 /** 新建模板时重置区块编号，避免把上一个页面的选中项带过来。 */
 export function templateLayout(name: TemplateName): StoreLayout {
-  return templates[name].map((type, index) => {
+  const blocks = templates[name].map((type, index): StoreBlock => {
     const block = makeBlock(type, index + 1)
     if (block.type !== 'PRODUCT_GRID') return block
     if (name === 'fashion') return { ...block, columns: 1, count: 2 }
     if (name === 'market' && index === 1) return { ...block, source: 'DAILY', count: 2, preset: 'TINT' }
     return block
   })
+  // 初始模板也要经过共享迁移，统一字段顺序，避免首次建页后把相同布局误判为冲突。
+  const checked = migrateLayout(blocks)
+  if (!checked) throw new Error('Invalid built-in template')
+  return checked
 }
 
 /** 每条快照保存当时选择，撤销删除后可以接着编辑原组件。 */

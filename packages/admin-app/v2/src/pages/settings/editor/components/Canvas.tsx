@@ -75,6 +75,7 @@ function EndZone({ empty }: EndZoneProps) {
 
 /** 模板替换先交给外层确认，画布上的更改通过同一条操作路径进入历史。 */
 interface CanvasProps {
+  frozen: boolean
   current: LayoutHistory['current']
   shop: string
   dispatch: (action: LayoutAction) => void
@@ -82,7 +83,7 @@ interface CanvasProps {
 }
 
 /** 排序向后移动时落在目标之后，从库中插入则落在目标之前。取消拖放不生成历史。 */
-export default function Canvas({ current, shop, dispatch, onTemplate }: CanvasProps) {
+export default function Canvas({ current, shop, dispatch, onTemplate, frozen }: CanvasProps) {
   const { blocks, selected } = current
   const [zoom, setZoom] = useState(100)
   const [drag, setDrag] = useState<UniqueIdentifier>()
@@ -135,19 +136,21 @@ export default function Canvas({ current, shop, dispatch, onTemplate }: CanvasPr
     accessibility={{ announcements, screenReaderInstructions: { draggable: copy.drag } }}
     onDragStart={event => setDrag(event.active.id)} onDragOver={event => setOver(event.over?.id)}
     onDragCancel={clearDrag} onDragEnd={drop}>
-    <section className="studio-pane studio-library stack" aria-label={copy.components}>
-      <h3>{copy.templates}</h3>
-      <div className="studio-templates">
-        {templates.map(name => <Button key={name} onClick={() => onTemplate(name)}>{copy.templateNames[name]}</Button>)}
-      </div>
-      <h3>{copy.components}</h3>
-      <div className="studio-tools">
-        {types.map(tool => <BlockTool key={tool[0]} tool={tool} allowed={canInsert(blocks, tool[0])}
-          onAdd={() => dispatch({ kind: 'add', type: tool[0] })} />)}
-      </div>
-      <p className="muted">{copy.libraryHelp}</p>
-      <p className="muted">{copy.limit}</p>
-      <p className="muted">{copy.keyboard}</p>
+    <section className="studio-pane studio-library" aria-label={copy.components}
+      aria-description={copy.libraryHelp} tabIndex={0}>
+      {/* 写锁只禁用内容，外层区域仍可聚焦滚动，便于在冲突时逐块对照。 */}
+      <fieldset disabled={frozen} className="stack">
+        <h3>{copy.templates}</h3>
+        <div className="studio-templates">
+          {templates.map(name => <Button key={name} onClick={() => onTemplate(name)}>{copy.templateNames[name]}</Button>)}
+        </div>
+        <h3>{copy.components}</h3>
+        <div className="studio-tools">
+          {types.map(tool => <BlockTool key={tool[0]} tool={tool} allowed={canInsert(blocks, tool[0])}
+            onAdd={() => dispatch({ kind: 'add', type: tool[0] })} />)}
+        </div>
+        <p className="muted">{copy.limit}</p>
+      </fieldset>
     </section>
     <section className="studio-stage" aria-label={copy.canvas}>
       <div className="spread studio-scale">
@@ -157,8 +160,9 @@ export default function Canvas({ current, shop, dispatch, onTemplate }: CanvasPr
             aria-pressed={zoom === value} onClick={() => setZoom(value)}>{value}%</Button>)}
         </div>
       </div>
-      <div className="studio-scroll">
-        <div className="studio-phone" style={{ zoom: zoom / 100 }}>
+      {/* 键盘说明随画布区域播报，保留各组件自己的拖动提示和可访问名称。 */}
+      <div className="studio-scroll" tabIndex={0} role="group" aria-label={copy.canvas} aria-description={copy.keyboard}>
+        <fieldset disabled={frozen} className="studio-phone" style={{ zoom: zoom / 100 }}>
           <FixedShopArea shop={shop} />
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             {blocks.map((block, index) => {
@@ -169,7 +173,7 @@ export default function Canvas({ current, shop, dispatch, onTemplate }: CanvasPr
             })}
           </SortableContext>
           <EndZone empty={!blocks.length} />
-        </div>
+        </fieldset>
       </div>
     </section>
     <DragOverlay dropAnimation={null}>{dragging && <span className="studio-drag badge">{copy.types[dragging]}</span>}</DragOverlay>

@@ -1,6 +1,6 @@
 /** 门店状态、许可及生效范围提示，按运营开关和药师值班分别说明。 */
 export const copy = {
-  editor: '商城装修', storefront: '商城首页', layoutHint: '编辑首页组件，预览移动端排版，导入或导出布局文件。',
+  editor: '商城装修', storefront: '商城首页', layoutHint: '编辑草稿、预览布局和发布本店首页。现有首页在发布前保持不变。',
   intro: '按本店核准范围管理经营类目。停用后仍可处理历史订单和售后。',
   edit: '维护经营档案', evidence: '核准依据编号', deadline: '经营资质总截止时间',
   privateAllowed: '已核准成人用品', otcAllowed: '已核准非处方药',

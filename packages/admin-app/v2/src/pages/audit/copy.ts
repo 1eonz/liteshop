@@ -14,6 +14,7 @@ export const auditCopy = {
 export const auditLabels = new Map<string, string>([
   ['createStaff', '新增员工'], ['updateStaff', '调整员工'], ['changePassword', '修改密码'],
   ['updateStoreProfile', '更新经营档案'], ['updateFreight', '更新运费'],
+  ['updateStorePages', '商城装修'],
   ['createCategory', '创建分类'], ['updateCategory', '更新分类'],
   ['createProduct', '新建商品'], ['updateProductDraft', '修改商品草稿'], ['archiveProduct', '归档或恢复商品'],
   ['changeOrder', '变更订单'], ['inspectReturn', '登记实收'], ['compareStatement', '核对账单'],

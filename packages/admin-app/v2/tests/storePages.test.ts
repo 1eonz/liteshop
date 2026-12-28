@@ -1,0 +1,62 @@
+/** 运营店铺页面管理回归。确认异步回执不能覆盖旧稿，发布和回退只承认对应快照。 */
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { StorePagesResponse } from '@liteshop/shared-types'
+import { templateLayout } from '../src/pages/settings/editor/model.ts'
+import { matchesReceipt, sameLayout, saveBody, validPageName } from '../src/pages/settings/editor/pages.ts'
+import { checkStorePages } from '../src/services/storePages/validation.ts'
+
+const empty: StorePagesResponse = { revision: 1, pages: [], published: null, previous: null }
+const components = templateLayout('standard')
+const page = { pageId: 2, name: '春季', components }
+const created = { ...empty, revision: 2, pages: [page] }
+const home = { pageId: 2, revision: 3, components }
+const published = { ...created, revision: 3, published: home }
+
+/** 动作只带契约字段，不能将未分配的页面编号作为空值提交。 */
+test('新建、改名与空白草稿严格区分写入字段', () => {
+  assert.deepEqual(saveBody(1, undefined, ' 春季 ', components), { action: 'CREATE', revision: 1, name: '春季', components })
+  assert.deepEqual(saveBody(2, 2, ' 春季 ', []), { action: 'SAVE', revision: 2, pageId: 2, name: '春季', components: [] })
+  for (const name of [' ', '秋'.repeat(33), 'www.example.cn', 'https://example.org', '<春季>']) {
+    assert.equal(validPageName(name), false)
+  }
+  assert.ok(validPageName('春'.repeat(32)))
+})
+
+/** 读取后通过迁移统一字段顺序，重放时必须核对版本和内容，不能仅凭 HTTP 成功。 */
+test('创建与保存都拒绝旧版本、跨版本或已被另一位操作者替换的快照', () => {
+  const create = saveBody(1, undefined, page.name, components)
+  assert.ok(matchesReceipt(empty, create, checkStorePages(created)))
+  assert.equal(matchesReceipt(empty, create, empty), false)
+  assert.equal(matchesReceipt(empty, create, published), false)
+  const save = saveBody(2, 2, page.name, [])
+  assert.equal(matchesReceipt(created, save, published), false)
+  assert.ok(matchesReceipt(created, save, { ...created, revision: 3, pages: [{ ...page, components: [] }] }))
+  assert.equal(sameLayout(components, templateLayout('fashion')), false)
+})
+
+/** 撤回后上一版仍指向原快照。回退生成新发布修订号，不能复用旧版本。 */
+test('发布、撤回、恢复和删除均按当前店铺的目标核实', () => {
+  assert.ok(matchesReceipt(created, { revision: 2, action: 'PUBLISH', pageId: 2 }, published))
+  const withdrawn = { ...created, revision: 4, previous: home }
+  assert.ok(matchesReceipt(published, { revision: 3, action: 'WITHDRAW' }, withdrawn))
+  const restored = { ...published, revision: 5, published: { ...home, revision: 5 } }
+  const restore = { revision: 4, action: 'RESTORE' } as const
+  assert.ok(matchesReceipt(withdrawn, restore, restored))
+  assert.equal(matchesReceipt(withdrawn, restore, { ...published, revision: 5 }), false)
+  assert.ok(matchesReceipt(withdrawn, { revision: 4, action: 'DELETE', pageId: 2 }, { ...empty, revision: 5 }))
+})
+
+/** 不允许损坏组件、空白发布页或无法追溯到任何当前草稿的快照进入编辑器。 */
+test('异常整店响应被拒绝，不能借空店占位覆盖数据', () => {
+  assert.deepEqual(checkStorePages(empty), empty)
+  assert.throws(() => checkStorePages({ ...published, revision: 0 }))
+  assert.throws(() => checkStorePages({ ...published, pages: [page, page] }))
+  assert.throws(() => checkStorePages({ ...published, pages: [] }))
+  assert.throws(() => checkStorePages({ ...published, published: { ...home, components: [] } }))
+  const invalid = structuredClone(created)
+  const first = invalid.pages[0]?.components[0]
+  assert.ok(first)
+  Object.assign(first, { version: 2 })
+  assert.throws(() => checkStorePages(invalid))
+})

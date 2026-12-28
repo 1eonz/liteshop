@@ -15,6 +15,12 @@ dialog:has(> .dialog-body > .studio) > .dialog-body { padding: 0; flex: 1; min-h
 .studio-toolbar { padding: var(--spacing-2) var(--admin-content-padding); border-bottom: var(--border); }
 .studio-toolbar .button, .studio-actions .button { padding-inline: var(--spacing-3); }
 .studio-message { padding: var(--spacing-2) var(--admin-content-padding); font-size: var(--font-size-small); border-bottom: var(--border); }
+/* 长页面名只能撑满选择框。桌面下工具条和字段基线对齐，窄屏通过换行保留触控尺寸。 */
+.studio-page { align-items: flex-end; flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.studio-page .field { width: var(--admin-sidebar-width); gap: var(--spacing-1); }
+.studio-page select { width: 100%; }
+.studio-message { overflow-wrap: anywhere; }
+.studio-toolbar .notice { flex: 1; min-width: min(100%, var(--admin-sidebar-width)); }
 
 /* 两侧独立滚动，长轮播配置不会把中间操作区挤出窗口。画布宽度按 PRD 的逻辑像素定义。 */
 .studio-columns {
@@ -25,6 +31,10 @@ dialog:has(> .dialog-body > .studio) > .dialog-body { padding: 0; flex: 1; min-h
   min-height: 0;
 }
 .studio-pane { overflow-y: auto; padding: var(--spacing-5); }
+/* 整个画布锁定时保留组件文字对比度，区域可独立获取焦点并滚动查看本地稿。 */
+.studio-columns[data-frozen="true"] .button:disabled { opacity: 1; color: var(--color-muted); }
+.studio-columns[data-frozen="true"] .button[data-variant="primary"]:disabled,
+.studio-columns[data-frozen="true"] .button[data-variant="danger"]:disabled { color: var(--color-paper); }
 .studio-templates, .studio-actions, .studio-toggle {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -66,17 +76,19 @@ dialog:has(> .dialog-body > .studio) > .dialog-body { padding: 0; flex: 1; min-h
 .studio-drag { padding: var(--spacing-3); border: var(--focus-line); pointer-events: none; }
 
 /* 窄屏按工具、画布、属性顺序阅读。放开嵌套滚动，避免键盘和浏览器缩放后失去控件。 */
-@media (max-width: 1000px), (max-height: 550px) {
+@media (max-width: 1000px), (max-height: 650px) {
   dialog[open]:has(> .dialog-body > .studio) { display: block; }
   .studio-columns { display: flex; flex-direction: column; }
   .studio-pane, .studio-scroll { overflow: visible; }
   .studio-tools, .studio-templates { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-banner)), 1fr)); }
-  .studio-library { gap: var(--spacing-2); }
+  .studio-library > .stack { gap: var(--spacing-2); }
   .studio-templates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .studio-templates .button { padding-inline: var(--spacing-1); }
   .studio-stage { border-inline: 0; border-block: var(--border); }
   .studio-scroll, .studio-pane { padding: var(--spacing-3); }
   .studio-scale { padding: var(--spacing-2); }
   .studio-toolbar { padding: var(--spacing-3); }
+  .studio-page { flex: 1 1 100%; }
+  .studio-page .field { flex: 1 1 var(--size-banner); }
   .studio-toolbar .button { padding-inline: var(--spacing-2); }
 }

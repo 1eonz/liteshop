@@ -77,7 +77,8 @@ export default function SettingsPage() {
         </div>
       )}</LoadBoundary>
       {editing && canDesign && settings.data && <Suspense fallback={<p role="status">{common.loading}</p>}>
-        <StoreEditor key={settings.data.code} shop={settings.data.name} onClose={() => setEditing(false)} />
+        <StoreEditor key={settings.data.code} shop={settings.data.name} shopCode={settings.data.code}
+          onClose={() => setEditing(false)} />
       </Suspense>}
       {profile && canEditProfile && <ProfileDialog onClose={() => setProfile(false)} onSaved={() => {
         setProfile(false)
