@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 052d0c74cfaf9169f1a4936fce15b933c203af054667f92cb300ad6696251b90 */
+/** 契约 SHA-256 87e013e3d2b986cc23a0d85b83e2e98b1d3e4d816c55f81a5dde2981d6bf8243 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -880,6 +880,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/artworks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 本店按类目分页选图 */
+        get: operations["listArtworks"];
+        put?: never;
+        /** 上传并规范化一张本店商品图 */
+        post: operations["uploadArtwork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/artworks/{imageKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 停用本店未引用的上传图 */
+        delete: operations["archiveArtwork"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取本人本店订阅及最近服务通知 */
+        get: operations["getNotifications"];
+        /** 本人明确选择本店通知渠道或撤销授权 */
+        put: operations["updateNotifications"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{orderId}/care": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取本店原单凭证、药学服务及召回跟进 */
+        get: operations["getOrderCare"];
+        put?: never;
+        /** 登记服务、跟进或重试本单通知 */
+        post: operations["recordOrderCare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{orderId}/voucher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取本人本店已付款原单的销售凭证 */
+        get: operations["getVoucher"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -905,6 +993,98 @@ export interface components {
             requestId: string;
             field?: string;
             data?: null;
+        };
+        ArtworkCreate: {
+            department: components["schemas"]["Department"];
+            mime: "image/jpeg" | "image/png";
+            /** @description 原图的标准 Base64，无 data 前缀，解码后最多 768 KiB */
+            content: string;
+        };
+        ArtworkResponse: {
+            imageKey: string;
+            department: components["schemas"]["Department"];
+            /** @description 规范化后的 JPEG Base64，不带前缀 */
+            imageData: string;
+        };
+        ArtworksResponse: {
+            list: components["schemas"]["ArtworkResponse"][];
+            page: number;
+            size: number;
+            total: number;
+        };
+        NotificationUpdate: {
+            subscribe: boolean;
+            sms: boolean;
+            revision: number;
+        };
+        ServiceNotice: {
+            id: string;
+            orderId: string;
+            /** @enum {string} */
+            kind: "RECALL" | "SHIPMENT" | "REFUND" | "SERVICE";
+            /** Format: date-time */
+            createdAt: string;
+            subscriptionState: components["schemas"]["DeliveryState"];
+            /** @description 仅商家查看召回时带出原批次编号 */
+            batchId?: string;
+            smsState: components["schemas"]["DeliveryState"];
+        };
+        /** @enum {string} */
+        DeliveryState: "DISABLED" | "SIMULATED" | "FAILED" | "PENDING";
+        NotificationsResponse: {
+            subscribe: boolean;
+            sms: boolean;
+            revision: number;
+            list: components["schemas"]["ServiceNotice"][];
+        };
+        VoucherResponse: {
+            orderNo: string;
+            shopName: string;
+            /** Format: date-time */
+            paidAt: string;
+            paidCents: number;
+            refundedCents: number;
+            lines: components["schemas"]["VoucherLine"][];
+        };
+        VoucherLine: {
+            title: string;
+            label: string;
+            quantity: number;
+            unitCents: number;
+            lots: string[];
+            approvalNo: string;
+            manufacturer: string;
+        };
+        CareCreate: {
+            /** @enum {string} */
+            kind: "PHARMACY" | "FOLLOW_UP" | "RETRY";
+            note: string;
+            /** @description 仅跟进或重试时指定本单的原通知 */
+            noticeId?: string;
+            /**
+             * @description 仅召回跟进时必填
+             * @enum {string}
+             */
+            outcome?: "UNREACHED" | "CONTACTED" | "DISPOSED";
+        };
+        CareRecord: {
+            id: string;
+            /** @enum {string} */
+            kind: "PHARMACY" | "FOLLOW_UP" | "RETRY";
+            note: string;
+            noticeId: string;
+            /** @description 本店操作人编号 */
+            actorId: string;
+            /** @enum {string} */
+            outcome: "NOT_APPLICABLE" | "UNREACHED" | "CONTACTED" | "DISPOSED";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderCareResponse: {
+            orderId: string;
+            voucher: components["schemas"]["VoucherResponse"] | null;
+            records: components["schemas"]["CareRecord"][];
+            notices: components["schemas"]["ServiceNotice"][];
         };
         /** @description 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。 */
         StoreBanner: {
@@ -1044,8 +1224,10 @@ export interface components {
         ResultResponse: {
             ok: boolean;
         };
-        /** @description imageKey 只允许映射已随包发布的静物素材，不解析成链接。 */
+        /** @description imageKey 是素材标识。仅使用本店规范化图片或已知随包素材，不解析成链接。 */
         ProductSummary: {
+            /** @description 本店规范化 JPEG 的 Base64，随包素材省略或为空 */
+            imageData?: string;
             id: string;
             department: components["schemas"]["Department"];
             title: string;
@@ -1065,6 +1247,7 @@ export interface components {
         };
         /** @description 商品资料与风险提示由商家审核。非药品的专属字段为空串。演示药品不可当作有效批准资料。 */
         ProductResponse: {
+            imageData?: string;
             id: string;
             department: components["schemas"]["Department"];
             title: string;
@@ -1095,6 +1278,7 @@ export interface components {
         };
         /** @description 受限行仅保留删除所需引用与数量。标题、图片等置空，价格库存置零，blockedReason 给出不泄露明细的解释。 */
         CartLine: {
+            imageData?: string;
             skuId: string;
             quantity: number;
             productId: string;
@@ -1148,6 +1332,9 @@ export interface components {
             province: string;
         };
         OrderLine: {
+            imageData?: string;
+            /** @description 该行当前可申请的件数 */
+            returnableQuantity?: number;
             productId: string;
             skuId: string;
             title: string;
@@ -1195,6 +1382,7 @@ export interface components {
         };
         /** @description 订单列表始终隐藏品名、缩略图、收货电话和地址。 */
         OrderSummary: {
+            refundedCents?: number;
             id: string;
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
@@ -1216,14 +1404,21 @@ export interface components {
         ShipmentCreate: {
             shipments: components["schemas"]["Shipment"][];
         };
-        /** @description 未交运整单退款仍用 REFUND。已发货或已收货需显式 returnRequested=true 申请整单退回。质量反馈独立受理。 */
+        /** @description 未交运整单退款仍用 REFUND。已发货或已收货需显式 returnRequested=true 申请退回，携带 returnQuantity 时只退指定规格。质量反馈独立受理。 */
         TicketCreate: {
+            /** @description 交运后只退所选规格的件数。省略时仍按原整退流程处理 */
+            returnQuantity?: number;
             skuId: string;
             kind: components["schemas"]["TicketKind"];
             description: string;
             returnRequested?: boolean;
         };
         TicketResponse: {
+            returnQuantity?: number;
+            /** @description 服务端按原单计算的退款申请金额，到账以核实状态为准 */
+            refundCents?: number;
+            /** @description 仅该工单的渠道退款已成功核实 */
+            refundVerified?: boolean;
             id: string;
             orderId: string;
             skuId: string;
@@ -1236,7 +1431,7 @@ export interface components {
             inspection?: components["schemas"]["ReturnReceiptResponse"] | null;
             returnRequested?: boolean;
         };
-        /** @description 售后答复与资金退回独立。未交运的整单退款走原程序，已交运订单整单退款需要本店仓配完成原批次验收，退回实物另行隔离或复入。 */
+        /** @description 售后答复与资金退回独立。未交运的整单退款走原程序，已交运订单整退或按件退款均需要本店仓配完成原批次验收，退回实物另行隔离或复入。 */
         TicketUpdate: {
             /** @enum {string} */
             action: "RESOLVE" | "REJECT" | "REFUND";
@@ -1244,6 +1439,7 @@ export interface components {
         };
         /** @description 订单归属鉴权后展示。receiverSummary 脱敏。商户支付单号仅供有权调确认收货组件的用户。受限明细需额外确认。 */
         OrderResponse: {
+            refundedCents?: number;
             id: string;
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
@@ -1340,6 +1536,7 @@ export interface components {
             lowStockThreshold?: number;
         };
         AdminProductResponse: {
+            imageData?: string;
             id: string;
             department: components["schemas"]["Department"];
             title: string;
@@ -1384,6 +1581,7 @@ export interface components {
         };
         /** @description 仅具备仓配权限且满足相应发货条件时返回履约所需的完整收件资料。 */
         AdminOrderResponse: {
+            refundedCents?: number;
             id: string;
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
@@ -1790,6 +1988,8 @@ export interface components {
         };
         /** @description 已实际交运的出库分配。仓配人员按原批次逐一核对，不以录入的退款金额反推数量。 */
         DispatchLot: {
+            /** @description 原出库批次扣除历次已验收数量的可退上限 */
+            returnableQuantity?: number;
             skuId: string;
             lotNo: string;
             quantity: number;
@@ -1832,6 +2032,18 @@ export type TicketStatus = components['schemas']['TicketStatus'];
 export type TicketKind = components['schemas']['TicketKind'];
 export type PaymentMode = components['schemas']['PaymentMode'];
 export type ApiError = components['schemas']['ApiError'];
+export type ArtworkCreate = components['schemas']['ArtworkCreate'];
+export type ArtworkResponse = components['schemas']['ArtworkResponse'];
+export type ArtworksResponse = components['schemas']['ArtworksResponse'];
+export type NotificationUpdate = components['schemas']['NotificationUpdate'];
+export type ServiceNotice = components['schemas']['ServiceNotice'];
+export type DeliveryState = components['schemas']['DeliveryState'];
+export type NotificationsResponse = components['schemas']['NotificationsResponse'];
+export type VoucherResponse = components['schemas']['VoucherResponse'];
+export type VoucherLine = components['schemas']['VoucherLine'];
+export type CareCreate = components['schemas']['CareCreate'];
+export type CareRecord = components['schemas']['CareRecord'];
+export type OrderCareResponse = components['schemas']['OrderCareResponse'];
 export type StoreBanner = components['schemas']['StoreBanner'];
 export type StoreBlock = components['schemas']['StoreBlock'];
 export type StoreLayout = components['schemas']['StoreLayout'];
@@ -4208,6 +4420,288 @@ export interface operations {
                         code: 0;
                         message: string;
                         data: components["schemas"]["StatementResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listArtworks: {
+        parameters: {
+            query?: {
+                department?: components["parameters"]["Department"];
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 本店按类目分页选图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ArtworksResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    uploadArtwork: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtworkCreate"];
+            };
+        };
+        responses: {
+            /** @description 上传并规范化一张本店商品图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ArtworkResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    archiveArtwork: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                imageKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 停用本店未引用的上传图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getNotifications: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 读取本人本店订阅及最近服务通知 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["NotificationsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateNotifications: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationUpdate"];
+            };
+        };
+        responses: {
+            /** @description 本人明确选择本店通知渠道或撤销授权 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["NotificationsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getOrderCare: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 读取本店原单凭证、药学服务及召回跟进 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderCareResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    recordOrderCare: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareCreate"];
+            };
+        };
+        responses: {
+            /** @description 登记服务、跟进或重试本单通知 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["OrderCareResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getVoucher: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 当前店铺的临时专区声明。只在内存保存。 */
+                "X-Age-Pass"?: components["parameters"]["Age"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 读取本人本店已付款原单的销售凭证 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["VoucherResponse"];
                         /** Format: uuid */
                         requestId: string;
                     };

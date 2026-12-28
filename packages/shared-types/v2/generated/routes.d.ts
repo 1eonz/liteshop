@@ -67,4 +67,12 @@ export declare const routes: {
   readonly "listFunds": Readonly<{"method":"GET","path":"/admin/funds","bearer":true}>;
   readonly "compareStatement": Readonly<{"method":"POST","path":"/admin/reconciliations","bearer":true}>;
   readonly "getStatement": Readonly<{"method":"GET","path":"/admin/reconciliations","bearer":true}>;
+  readonly "listArtworks": Readonly<{"method":"GET","path":"/admin/artworks","bearer":true}>;
+  readonly "uploadArtwork": Readonly<{"method":"POST","path":"/admin/artworks","bearer":true}>;
+  readonly "archiveArtwork": Readonly<{"method":"DELETE","path":"/admin/artworks/{imageKey}","bearer":true}>;
+  readonly "getNotifications": Readonly<{"method":"GET","path":"/notifications","bearer":true}>;
+  readonly "updateNotifications": Readonly<{"method":"PUT","path":"/notifications","bearer":true}>;
+  readonly "getOrderCare": Readonly<{"method":"GET","path":"/admin/orders/{orderId}/care","bearer":true}>;
+  readonly "recordOrderCare": Readonly<{"method":"POST","path":"/admin/orders/{orderId}/care","bearer":true}>;
+  readonly "getVoucher": Readonly<{"method":"GET","path":"/orders/{orderId}/voucher","bearer":true}>;
 };

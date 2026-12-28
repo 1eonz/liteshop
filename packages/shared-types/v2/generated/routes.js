@@ -67,4 +67,12 @@ export const routes = {
   "listFunds": {"method":"GET","path":"/admin/funds","bearer":true},
   "compareStatement": {"method":"POST","path":"/admin/reconciliations","bearer":true},
   "getStatement": {"method":"GET","path":"/admin/reconciliations","bearer":true},
+  "listArtworks": {"method":"GET","path":"/admin/artworks","bearer":true},
+  "uploadArtwork": {"method":"POST","path":"/admin/artworks","bearer":true},
+  "archiveArtwork": {"method":"DELETE","path":"/admin/artworks/{imageKey}","bearer":true},
+  "getNotifications": {"method":"GET","path":"/notifications","bearer":true},
+  "updateNotifications": {"method":"PUT","path":"/notifications","bearer":true},
+  "getOrderCare": {"method":"GET","path":"/admin/orders/{orderId}/care","bearer":true},
+  "recordOrderCare": {"method":"POST","path":"/admin/orders/{orderId}/care","bearer":true},
+  "getVoucher": {"method":"GET","path":"/orders/{orderId}/voucher","bearer":true},
 };

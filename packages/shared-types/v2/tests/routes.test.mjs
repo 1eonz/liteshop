@@ -94,6 +94,38 @@ test('门店响应兼容固定首页，只有运营端可读取完整草稿与�
   assert.deepEqual(routes.updateStorePages, { path: '/admin/store-pages', method: 'PUT', bearer: true });
 });
 
+// 八个操作均要求店内身份。图片上传上限是原图的 Base64 长度，返回给买家的缩略图另用较小的上限。
+test('经营操作必须登录，商品图协议仅接收 JPEG 和 PNG，限制原图及缩略图长度', () => {
+  for (const id of [
+    'listArtworks', 'uploadArtwork', 'archiveArtwork', 'getNotifications',
+    'updateNotifications', 'getOrderCare', 'recordOrderCare', 'getVoucher',
+  ]) assert.equal(routes[id].bearer, true, id);
+  const { mime, content } = schemas.ArtworkCreate.properties;
+  assert.deepEqual(mime.oneOf.map((format) => format.const).sort(), ['image/jpeg', 'image/png']);
+  assert.equal(content.maxLength, 768 * 1024 * 4 / 3);
+  for (const name of ['ArtworkResponse', 'AdminProductResponse', 'ProductSummary', 'ProductResponse', 'CartLine', 'OrderLine']) {
+    assert.equal(schemas[name].properties.imageData.maxLength, 32768, name);
+  }
+});
+
+// TypeScript 将件数与分值都映射成 number，另查契约上下限。实收件数清零并不证明退款到账。
+test('按件退回只接受正整数，保留整退入口并区分可退件数与资金进度', () => {
+  const { returnQuantity } = schemas.TicketCreate.properties;
+  assert.equal(returnQuantity.type, 'integer');
+  assert.equal(returnQuantity.minimum, 1);
+  assert.equal(returnQuantity.maximum, 99);
+  assert.equal(schemas.TicketCreate.required.includes('returnQuantity'), false);
+  assert.equal(schemas.TicketResponse.properties.refundVerified.type, 'boolean');
+  for (const field of [
+    schemas.OrderLine.properties.returnableQuantity, schemas.DispatchLot.properties.returnableQuantity,
+    schemas.TicketResponse.properties.refundCents, schemas.VoucherResponse.properties.refundedCents,
+    schemas.OrderResponse.properties.refundedCents, schemas.AdminOrderResponse.properties.refundedCents,
+  ]) {
+    assert.equal(field.type, 'integer');
+    assert.equal(field.minimum, 0);
+  }
+});
+
 // 生成后的 string 类型无法体现只写约束，单独核对密码字段及对外可见的资料边界。
 test('七种岗位中仅普通岗位可分配，员工凭据和档案依据不进入公开响应', () => {
   const staff = ['CATALOG', 'FINANCE', 'MANAGER', 'REVIEWER', 'SUPPORT', 'WAREHOUSE'];

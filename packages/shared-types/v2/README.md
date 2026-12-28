@@ -39,9 +39,17 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## v2.4.0 门店经营与按件退回
+
+`package.json` 的版本与 [v2.4 契约](../../../docs/api-contracts/v2/README.md#v24-门店经营与按件退回)同步。本次兼容扩展后共 114 个具名模型、71 个操作。新增操作均需登录，客户端不应因此扩大匿名读取范围。类型示例见[经营服务用例](tests/care.ts)。
+
+- 上传 `uploadArtwork` 必须传类目、实际 MIME 和裸 Base64。`listArtworks` 按店铺与类目选图，`archiveArtwork` 按路径中的图片键停用。商品上的 `imageData` 可缺省。装修区块仍使用原有随包图片。
+- `getNotifications` 与 `updateNotifications` 分别读取、修改本店授权。两渠道独立记状态，`SIMULATED` 只表示本机模拟。买家在 `getVoucher` 读取自己的销售凭证，私密原单须携带专区声明。商家通过 `getOrderCare`、`recordOrderCare` 核对本单服务及召回进度。
+- `createTicket` 省略 `returnQuantity` 时保留整退语义。按件退回时服务端核算本次 `refundCents`，并以 `refundVerified` 标明该工单是否已核实退款。原单 `refundedCents` 为累计已核实的整数分。历史工单与订单可缺少这些字段，不能将缺省视为已核实。
+
 ## v2.3.0 商城首页
 
-本版共 102 个具名模型、63 个操作。新增的 `getStorePages` 和 `updateStorePages` 要求运营身份与本店经营设置权限，写入需携带当前装修修订号及防重标识。访客只使用 `getShop` 的可选 `home`，缺失或为 `null` 时继续显示固定首页。完整字段与发布规则见 [v2.3 约定](../../../docs/api-contracts/v2/README.md#v23-商城首页装修)。
+v2.3 共 102 个具名模型、63 个操作。新增的 `getStorePages` 和 `updateStorePages` 要求运营身份与本店经营设置权限，写入需携带当前装修修订号及防重标识。访客只使用 `getShop` 的可选 `home`，缺失或为 `null` 时继续显示固定首页。完整字段与发布规则见 [v2.3 约定](../../../docs/api-contracts/v2/README.md#v23-商城首页装修)。
 
 编辑器沿用 `@liteshop/shared-types/layout` 导入 `StoreBanner`、`StoreBlock` 和 `StoreLayout`。该子路径与包根入口均重导出同一份 OpenAPI 生成类型，保留布局文件导入导出的字段和语义。
 
