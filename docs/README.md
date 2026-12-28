@@ -5,7 +5,7 @@
 | 要了解什么 | 入口 |
 |---|---|
 | 开发规则与交付检查 | [AGENTS.md](../AGENTS.md)、[项目编码规范](编码规范.md)，含中文注释、组件拆分、业务归类及评审清单 |
-| 新版开发 | [Plan 41 自营多店](../plans/plan-41.md)、[Plan 40 交易基础](../plans/plan-40.md)、[v2 业务约束](api-contracts/v2/README.md)、[v2 OpenAPI](api-contracts/v2/openapi.yaml) |
+| 新版开发 | [Plan 45 商城装修](../plans/plan-45.md)、[Plan 41 自营多店](../plans/plan-41.md)、[Plan 40 交易基础](../plans/plan-40.md)、[v2 业务约束](api-contracts/v2/README.md)、[v2 OpenAPI](api-contracts/v2/openapi.yaml) |
 | 开店与正式复核 | [按岗开店及核验依据](v2开店与商用核验.md)、[Plan 41 分批验收](../plans/plan-41.md#分批验收记录) |
 | 当前覆盖和上线缺项 | [一期逐项对照](v2开店与商用核验.md#与一期清单逐项对照)、[类目与微信验收](v2开店与商用核验.md#专营与微信场景)、[正式验收记录](v2开店与商用核验.md#正式验收记录) |
 | 首批范围和验收结果 | [Plan 40 范围](../plans/plan-40.md#与一期清单的对应关系)、[各端实测记录](../plans/plan-40.md#验证记录)、[人工复核顺序](../plans/plan-40.md#人工复核清单) |
