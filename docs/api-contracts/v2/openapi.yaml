@@ -3259,7 +3259,7 @@ components:
         note: {type: string}
         noticeId: {type: string}
         actorId: {type: string, description: 本店操作人编号}
-        outcome: {type: string, enum: ['', UNREACHED, CONTACTED, DISPOSED]}
+        outcome: {type: string, enum: [NOT_APPLICABLE, UNREACHED, CONTACTED, DISPOSED]}
         createdAt: {type: string, format: date-time}
     OrderCareResponse:
       type: object
