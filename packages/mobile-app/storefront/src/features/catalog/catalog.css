@@ -34,6 +34,9 @@
 }
 .product-tile__price { color: var(--color-accent); font-weight: var(--font-weight-heading); font-size: var(--font-size-label); }
 .product-tile__suffix { color: var(--color-muted); font-size: var(--font-size-caption); }
+/* 单列沿用相同的摘要和价格，横向封面避免一张图片占满整屏。 */
+.product-grid--single .product-tile { flex-basis: 100%; }
+.product-grid--single .product-tile__image { aspect-ratio: 2; }
 .catalog-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin: var(--spacing-3) 0; }
 .catalog-tabs__item { flex: 1; padding: var(--spacing-1); font-size: var(--font-size-small); }
 /* 分组比监管分类低一级。名称可换行，不缩小触控区或横向挤出视口。 */

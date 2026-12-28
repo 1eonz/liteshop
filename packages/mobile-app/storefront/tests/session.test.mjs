@@ -21,6 +21,18 @@ beforeEach(() => {
   useBuyer.setState({ access: undefined });
 });
 
+test('仅更新首页发布版本不会重置经营权限、买家身份或原单选择', () => {
+  syncStoreAccess(shop);
+  signIn(session);
+  changePass(pass);
+  useBuyer.setState({ selection });
+  const before = useBuyer.getState();
+  // 发布和撤回都只影响页面渲染。若误用装修版本做经营版本，已有买家会丢失选择。
+  syncStoreAccess({ ...shop, home: { revision: 4, pageId: 2 } });
+  syncStoreAccess({ ...shop, home: null });
+  assert.equal(useBuyer.getState(), before);
+});
+
 test('开启专区、首次登录保留本页筛选和规格，主动退出清空受限缓存、查询和选择', () => {
   useBuyer.setState({ department: 'PRIVATE' });
   const wipe = useBuyer.getState().wipe;

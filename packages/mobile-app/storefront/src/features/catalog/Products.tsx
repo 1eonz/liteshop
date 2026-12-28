@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
-import type { Department, ProductSummary, ShopResponse } from '@liteshop/shared-types';
+import type { Department, ProductSummary, ShopResponse, StoreBlock } from '@liteshop/shared-types';
 import { useBuyer } from '../../store/session';
 import { usePageReadable } from '../../hooks/usePageActive';
 import { openScene } from '../../navigation';
@@ -40,20 +40,22 @@ function ProductTile({ product }: ProductTileProps) {
   );
 }
 
-/** 由调用页提供搜索词与当前分类。首屏只展示前四件，搜索和完整分类页支持翻页。 */
+/** 由调用页提供搜索词与当前分类。固定首页展示前四件，搜索和完整分类页支持翻页。 */
 interface ProductsProps {
   /** 两个 tab 即使检索条件相同，也应独立刷新和保留当前分页。 */
   tab: 'home' | 'catalog';
   shop: ShopResponse;
   search: string;
-  /** 父页面持有输入原文，清空后首页还需恢复精选和分类入口。 */
-  onClearSearch: () => void;
+  /** 父页面持有输入原文。纯陈列网格不带搜索词，不提供清空操作。 */
+  onClearSearch?: () => void;
   department?: Department;
   featured?: boolean;
+  /** 已通过布局校验的首页商品块。数量进入查询键，列数只影响排版。 */
+  grid?: Extract<StoreBlock, { type: 'PRODUCT_GRID' }>;
 }
 
 /** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
-export default function Products({ tab, shop, search, onClearSearch, department, featured }: ProductsProps) {
+export default function Products({ tab, shop, search, onClearSearch, department, featured, grid }: ProductsProps) {
   const { scope, pass } = useBuyer();
   const active = usePageReadable();
   const [page, setPage] = useState(1);
@@ -73,7 +75,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     return () => clearTimeout(timer);
   }, [text, department, scope]);
 
-  const size = featured ? 4 : 12;
+  const size = grid?.count ?? (featured ? 4 : 12);
   const results = useQuery({
     queryKey: ['buyer', scope, 'products', tab, department, categoryId, term, page, size],
     queryFn: ({ signal }) => catalogService.list({ q: term, department, categoryId, page, size }, signal),
@@ -108,7 +110,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     if (!active || !recovery || scope !== useBuyer.getState().scope) return;
     if (recovery.action === 'clear') {
       setPage(1);
-      onClearSearch();
+      onClearSearch?.();
     } else if (recovery.action === 'groups') {
       changeCategory();
     } else if (recovery.action === 'first') {
@@ -132,10 +134,10 @@ export default function Products({ tab, shop, search, onClearSearch, department,
           loading={recovery.action === 'reload' && results.isFetching}
         />
       )}
-      <View className="product-grid">
+      <View className={grid?.columns === 1 ? 'product-grid product-grid--single' : 'product-grid'}>
         {list.map((item) => <ProductTile key={item.id} product={item} />)}
       </View>
-      {!featured && <Pagination page={page} total={total} size={size} onChange={setPage} />}
+      {!featured && !grid && <Pagination page={page} total={total} size={size} onChange={setPage} />}
     </View>
   );
 }

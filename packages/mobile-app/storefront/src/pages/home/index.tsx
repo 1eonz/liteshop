@@ -14,6 +14,8 @@ import { openCatalog } from '../../navigation';
 import { messages } from '../../i18n';
 import { catalogWords } from '../../words/catalog';
 import ShopEntrance from './components/ShopEntrance';
+import PublishedLayout from './components/PublishedLayout';
+import { publishedHome } from './layout';
 import './index.css';
 
 /** 独立原生文字叠在静物留白区，点击进入本店日用品区。 */
@@ -62,7 +64,13 @@ function HomeContent({ shop }: HomeContentProps) {
   );
 }
 
-/** 首次访问直接浏览公开货架，不索取登录或手机号。 */
+/** 首页发布与回退仅重建本页检索和轮播。营业状态及买家会话仍由 StoreScreen 管理。 */
 export default function StorefrontHome() {
-  return <StoreScreen tab="home">{(shop) => <HomeContent shop={shop} />}</StoreScreen>;
+  return <StoreScreen tab="home">{(shop) => {
+    const home = publishedHome(shop.home);
+    if (!home) return <HomeContent key={shop.code} shop={shop} />;
+    return (
+      <PublishedLayout key={[shop.code, home.pageId, home.revision].join(':')} shop={shop} blocks={home.components} />
+    );
+  }}</StoreScreen>;
 }

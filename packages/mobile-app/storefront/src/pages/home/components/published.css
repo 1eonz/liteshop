@@ -1,0 +1,59 @@
+/* 各区块沿用页面左右边距，浅色预设延伸到屏幕边缘，不改变同一行商品的可用宽度。 */
+.home-block { padding: var(--spacing-3) 0; }
+.home-block--tint {
+  background: var(--color-tint);
+  margin-inline: calc(-1 * var(--spacing-4));
+  padding-inline: var(--spacing-4);
+}
+.home-space--small { height: var(--spacing-1); }
+.home-space--medium { height: var(--spacing-4); }
+.home-space--large { height: var(--spacing-8); }
+.home-block .guide-heading { margin-top: 0; }
+.home-block .product-grid { margin-bottom: 0; }
+
+/* 静物图预留独立高度，宽幅素材左侧留白可容纳标题，其他素材在下方排标题和目标。 */
+.home-banner { width: 100%; flex-direction: column; }
+.home-banner__image {
+  width: 100%;
+  height: var(--size-banner);
+  display: block;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+.home-banner__caption, .home-banner__action {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.home-banner__caption {
+  width: 100%;
+  justify-content: space-between;
+  min-height: var(--size-touch);
+}
+.home-banner__title { font-weight: var(--font-weight-heading); }
+.home-banner__action { font-size: var(--font-size-small); }
+.home-banner--wide .home-banner__caption {
+  position: absolute;
+  left: var(--spacing-4);
+  top: 0;
+  height: 100%;
+  width: 45%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing-2);
+}
+.home-banner--wide .home-banner__title { font-size: var(--font-size-title); }
+
+/* 为轮播预留一行原生图注，帧切换不推动下方商品。手动控制保持完整触摸尺寸。 */
+.home-carousel .home-carousel__slides { height: calc(var(--size-banner) + var(--size-touch)); }
+.home-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+.home-carousel__toggle { font-size: var(--font-size-small); }
+.home-carousel__back { transform: rotate(180deg); }

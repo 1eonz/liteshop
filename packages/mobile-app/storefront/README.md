@@ -2,6 +2,12 @@
 
 本工程位于 `packages/mobile-app/storefront/`。小程序和可选 H5 使用相同的 Taro 4.3.3、React 18.3.1、TypeScript 与 webpack 5.91.0。通过本目录的 `pnpm-workspace.yaml`、`.npmrc` 和锁文件独立安装，`link:../../shared-types/v2` 与 `link:../../shared-tokens/v2` 读取本版契约和主题。仓库中已包含生成结果，无需安装共享包生成器。不要在外层工作区安装本工程依赖。
 
+## 已发布的商城首页
+
+[首页入口](src/pages/home/index.tsx)从现有 `getShop.home` 读取当前店铺的生效快照。仅当[版本与整页校验](src/pages/home/layout.ts)通过且含有效内容时展示[发布布局](src/pages/home/components/PublishedLayout.tsx)。没有配置、已撤回、未知版本和纯空白布局均展示固定首页。仅发布或回退首页会重建当前店铺的布局交互，不重置登录和交易。
+
+在本机运营台导入[五组件示例](../../../docs/assets/plan-45/home-example.json)并保存，先核对访客仍看旧页。发布后在商城下拉刷新，核对搜索、清空、轮播暂停与手切、日用品网格和购物服务跳转。商品仍由原目录接口按当前范围读取。正式 H5 只允许原有的匿名浏览。撤回首页后再次刷新，确认恢复固定页。完整验收见 [Plan 45](../../../plans/plan-45.md)。
+
 ## 在本机运行
 
 先按[独立服务端说明](../../../backend/v2/README.md)启动本地 API。只使用隔离演示数据。以下命令在当前目录执行，实测 Node 22.22.0、pnpm 9.15.0。脚本依赖 Node 的 TypeScript 类型擦除能力。
