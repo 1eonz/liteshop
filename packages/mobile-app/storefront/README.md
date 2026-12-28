@@ -12,7 +12,9 @@
 
 ## 商品陈列与原单进度
 
-[首页](src/pages/home/index.tsx)和[已发布布局](src/pages/home/components/PublishedLayout.tsx)共用本店抬头、主图后的公示和分类入口。商品卡和详情只使用本店本类目已核准的随包图。列表支持延迟加载，图片读取失败时显示文字，保留商品名和价格。核准范围不满足时仍由目录服务过滤商品。
+[首页](src/pages/home/index.tsx)和[已发布布局](src/pages/home/components/PublishedLayout.tsx)共用本店抬头、主图后的公示和分类入口。商品卡和详情使用本店本类目已核准的随包图或商品响应中的上传图。列表支持延迟加载，图片读取失败时显示文字，保留商品名和价格。核准范围不满足时仍由目录服务过滤商品。
+
+[上传图校验](src/features/catalog/artwork.ts)只接受 `img_` 后跟 32 位小写十六进制的键和不超过 32,768 字符的标准 JPEG Base64。图片随商品响应传输，不解析外链。上传图不会替换首页装修插图。可在本地切换店铺、撤回声明和停用历史图后重新查询，确认购物车无权行只保留移除入口，原单缺图仍可查售后。
 
 [订单列表](src/orders/list/index.tsx)按订单状态筛选，不显示商品名称、私密图片或地址。[履约进度](src/orders/detail/components/DeliveryProgress.tsx)读取原单状态和已登记运单，取消单不推断后续节点。[服务进度](src/orders/detail/components/TicketProgress.tsx)分开列出门店答复、仓库实收和资金结果。仅使用本机演示资料核验，微信真实交运和商户到账需单独验证。
 

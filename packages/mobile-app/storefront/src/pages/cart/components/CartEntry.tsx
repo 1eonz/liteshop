@@ -1,5 +1,6 @@
 /** 单个购物车行受当前列表控制，数量始终展示服务端已确认值。 */
-import { Image, Text, View } from '@tarojs/components';
+import { Text, View } from '@tarojs/components';
+import CatalogImage from '../../../features/catalog/CatalogImage';
 import type { CartLine } from '@liteshop/shared-types';
 import { productArt } from '../../../features/catalog/artwork';
 import { Choice } from '../../../components/Feedback';
@@ -29,7 +30,8 @@ export default function CartEntry({ line, checked, disabled, quantityLocked, onT
   const max = Math.min(line.maxPerOrder, line.availableStock);
   return (
     <View className="cart-entry">
-      {art && visible && <Image className="cart-entry__art" src={art} mode="aspectFill" aria-hidden />}
+      {/* 上传图解码失败保留缩略图位置与操作，不向外部地址补图。 */}
+      {art && visible && <CatalogImage className="cart-entry__art" src={art} crop />}
       <View className="shop-grow">
         {visible ? (
           <ShopButton variant="plain" className="cart-entry__title" onClick={() => openScene('product', line.productId)}>

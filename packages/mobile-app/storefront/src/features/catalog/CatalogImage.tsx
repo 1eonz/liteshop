@@ -8,10 +8,12 @@ interface CatalogImageProps {
   src: string;
   className: string;
   lazy?: boolean;
+  /** 购物车和原单仍按缩略图区域裁切，商品详情默认完整显示。 */
+  crop?: boolean;
 }
 
 /** 单次失败不重复请求。替换素材时按新地址判断，避免旧图片迟到的错误遮掉新图。 */
-export default function CatalogImage({ src, className, lazy = false }: CatalogImageProps) {
+export default function CatalogImage({ src, className, lazy = false, crop = false }: CatalogImageProps) {
   const [failed, setFailed] = useState<string>();
   if (failed === src) {
     return (
@@ -20,5 +22,8 @@ export default function CatalogImage({ src, className, lazy = false }: CatalogIm
       </View>
     );
   }
-  return <Image className={className} src={src} mode="aspectFit" lazyLoad={lazy} onError={() => setFailed(src)} aria-hidden />;
+  return (
+    <Image className={className} src={src} mode={crop ? 'aspectFill' : 'aspectFit'}
+      lazyLoad={lazy} onError={() => setFailed(src)} aria-hidden />
+  );
 }

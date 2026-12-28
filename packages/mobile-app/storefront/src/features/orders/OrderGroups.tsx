@@ -1,5 +1,6 @@
 /** 确认页与订单详情共用同一履约清单，服务端裁剪后的分组不能用于重新计算原订单总额。 */
-import { Image, Text, View } from '@tarojs/components';
+import { Text, View } from '@tarojs/components';
+import CatalogImage from '../catalog/CatalogImage';
 import type { DeliveryGroup, QuoteResponse } from '@liteshop/shared-types';
 import { productArt } from '../catalog/artwork';
 import { catalogWords } from '../../words/catalog';
@@ -28,7 +29,8 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
             const art = productArt(item);
             return (
               <View key={item.skuId} className="order-line">
-                {art && <Image className="order-line__image" src={art} mode="aspectFill" aria-hidden />}
+                {/* 原图被停用时仍显示原单规格和成交条款，不能阻断查单和售后。 */}
+                {art && <CatalogImage className="order-line__image" src={art} crop />}
                 <View className="shop-grow">
                   <Text className="shop-subtitle">{item.title}</Text>
                   <Text className="shop-note">{item.skuLabel}</Text>
