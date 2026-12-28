@@ -1,6 +1,7 @@
-/** 当前页持有轮播位置，微信和 H5 均由 Taro Swiper 承载滑动。离开首页不再自动换帧。 */
+/** 当前页持有轮播位置，滑动交给各端视窗。离开首页不再自动换帧。 */
 import { useEffect, useState } from 'react';
-import { Image, Swiper, SwiperItem, Text, View } from '@tarojs/components';
+import { Image, Text, View } from '@tarojs/components';
+import SlideViewport from '../../../platform/SlideViewport';
 import type { StoreBlock } from '@liteshop/shared-types';
 import ShopButton from '../../../components/ShopButton';
 import { usePageActive } from '../../../hooks/usePageActive';
@@ -37,16 +38,14 @@ export default function HomeCarousel({ block }: HomeCarouselProps) {
 
   return (
     <View className="home-carousel">
-      <Swiper className="home-carousel__slides" current={position} onChange={({ detail }) => {
-        if (detail.source === 'touch') setPlaying(false);
-        if (Number.isInteger(detail.current) && slides[detail.current]) setPosition(detail.current);
+      <SlideViewport current={position} onSwipe={(index) => {
+        setPlaying(false);
+        setPosition(index);
       }}>
         {slides.map((banner, index) => (
-          <SwiperItem key={index}>
-            <HomeBanner banner={banner} active={index === position} />
-          </SwiperItem>
+          <HomeBanner key={index} banner={banner} active={index === position} />
         ))}
-      </Swiper>
+      </SlideViewport>
       <View className="home-carousel__controls">
         <View className="home-carousel__dots" aria-hidden>
           {slides.map((_, index) => (

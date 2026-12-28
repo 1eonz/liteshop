@@ -4,6 +4,8 @@
 
 ## 已发布的商城首页
 
+轮播由[首页组件](src/pages/home/components/HomeCarousel.tsx)持有位置、暂停状态和计时器。[微信视窗](src/platform/SlideViewport.tsx)使用原生 Swiper，[H5 视窗](src/platform/SlideViewport.h5.tsx)通过浏览器指针事件和 CSS 处理横滑，避免未使用的轮播特效进入首屏。按住图片向左或向右拖动超过视窗宽度的六分之一，松手后应切到相邻帧并暂停。纵向滑动仍可滚动页面。键盘可用上一张、下一张和播放按钮。首访体积以实际网络请求逐项 gzip 汇总，构建日志的单文件体积另记。
+
 [首页入口](src/pages/home/index.tsx)从现有 `getShop.home` 读取当前店铺的生效快照。仅当[版本与整页校验](src/pages/home/layout.ts)通过且含有效内容时展示[发布布局](src/pages/home/components/PublishedLayout.tsx)。没有配置、已撤回、未知版本和纯空白布局均展示固定首页。仅发布或回退首页会重建当前店铺的布局交互，不重置登录和交易。
 
 在本机运营台导入[五组件示例](../../../docs/assets/plan-45/home-example.json)并保存，先核对访客仍看旧页。发布后在商城下拉刷新，核对搜索、清空、轮播暂停与手切、日用品网格和购物服务跳转。商品仍由原目录接口按当前范围读取。正式 H5 只允许原有的匿名浏览。撤回首页后再次刷新，确认恢复固定页。完整验收见 [Plan 45](../../../plans/plan-45.md)。
