@@ -8,7 +8,7 @@ from qihe.repositories.base import identifier, insert, now
 from qihe.schemas.checkout import OrderCreate
 from qihe.schemas.common import OrderStatus, PageResponse, PaginationQuery
 from qihe.schemas.orders import AdminOrderResponse, OrderResponse, OrderSummary
-from qihe.services import addresses, cart, channel_scope, inventory, pricing
+from qihe.services import addresses, cart, channel_scope, inventory, pricing, vouchers
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -44,6 +44,7 @@ async def create(work: Work, body: OrderCreate) -> OrderResponse:
             item_count=sum(i.quantity for i in body.items),
             expires_at=now() + timedelta(minutes=30),
             groups=[g.model_dump() for g in calculation.groups],
+            sale_evidence=vouchers.evidence(work, calculation),
             address_secret=address_secret,
             private_consent=body.private_consent,
             otc_consent=body.otc_consent,

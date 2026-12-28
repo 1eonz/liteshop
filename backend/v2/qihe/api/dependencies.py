@@ -51,6 +51,8 @@ async def current(
         "updateProductDraft",
         "archiveProduct",
         "archiveArtwork",
+        # 批量召回先隔离本店履约写入，再查受影响订单，避免反向取得订单外键锁。
+        "recallBatch",
         "updateFreight",
     }
     async with unit(runtime(request), shop, request.state.request_id, editing) as work:

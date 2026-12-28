@@ -7,7 +7,7 @@ from sqlalchemy import Connection
 
 from qihe.core.config import Settings
 from qihe.core.database import database
-from qihe.models import catalog, checkout, funds, identity, orders, store_pages  # noqa: F401  注册映射
+from qihe.models import care, catalog, checkout, funds, identity, orders, store_pages  # noqa: F401  注册映射
 from qihe.models.base import Base
 
 

@@ -7,12 +7,43 @@ from uuid import uuid4
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.schema import CreateSchema
 
 from qihe.core.config import ROOT, Settings
 from qihe.core.database import database
 from qihe.core.security import Security
 from qihe.models.orders import Order
+
+
+async def _insert_legacy_refund(db: AsyncConnection) -> None:
+    """按 0003 列表写入旧整退和同单曾被驳回的申请，区分已核实金额与申请金额。"""
+    await db.execute(
+        text("""
+        INSERT INTO products (id, created_at, shop, department, position, title, subtitle, image_key,
+           description, warning, approval_no, manufacturer, instructions, return_policy, max_per_order, published, revision)
+        VALUES ('item', now(), 'qihe', 'DAILY', 1, '历史商品', '', '', '', '', '', '', '', '', 1, false, 1)
+        """)
+    )
+    await db.execute(
+        text("""INSERT INTO skus (id, created_at, product_id, position, label, price_cents)
+             VALUES ('sku', now(), 'item', 1, '单件', 1200)""")
+    )
+    await db.execute(
+        text("""INSERT INTO payments (id, created_at, order_id, status, prepay_secret, delayed, submitted)
+             VALUES ('payment', now(), 'returned', 'REFUNDED', '', false, true)""")
+    )
+    await db.execute(
+        text("""
+        INSERT INTO tickets (id, created_at, shop, order_id, sku_id, kind, status, description_secret, reply_secret)
+        VALUES ('rejected', now(), 'qihe', 'returned', 'sku', 'REFUND', 'REJECTED', '', ''),
+               ('settled', now(), 'qihe', 'returned', 'sku', 'REFUND', 'RESOLVED', '', '')
+        """)
+    )
+    await db.execute(
+        text("""INSERT INTO refunds (id, created_at, payment_id, ticket_id, amount_cents, submitted, verified)
+             VALUES ('refund', now(), 'payment', 'settled', 1800, true, true)""")
+    )
 
 
 async def test_identity_columns_are_forward_only_and_nullable(settings: Settings) -> None:
@@ -53,7 +84,8 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
             await db.execute(
                 text("""
                 INSERT INTO quotes (id, created_at, account_id, fingerprint, expires_at, used)
-                VALUES ('quote', now(), 'buyer', 'migration-test', now(), true)
+                VALUES ('quote', now(), 'buyer', 'migration-test', now(), true),
+                       ('old-quote', now(), 'buyer', 'refund-test', now(), true)
             """)
             )
             await db.execute(
@@ -62,14 +94,27 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
                      status, payment_status, mode, subtotal_cents, freight_cents, total_cents, item_count,
                      expires_at, groups, address_secret, private_consent, otc_consent, shipments, shipping_sync)
                 VALUES ('legacy', now(), 'qihe', 'buyer', 'old', 'quote', 'migration-test', 'PENDING_PAYMENT',
-                     'PENDING', 'WECHAT', 1200, 600, 1800, 1, now(), '[]', :encrypted, false, false, '[]', 'NOT_REQUIRED')
+                     'PENDING', 'WECHAT', 1200, 600, 1800, 1, now(), '[]', :encrypted, false, false, '[]', 'NOT_REQUIRED'),
+                    ('returned', now(), 'qihe', 'buyer', 'older', 'old-quote', 'refund-test', 'COMPLETED',
+                     'REFUNDED', 'WECHAT', 1200, 600, 1800, 1, now(), '[]', :encrypted, false, false, '[]', 'NOT_REQUIRED')
             """),
                 {"encrypted": Security(prior).seal("本机旧单快照")},
             )
+            await _insert_legacy_refund(db)
         for _ in range(2):
             await asyncio.to_thread(command.upgrade, migration, "head")
         await asyncio.to_thread(command.check, migration)
         async with engine.connect() as db:
+            # 两笔工单各申请了含运费的全额，只有渠道核实过的一笔能累计。旧整退仍以零件数作标记。
+            assert (
+                await db.scalar(select(Order.refunded_cents).where(Order.id == "returned")) == 1800
+            )
+            assert (
+                await db.execute(
+                    text("""SELECT id, refund_cents, refund_verified, return_quantity
+                         FROM tickets WHERE order_id='returned' ORDER BY id""")
+                )
+            ).all() == [("rejected", 1800, False, 0), ("settled", 1800, True, 0)]
             # 历史店铺没有装修记录，两次向前升级后也必须继续使用固定首页。
             assert await db.scalar(text("SELECT count(*) FROM store_pages")) == 0
             assert (

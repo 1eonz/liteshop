@@ -26,7 +26,7 @@ ACTIONS: dict[Permission, tuple[str, ...]] = {
     "INVENTORY": ("addBatch", "recallBatch", "listInventory"),
     "ORDERS": ("listAdminOrders", "getAdminOrder"),
     "SHIP": ("shipOrder", "checkShipping"),
-    "SERVICE": ("listTickets", "replyTicket"),
+    "SERVICE": ("listTickets", "replyTicket", "getOrderCare", "recordOrderCare"),
     "REFUND": (),  # 资金动作须在工单受理权限之外单独检查。
     "AUDIT": ("listAudit",),
     "FREIGHT": ("getFreight", "updateFreight"),

@@ -4,7 +4,7 @@ from sqlalchemy import BigInteger, Select, func, literal, select, text, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from qihe.core.deployment import SCHEMA_HEAD
-from qihe.models.base import Record
+from qihe.models.base import Base, Record
 from qihe.models.base import identifier as identifier
 from qihe.models.base import now as now
 
@@ -34,7 +34,7 @@ async def page_records[T: Record](db: AsyncSession, query: Select[T, int]) -> tu
     return [row for row, _ in rows if row is not None], rows[0][1]
 
 
-async def insert[T: Record](db: AsyncSession, row: T) -> T:
+async def insert[T: Base](db: AsyncSession, row: T) -> T:
     """立即取得默认主键和时间，唯一约束异常留给整个工作单元处理。"""
     db.add(row)
     await db.flush()
@@ -48,6 +48,8 @@ async def lock_key(db: AsyncSession, key: str) -> None:
 
 async def ping(db: AsyncSession) -> None:
     """检查数据库和本版迁移末端表均已就绪，空库不报告就绪。"""
+    from qihe.models.care import CareEntry, Notice, Preference
+    from qihe.models.catalog import Artwork
     from qihe.models.identity import Store
     from qihe.models.orders import Order
     from qihe.models.store_pages import StorePages
@@ -57,7 +59,8 @@ async def ping(db: AsyncSession) -> None:
     if versions.all() != [SCHEMA_HEAD]:
         raise OSError("数据库版本不兼容")
     # 旧店可以没有装修行。只检查读写需要的列，不加载草稿或要求店铺已发布。
-    await db.execute(select(StorePages).limit(0))
+    for model in (StorePages, Artwork, Preference, Notice, CareEntry):
+        await db.execute(select(model).limit(0))
     await db.execute(
         select(
             Order.wechat_app_id,
@@ -65,6 +68,8 @@ async def ping(db: AsyncSession) -> None:
             Store.private_until,
             Store.freight_revision,
             Order.revision,
+            Order.sale_evidence,
+            Order.refunded_cents,
         )
         .join(Store, Store.code == Order.shop)
         .limit(1)

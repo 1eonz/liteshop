@@ -7,7 +7,7 @@ from qihe.repositories.base import now
 from qihe.schemas.checkout import Address
 from qihe.schemas.common import Department
 from qihe.schemas.orders import AdminOrderResponse, OrderResponse, Shipment, ShipmentCreate
-from qihe.services import channel_scope, inventory, settlement
+from qihe.services import channel_scope, inventory, notices, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -107,6 +107,8 @@ async def ship(work: Work, order_id: str, body: ShipmentCreate) -> AdminOrderRes
     order.shipped_at = now()
     order.shipping_sync = "PENDING" if order.mode == "WECHAT" else "NOT_REQUIRED"
     await settlement.advance(work, order, "PAID", "SHIPPED")
+    # 通知与首次出库同事务，平台重传物流时不会再产生新的发货通知。
+    await notices.publish(work, [order.id], "SHIPMENT", order.id)
     await work.record("shipOrder", order.id, body, order_id)
     if order.mode == "WECHAT":
         await sync(work, order)

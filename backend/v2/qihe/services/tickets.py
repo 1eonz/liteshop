@@ -5,7 +5,7 @@ from qihe.repositories import funds
 from qihe.repositories.base import insert
 from qihe.schemas.common import PageResponse, PaginationQuery, TicketStatus
 from qihe.schemas.orders import TicketCreate, TicketResponse, TicketUpdate
-from qihe.services import channel_scope, refunds, return_amounts
+from qihe.services import channel_scope, notices, refunds, return_amounts
 from qihe.services import order_views as views
 from qihe.services.access import permissions
 from qihe.services.context import Work
@@ -115,6 +115,7 @@ async def reply(work: Work, ticket_id: str, body: TicketUpdate) -> TicketRespons
         return views.ticket(work, await _lookup(work, ticket_id))
     if body.action == "RESOLVE" and row.kind == "REFUND":
         raise conflict("退款申请需明确拒绝或核实原路退款")
+    await notices.publish(work, [order.id], "SERVICE", row.id)
     row.status = "REJECTED" if body.action == "REJECT" else "RESOLVED"
     await work.record("replyTicket", row.id, body, ticket_id)
     return views.ticket(work, row)

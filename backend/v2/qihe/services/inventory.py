@@ -10,7 +10,7 @@ from qihe.schemas.catalog import (
     RecallResponse,
     StockCreate,
 )
-from qihe.services import catalog, ledger
+from qihe.services import catalog, ledger, notices
 from qihe.services.context import Work
 from qihe.services.shops import enabled
 
@@ -90,6 +90,8 @@ async def recall(work: Work, batch_id: str, body: RecallCreate) -> RecallRespons
         await ledger.record(work, "RECALL", batch.id, batch.physical)
         await work.record("recallBatch", batch.id, body, batch_id, change="召回并冻结批次")
     affected = await repo.trace(work.db, work.store.code, batch_id)
+    if not replay:
+        await notices.publish(work, affected, "RECALL", batch_id)
     return RecallResponse(batch_id=batch_id, affected_orders=affected)
 
 

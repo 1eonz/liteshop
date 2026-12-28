@@ -34,6 +34,10 @@ class Order(Record):
     item_count: Mapped[int]
     expires_at: Mapped[datetime]
     groups: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    # 凭证专用的建单时店名与批准资料。历史订单无依据时保留空值。
+    sale_evidence: Mapped[dict[str, dict[str, str]] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )
     address_secret: Mapped[str]
     private_consent: Mapped[bool]
     otc_consent: Mapped[bool]

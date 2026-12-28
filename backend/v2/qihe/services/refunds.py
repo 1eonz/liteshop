@@ -6,7 +6,7 @@ from qihe.core.errors import conflict, missing
 from qihe.platform.channel import RefundResult
 from qihe.repositories import funds, orders
 from qihe.repositories.base import insert, now
-from qihe.services import channel_scope, inventory, return_amounts, settlement
+from qihe.services import channel_scope, inventory, notices, return_amounts, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -188,4 +188,6 @@ async def verify(
     order.refunded_cents += target.event.amount_cents
     order.payment_status = "REFUNDED" if order.refunded_cents == order.total_cents else "SUCCESS"
     payment.status = order.payment_status
+    # 实收、提交和未决不能产生到账通知。分次退款分别以核实的事件号去重。
+    await notices.publish(work, [order.id], "REFUND", target.event.id)
     await work.audit("refundConfirmed" if target.ticket else "lateRefundConfirmed", order.id)

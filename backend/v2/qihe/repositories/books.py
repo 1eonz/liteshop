@@ -84,7 +84,7 @@ async def daily(
 async def products(
     db: AsyncSession, shop: str, start_at: datetime, end_at: datetime
 ) -> list[tuple[str, str, int, int]]:
-    """以成交明细计算销量，不按今天的商品标题分裂历史订单；标题取最近有效交易的快照。"""
+    """以原成交明细扣减核实退回的件数，商品标题取最近仍有销量的成交快照。"""
     query = text("""
         WITH sold AS (
             SELECT o.id,o.groups,max(c.created_at) AS posted

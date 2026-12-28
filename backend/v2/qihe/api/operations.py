@@ -144,7 +144,7 @@ async def list_tickets(
 async def reply_ticket(
     work: Admin, ticketId: Identifier, body: TicketUpdate
 ) -> Success[TicketResponse]:
-    """答复工单或执行已确认的整单退款。"""
+    """答复工单或按原单核实本次应退金额后执行退款。"""
     return work.success(await tickets.reply(work, ticketId, body))
 
 

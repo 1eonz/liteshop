@@ -53,5 +53,5 @@ async def change_order(
 async def inspect_return(
     work: Admin, ticketId: Identifier, body: ReturnInspection
 ) -> Success[ReturnReceiptResponse]:
-    """按已交运数据核实整单退回及各批次去向。"""
+    """按工单核实整单或指定规格的退回件数及各批次去向。"""
     return work.success(await returns.inspect(work, ticketId, body))

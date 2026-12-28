@@ -16,9 +16,9 @@ type Profile = Literal["HOST", "DRILL", "RELEASE"]
 _HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
 CALLBACK = "/api/v2/payments/wechat/callback"
 # 显式列举已验证的前向路径。镜像切换只允许同一目标，绝不在回退时执行迁移。
-SCHEMA_HEAD = "qihe_0009"
+SCHEMA_HEAD = "qihe_0010"
 UPGRADE_FROM = frozenset(
-    ("qihe_0004", "qihe_0005", "qihe_0006", "qihe_0007", "qihe_0008", SCHEMA_HEAD)
+    ("qihe_0004", "qihe_0005", "qihe_0006", "qihe_0007", "qihe_0008", "qihe_0009", SCHEMA_HEAD)
 )
 
 
