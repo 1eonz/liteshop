@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.2.0
+  version: 2.3.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -2326,6 +2326,64 @@ paths:
                     format: uuid
         default:
           $ref: '#/components/responses/Error'
+  /admin/store-pages:
+    get:
+      operationId: getStorePages
+      summary: 按本店经营设置权限读取首页草稿与发布快照
+      tags: [商家]
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 只有获准的店主或店长可见，页面名称仅限管理端。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data:
+                    $ref: '#/components/schemas/StorePagesResponse'
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateStorePages
+      summary: 按店铺装修修订号处理一次草稿、发布、回退或撤回操作
+      tags: [商家]
+      security:
+      - Bearer: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorePagesUpdate'
+      responses:
+        '200':
+          description: 当前店铺最新装修状态。同一意图重试不重复写入。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data:
+                    $ref: '#/components/schemas/StorePagesResponse'
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
   /admin/freight:
     get:
       operationId: getFreight
@@ -2879,6 +2937,127 @@ components:
           type: string
         data:
           type: 'null'
+    StoreBanner:
+      type: object
+      description: 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。
+      additionalProperties: false
+      required: [art, target]
+      properties:
+        art: {type: string, enum: [RITUAL, CARE, HEALTH]}
+        target: {type: string, enum: [DAILY, CATALOG, GUIDE]}
+    StoreBlock:
+      description: 组件编号仅在当前页面内唯一。各类型只接受对应字段，版本不匹配时不可发布。
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, hint]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [SEARCH]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          hint: {type: string, enum: [PRODUCT, KEYWORD]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, slides, intervalMs]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [CAROUSEL]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          slides:
+            type: array
+            minItems: 2
+            maxItems: 5
+            items:
+              $ref: '#/components/schemas/StoreBanner'
+          intervalMs: {type: integer, enum: [3000, 5000, 8000]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, source, count, columns]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [PRODUCT_GRID]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          source: {type: string, enum: [FEATURED, DAILY]}
+          count: {type: integer, enum: [2, 4, 6, 8]}
+          columns: {type: integer, enum: [1, 2]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, banner]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [IMAGE_AD]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          banner:
+            $ref: '#/components/schemas/StoreBanner'
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, size]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [SPACER]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          size: {type: string, enum: [SMALL, MEDIUM, LARGE]}
+    StoreLayout:
+      type: array
+      description: 最多 20 个区块，编号不能重复，搜索最多 1 个，商品网格最多 3 个。草稿可空，发布需至少一个非空白组件。
+      maxItems: 20
+      items:
+        $ref: '#/components/schemas/StoreBlock'
+    StoreDraft:
+      type: object
+      additionalProperties: false
+      required: [pageId, name, components]
+      properties:
+        pageId: {type: integer, minimum: 1}
+        name: {type: string, minLength: 1, maxLength: 32}
+        components:
+          $ref: '#/components/schemas/StoreLayout'
+    StoreHome:
+      type: object
+      description: 版本取发布生效时的修订号，只下发中性布局，不暴露草稿名称与人员。
+      additionalProperties: false
+      required: [pageId, revision, components]
+      properties:
+        pageId: {type: integer, minimum: 1}
+        revision: {type: integer, minimum: 1}
+        components:
+          $ref: '#/components/schemas/StoreLayout'
+    StorePagesResponse:
+      type: object
+      additionalProperties: false
+      required: [revision, pages, published, previous]
+      properties:
+        revision: {type: integer, minimum: 1}
+        pages:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/StoreDraft'
+        published:
+          anyOf:
+          - $ref: '#/components/schemas/StoreHome'
+          - type: 'null'
+        previous:
+          anyOf:
+          - $ref: '#/components/schemas/StoreHome'
+          - type: 'null'
+    StorePagesUpdate:
+      type: object
+      description: CREATE 传名称和组件。SAVE 另传页面编号。PUBLISH 与 DELETE 只附页面编号。WITHDRAW 和 RESTORE 只传动作与修订号。
+      additionalProperties: false
+      required: [revision, action]
+      properties:
+        revision: {type: integer, minimum: 1}
+        action: {type: string, enum: [CREATE, SAVE, PUBLISH, DELETE, WITHDRAW, RESTORE]}
+        pageId: {type: integer, minimum: 1}
+        name: {type: string, minLength: 1, maxLength: 32}
+        components:
+          $ref: '#/components/schemas/StoreLayout'
     ShopResponse:
       type: object
       description: 公开能力为服务端裁剪后的有效值。药学人员离岗须明示，已售订单仍可办理服务。
@@ -2895,6 +3074,10 @@ components:
       - paymentMode
       - revision
       properties:
+        home:
+          anyOf:
+          - $ref: '#/components/schemas/StoreHome'
+          - type: 'null'
         code:
           type: string
           minLength: 1
@@ -3889,6 +4072,10 @@ components:
       - customerPhone
       - pharmacyNotice
       properties:
+        home:
+          anyOf:
+          - $ref: '#/components/schemas/StoreHome'
+          - type: 'null'
         privateEnabled:
           type: boolean
         otcEnabled:
