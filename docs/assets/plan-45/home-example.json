@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "version": 1,
+    "type": "SEARCH",
+    "preset": "PLAIN",
+    "hint": "KEYWORD"
+  },
+  {
+    "id": 2,
+    "version": 1,
+    "type": "CAROUSEL",
+    "preset": "PLAIN",
+    "intervalMs": 5000,
+    "slides": [
+      { "art": "RITUAL", "target": "DAILY" },
+      { "art": "CARE", "target": "CATALOG" }
+    ]
+  },
+  {
+    "id": 3,
+    "version": 1,
+    "type": "PRODUCT_GRID",
+    "preset": "PLAIN",
+    "source": "DAILY",
+    "columns": 2,
+    "count": 4
+  },
+  {
+    "id": 4,
+    "version": 1,
+    "type": "SPACER",
+    "preset": "TINT",
+    "size": "MEDIUM"
+  },
+  {
+    "id": 5,
+    "version": 1,
+    "type": "IMAGE_AD",
+    "preset": "PLAIN",
+    "banner": { "art": "HEALTH", "target": "GUIDE" }
+  }
+]
