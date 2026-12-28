@@ -42,6 +42,10 @@ function OrderOverview({ summary }: OrderOverviewProps) {
         <Text className="shop-note">{feedback.count(summary.itemCount)}</Text>
         <Text className="shop-price">{formatPrice(summary.totalCents)}</Text>
       </View>
+      {/* 部分退款仍为已支付，额外显示服务端已核实累计额，不能据此推断订单已全退。 */}
+      {summary.refundedCents !== undefined && summary.refundedCents > 0 && (
+        <Text className="shop-note">{orderWords.refunded} {formatPrice(summary.refundedCents)}</Text>
+      )}
       <View className="order-overview__actions">
         <ShopButton variant={pending ? 'solid' : 'soft'} onClick={() => openScene('order', summary.id)}>
           {orderWords.detail}

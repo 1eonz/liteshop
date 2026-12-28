@@ -25,6 +25,7 @@ import ShopButton from '../../components/ShopButton';
 import PaymentActions from './components/PaymentActions';
 import DeliveryProgress from './components/DeliveryProgress';
 import OrderSupport from './components/OrderSupport';
+import SalesVoucher from './components/SalesVoucher';
 import './index.css';
 
 /** 业务引用仅用于请求，页面不得从 URL 接受金额、付款人、商户号或状态。 */
@@ -76,8 +77,12 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
           <Text className="shop-subtitle">{orderWords.total}</Text>
           <Text className="shop-price">{formatPrice(order.totalCents)}</Text>
         </View>
+        {/* 仅使用已核实累计额。旧接口缺字段时仅在整单全退后沿用原总额。 */}
         {order.paymentStatus === 'REFUNDED' && (
-          <Text className="shop-note">{orderWords.amountReturned} {formatPrice(order.totalCents)}</Text>
+          <Text className="shop-note">{orderWords.amountReturned} {formatPrice(order.refundedCents ?? order.totalCents)}</Text>
+        )}
+        {order.paymentStatus !== 'REFUNDED' && order.refundedCents !== undefined && order.refundedCents > 0 && (
+          <Text className="shop-note">{orderWords.refunded} {formatPrice(order.refundedCents)}</Text>
         )}
         <Notice text={order.holdReason} />
       </View>
@@ -92,9 +97,10 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         </View>
       )}
       <OrderGroups groups={order.groups} totals={order} />
-      {/* 交运前后申请范围不同。原单进入新状态或有行隐藏时，丢弃先前选择、留言和整退确认。 */}
+      <SalesVoucher order={order} />
+      {/* 原单进入新状态、上笔退款到账或有行隐藏时，丢弃先前的规格、数量、留言和交接确认。 */}
       <OrderSupport
-        key={order.status + String(hidden)}
+        key={[order.id, order.status, order.paymentStatus, order.refundedCents, hidden].join(':')}
         order={order}
         onRefresh={() => void result.refetch({ cancelRefetch: false })}
         refreshing={result.isFetching}

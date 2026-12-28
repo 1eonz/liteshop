@@ -30,6 +30,17 @@ export const orderWords = {
   refundHint: '审批通过后将按整单金额原路退款。退款进度与门店答复分别更新。',
   returnRequest: '申请整单退回', confirmReturn: '确认申请整单退回', returnLine: '选择问题涉及的商品，退回范围仍为整单',
   returnHint: '请先联系门店确认交接方式和地点，保留原包装、封签和批次信息。所有包裹都需核验，仓库实收后再审核原路退款。',
+  unitRequest: '申请按件退回', confirmUnits: '确认申请按件退回', quantity: '本次退回件数',
+  unitHint: '请先联系门店确认交接方式和地点，保留原包装、封签和批次信息。仓库实收后按本次规格的成交价审核退款。该配送组商品全部退清时，一并退回该组实付运费。',
+  // 仅以该规格未实收的剩余件数作为此次上限。
+  remainingUnits: (count: number) => ' · 可退 ' + count + ' 件',
+  // 确认时复述具体规格和件数，换项后必须重新确认。
+  unitConsent: (title: string, label: string, count: number) =>
+    '我确认仅退回' + title + ' · ' + label + '，共 ' + count + ' 件。',
+  // 这里只显示申请数量，不代替仓库实收结果。
+  requestedUnits: (count: number) => '按件退回 · 申请 ' + count + ' 件',
+  thisRefund: '本次申请金额', verifiedAmount: '本次已退',
+  refundResult: { verified: '本次退款已核实', rejected: '本次申请已拒绝，未退款', unverified: '本次退款尚未核实' },
   waitingReceipt: '仓库尚未验收，请先联系门店确认交接安排。', noReceipt: '暂无仓库实收记录',
   funds: '原单资金状态', queryService: '查询处理进度',
   deadline: '支付截止', total: '订单金额',
@@ -40,6 +51,6 @@ export const orderWords = {
   returnConsent: (count: number) => '我确认申请退回全部包裹，共 ' + count + ' 件。',
   // 只说明实收件数，不由仓配处理结果推断款项已退。
   received: (count: number) => '仓库已实收 ' + count + ' 件',
-  hiddenTicket: '确认访问条件后可查看申请内容及答复。', amountReturned: '退款金额',
+  hiddenTicket: '确认访问条件后可查看申请内容及答复。', amountReturned: '退款金额', refunded: '累计已退',
   minutes: (minutes: number, seconds: number) => minutes + ' 分 ' + seconds + ' 秒',
 } as const;

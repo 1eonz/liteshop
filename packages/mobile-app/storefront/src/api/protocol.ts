@@ -39,7 +39,8 @@ export function errorText(error: unknown) {
 const OPTIONAL_AUTH = new Set<ClientOperation>(['confirmAge', 'listProducts', 'getProduct']);
 const NEED_PASS = new Set<ClientOperation>([
   'listProducts', 'getProduct', 'getCart', 'setCartItem', 'deleteCartItem', 'createQuote', 'createOrder',
-  'getOrder', 'startPayment', 'simulatePayment', 'cancelOrder', 'checkPayment', 'confirmReceipt', 'createTicket',
+  // 凭证包含完整成交行，沿用本人原单的声明。中性站内通知和渠道偏好不需要该凭据。
+  'getOrder', 'getVoucher', 'startPayment', 'simulatePayment', 'cancelOrder', 'checkPayment', 'confirmReceipt', 'createTicket',
 ]);
 
 /** 按操作名限制公开渠道，防止订单或地址等同样使用 GET 的接口被误放行。 */
