@@ -11,6 +11,8 @@ export const productCopy = {
   confirmRestore: '恢复后仍是下架草稿，请先复核商品资料和分类。',
   create: '新建商品', edit: '编辑商品', reviewer: '需其他人复核上架', artwork: '核准素材键',
   artworkHint: '使用本店该类目已核准的素材键。不能填写网址。', subtitle: '商品副标题',
+  preview: '本类目核准素材', previewError: '图片暂不可用', loadingArt: '正在加载素材…',
+  invalidArtwork: '素材键无效，请核对当前类目和本店核准清单。',
   description: '商品说明', maximum: '单次限购（件）', skuLabel: '规格名称', price: '单价（分）',
   weight: '重量（克）', threshold: '预警（件）', newSku: '增加规格', removeSku: '移除规格',
   skuHint: '价格为整数分。历史规格缺少克重时需据实补录。已有批次、购物车或订单引用的规格不可删除或改名。',

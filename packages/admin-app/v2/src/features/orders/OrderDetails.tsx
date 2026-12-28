@@ -1,10 +1,10 @@
 /** 原订单的资金、商品、批号和分组快照。仅经发货入口复核后才展示完整地址。 */
 import type { AdminOrderResponse } from '@liteshop/shared-types'
-import Notice from '../../components/Notice'
 import { common } from '../../i18n/common'
-import { departmentName, orderName, paymentName, shippingName } from '../../i18n/status'
+import { departmentName, orderName } from '../../i18n/status'
 import { formatPrice, formatTime } from '../../utils/format'
-import { mayShip, needsShippingCheck } from './shipping'
+import { mayShip } from './shipping'
+import OrderProgress from './OrderProgress'
 import { orderCopy as copy } from './copy'
 
 /** hideAddress 在发货结果复核期间遮蔽旧快照中的收件资料。 */
@@ -26,14 +26,8 @@ export default function OrderDetails({ order, hideAddress }: OrderDetailsProps) 
         </div>
         <span className="badge">{orderName[order.status]}</span>
       </div>
-      <dl className="facts">
-        <dt>{copy.original}</dt><dd className="select-all">{order.id}</dd>
-        <dt>{copy.payment}</dt><dd>{paymentName[order.paymentStatus]}</dd>
-        <dt>{copy.logistics}</dt><dd>{shippingName[order.shippingSync]}</dd>
-      </dl>
-      {order.holdReason && <Notice tone="risk">{copy.hold} · {order.holdReason}</Notice>}
-      {!hideAddress && !order.holdReason && order.status === 'PAID' && !mayShip(order) && <Notice>{copy.blocked}</Notice>}
-      {needsShippingCheck(order) && <Notice tone="risk">{copy.review}</Notice>}
+      <OrderProgress order={order} showShippingAction={!hideAddress} />
+      <dl className="facts"><dt>{copy.original}</dt><dd className="select-all">{order.id}</dd></dl>
       <section className="section stack">
         <h3>{copy.groups}</h3>
         {order.groups.map((group, index) => {

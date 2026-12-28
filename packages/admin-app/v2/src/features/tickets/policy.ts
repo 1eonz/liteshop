@@ -7,7 +7,8 @@ export function ticketPolicy(
   order: Pick<AdminOrderResponse, 'id' | 'status' | 'paymentStatus' | 'shipments'> & Partial<Pick<AdminOrderResponse, 'itemCount'>>,
 ) {
   const isRefund = ticket.kind === 'REFUND'
-  const pending = isRefund && order.paymentStatus === 'REFUNDING'
+  // 历史驳回工单不应被同笔交易后续的另一张退款申请标注为处理中。
+  const pending = isRefund && ticket.status !== 'REJECTED' && order.paymentStatus === 'REFUNDING'
   const editable = ticket.orderId === order.id && ticket.status === 'OPEN' && !pending
   const beforeShipping = !ticket.returnRequested && !ticket.inspection
     && order.status === 'PAID' && !order.shipments.length
@@ -24,4 +25,16 @@ export function ticketPolicy(
     canReply: editable && !isRefund,
     canRefund: editable && isRefund && eligible,
   }
+}
+
+/** 已关闭工单以本次处理结果为准，只有原单资金明确退回时才展示退款已核实。 */
+export function ticketResult(
+  ticket: Pick<TicketResponse, 'status' | 'kind'>,
+  payment: AdminOrderResponse['paymentStatus'],
+) {
+  if (ticket.status === 'REJECTED') return 'rejected'
+  if (ticket.status !== 'RESOLVED') return
+  if (ticket.kind !== 'REFUND') return 'resolved'
+  if (payment === 'REFUNDED') return 'refundVerified'
+  if (payment !== 'REFUNDING') return 'refundReview'
 }

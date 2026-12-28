@@ -10,7 +10,7 @@ import { ticketService } from '../../services/tickets'
 import { formatPrice } from '../../utils/format'
 import { ticketCopy as copy } from './copy'
 import { usePermission } from '../session/access'
-import { ticketPolicy } from './policy'
+import { ticketPolicy, ticketResult } from './policy'
 
 /** 提交后父组件必须重新读取工单与原单，避免把已回复解释成已退款。 */
 interface ReplyFormProps {
@@ -66,11 +66,14 @@ export default function ReplyForm(props: ReplyFormProps) {
   }
 
   if (policy.pending) return <Notice>{copy.pending}</Notice>
+  const result = ticketResult(ticket, order.paymentStatus)
+  if (result) return <Notice tone={result === 'refundReview' ? 'risk' : 'info'}>{copy[result]}</Notice>
   if (!service || !policy.editable) return null
   if (!policy.canReject && !canRefund) return <Notice>{allowed ? copy.inspected : copy.finance}</Notice>
 
   return (
     <div className="section stack">
+      {canRefund && <Notice>{copy.refundReady}</Notice>}
       {!policy.canReply && !canRefund && <Notice tone="risk">{allowed ? copy.blocked : copy.finance}</Notice>}
       <label className="field">
         <strong>{copy.reply}</strong>

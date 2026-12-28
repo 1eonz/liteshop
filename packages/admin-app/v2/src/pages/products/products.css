@@ -9,6 +9,38 @@
 /* 发布复核弹窗在表格内挂载，恢复正文换行，避免长说明和商品名造成整页横向滚动。 */
 .product-info .facts { margin-top: var(--spacing-3); }
 td dialog { white-space: normal; text-align: left; font-size: var(--font-size-body); }
+
+/* 类目内可选素材自适应分列。固定比例预留图位，加载或失败不会推移规格表单。 */
+.product-artwork {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-cover)), 1fr));
+  gap: var(--spacing-3);
+}
+.product-artwork button {
+  min-width: 0;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+}
+.product-artwork button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-tint);
+}
+.product-artwork img, .product-artwork button > svg {
+  width: 100%;
+  height: var(--size-cover);
+  object-fit: contain;
+  background-color: var(--color-background);
+}
+.product-artwork span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  min-height: var(--size-touch);
+}
 /* 大屏确保输入、查询与重置在同一行，避免把重置按钮单独挤到第二行。 */
 @media (min-width: 701px) {
   .product-filters > div { display: grid; grid-template-columns: var(--admin-sidebar-width) auto auto; }

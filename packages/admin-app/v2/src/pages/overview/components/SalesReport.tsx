@@ -4,6 +4,7 @@ import EmptyState from '../../../components/EmptyState'
 import Table from '../../../components/Table'
 import { formatPrice } from '../../../utils/format'
 import { overviewCopy as copy } from '../copy'
+import { summarizeReport } from '../report'
 
 /** 只接收已核实的一份报告，加载和失败由所在区块呈现。 */
 interface SalesReportProps {
@@ -13,22 +14,27 @@ interface SalesReportProps {
 /** 收款和退款共用零起点与同一上限，零日保留原始行。 */
 export default function SalesReport({ report }: SalesReportProps) {
   const { days, products } = report
-  const peak = Math.max(0, ...days.flatMap(day => [day.paidCents, day.refundCents]))
-
-  /** 无金额时百分比为零，禁止空分母产生无效样式或模拟数据。 */
-  function amount(cents: number, refund = false) {
-    return <td className="number">
-      <span className="trend-bar" data-refund={refund} aria-hidden
-        style={{ width: (peak ? 100 * cents / peak : 0) + '%' }} />
-      {formatPrice(cents)}
-    </td>
-  }
+  const { paid, refunded, orders, peak } = summarizeReport(days)
 
   return (
     <div className="queues">
       <section className="surface">
         <header className="toolbar"><div><h2>{copy.trend}</h2><p className="muted">{copy.trendHint}</p></div></header>
-        {!peak && <p className="toolbar muted">{copy.noAmounts}</p>}
+        <dl className="report-summary" aria-label={copy.totals}>
+          <div><dt>{copy.count}</dt><dd>{orders}</dd></div>
+          <div><dt>{copy.paid}</dt><dd>{formatPrice(paid)}</dd></div>
+          <div><dt>{copy.refund}</dt><dd>{formatPrice(refunded)}</dd></div>
+        </dl>
+        {/* 成对柱保留零基线，日期与具体数值在同区表格完整提供，读屏只需读一次。 */}
+        {peak > 0 ? <div className="report-trend" aria-hidden>
+          {days.map(day => <div className="report-day" key={day.day}>
+            <div>
+              <span style={{ height: 100 * day.paidCents / peak + '%' }} />
+              <span style={{ height: 100 * day.refundCents / peak + '%' }} />
+            </div>
+            <span>{day.day.slice(5)}</span>
+          </div>)}
+        </div> : <p className="toolbar muted">{copy.noAmounts}</p>}
         <Table label={copy.trend}>
           <thead><tr>
             <th>{copy.day}</th><th className="number">{copy.count}</th>
@@ -36,7 +42,8 @@ export default function SalesReport({ report }: SalesReportProps) {
           </tr></thead>
           <tbody>{days.map(row => <tr key={row.day}>
             <td>{row.day}</td><td className="number">{row.orderCount}</td>
-            {amount(row.paidCents)}{amount(row.refundCents, true)}
+            <td className="number">{formatPrice(row.paidCents)}</td>
+            <td className="number">{formatPrice(row.refundCents)}</td>
           </tr>)}</tbody>
         </Table>
       </section>

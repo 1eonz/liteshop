@@ -1,3 +1,13 @@
+/* 三项履约状态独立换行，放大文字时标签与对应值保持同组。 */
+.order-progress {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--spacing-24)), 1fr));
+  gap: var(--spacing-3);
+  padding-block: var(--spacing-3);
+  border-block: var(--border);
+}
+.order-progress dt { color: var(--color-muted); font-size: var(--font-size-small); }
+.order-progress dd { font-weight: var(--font-weight-heading); font-variant-numeric: tabular-nums; }
 /* 包裹明细和运费同列。窄屏下每组的公司与运单上下排列。 */
 .order-package { display: grid; gap: var(--spacing-2); }
 .shipping-fields {

@@ -1,5 +1,7 @@
 /** 运单预检与后端 core/logistics.py 使用相同的快递别名，实际出库由后端再次核验。 */
 import type { AdminOrderResponse, Shipment } from '@liteshop/shared-types'
+import { common } from '../../i18n/common.ts'
+import { RequestError } from '../../services/http/protocol.ts'
 
 // 仅用于判重。提交时保留录入名称和单号的原始大小写与前导零。
 const aliases = new Map<string, string>([
@@ -41,4 +43,11 @@ export function mayShip(order: Pick<AdminOrderResponse,
 /** 仅已出库且同步待核对的订单可补查物流，不能再次发货。 */
 export function needsShippingCheck(order: Pick<AdminOrderResponse, 'status' | 'shippingSync'>) {
   return order.status === 'SHIPPED' && (order.shippingSync === 'PENDING' || order.shippingSync === 'FAILED')
+}
+
+/** 写入查询缓存前核实原单。工单、未获发货权限和不可发货的详情均不保留收件资料。 */
+export function scopedOrder(orderId: string, order: AdminOrderResponse, allowShipping = false) {
+  if (order.id !== orderId) throw new RequestError(common.invalid)
+  if (allowShipping && mayShip(order)) return order
+  return { ...order, canShip: false, deliveryAddress: null, receiverSummary: '' }
 }

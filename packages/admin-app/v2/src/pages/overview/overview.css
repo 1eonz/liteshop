@@ -54,9 +54,41 @@
   gap: var(--spacing-5);
   margin-top: var(--spacing-5);
 }
-/* 金额条和数字分行，避免图形压在文字背后。 */
-.trend-bar { display: block; height: var(--spacing-1); background: var(--color-accent); margin-block-end: var(--spacing-1); }
-.trend-bar[data-refund="true"] { background: var(--color-muted); }
+/* 七日合计与图例共用收、退顺序。金额长或页面放大时自然换行。 */
+.report-summary, .report-trend {
+  display: flex;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+.report-summary { flex-wrap: wrap; }
+.report-summary > div { flex: 1 0 var(--spacing-24); }
+.report-summary dd { color: var(--color-text); font-size: var(--font-size-title); font-weight: var(--font-weight-heading); }
+.report-summary div + div dt::before {
+  content: '';
+  display: inline-block;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  margin-right: var(--spacing-1);
+  background: var(--color-accent);
+}
+.report-day { flex: 1; text-align: center; min-width: 0; }
+.report-day > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--size-focus);
+  height: var(--size-cover);
+  padding-inline: var(--spacing-1);
+  margin-bottom: var(--spacing-1);
+  border-bottom: var(--active-border);
+}
+.report-day > div span { width: var(--spacing-4); background: var(--color-accent); }
+.report-day > div span + span, .report-summary div:last-child dt::before { background: var(--color-muted); }
+/* 狭窄视口保留完整金额表格，避免挤压后日期跨行。 */
+@media (max-width: 440px) { .report-trend { display: none; } }
 .queues header { border-bottom: var(--border); }
 .queues .empty-state { min-height: calc(var(--size-banner) + var(--spacing-8)); }
 @media (max-width: 1240px) { .queues { grid-template-columns: minmax(0, 1fr); } }

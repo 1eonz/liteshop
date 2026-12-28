@@ -13,7 +13,7 @@ import ReturnPanel from '../returns/ReturnPanel'
 import ChangeDialog from './ChangeDialog'
 import OrderDetails from './OrderDetails'
 import ShipForm from './ShipForm'
-import { mayShip, needsShippingCheck } from './shipping'
+import { mayShip, needsShippingCheck, scopedOrder } from './shipping'
 import { orderCopy as copy } from './copy'
 import './orders.css'
 
@@ -30,8 +30,12 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
   const canReceive = usePermission('RETURNS')
   const [editing, setEditing] = useState<AdminOrderResponse>()
   const client = useQueryClient()
-  const key = ['order-detail', orderId]
-  const order = useQuery({ queryKey: key, queryFn: () => orderService.get(orderId) })
+  // 权限切换后使用独立的查询，旧地址不能被新岗位的首次渲染或改址弹窗复用。
+  const key = ['order-detail', orderId, canShip]
+  const order = useQuery({
+    queryKey: key,
+    queryFn: () => orderService.get(orderId).then(value => scopedOrder(orderId, value, canShip)),
+  })
   const [message, setMessage] = useState<'shipped' | 'checked' | 'adjusted' | 'received'>()
   const [failure, setFailure] = useState<Error>()
   const sync = useDebounceAction({
@@ -49,7 +53,13 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
 
   /** 优先撤下旧地址和出库按钮，再核对最新业务状态。 */
   function reflect(value: AdminOrderResponse, kind: 'shipped' | 'checked' | 'adjusted') {
-    client.setQueryData(key, value)
+    // 写入回执尚未复查，不把回执中的收件资料回填到页面。
+    try {
+      client.setQueryData(key, scopedOrder(orderId, value))
+    } catch (error) {
+      if (error instanceof Error) return review(error)
+      throw error
+    }
     setFailure(undefined)
     setMessage(kind)
     refresh()
@@ -92,7 +102,7 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
           </div>
         </>
       )}</LoadBoundary>
-      {canAdjust && editing && <ChangeDialog order={editing} onClose={() => setEditing(undefined)} onSaved={value => {
+      {canAdjust && editing && <ChangeDialog order={scopedOrder(orderId, editing, canShip)} onClose={() => setEditing(undefined)} onSaved={value => {
         setEditing(undefined)
         reflect(value, 'adjusted')
       }} />}

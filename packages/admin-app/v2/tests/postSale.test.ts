@@ -4,7 +4,8 @@ import test from 'node:test'
 import type { AdminOrderResponse, OrderLine, TicketResponse } from '@liteshop/shared-types'
 import { changeOptions, orderPatch, reducedTotal } from '../src/features/orders/adjustment.ts'
 import { blankCount, inspectionItems, originalLots } from '../src/features/returns/inspection.ts'
-import { ticketPolicy } from '../src/features/tickets/policy.ts'
+import { ticketPolicy, ticketResult } from '../src/features/tickets/policy.ts'
+import { scopedOrder } from '../src/features/orders/shipping.ts'
 import { HEADER, parseStatement } from '../src/pages/funds/statement.ts'
 
 const sampleLine: OrderLine = {
@@ -25,6 +26,37 @@ function sampleOrder(): AdminOrderResponse {
     dispatchLots: [{ skuId: 's', lotNo: 'A', quantity: 2 }, { skuId: 's', lotNo: 'B', quantity: 1 }],
   }
 }
+
+/** 同一原单的工单查看与仓配出库共用服务，地址只允许进入有效的出库详情缓存。 */
+test('拒收错单，非发货用途和暂停发货的详情清除收件信息', () => {
+  const order = sampleOrder()
+  order.status = 'PAID'
+  order.paymentStatus = 'SUCCESS'
+  order.deliveryAddress = { name: '样例', phone: '', province: '', city: '', district: '', detail: '' }
+  order.receiverSummary = '样**'
+  order.canShip = true
+  assert.throws(() => scopedOrder('other', order, true))
+  assert.equal(scopedOrder(order.id, order, true).deliveryAddress, order.deliveryAddress)
+  const ticket = scopedOrder(order.id, order)
+  assert.equal(ticket.receiverSummary, '')
+  assert.equal(ticket.deliveryAddress, null)
+  assert.equal(ticket.canShip, false)
+  assert.equal(scopedOrder(order.id, { ...order, holdReason: '待复核' }, true).deliveryAddress, null)
+  assert.ok(order.deliveryAddress)
+})
+
+/** 同一原单可能先有驳回，再有新申请。已拒绝的工单不得被标成退款中。 */
+test('关闭工单以自身处理结果和资金状态分别显示', () => {
+  const ticket = { status: 'REJECTED', kind: 'REFUND', orderId: 'o' } as const
+  const order = { ...sampleOrder(), paymentStatus: 'REFUNDING' } as const
+  assert.equal(ticketPolicy(ticket, order).pending, false)
+  assert.equal(ticketResult(ticket, order.paymentStatus), 'rejected')
+  const resolved = { ...ticket, status: 'RESOLVED' } as const
+  assert.equal(ticketPolicy(resolved, order).pending, true)
+  assert.equal(ticketResult(resolved, 'SUCCESS'), 'refundReview')
+  assert.equal(ticketResult(resolved, 'REFUNDED'), 'refundVerified')
+  assert.equal(ticketResult({ ...resolved, kind: 'QUALITY' }, 'REFUNDED'), 'resolved')
+})
 
 /** 修改不同操作时不能把前一表单的收件资料或金额附加到备注、取消等请求。 */
 test('降价按整行件数减价，保留运费，已尝试支付的在途单不可改价', () => {

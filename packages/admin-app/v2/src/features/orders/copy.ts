@@ -25,6 +25,8 @@ export const orderCopy = {
   amount: '订单金额',
   batch: '分配批号',
   logistics: '平台物流',
+  dispatched: '已出库包裹',
+  ready: '待出库，请核对收件信息并逐包登记运单。',
   hold: '暂停原因',
   groups: '履约包裹',
   address: '收货资料',
@@ -52,4 +54,6 @@ export const orderCopy = {
   fee: (fee: string) => '运费 ' + fee,
   /** 把数组下标转换为从 1 开始的包裹序号。 */
   packIndex: (index: number) => '包裹 ' + (index + 1),
+  /** 已登记运单的包裹数与订单要求的履约分组总数。 */
+  packCount: (sent: number, total: number) => sent + ' / ' + total,
 } as const

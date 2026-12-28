@@ -1,5 +1,5 @@
 /** 从空白或下架快照编辑完整商品，库存和发布动作独立。 */
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { AdminProductResponse, CategoryResponse, Department } from '@liteshop/shared-types'
 import Dialog from '../../../components/Dialog'
@@ -8,14 +8,20 @@ import useDebounceAction from '../../../hooks/useDebounceAction'
 import { departmentName } from '../../../i18n/status'
 import { productService } from '../../../services/products'
 import { productCopy as copy } from '../copy'
+import { acceptedArtwork, artworkChoices } from '../artwork'
 import { productDraft, skuDrafts, validSkus } from '../draft'
 import type { SkuRow } from '../draft'
 import SkuEditor from './SkuEditor'
 
-/** 本机演示店可以选已核准的示例，独立开店和正式构建只接受本店素材键。 */
-const examples = __LOCAL__ ? {
-  DAILY: ['towel', 'bottle', 'mask', 'pouch'], PRIVATE: ['massage', 'ring'], OTC: ['vitamin', 'ointment', 'lozenge'],
-} : null
+/** 分块暂时不可用时保留已填写的商品资料，仍可手动输入核准素材键。 */
+function ArtworkUnavailable() {
+  return <p role="status" className="hint">{copy.previewError}</p>
+}
+
+// 选图分块仅在本机编辑演示商品时挂载，正式构建不带演示缩略图。
+const ArtworkChoices = __LOCAL__
+  ? lazy(() => import('./ArtworkChoices').catch(() => ({ default: ArtworkUnavailable })))
+  : null
 
 /** 当前门店、可选展示分类和原草稿由本页提供。 */
 interface ProductDialogProps {
@@ -30,18 +36,24 @@ interface ProductDialogProps {
 export default function ProductDialog(props: ProductDialogProps) {
   const { shop, product, categories, onClose, onSaved } = props
   const [department, setDepartment] = useState<Department>(product?.department ?? 'DAILY')
+  const [imageKey, setImageKey] = useState(product?.imageKey ?? '')
   const [rows, setRows] = useState<SkuRow[]>(() =>
     product ? product.skus.map(source => ({ key: source.id, source })) : [{ key: crypto.randomUUID() }])
   const [warning, setWarning] = useState('')
   const save = useDebounceAction({ perform: productService.saveDraft, onSuccess: onSaved })
   const otc = department === 'OTC'
   const groups = categories.filter(item => item.department === department && item.active)
-  const artwork = __LOCAL__ && (shop === 'qihe' || shop === 'songyu') ? examples?.[department] : undefined
+  const artwork = artworkChoices(__LOCAL__, shop, department)
+  const invalidArtwork = Boolean(imageKey) && !acceptedArtwork(imageKey, artwork)
 
   /** 只在已完整填写规格时发起写入，同意图重试保持字段顺序不变。 */
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    if (!acceptedArtwork(imageKey, artwork)) {
+      event.currentTarget.querySelector<HTMLInputElement>('input[name="imageKey"]')?.focus()
+      return
+    }
     const skus = skuDrafts(form, rows)
     if (!validSkus(skus)) return setWarning(copy.invalidSku)
     setWarning('')
@@ -56,7 +68,10 @@ export default function ProductDialog(props: ProductDialogProps) {
         <fieldset disabled={save.pending} className="stack">
           <div className="form-grid">
             <label className="field">{copy.department}
-              <select disabled={!!product} value={department} onChange={event => setDepartment(event.target.value as Department)}>
+              <select disabled={!!product} value={department} onChange={event => {
+                setDepartment(event.target.value as Department)
+                setImageKey('')
+              }}>
                 {Object.entries(departmentName).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             </label>
@@ -70,16 +85,22 @@ export default function ProductDialog(props: ProductDialogProps) {
           <label className="field">{copy.name}<input name="title" maxLength={80} defaultValue={product?.title} required /></label>
           <label className="field">{copy.subtitle}<input name="subtitle" maxLength={120} defaultValue={product?.subtitle} required /></label>
           <div className="form-grid">
-            <label className="field">{copy.artwork}
-              <input key={department} name="imageKey" list="artwork" pattern="[a-z][a-z0-9\-]{0,63}" maxLength={64}
-                defaultValue={product?.imageKey} required />
-              {artwork && <datalist id="artwork">{artwork.map(key => <option key={key} value={key} />)}</datalist>}
-              <span className="hint">{copy.artworkHint} {artwork?.join(' / ')}</span>
-            </label>
+            <div className="field">
+              <label htmlFor="product-artwork-key">{copy.artwork}</label>
+              <input id="product-artwork-key" name="imageKey" maxLength={64} required autoComplete="off"
+                aria-describedby="product-artwork-help" aria-invalid={invalidArtwork}
+                value={imageKey} onChange={event => setImageKey(event.target.value)} />
+              <span id="product-artwork-help" className={invalidArtwork ? 'risk small' : 'hint'} aria-live="polite">
+                {invalidArtwork ? copy.invalidArtwork : copy.artworkHint}
+              </span>
+            </div>
             <label className="field">{copy.maximum}
               <input type="number" name="maxPerOrder" min={1} max={99} defaultValue={product?.maxPerOrder} required />
             </label>
           </div>
+          {artwork && ArtworkChoices && <Suspense fallback={<p role="status">{copy.loadingArt}</p>}>
+            <ArtworkChoices choices={artwork} selected={imageKey} onChange={setImageKey} />
+          </Suspense>}
           <label className="field">{copy.description}
             <textarea name="description" maxLength={2000} defaultValue={product?.description} required />
           </label>

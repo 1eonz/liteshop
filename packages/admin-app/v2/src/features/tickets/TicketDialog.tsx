@@ -12,6 +12,7 @@ import { kindName, orderName, paymentName, ticketName } from '../../i18n/status'
 import { orderService } from '../../services/orders'
 import { formatPrice } from '../../utils/format'
 import { orderCopy } from '../orders/copy'
+import { scopedOrder } from '../orders/shipping'
 import Receipt from '../returns/Receipt'
 import { returnCopy } from '../returns/copy'
 import ReplyForm from './ReplyForm'
@@ -32,9 +33,7 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
   const query = useQuery({
     queryKey: ['ticket-order', ticket.orderId],
     // 服务处理无需缓存收件地址，避免同一订单的履约权限影响工单页面。
-    queryFn: () => orderService.get(ticket.orderId).then(value => ({
-      ...value, deliveryAddress: null, receiverSummary: '',
-    })),
+    queryFn: () => orderService.get(ticket.orderId).then(value => scopedOrder(ticket.orderId, value)),
   })
 
   /** 成功和网络失败都要查原单。读回前禁止在旧表单上重复提交。 */

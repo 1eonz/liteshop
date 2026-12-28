@@ -17,6 +17,7 @@ import { usePermission } from '../../features/session/access'
 import { common } from '../../i18n/common'
 import { destinations } from '../../routes/areas'
 import { operationsService } from '../../services/operations'
+import { orderService } from '../../services/orders'
 import { ticketService } from '../../services/tickets'
 import LowStockDialog from './components/LowStockDialog'
 import SalesReport from './components/SalesReport'
@@ -35,7 +36,12 @@ export default function OverviewPage() {
   const canCatalog = usePermission('CATALOG')
   const report = useQuery({ queryKey: ['report'], queryFn: operationsService.report })
   const summary = useQuery({ queryKey: ['summary'], queryFn: operationsService.summary })
-  const orders = useQuery({ enabled: canOrder, queryKey: ['orders', 'waiting'], queryFn: ({ signal }) => waitingOrders(signal) })
+  // 即使连续出现退款单也只拉取一页，避免工作台按订单历史长度串行查询。
+  const orders = useQuery({
+    enabled: canOrder, queryKey: ['orders', 'waiting'],
+    queryFn: () => orderService.list({ status: 'PAID', page: 1, size: 20 })
+      .then(result => waitingOrders(result.list, result.total)),
+  })
   const tickets = useQuery({
     enabled: canServe, queryKey: ['tickets', 'waiting'],
     queryFn: () => ticketService.list({ status: 'OPEN', page: 1, size: PREVIEW_SIZE }),
@@ -64,9 +70,9 @@ export default function OverviewPage() {
             <div><h2>{copy.waiting}</h2><p className="muted">{copy.waitingHint}</p></div>
             <Link className="text-link" to={destinations.orders}>{copy.allPaid}<ChevronRight aria-hidden /></Link>
           </header>
-          <LoadBoundary query={orders}>{rows => rows.length
+          <LoadBoundary query={orders}>{({ rows, more }) => rows.length
             ? <OrderTable orders={rows} compact onOpen={setOrderId} />
-            : <EmptyState title={orderCopy.pendingEmpty} />}</LoadBoundary>
+            : <EmptyState title={more ? copy.morePaid : orderCopy.pendingEmpty} />}</LoadBoundary>
         </section>}
         {canServe && <section className="surface">
           <header className="toolbar">
