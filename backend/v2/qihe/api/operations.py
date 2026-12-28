@@ -21,7 +21,17 @@ from qihe.schemas.orders import (
     TicketResponse,
     TicketUpdate,
 )
-from qihe.services import catalog, inventory, operations, orders, shipping, shops, tickets
+from qihe.schemas.store_pages import StorePagesResponse, StorePagesUpdate
+from qihe.services import (
+    catalog,
+    inventory,
+    operations,
+    orders,
+    shipping,
+    shops,
+    store_pages,
+    tickets,
+)
 
 router = APIRouter(prefix="/admin")
 
@@ -34,14 +44,26 @@ async def summary(work: Admin) -> Success[DashboardResponse]:
 
 @router.get("/settings", operation_id="getSettings")
 async def get_settings(work: Admin) -> Success[AdminSettingsResponse]:
-    """显示核准上限和当前经营开关。"""
-    return work.success(shops.settings(work))
+    """显示核准上限、当前经营开关和生效首页。"""
+    return work.success(await shops.settings(work))
 
 
 @router.put("/settings", operation_id="updateSettings")
 async def update_settings(work: Admin, body: StoreSettings) -> Success[AdminSettingsResponse]:
     """基于当前版本调整开关和药师状态。"""
     return work.success(await shops.update(work, body))
+
+
+@router.get("/store-pages", operation_id="getStorePages")
+async def get_store_pages(work: Admin) -> Success[StorePagesResponse]:
+    """只有当店获准运营人员可读取全部方案和上一版快照。"""
+    return work.success(await store_pages.read(work))
+
+
+@router.put("/store-pages", operation_id="updateStorePages")
+async def update_store_pages(work: Admin, body: StorePagesUpdate) -> Success[StorePagesResponse]:
+    """按独立装修修订号提交一次操作，幂等重放返回本店最新状态。"""
+    return work.success(await store_pages.update(work, body))
 
 
 @router.get("/products", operation_id="listAdminProducts")

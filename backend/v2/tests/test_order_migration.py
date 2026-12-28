@@ -70,6 +70,8 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
             await asyncio.to_thread(command.upgrade, migration, "head")
         await asyncio.to_thread(command.check, migration)
         async with engine.connect() as db:
+            # 历史店铺没有装修记录，两次向前升级后也必须继续使用固定首页。
+            assert await db.scalar(text("SELECT count(*) FROM store_pages")) == 0
             assert (
                 await db.execute(
                     text(

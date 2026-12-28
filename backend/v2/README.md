@@ -124,7 +124,7 @@ uv pip check --python $py
 
 ## 自营多店与经营维护
 
-[Plan 41](../../plans/plan-41.md) 在新版内增加 22 个操作。总计 61 个操作、95 个模型。`LOCAL` 提供模拟结果路由，其他模式不注册该路由。旧版 API、购物库和依赖锁独立保留。以下命令以当前独立环境为准。公网部署、真实微信交易和迁移至商户环境需另行复核。
+[Plan 41](../../plans/plan-41.md) 在新版内增加 22 个操作，[Plan 45](../../plans/plan-45.md) 再增加 2 个装修操作。总计 63 个操作、102 个模型。`LOCAL` 提供模拟结果路由，其他模式不注册该路由。旧版 API、购物库和依赖锁独立保留。以下命令以当前独立环境为准。公网部署、真实微信交易和迁移至商户环境需另行复核。
 
 ### 空白门店与样例门店
 
@@ -154,6 +154,14 @@ if ($LASTEXITCODE -ne 0) { throw '请核对店号与开店条件' }
 - 店主、店长、商品、复核、仓配、客服、财务的具体权限见 [岗位表](../../plans/plan-41.md#岗位和操作留痕)。服务按 `operation_id` 授权，未登记的后台动作默认拒绝。变更员工或改密会立即撤销其所有会话，重新启用不恢复旧登录。改密后网络中断时先使用新口令登录。服务端不回显原口令。
 - [档案服务](qihe/services/shops.py) 要求已有依据编号、客服电话、公示和带时区总期限。开启分项许可须另填该项期限，OTC 另需药学服务说明。有效期限取更早者。改档案后重新开通营业与药师开关，重新取得专区声明。商家自填依据不能代替实际经营资质、类目和商户核验。
 
+### 商城首页装修
+
+店主和店长使用本店 `SETTINGS` 权限，通过 `GET /api/v2/admin/store-pages` 读取[草稿与快照](qihe/services/store_pages.py)。首次读取的装修修订号为 1，草稿为空，不写库。每店至多 20 份草稿，每份最多 20 个区块。[组件和素材白名单](qihe/schemas/store_pages.py)限制展示及跳转范围，商品价格、可见性和交易资格仍按原接口实时判断。
+
+用 `PUT` 向同一路径提交修订号和一次操作。`CREATE` 新建、`SAVE` 保存、`DELETE` 删除非首页草稿。`PUBLISH` 只发布已保存内容，`WITHDRAW` 恢复固定首页，`RESTORE` 恢复上一版快照。访客读取 `GET /api/v2/shop` 的 `home` 时只收到生效的组件和版本信息。未发布、撤回或出现未知组件版本时返回空值，使用固定首页。
+
+同一写入重试沿用 `X-Request-Id` 和原请求体，服务返回当前状态。冲突返回 409，须先重读再决定是否重做，不能直接覆盖其他人的修改。未知页面返回 404，非法配置、字段不匹配或发布空白页返回 422。测试使用本机独立 PostgreSQL schema 和 Redis 前缀，在本目录运行 `python -X utf8 -m pytest -q tests/test_store_pages.py tests/test_contract.py tests/test_order_migration.py` 可检查发布、回退、权限、并发与旧店升级。
+
 ### 商品、批次与履约
 
 1. 按监管类目维护展示分类，新建商品默认为下架。按原修订号提交完整规格，重量以克计，预警以件计，价格以分计。新规格省略 `id`，已入库或被购物行引用的规格不能移除或改名。非处方药补齐警示、批准依据、厂家与说明。受限商品最后编辑者不能自行上架。归档与恢复均保留原单和批次，恢复不会自动上架。公开搜索在可见范围内按标题全等、前缀、子串和副标题匹配分级，再稳定分页。
@@ -166,7 +174,7 @@ if ($LASTEXITCODE -ne 0) { throw '请核对店号与开店条件' }
 
 ### 版本和兼容
 
-[qihe_0005](migrations/versions/qihe_0005_shop_teams_and_catalog.py) 仅将栖和、松屿两家原演示店的既有 `operator` 设为店主，历史未知管理员保留空岗位、拒绝登录。旧店缺分项期限时沿用总期限。[qihe_0006](migrations/versions/qihe_0006_freight_returns_and_books.py) 为运费、订单调整、实收、台账、日账核对增加独立字段及表。无法核实的历史退款确认时间保持为空，另行人工核实。两次迁移均只向前，回退需要在独立副本核实数据库和应用兼容性。`/health` 与 `/ready` 均核对本版数据库及 Redis，失败不返回连接细节。
+[qihe_0005](migrations/versions/qihe_0005_shop_teams_and_catalog.py) 仅将栖和、松屿两家原演示店的既有 `operator` 设为店主，历史未知管理员保留空岗位、拒绝登录。旧店缺分项期限时沿用总期限。[qihe_0006](migrations/versions/qihe_0006_freight_returns_and_books.py) 为运费、订单调整、实收、台账、日账核对增加独立字段及表。无法核实的历史退款确认时间保持为空，另行人工核实。[qihe_0007](migrations/versions/qihe_0007_store_pages.py) 新增按店保存草稿、当前首页和上一版快照的 `store_pages` 表，旧店不回填。以上迁移均只向前，回退需要在独立副本核实数据库和应用兼容性。`/health` 与 `/ready` 均核对本版数据库及 Redis，失败不返回连接细节。
 
 HTTP 以共享 OpenAPI 为准。历史 `AdminSku.weightGrams`、`OrderLine.weightGrams` 和 `OrderLine.returnPolicy` 无依据时序列化省略，不输出 `null`。`OrderChange.address` 仅改址时必填，其他动作必须省略，显式 `null` 会被业务校验拒绝。核账 `entries` 允许空数组，表示渠道当日无记录。动态生成的 Pydantic 模型与共享文档在这些可省略字段的表达上略有差异，真实响应由 HTTP 测试按共享契约逐项验证。
 

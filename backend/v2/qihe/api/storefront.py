@@ -20,8 +20,8 @@ router = APIRouter()
 
 @router.get("/shop", operation_id="getShop")
 async def get_shop(work: Public) -> Success[ShopResponse]:
-    """当前店铺的公开服务范围和公示。"""
-    return work.success(shops.public(work))
+    """当前店铺的公开服务范围、公示和已经发布的首页。"""
+    return work.success(await shops.public(work))
 
 
 @router.post("/age-confirmations", operation_id="confirmAge")

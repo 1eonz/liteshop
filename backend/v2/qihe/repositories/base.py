@@ -50,11 +50,14 @@ async def ping(db: AsyncSession) -> None:
     """检查数据库和本版迁移末端表均已就绪，空库不报告就绪。"""
     from qihe.models.identity import Store
     from qihe.models.orders import Order
+    from qihe.models.store_pages import StorePages
 
     # 不仅检查列是否存在，也拒绝多头、旧版或未知的新版本。全程只读，避免探活改动业务。
     versions = await db.scalars(text("SELECT version_num FROM alembic_version"))
     if versions.all() != [SCHEMA_HEAD]:
         raise OSError("数据库版本不兼容")
+    # 旧店可以没有装修行。只检查读写需要的列，不加载草稿或要求店铺已发布。
+    await db.execute(select(StorePages).limit(0))
     await db.execute(
         select(
             Order.wechat_app_id,

@@ -8,6 +8,7 @@ from qihe.core.publication import plain
 from qihe.repositories.base import now
 from qihe.schemas.identity import AdminSettingsResponse, ShopResponse, StoreSettings
 from qihe.schemas.staff import StoreProfileResponse, StoreProfileUpdate
+from qihe.services import store_pages
 from qihe.services.context import Work
 
 
@@ -42,11 +43,12 @@ def enabled(work: Work, department: str) -> bool:
     return active and allowed(work, department)
 
 
-def public(work: Work) -> ShopResponse:
-    """公开页显示裁剪后的营业状态，停用 OTC 时隐藏其服务信息。"""
+async def public(work: Work) -> ShopResponse:
+    """公开页显示裁剪后的营业状态和独立快照，装修不能写入或绕过 OTC 资格。"""
     store = work.store
     otc = enabled(work, "OTC")
     return ShopResponse(
+        home=await store_pages.home(work),
         code=store.code,
         name=store.name,
         private_enabled=enabled(work, "PRIVATE"),
@@ -62,10 +64,11 @@ def public(work: Work) -> ShopResponse:
     )
 
 
-def settings(work: Work) -> AdminSettingsResponse:
-    """后台同时展示获准上限和实际开关，允许在范围失效后主动关停。"""
+async def settings(work: Work) -> AdminSettingsResponse:
+    """后台可核对生效首页、获准上限和实际开关，允许在范围失效后主动关停。"""
     store = work.store
     return AdminSettingsResponse(
+        home=await store_pages.home(work),
         code=store.code,
         name=store.name,
         private_enabled=store.private_enabled,
@@ -86,7 +89,7 @@ def settings(work: Work) -> AdminSettingsResponse:
 async def update(work: Work, body: StoreSettings) -> AdminSettingsResponse:
     """在店铺独占行锁内按版本校验，重放只返回当前状态，不重新覆盖新值。"""
     if await work.intent("updateSettings", body):
-        return settings(work)
+        return await settings(work)
     store = work.store
     if body.revision != store.revision:
         raise conflict()
@@ -101,7 +104,7 @@ async def update(work: Work, body: StoreSettings) -> AdminSettingsResponse:
     await work.record(
         "updateSettings", store.code, body, change=f"营业开关已修改，版本 {store.revision}"
     )
-    return settings(work)
+    return await settings(work)
 
 
 def profile(work: Work) -> StoreProfileResponse:

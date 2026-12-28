@@ -39,6 +39,8 @@ async def current(
     # 交易请求持共享锁；员工改密与停用不会穿过一个正在完成的写事务。
     editing = action in {
         "updateSettings",
+        # 同店排他锁覆盖装修的首次插入与后续比较修订号，避免并发发布覆盖另一人的草稿。
+        "updateStorePages",
         "updateStoreProfile",
         "createStaff",
         "updateStaff",

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import AwareDatetime, Field, StrictBool, field_validator
 
 from qihe.schemas.common import Input, Nonempty, Output, PaymentMode, Reference, Revision, Role
+from qihe.schemas.store_pages import StoreHome
 
 
 class StoreSettings(Input):
@@ -17,7 +18,7 @@ class StoreSettings(Input):
 
 
 class ShopResponse(Output):
-    """只公开裁剪后的经营能力和咨询方式。"""
+    """只公开裁剪后的经营能力、咨询方式和生效首页。"""
 
     code: Reference
     name: str
@@ -31,6 +32,8 @@ class ShopResponse(Output):
     private_until: AwareDatetime | None
     otc_until: AwareDatetime | None
     revision: Revision
+    # 可选的已发布装修。未发布、已撤回或配置不兼容时沿用随包首页。
+    home: StoreHome | None = None
 
 
 class AdminSettingsResponse(ShopResponse):
