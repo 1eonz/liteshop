@@ -277,7 +277,18 @@ try {
 } finally {
   Pop-Location
 }
+
+# 先按「新版跨端验收」准备好本机构建和回环服务依赖。场景会自行创建临时店铺及测试账号。
+Push-Location -LiteralPath 'tests/e2e/v2'
+try {
+  pnpm.cmd test decoration
+  if ($LASTEXITCODE -ne 0) { throw '商城装修跨端验收未通过' }
+} finally {
+  Pop-Location
+}
 ```
+
+[装修场景](../tests/e2e/v2/scenarios/decoration.browser.mjs)与普通 `pnpm test` 一起运行，使用[五组件样例](assets/plan-45/home-example.json)。首次创建时丢弃一次成功回包，重试须复用同一请求号。第一次发布修订号为 3。删除图片广告并自动保存后，公开页仍是版本 3。再次发布变为版本 5，回退到首版内容时生成版本 6。撤回后 `home` 为空。微信读取的是本机编译包，浏览器覆盖率模式只构建运营台和 H5。
 
 | 场景 | 操作和判定 |
 |---|---|
