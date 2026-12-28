@@ -194,7 +194,7 @@ liteshop/
 | API 路径 | kebab-case 复数 | `/api/v1/order-items/{id}` |
 | CSS 类 | kebab-case + BEM | `product-card__title--active` |
 | 枚举值 | UPPER_SNAKE | `PENDING_PAYMENT` |
-| Commit | Conventional Commits | `feat(order): add cancel` |
+| Commit | Conventional Commits，标题说明和正文用中文 | `feat(order): 支持取消未支付订单` |
 
 ### 4.2 后端代码约束（PRD E1.2）
 
@@ -339,10 +339,10 @@ grep -r "var(--color-primary)" packages/
 
 ### 4.5 提交与分支（PRD E1.4）
 
-- 分支：`main` + `feat/plan-{i}`
-- Commit message：Conventional Commits
-- 提交粒度：一个模块/一次验证通过即 commit
-- 主 Agent 验收通过后用 AskUserQuestion 请用户合并 main
+- 本版 v2 按用户约定统一使用 `feat/plan-41`，后续计划沿用同一分支和 `origin/feat/plan-41`。计划编号用于追踪范围，不再为每个计划新建或推送分支。旧提示词中的按计划建分支、每次推送请示等约定以本节为准。
+- 提交沿用 Conventional Commits，保留类型与作用域，标题说明和正文使用简体中文。模块验证通过后小步提交，提交内容只包含本次工作。
+- 每完成一个计划，主 Agent 按 §8.2 验收，更新 `plans/INDEX.md` 中的完成度、验证依据和待办，核对待推送提交后执行 `git push origin feat/plan-41:feat/plan-41`。用户已授权本版按计划普通推送，无须重复询问。核实远端与本地提交号一致再报告成功。如有分叉或推送失败，保留本地提交并说明原因，禁止强推。
+- 本授权仅覆盖上述分支。合并或推送 `main`、发布、部署均须另行获得用户确认。
 - 禁子 Agent 自行 `git push` / `git push --force` / `git reset --hard`
 
 ---
@@ -443,7 +443,8 @@ grep -r "var(--color-primary)" packages/
 | 交接信息流 | ✅ | 把 final summary 塞进下个 Task query |
 | 写业务代码 | ❌ | 子 Agent 才写 |
 | 架构变更 | ❌ | 用 AskUserQuestion 请示用户 |
-| git push / 合并 main | ❌ | 用 AskUserQuestion 请示用户 |
+| 本版计划验收后的普通推送 | ✅ | 主 Agent 按 §4.5 推送并核实远端 |
+| 其他分支推送 / 合并 main | ❌ | 用 AskUserQuestion 请示用户 |
 | 新依赖引入 | ❌ | 用 AskUserQuestion 请示用户 |
 
 ### 8.2 5+1 步验收（决定权实现）
@@ -584,7 +585,7 @@ project-radar 在项目内生成的 `.codex/project-context.md` 包含 **6 部�
 | 契约变更 | API 字段增删、枚举变更 |
 | 资金安全 | 支付、退款、金额计算最终 review |
 | 数据安全 | DB 迁移（删列/回填）、生产数据操作 |
-| 对外操作 | git push、发版、部署、域名/证书 |
+| 对外操作 | §4.5 已授权范围以外的推送、发版、部署、域名/证书 |
 | 依赖决策 | 引入新的重型依赖 |
 | 需求取舍 | 某功能做不做、PRD 与实现冲突 |
 | 合并决策 | 特性分支合入 main 前的最终 review |

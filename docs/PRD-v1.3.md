@@ -4724,8 +4724,8 @@ packages/h5-app/src/
 
 | 类别 | 规约 |
 |---|---|
-| 分支 | `main` + `feat/{scope}-{slug}` + `fix/{slug}` |
-| Commit message | Conventional Commits：`feat(order): add cancel logic` |
+| 分支 | 独立 v2 本版统一在 `feat/plan-41` 开发，每个计划验收后推送同名远端分支。合并 `main` 另行确认。见 [AGENTS.md §4.5](../AGENTS.md) |
+| Commit message | Conventional Commits，标题说明与正文用中文，例如 `feat(order): 支持取消未支付订单` |
 | PR 标题 | `[{scope}] {description}` |
 | PR 模板 | 含变更说明/验证命令/截图/影响范围 |
 | 合并 | Squash merge，主分支保留线性历史 |
