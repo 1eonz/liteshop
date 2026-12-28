@@ -50,6 +50,7 @@ async def current(
         "createProduct",
         "updateProductDraft",
         "archiveProduct",
+        "archiveArtwork",
         "updateFreight",
     }
     async with unit(runtime(request), shop, request.state.request_id, editing) as work:

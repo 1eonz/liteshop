@@ -2,6 +2,7 @@
 
 from qihe.core.errors import conflict, invalid, missing
 from qihe.core.publication import DEPARTMENT_FIELDS, plain
+from qihe.repositories import artwork
 from qihe.repositories import catalog as repo
 from qihe.repositories.base import insert
 from qihe.schemas.catalog import (
@@ -118,8 +119,12 @@ async def assign(work: Work, product: repo.Product, body: ProductCreate) -> None
     if body.department != product.department:
         raise invalid("department")
     await check_category(work, body.category_id, body.department)
+    product.image_data = None
     if body.image_key not in work.artwork.get(body.department, frozenset()):
-        raise invalid("imageKey")
+        image = await artwork.current(work.db, work.store.code, body.image_key)
+        if not image or image.department != body.department:
+            raise invalid("imageKey")
+        product.image_data = image.image_data
     product.category_id = body.category_id or None
     product.image_key = body.image_key
     product.title = plain(body.title, "title")

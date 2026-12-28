@@ -62,6 +62,7 @@ class CartLine(Output):
     sku_label: str = ""
     department: Department
     image_key: str = ""
+    image_data: str = Field(default="", max_length=32768, exclude_if=lambda value: not value)
     price_cents: Cents = 0
     available_stock: int = 0
     max_per_order: Quantity = 1
@@ -94,6 +95,7 @@ class OrderLine(Output):
     title: str
     sku_label: str
     image_key: str
+    image_data: str = Field(default="", max_length=32768, exclude_if=lambda value: not value)
     department: Department
     price_cents: Cents
     quantity: Quantity

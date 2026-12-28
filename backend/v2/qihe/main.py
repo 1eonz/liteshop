@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 
 from qihe.api import (
+    artwork,
     books,
     checkout,
     fulfillment,
@@ -112,6 +113,7 @@ def create_app(
         merchandise.router,
         fulfillment.router,
         books.router,
+        artwork.router,
     ):
         app.include_router(router, prefix="/api/v2")
     if settings.mode == "LOCAL":

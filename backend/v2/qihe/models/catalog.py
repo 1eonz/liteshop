@@ -3,7 +3,7 @@
 from datetime import date
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint, text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, query_expression, relationship
 
 from qihe.models.base import Record
 
@@ -24,6 +24,21 @@ class Category(Record):
     )
 
 
+class Artwork(Record):
+    """服务端解码并归一化的商品素材，按店铺和类目选择，不开放按路径直读。"""
+
+    __tablename__ = "artworks"
+    shop: Mapped[str] = mapped_column(ForeignKey("stores.code"))
+    department: Mapped[str]
+    image_data: Mapped[str]
+    active: Mapped[bool] = mapped_column(default=True)
+    __table_args__ = (
+        CheckConstraint("department IN ('DAILY','PRIVATE','OTC')"),
+        CheckConstraint("length(image_data) BETWEEN 4 AND 32768"),
+        Index("ix_artwork_shop", "shop", "active", "department", "created_at"),
+    )
+
+
 class Product(Record):
     """只开放已审核的三类商品。发布和库存条件变化都递增版本以令旧报价失效。"""
 
@@ -37,6 +52,8 @@ class Product(Record):
     title: Mapped[str]
     subtitle: Mapped[str]
     image_key: Mapped[str]
+    # 只在读取商品时投影，避免复制二进制到每份商品或订单快照。
+    image_data: Mapped[str | None] = query_expression()
     description: Mapped[str]
     warning: Mapped[str]
     approval_no: Mapped[str]

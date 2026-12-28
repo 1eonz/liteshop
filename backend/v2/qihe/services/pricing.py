@@ -43,9 +43,14 @@ class Calculation:
 
     def response(self, row: repo.Quote) -> QuoteResponse:
         """给购买方逐项列出需要确认的限制和该报价的有效期。"""
-        departments = {group.department for group in self.groups}
+        departures = [group.model_copy(deep=True) for group in self.groups]
+        # 附图只用于本次展示。报价指纹和成交快照仅保存不可变素材键。
+        for group in departures:
+            for line in group.items:
+                line.image_data = self.selections[line.sku_id].product.image_data or ""
+        departments = {group.department for group in departures}
         return QuoteResponse(
-            groups=self.groups,
+            groups=departures,
             subtotal_cents=self.subtotal,
             freight_cents=self.freight,
             total_cents=self.subtotal + self.freight,

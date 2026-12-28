@@ -25,6 +25,7 @@ class ProductSummary(Output):
     title: Nonempty = Field(max_length=80)
     subtitle: Nonempty = Field(max_length=120)
     image_key: Reference
+    image_data: str = Field(default="", max_length=32768, exclude_if=lambda value: not value)
     category_id: str = Field(max_length=64)
     price_cents: Cents
     available: bool

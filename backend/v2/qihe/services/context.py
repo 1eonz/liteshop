@@ -1,5 +1,6 @@
 """每个 HTTP 请求或定时操作建立独立工作单元，服务统一掌握提交和回滚。"""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -37,6 +38,8 @@ class Runtime:
         )
         self.security = Security(config)
         self.channel = channel
+        # 图片转换有独立并发上限，避免高分辨率图片同时解码占满进程内存。
+        self.image_slots = asyncio.Semaphore(2)
         self.artwork = approved(config.values.get("QIHE_APPROVED_ARTWORK", ""))
         self.engine = database(config)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)

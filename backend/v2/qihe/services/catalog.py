@@ -43,10 +43,9 @@ def available(sku: repo.Sku) -> int:
 
 
 def documented(work: Work, product: repo.Product) -> bool:
-    """缺少对应审核资料或引用未打包的图片时不发布。"""
-    if not product.skus or product.image_key not in work.artwork.get(
-        product.department, frozenset()
-    ):
+    """缺少对应审核资料或图片既未随包核准也不是本店类目有效上传图时不发布。"""
+    packaged = product.image_key in work.artwork.get(product.department, frozenset())
+    if not product.skus or not (packaged or product.image_data):
         return False
     fields = DEPARTMENT_FIELDS.get(product.department)
     return fields is not None and all(
@@ -123,6 +122,7 @@ def summary(work: Work, product: repo.Product, admin: bool = False) -> ProductSu
         title=product.title,
         subtitle=product.subtitle,
         image_key=product.image_key,
+        image_data=product.image_data or "",
         category_id=product.category_id or "",
         price_cents=min((s.price_cents for s in product.skus), default=0),
         available=not held(work, product, age_required=not admin)
@@ -233,6 +233,7 @@ async def search(
             title=p.title,
             subtitle=p.subtitle,
             image_key=p.image_key,
+            image_data=p.image_data or "",
             category_id=p.category_id or "",
             price_cents=price,
             available=in_stock and (p.department != "OTC" or work.store.pharmacist_on_duty),

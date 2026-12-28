@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from typing import cast
 
 from qihe.core.errors import ApiError, conflict, missing
+from qihe.repositories import artwork, funds
 from qihe.repositories import catalog as stock
-from qihe.repositories import funds
 from qihe.repositories import orders as repo
 from qihe.repositories.base import now
 from qihe.schemas.checkout import Address, DeliveryGroup
@@ -201,6 +201,21 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
         if g.department == "PRIVATE" and not show_private
         for item in g.items
     }
+    visible_groups = [g for g in original if g.department != "PRIVATE" or show_private]
+    # 历史订单只加载仍有效且本次可见的上传图，不从链接或最新商品替换旧图。
+    pictures = await artwork.selected(
+        work.db,
+        order.shop,
+        {
+            line.image_key
+            for g in visible_groups
+            for line in g.items
+            if line.image_key.startswith("img_")
+        },
+    )
+    for group in visible_groups:
+        for line in group.items:
+            line.image_data = pictures.get((group.department, line.image_key), "")
     tickets = await funds.tickets(work.db, order.shop, order_id=order.id)
     # 利用工单已批量加载的实收关系，不为每个规格另查数据库。
     received = return_amounts.received([row.inspection for row in tickets if row.inspection])
@@ -233,7 +248,7 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
     address = Address.model_validate_json(work.security.open(order.address_secret))
     response = OrderResponse(
         **summary(order).model_dump(),
-        groups=[g for g in original if g.department != "PRIVATE" or show_private],
+        groups=visible_groups,
         subtotal_cents=order.subtotal_cents,
         freight_cents=order.freight_cents,
         receiver_summary=f"{address.name[:1]}** · {address.phone[:3]}****{address.phone[-4:]} · {address.province}",

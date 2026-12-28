@@ -47,6 +47,7 @@ async def read(work: Work) -> CartResponse:
                 title=product.title,
                 sku_label=sku.label,
                 image_key=product.image_key,
+                image_data=product.image_data or "",
                 price_cents=sku.price_cents,
                 available_stock=stock,
                 max_per_order=product.max_per_order,

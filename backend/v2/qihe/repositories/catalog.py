@@ -5,9 +5,10 @@ from datetime import date
 
 from sqlalchemy import Select, and_, case, exists, false, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload, load_only, selectinload
+from sqlalchemy.orm import joinedload, load_only, selectinload, with_expression
 
 from qihe.core.publication import COMMON_FIELDS, DEPARTMENT_FIELDS, WHITESPACE
+from qihe.models.catalog import Artwork
 from qihe.models.catalog import Batch as Batch
 from qihe.models.catalog import Category as Category
 from qihe.models.catalog import Product as Product
@@ -16,6 +17,18 @@ from qihe.models.checkout import CartLine
 from qihe.models.orders import Allocation as Allocation
 from qihe.models.orders import Order
 from qihe.repositories.base import insert, page_query, page_records
+
+# 目录只按已选中的商品键取图。键、营业店铺和监管类目必须同时匹配当前有效记录。
+_ARTWORK_MATCH = and_(
+    Artwork.id == Product.image_key,
+    Artwork.shop == Product.shop,
+    Artwork.department == Product.department,
+    Artwork.active.is_(True),
+)
+_PRODUCT_IMAGE = with_expression(
+    Product.image_data,
+    select(Artwork.image_data).where(_ARTWORK_MATCH).correlate(Product).scalar_subquery(),
+)
 
 
 def listed_ids(
@@ -28,7 +41,10 @@ def listed_ids(
             eligible.append(
                 and_(
                     Product.department == department,
-                    Product.image_key.in_(artwork.get(department, frozenset())),
+                    or_(
+                        Product.image_key.in_(artwork.get(department, frozenset())),
+                        exists().where(_ARTWORK_MATCH),
+                    ),
                     *(func.btrim(getattr(Product, key), WHITESPACE) != "" for key in fields),
                 )
             )
@@ -104,7 +120,9 @@ async def public_page(
             Batch.physical > Batch.locked,
         )
     )
-    rows = (await db.execute(page.options(columns).add_columns(lowest, in_stock))).all()
+    rows = (
+        await db.execute(page.options(columns, _PRODUCT_IMAGE).add_columns(lowest, in_stock))
+    ).all()
     return [(row, price, available) for row, _, price, available in rows if row is not None], rows[
         0
     ][1]
@@ -168,7 +186,7 @@ async def admin_page(
         Batch.recalled,
         raiseload=True,
     )
-    return await page_records(db, page.options(info, batches))
+    return await page_records(db, page.options(info, batches, _PRODUCT_IMAGE))
 
 
 async def products(
@@ -191,7 +209,7 @@ async def products(
     query = (
         query.order_by(Product.id)
         .with_for_update(read=not editing)
-        .options(selectinload(Product.skus).selectinload(Sku.batches))
+        .options(_PRODUCT_IMAGE, selectinload(Product.skus).selectinload(Sku.batches))
         .execution_options(populate_existing=True)
     )
     return list(await db.scalars(query))

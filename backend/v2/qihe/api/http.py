@@ -105,6 +105,16 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
         for header in ("authorization", "x-age-pass", "x-shop-code"):
             if len(request.headers.getlist(header)) > 1:
                 raise invalid()
+        if request.method == "POST" and request.url.path == "/api/v2/admin/artworks":
+            # 固定长度 JSON 上传为原图字符串留 4 KiB 字段空间，拒绝无界分块请求。
+            lengths = request.headers.getlist("content-length")
+            if (
+                len(lengths) != 1
+                or not re.fullmatch(r"[0-9]{1,7}", lengths[0])
+                or int(lengths[0]) > 1048576 + 4096
+                or "transfer-encoding" in request.headers
+            ):
+                raise invalid("content")
         response = await call_next(request)
     except ApiError as error:
         response = error_response(request, error)
