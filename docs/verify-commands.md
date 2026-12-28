@@ -1,6 +1,6 @@
 # 验证命令
 
-新版从仓库根目录进入相应独立工程，各步骤检查退出码。验证记录见 [Plan 40](../plans/plan-40.md) 和 [Plan 41](../plans/plan-41.md)。存量命令保留下文，不能替代新版验收。
+新版从仓库根目录进入相应独立工程，各步骤检查退出码。按[计划进度](../plans/INDEX.md#独立-v2-计划进度)查看每个版本的验证记录。存量命令保留下文，不能替代新版验收。
 
 ## 微信小程序首发验证
 
@@ -267,6 +267,26 @@ try {
 ### 商城首访与轮播
 
 在 `tests/e2e/v2` 执行 `pnpm test appearance`，使用已构建的本机 H5 和新分配的隔离实例。首次看到商品且网络空闲后，汇总实际请求过的所有 JS 文件逐一 gzip 后的字节数，包含异步脚本，必须大于零且不超过 204,800 字节。再检查四个 tab、发布样例、轮播拖动暂停、键盘切换和点图进入分类。示例配置来自[五组件首页](assets/plan-45/home-example.json)。微信原生滑动、浏览器触摸惯性和弱网首屏耗时在相应设备上另验。
+
+### 本店图库、经营服务与按件退款回归
+
+在 `tests/e2e/v2` 执行下列命令，使用当前 v2.4 契约和本机构建。三组都包含在 `pnpm test` 和 `pnpm test:coverage` 中。每个场景只操作本次新建的测试店。这里的支付、订阅和短信都是模拟结果。
+
+```powershell
+# 先检查验证脚本和前后端分层，再单独跑 Plan 43 的三条跨端流程。
+pnpm check
+if ($LASTEXITCODE -ne 0) { throw '分层、注释或依赖检查失败' }
+pnpm test gallery order-care partial-returns
+if ($LASTEXITCODE -ne 0) { throw '本店图库、经营服务或按件退回失败' }
+```
+
+| 场景 | 核对结果 |
+|---|---|
+| [gallery](../tests/e2e/v2/scenarios/gallery.browser.mjs) | 无效图片在本地拒绝。未保存的选图停用后清空。上传成功后丢失回包，重试沿用请求标识，图库只保留一张有效图。建品上架后对照买家加载的 JPEG 内容及实际解码结果 |
+| [order-care](../tests/e2e/v2/scenarios/order-care.browser.mjs) | 拒绝授权无写入。分别开启两项模拟渠道，发货后撤销。核对药学登记、按批召回与跟进。站内召回不含批号和联系说明，回原单再读凭证可核对出库批号 |
+| [partial-returns](../tests/e2e/v2/scenarios/partial-returns.browser.mjs) | 四件商品分两次各退两件。仓配按两个批次的剩余件数验收。财务首次取消确认无写入，确认后各核实一笔。首笔 33.80 元，次笔含 6 元运费共 39.80 元，累计 73.60 元。两次退款均核实后不可再退 |
+
+服务端另验[跨日与分组退款](../backend/v2/tests/test_partial_returns.py)、[图片真实性及权限](../backend/v2/tests/test_artwork.py)和[撤销、失败重试及私密凭证](../backend/v2/tests/test_care.py)。示例和待验项见 [Plan 43](../plans/plan-43.md)。
 
 ### 商城装修回归
 
