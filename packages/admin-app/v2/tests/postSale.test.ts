@@ -133,6 +133,58 @@ test('已交运退款仅在完整实收后可确认，未决退款不能重提',
   assert.equal(ticketPolicy(ticket, { ...order, paymentStatus: 'REFUNDING' }).canRefund, false)
 })
 
+/** 既往实收不可重复处理，按件时批号必须主动勾选，提交不得夹带原批可退上限。 */
+test('按件退回逐批限制可退件数，允许多批和同批分次处置', () => {
+  const order = sampleOrder()
+  const ticket = { skuId: 's', returnQuantity: 2 }
+  const [lot] = order.dispatchLots ?? []
+  assert.ok(lot)
+  lot.returnableQuantity = 1
+  const counts = originalLots(order, ticket)
+  const [first, second] = counts
+  assert.ok(first && second)
+  assert.equal(inspectionItems(counts, ticket), undefined)
+  first.rows = [{ ...blankCount(2), condition: 'SEALED' }]
+  assert.equal(inspectionItems(counts, ticket), undefined)
+  first.rows = [{ ...blankCount(1), condition: 'SEALED' }]
+  assert.equal(inspectionItems(counts, ticket), undefined)
+  second.rows = [{ ...blankCount(1), condition: 'DAMAGED' }]
+  assert.deepEqual(inspectionItems(counts, ticket), [
+    { skuId: 's', lotNo: 'A', quantity: 1, condition: 'SEALED', restock: false },
+    { skuId: 's', lotNo: 'B', quantity: 1, condition: 'DAMAGED', restock: false },
+  ])
+  assert.equal(inspectionItems(counts, { ...ticket, skuId: 'other' }), undefined)
+  assert.deepEqual(originalLots(order, { ...ticket, returnQuantity: 0 }), [])
+  lot.returnableQuantity = 0
+  assert.deepEqual(originalLots(order, ticket), [])
+  assert.equal(originalLots(order, { ...ticket, returnQuantity: 1 }).length, 2)
+})
+
+/** 当前工单资金与整单资金独立，后一次申请进入未决时前一次仍应显示已退。 */
+test('按件实收允许按申请金额退款，历史核实结果不受后续未决影响', () => {
+  const order = sampleOrder()
+  order.status = 'SHIPPED'
+  order.paymentStatus = 'SUCCESS'
+  order.shipments = [{ department: 'DAILY', carrier: '测试', trackingNo: 'T' }]
+  order.refundedCents = 1290
+  const ticket: TicketResponse = {
+    id: 't', orderId: 'o', skuId: 's', kind: 'REFUND', status: 'OPEN', returnRequested: true,
+    description: '', reply: '', createdAt: '', returnQuantity: 1, refundCents: 1290, refundVerified: false,
+    inspection: { ticketId: 't', id: 'r', received: 1, restocked: 0, quarantined: 1, createdAt: '' },
+  }
+  assert.equal(ticketPolicy(ticket, order).canRefund, true)
+  assert.equal(ticketPolicy(ticket, order).canReject, false)
+  for (const refundCents of [undefined, 0, 3481]) {
+    assert.equal(ticketPolicy({ ...ticket, refundCents }, order).canRefund, false)
+  }
+  assert.equal(ticketPolicy({ ...ticket, returnQuantity: 2 }, order).canRefund, false)
+  ticket.status = 'RESOLVED'
+  ticket.refundVerified = true
+  assert.equal(ticketResult(ticket, 'SUCCESS'), 'refundVerified')
+  assert.equal(ticketResult(ticket, 'REFUNDING'), 'refundVerified')
+  assert.equal(ticketPolicy(ticket, { ...order, paymentStatus: 'REFUNDING' }).pending, false)
+})
+
 /** 导入只接受本店标准行，商户单号和渠道流水按方向分别去重。 */
 test('日账支持带表头、空渠道账和跨方向同号，拒绝空白及畸形行', () => {
   assert.deepEqual(parseStatement(HEADER), { entries: [] })

@@ -1,14 +1,17 @@
 /** 从空白或下架快照编辑完整商品，库存和发布动作独立。 */
 import { lazy, Suspense, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { AdminProductResponse, CategoryResponse, Department } from '@liteshop/shared-types'
+import type { AdminProductResponse, ArtworkResponse, CategoryResponse, Department } from '@liteshop/shared-types'
+import Button from '../../../components/Button'
 import Dialog from '../../../components/Dialog'
 import FormActions from '../../../components/FormActions'
 import useDebounceAction from '../../../hooks/useDebounceAction'
 import { departmentName } from '../../../i18n/status'
 import { productService } from '../../../services/products'
 import { productCopy as copy } from '../copy'
-import { acceptedArtwork, artworkChoices } from '../artwork'
+import { acceptedArtwork, artworkChoices, currentArtwork, uploadedKey } from '../artwork'
+import ArtworkGallery from './ArtworkGallery'
+import ArtworkPreview from './ArtworkPreview'
 import { productDraft, skuDrafts, validSkus } from '../draft'
 import type { SkuRow } from '../draft'
 import SkuEditor from './SkuEditor'
@@ -37,6 +40,10 @@ export default function ProductDialog(props: ProductDialogProps) {
   const { shop, product, categories, onClose, onSaved } = props
   const [department, setDepartment] = useState<Department>(product?.department ?? 'DAILY')
   const [imageKey, setImageKey] = useState(product?.imageKey ?? '')
+  const [gallery, setGallery] = useState(false)
+  const [selection, setSelection] = useState<{ shop: string, item: ArtworkResponse }>()
+  const uploaded = currentArtwork(shop, department, selection)
+  const knownKey = uploaded?.imageKey ?? product?.imageKey
   const [rows, setRows] = useState<SkuRow[]>(() =>
     product ? product.skus.map(source => ({ key: source.id, source })) : [{ key: crypto.randomUUID() }])
   const [warning, setWarning] = useState('')
@@ -44,13 +51,13 @@ export default function ProductDialog(props: ProductDialogProps) {
   const otc = department === 'OTC'
   const groups = categories.filter(item => item.department === department && item.active)
   const artwork = artworkChoices(__LOCAL__, shop, department)
-  const invalidArtwork = Boolean(imageKey) && !acceptedArtwork(imageKey, artwork)
+  const invalidArtwork = Boolean(imageKey) && !acceptedArtwork(imageKey, artwork, knownKey)
 
   /** 只在已完整填写规格时发起写入，同意图重试保持字段顺序不变。 */
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    if (!acceptedArtwork(imageKey, artwork)) {
+    if (!acceptedArtwork(imageKey, artwork, knownKey)) {
       event.currentTarget.querySelector<HTMLInputElement>('input[name="imageKey"]')?.focus()
       return
     }
@@ -71,6 +78,7 @@ export default function ProductDialog(props: ProductDialogProps) {
               <select disabled={!!product} value={department} onChange={event => {
                 setDepartment(event.target.value as Department)
                 setImageKey('')
+                setSelection(undefined)
               }}>
                 {Object.entries(departmentName).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
@@ -101,6 +109,11 @@ export default function ProductDialog(props: ProductDialogProps) {
           {artwork && ArtworkChoices && <Suspense fallback={<p role="status">{copy.loadingArt}</p>}>
             <ArtworkChoices choices={artwork} selected={imageKey} onChange={setImageKey} />
           </Suspense>}
+          <div className="row">
+            {uploadedKey(imageKey) && !invalidArtwork &&
+              <ArtworkPreview imageKey={imageKey} imageData={uploaded?.imageData ?? product?.imageData} />}
+            <Button onClick={() => setGallery(true)}>{copy.gallery}</Button>
+          </div>
           <label className="field">{copy.description}
             <textarea name="description" maxLength={2000} defaultValue={product?.description} required />
           </label>
@@ -126,6 +139,17 @@ export default function ProductDialog(props: ProductDialogProps) {
         <p className="hint">{copy.draftHint}</p>
         <FormActions label={copy.saveDraft} action={save} warning={warning} />
       </form>
+      {gallery && <ArtworkGallery key={shop + department} shop={shop} department={department}
+        selected={imageKey} referenced={product?.imageKey} onClose={() => setGallery(false)}
+        onChoose={item => {
+          setSelection({ shop, item })
+          setImageKey(item.imageKey)
+          setGallery(false)
+        }}
+        onArchive={key => {
+          if (key === imageKey) setImageKey('')
+          if (key === uploaded?.imageKey) setSelection(undefined)
+        }} />}
     </Dialog>
   )
 }

@@ -11,6 +11,20 @@
 td dialog { white-space: normal; text-align: left; font-size: var(--font-size-body); }
 
 /* 类目内可选素材自适应分列。固定比例预留图位，加载或失败不会推移规格表单。 */
+.artwork-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--admin-sidebar-width)), 1fr));
+  gap: var(--spacing-5);
+  overflow-wrap: anywhere;
+}
+.artwork-preview {
+  width: var(--size-cover);
+  height: var(--size-cover);
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+.artwork-gallery .artwork-preview { width: 100%; }
 .product-artwork {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-cover)), 1fr));

@@ -1,7 +1,7 @@
 /** 退回实物登记，逐一核对原出库批次。全部数量一致时才可生成最终收货凭证。 */
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { AdminOrderResponse } from '@liteshop/shared-types'
+import type { AdminOrderResponse, TicketResponse } from '@liteshop/shared-types'
 import Dialog from '../../components/Dialog'
 import FormActions from '../../components/FormActions'
 import Notice from '../../components/Notice'
@@ -15,14 +15,16 @@ import LotEditor from './LotEditor'
 /** 原单已通过岗位、工单及状态校验。实收成功后由父层重读原单。 */
 interface InspectionDialogProps {
   order: AdminOrderResponse
-  ticketId: string
+  ticket: TicketResponse
   onClose: () => void
   onSaved: () => void
 }
 
 /** 严格按工单的原出库分配验收，缺少出库依据时不接受整单放行。 */
-export default function InspectionDialog({ order, ticketId, onClose, onSaved }: InspectionDialogProps) {
-  const [counts, setCounts] = useState(() => originalLots(order))
+export default function InspectionDialog({ order, ticket, onClose, onSaved }: InspectionDialogProps) {
+  const [counts, setCounts] = useState(() => originalLots(order, ticket))
+  const requested = ticket.returnQuantity ?? 0
+  const received = counts.flatMap(item => item.rows).reduce((sum, row) => sum + (row.quantity || 0), 0)
   const [invalid, setInvalid] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const save = useDebounceAction({ perform: orderService.inspect, onSuccess: onSaved })
@@ -31,28 +33,30 @@ export default function InspectionDialog({ order, ticketId, onClose, onSaved }: 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const evidence = fieldValue(new FormData(event.currentTarget), 'evidence')
-    const items = inspectionItems(counts)
+    const items = inspectionItems(counts, ticket)
     if (!evidence || !confirmed || !items) return setInvalid(true)
     setInvalid(false)
-    save.run({ ticketId, body: { items, evidence } })
+    save.run({ ticketId: ticket.id, body: { items, evidence } })
   }
 
   return (
     <Dialog title={copy.inspect} wide locked={save.pending} onClose={onClose}>
       <strong>{order.orderNo}</strong>
+      {requested > 0 && <p aria-live="polite">{copy.requested(requested)} · {copy.received} {received}</p>}
       <p>{copy.hint}</p>
       {counts.length ? <form className="stack" onSubmit={submit} autoComplete="off">
         <fieldset className="stack" disabled={save.pending}>
-          {counts.map((item, index) => <LotEditor key={index} value={item} onChange={rows => {
+          {counts.map((item, index) => <LotEditor key={index} value={item} requested={requested} onChange={rows => {
             setConfirmed(false)
             setInvalid(false)
             setCounts(counts.map((value, i) => index === i ? { ...value, rows } : value))
           }} />)}
           <label className="field">{copy.evidence}<input name="evidence" maxLength={120} required /></label>
           <label className="check-line"><input type="checkbox" checked={confirmed} required
-            onChange={event => setConfirmed(event.target.checked)} />{copy.confirm}</label>
+            onChange={event => setConfirmed(event.target.checked)} />{requested ? copy.confirmPartial : copy.confirm}</label>
         </fieldset>
-        <FormActions action={save} label={copy.submit} warning={invalid ? copy.invalid : ''} blocked={!confirmed} />
+        <FormActions action={save} label={copy.submit} warning={invalid ? copy.invalid : ''}
+          blocked={!confirmed || (requested > 0 && requested !== received)} />
       </form> : <Notice tone="risk">{copy.invalid}</Notice>}
     </Dialog>
   )

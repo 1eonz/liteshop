@@ -67,7 +67,8 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
         return (
           <>
             <div className="spread">
-              <strong>{kindName[latest.kind]}</strong><span className="badge">{ticketName[latest.status]}</span>
+              <strong>{latest.returnQuantity ? copy.partial : kindName[latest.kind]}</strong>
+              <span className="badge">{ticketName[latest.status]}</span>
             </div>
             <dl className="facts">
               <dt>{copy.number}</dt><dd>{latest.id}</dd>
@@ -76,10 +77,17 @@ export default function TicketDialog({ ticket, onClose }: TicketDialogProps) {
               <dt>{orderCopy.state}</dt><dd>{orderName[order.status]}</dd>
               <dt>{orderCopy.payment}</dt><dd><strong>{paymentName[order.paymentStatus]}</strong></dd>
               <dt>{copy.all}</dt><dd className="number">{formatPrice(order.totalCents)}</dd>
+              {order.refundedCents !== undefined && <>
+                <dt>{orderCopy.refunded}</dt><dd className="number">{formatPrice(order.refundedCents)}</dd>
+              </>}
+              {latest.kind === 'REFUND' && latest.refundCents !== undefined && <>
+                <dt>{copy.amount}</dt><dd className="number">{formatPrice(latest.refundCents)}</dd>
+              </>}
               {order.holdReason && <><dt>{orderCopy.hold}</dt><dd>{order.holdReason}</dd></>}
               <dt>{copy.description}</dt><dd className="preserve">{latest.description}</dd>
               {latest.reply && <><dt>{copy.reply}</dt><dd className="preserve">{latest.reply}</dd></>}
             </dl>
+            {!!latest.returnQuantity && <strong>{returnCopy.requested(latest.returnQuantity)}</strong>}
             {latest.returnRequested && (latest.inspection
               ? <Receipt receipt={latest.inspection} />
               : latest.status === 'OPEN' && <Notice>{returnCopy.pending}</Notice>)}

@@ -54,6 +54,9 @@ export default function OrderDetails({ order, hideAddress }: OrderDetailsProps) 
           <dt>{copy.goods}</dt><dd className="number">{formatPrice(order.subtotalCents)}</dd>
           <dt>{copy.freight}</dt><dd className="number">{formatPrice(order.freightCents)}</dd>
           <dt>{copy.amount}</dt><dd className="number"><strong>{formatPrice(order.totalCents)}</strong></dd>
+          {order.refundedCents !== undefined && <>
+            <dt>{copy.refunded}</dt><dd className="number">{formatPrice(order.refundedCents)}</dd>
+          </>}
         </dl>
       </section>
       {address && (

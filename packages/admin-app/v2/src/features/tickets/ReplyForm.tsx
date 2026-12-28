@@ -1,4 +1,4 @@
-/** 咨询和投诉可直接答复，退款须选择拒绝或二次确认整单原路退。 */
+/** 咨询和投诉可直接答复，退款按本次申请的范围二次确认原路退。 */
 import { useState } from 'react'
 import type { AdminOrderResponse, TicketResponse, TicketUpdate } from '@liteshop/shared-types'
 import Button from '../../components/Button'
@@ -31,6 +31,7 @@ export default function ReplyForm(props: ReplyFormProps) {
   const allowed = usePermission('REFUND')
   const service = usePermission('SERVICE')
   const canRefund = allowed && policy.canRefund
+  const partial = !!ticket.returnQuantity
   const action = useDebounceAction({
     perform: ticketService.reply,
     onSuccess: () => finish(),
@@ -93,21 +94,24 @@ export default function ReplyForm(props: ReplyFormProps) {
           <Button disabled={disabled} variant="primary" onClick={() => submit('RESOLVE')}>{copy.resolve}</Button>
         )}
         {canRefund && (
-          <Button disabled={disabled} variant="outline-danger" onClick={() => submit('REFUND')}>{copy.refund}</Button>
+          <Button disabled={disabled} variant="outline-danger" onClick={() => submit('REFUND')}>
+            {partial ? copy.partialRefund : copy.refund}
+          </Button>
         )}
       </div>
       {confirming && canRefund && (
-        <Dialog title={copy.review} locked={action.pending} onClose={() => setConfirming(false)}>
-          <Notice tone="risk">{copy.reviewHint}</Notice>
+        <Dialog title={partial ? copy.partialReview : copy.review} locked={action.pending} onClose={() => setConfirming(false)}>
+          <Notice tone="risk">{partial ? copy.partialHint : copy.reviewHint}</Notice>
           <dl className="facts">
             <dt>{copy.original}</dt><dd>{order.orderNo}</dd>
-            <dt>{copy.all}</dt><dd className="number"><strong>{formatPrice(order.totalCents)}</strong></dd>
+            <dt>{copy.all}</dt><dd className="number">{formatPrice(order.totalCents)}</dd>
+            <dt>{copy.amount}</dt><dd className="number"><strong>{formatPrice(ticket.refundCents ?? order.totalCents)}</strong></dd>
             <dt>{copy.reply}</dt><dd className="preserve">{text.trim()}</dd>
           </dl>
           <div className="actions">
             <Button disabled={action.pending} onClick={() => setConfirming(false)}>{common.back}</Button>
             <Button variant="danger" disabled={disabled} busy={action.pending}
-              onClick={() => submit('REFUND')}>{copy.confirm}</Button>
+              onClick={() => submit('REFUND')}>{partial ? copy.partialConfirm : copy.confirm}</Button>
           </div>
         </Dialog>
       )}

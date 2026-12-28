@@ -11,7 +11,7 @@ export const overviewCopy = {
   morePaid: '最近 20 笔没有待发货单，请在「查看已付款」核对更早的订单。',
   totals: '七日合计',
   open: '待处理工单',
-  openHint: '处理咨询、质量投诉和整单退款。',
+  openHint: '处理咨询、质量投诉和退货退款。',
   stock: '低库存规格',
   amount: '已付金额',
   products: '展示中商品',

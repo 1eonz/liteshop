@@ -3,6 +3,8 @@ import type { AdminProductResponse } from '@liteshop/shared-types'
 import { common } from '../../../i18n/common'
 import { departmentName } from '../../../i18n/status'
 import { productCopy as copy } from '../copy'
+import { uploadedKey } from '../artwork'
+import ArtworkPreview from './ArtworkPreview'
 
 /** 只展示从本店商品列表取得的文案及素材键，不加载运营文本提供的外部地址。 */
 interface ProductFactsProps {
@@ -22,7 +24,9 @@ export default function ProductFacts({ product }: ProductFactsProps) {
         <dt>{copy.instruction}</dt><dd className="preserve">{product.instructions || common.noValue}</dd>
       </>}
       <dt>{copy.warning}</dt><dd className="preserve">{product.warning || common.noValue}</dd>
-      <dt>{copy.artwork}</dt><dd>{product.imageKey}</dd>
+      <dt>{copy.artwork}</dt><dd>{product.imageKey}
+        {uploadedKey(product.imageKey) && <ArtworkPreview imageKey={product.imageKey} imageData={product.imageData} />}
+      </dd>
       <dt>{copy.maximum}</dt><dd>{product.maxPerOrder}</dd>
       <dt>{copy.policy}</dt><dd className="preserve">{product.returnPolicy || common.noValue}</dd>
     </dl>

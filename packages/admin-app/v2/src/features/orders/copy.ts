@@ -23,6 +23,7 @@ export const orderCopy = {
   freight: '运费',
   count: '件数',
   amount: '订单金额',
+  refunded: '累计已退',
   batch: '分配批号',
   logistics: '平台物流',
   dispatched: '已出库包裹',

@@ -1,0 +1,9 @@
+/* 原始凭证收起时不挤占跟进空间。长编号和原始文字在弹窗内折行。 */
+.care-voucher summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  padding-block: var(--spacing-2);
+}
+.care-voucher, .care-row { overflow-wrap: anywhere; }
+.care-row { display: grid; gap: var(--spacing-2); }
+.care-row + .care-row { border-top: var(--border); padding-top: var(--spacing-3); }

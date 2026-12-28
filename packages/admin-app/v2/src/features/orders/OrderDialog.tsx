@@ -1,5 +1,5 @@
 /** 工作台、列表和召回结果都通过此入口按订单引用取回本店最新详情。 */
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AdminOrderResponse } from '@liteshop/shared-types'
 import Button from '../../components/Button'
@@ -8,6 +8,8 @@ import LoadBoundary from '../../components/LoadBoundary'
 import Notice from '../../components/Notice'
 import useDebounceAction from '../../hooks/useDebounceAction'
 import { orderService } from '../../services/orders'
+import { common } from '../../i18n/common'
+import { careCopy } from '../care/copy'
 import { usePermission } from '../session/access'
 import ReturnPanel from '../returns/ReturnPanel'
 import ChangeDialog from './ChangeDialog'
@@ -16,6 +18,9 @@ import ShipForm from './ShipForm'
 import { mayShip, needsShippingCheck, scopedOrder } from './shipping'
 import { orderCopy as copy } from './copy'
 import './orders.css'
+
+// 仅在服务岗位主动查看时下载凭证和跟进模块。
+const CareDialog = lazy(() => import('../care/CareDialog'))
 
 /** 上层只传订单引用，避免把列表快照当成实时发货授权。 */
 interface OrderDialogProps {
@@ -28,6 +33,8 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
   const canAdjust = usePermission('ADJUST')
   const canShip = usePermission('SHIP')
   const canReceive = usePermission('RETURNS')
+  const canServe = usePermission('SERVICE')
+  const [careOpen, setCareOpen] = useState(false)
   const [editing, setEditing] = useState<AdminOrderResponse>()
   const client = useQueryClient()
   // 权限切换后使用独立的查询，旧地址不能被新岗位的首次渲染或改址弹窗复用。
@@ -93,6 +100,8 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
               onSaved={value => reflect(value, 'shipped')} onReview={review} />
           )}
           <div className="actions">
+            {canServe && <Button disabled={order.isFetching || sync.pending}
+              onClick={() => setCareOpen(true)}>{careCopy.title}</Button>}
             <Button disabled={order.isFetching || sync.pending} busy={order.isFetching}
               onClick={refresh}>{copy.lookUp}</Button>
             {canShip && needsShippingCheck(data) && (
@@ -100,6 +109,10 @@ export default function OrderDialog({ orderId, onClose }: OrderDialogProps) {
                 busy={sync.pending} onClick={() => sync.run(orderId)}>{copy.check}</Button>
             )}
           </div>
+          {canServe && careOpen && <Suspense fallback={<p role="status">{common.loading}</p>}>
+            <CareDialog key={orderId} orderId={orderId} orderNo={data.orderNo}
+              hasOtc={data.groups.some(group => group.department === 'OTC')} onClose={() => setCareOpen(false)} />
+          </Suspense>}
         </>
       )}</LoadBoundary>
       {canAdjust && editing && <ChangeDialog order={scopedOrder(orderId, editing, canShip)} onClose={() => setEditing(undefined)} onSaved={value => {

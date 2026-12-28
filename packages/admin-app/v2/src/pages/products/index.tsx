@@ -146,7 +146,7 @@ export default function ProductsPage() {
       </section>
       {groupsOpen && canEdit && groups.data && <CategoryDialog items={groups.data.items}
         onClose={() => setGroupsOpen(false)} onRefresh={refresh} />}
-      {editing && canEdit && groups.data && access && <ProductDialog categories={groups.data.items}
+      {editing && canEdit && groups.data && access && <ProductDialog key={access.shop} categories={groups.data.items}
         shop={access.shop} product={editing === 'new' ? undefined : editing}
         onSaved={saved} onClose={() => setEditing(undefined)} />}
       {selected && !query.isError && <InventoryDialog product={selected} syncing={query.isFetching}

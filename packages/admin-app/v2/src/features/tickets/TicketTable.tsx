@@ -29,7 +29,7 @@ export default function TicketTable({ tickets, onOpen, compact }: TicketTablePro
             <strong>{compact ? ticket.id.slice(-10) : ticket.id}</strong>
             <p className="muted">{formatTime(ticket.createdAt)}</p>
           </td>
-          <td>{kindName[ticket.kind]}</td>
+          <td>{ticket.returnQuantity ? copy.partial : kindName[ticket.kind]}</td>
           {!compact && <>
             <td><span className="badge" data-tone={ticket.status === 'OPEN' ? undefined : 'quiet'}>
               {ticketName[ticket.status]}

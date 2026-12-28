@@ -7,13 +7,17 @@ import { returnCopy as copy } from './copy'
 /** 原单行和批号不可修改，只将新一组清点行交回父表单。 */
 interface LotEditorProps {
   value: LotCount
+  requested: number
   onChange: (rows: CountRow[]) => void
 }
 
 /** 切换实物状态必须重新勾选复入，避免开封行沿用上一行的可售判断。 */
-export default function LotEditor({ value, onChange }: LotEditorProps) {
+export default function LotEditor({ value, requested, onChange }: LotEditorProps) {
   const { lot, line, rows } = value
+  const limit = lot.returnableQuantity ?? lot.quantity
+  const maximum = requested ? Math.min(limit, requested) : limit
   const counted = rows.reduce((sum, row) => sum + (row.quantity || 0), 0)
+  const valid = requested ? counted <= maximum : counted === limit
 
   /** 拆出一件时保留原行状态和行键，数量变化后原行复入需再次确认。 */
   function split() {
@@ -34,12 +38,18 @@ export default function LotEditor({ value, onChange }: LotEditorProps) {
           <h3>{line.title} · {line.skuLabel}</h3>
           <p className="muted">{copy.lot} {lot.lotNo} · {copy.original} {lot.quantity}</p>
         </div>
-        <strong className={counted === lot.quantity ? 'accent' : 'risk'}>{copy.received} {counted} / {lot.quantity}</strong>
+        <strong className={valid ? 'accent' : 'risk'}>{copy.received} {counted} / {limit}</strong>
       </div>
+      {requested > 0 && <div className="row">
+        <span>{copy.available} {limit}</span>
+        {limit > 0 && <Button onClick={() => onChange(rows.length ? [] : [blankCount(1)])}>
+          {rows.length ? copy.deselect : copy.select}
+        </Button>}
+      </div>}
       {line.returnPolicy && <p className="hint">{line.returnPolicy}</p>}
       {rows.map(row => <div key={row.key} className="form-grid">
         <label className="field">{copy.count}
-          <input type="number" min={1} max={lot.quantity} required value={Number.isNaN(row.quantity) ? '' : row.quantity}
+          <input type="number" min={1} max={maximum} required value={Number.isNaN(row.quantity) ? '' : row.quantity}
             onChange={event => patch(row, { quantity: event.target.valueAsNumber, restock: false })} />
         </label>
         <label className="field">{copy.condition}
@@ -58,7 +68,7 @@ export default function LotEditor({ value, onChange }: LotEditorProps) {
           {copy.remove}
         </Button>}
       </div>)}
-      {rows.length < lot.quantity && <Button onClick={split}>{copy.split}</Button>}
+      {rows.length > 0 && rows.length < maximum && <Button onClick={split}>{copy.split}</Button>}
     </section>
   )
 }
