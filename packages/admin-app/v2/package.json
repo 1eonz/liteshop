@@ -18,10 +18,13 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
-    "@liteshop/shared-types": "link:../../shared-types/v2",
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
     "@liteshop/shared-tokens": "link:../../shared-tokens/v2",
+    "@liteshop/shared-types": "link:../../shared-types/v2",
     "@tanstack/react-query": "5.102.8",
     "axios": "1.13.6",
+    "immer": "5.3.6",
     "lucide-react": "0.577.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",

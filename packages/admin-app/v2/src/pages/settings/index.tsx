@@ -1,5 +1,6 @@
 /** 门店资料和范围设置共享一次读取。保存后使用服务端返回的修订号替换旧表单。 */
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { PanelsTopLeft } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../components/Button'
 import { usePermission } from '../../features/session/access'
@@ -16,11 +17,15 @@ import { copy } from './copy'
 import './settings.css'
 
 const settingsKey = ['settings'] as const
+// 仅在进入装修时加载拖拽、编辑历史和预览素材，不拖慢日常开关操作。
+const StoreEditor = lazy(() => import('./editor'))
 
 /** 403 与 409 均不自动重试。先用最新配置替换冲突表单，再等待运营人员重新选择。 */
 export default function SettingsPage() {
   const client = useQueryClient()
   const canEditProfile = usePermission('PROFILE')
+  const canDesign = usePermission('SETTINGS')
+  const [editing, setEditing] = useState(false)
   const [profile, setProfile] = useState(false)
   const settings = useQuery({ queryKey: settingsKey, queryFn: settingsService.get })
   const [message, setMessage] = useState<'profileSaved' | 'saved' | 'conflict' | 'reloading' | 'forbidden'>()
@@ -38,6 +43,10 @@ export default function SettingsPage() {
         refreshing={settings.isFetching} onRefresh={() => void settings.refetch()} />
       <LoadBoundary query={settings}>{data => (
         <div className="stack">
+          {canDesign && <div className="spread surface toolbar">
+            <div><h2>{copy.storefront}</h2><p className="muted">{copy.layoutHint}</p></div>
+            <Button variant="primary" onClick={() => setEditing(true)}><PanelsTopLeft aria-hidden />{copy.editor}</Button>
+          </div>}
           {message && <Notice tone={message === 'saved' || message === 'profileSaved' ? 'success' : 'risk'}>{copy[message]}</Notice>}
           <div className="settings-grid">
             {/* 自然失效不一定变更修订号，许可变化同样需要丢弃旧草稿。 */}
@@ -67,6 +76,9 @@ export default function SettingsPage() {
           </div>
         </div>
       )}</LoadBoundary>
+      {editing && canDesign && settings.data && <Suspense fallback={<p role="status">{common.loading}</p>}>
+        <StoreEditor key={settings.data.code} shop={settings.data.name} onClose={() => setEditing(false)} />
+      </Suspense>}
       {profile && canEditProfile && <ProfileDialog onClose={() => setProfile(false)} onSaved={() => {
         setProfile(false)
         setMessage('profileSaved')

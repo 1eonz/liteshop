@@ -1,0 +1,50 @@
+/* 桌面画布和单独预览共用一套缩放前尺寸，窄屏时只按可用宽度收窄。 */
+.studio-phone {
+  width: min(100%, var(--studio-phone));
+  margin-inline: auto;
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  padding-bottom: var(--spacing-3);
+  overflow-wrap: anywhere;
+}
+.studio-fixed { padding: var(--spacing-4); border-bottom: var(--border); }
+.studio-fixed > div:first-child { color: var(--color-accent); margin-bottom: var(--spacing-3); }
+.studio-fixed strong { font-size: var(--font-size-title); }
+.studio-fixed .caption .lucide, .studio-art .lucide { width: var(--size-chevron); }
+.studio-block { padding: var(--spacing-3) var(--spacing-4); color: var(--color-text); }
+.studio-block[data-preset="TINT"] { background: var(--color-tint); }
+.studio-search {
+  background: var(--color-background);
+  border-radius: var(--radius-pill);
+  padding-inline: var(--spacing-4);
+  min-height: var(--size-touch);
+}
+.studio-space { display: block; height: var(--spacing-4); }
+.studio-space[data-size="SMALL"] { height: var(--spacing-1); }
+.studio-space[data-size="LARGE"] { height: var(--spacing-8); }
+
+/* 随包静物图在左侧留出标语位置，缺少留白的图片把去向移至图下，避免文字覆盖商品。 */
+.studio-art { display: block; position: relative; }
+.studio-art img { width: 100%; aspect-ratio: 9 / 4; object-fit: cover; border-radius: var(--radius-md); }
+.studio-art-caption { display: flex; align-items: center; justify-content: space-between; padding-top: var(--spacing-2); }
+.studio-art[data-art="RITUAL"] .studio-art-caption {
+  position: absolute;
+  inset: 0 auto 0 var(--spacing-4);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  color: var(--color-accent);
+  gap: var(--spacing-2);
+}
+.studio-art[data-art="RITUAL"] strong { font-size: var(--font-size-title); }
+.studio-dots { display: flex; justify-content: center; gap: var(--spacing-1); padding-top: var(--spacing-2); }
+.studio-dots i { width: var(--spacing-2); height: var(--spacing-2); background: var(--color-muted); border-radius: var(--radius-pill); }
+.studio-dots i:first-child { background: var(--color-accent); width: var(--spacing-5); }
+
+/* 样例用于核对网格列数和间距，价格从示例整数分格式化。 */
+.studio-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--spacing-3); gap: var(--spacing-3); }
+.studio-products[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.studio-product { display: grid; align-content: start; gap: var(--spacing-1); }
+.studio-product img { width: 100%; object-fit: cover; aspect-ratio: 1.1; border-radius: var(--radius-md); }
+.studio-products[data-columns="1"] img { aspect-ratio: 2; }
