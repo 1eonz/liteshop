@@ -1,0 +1,76 @@
+/** 公共子路径以 JSON 快照为输入，验证白名单、页面上限及草稿隔离，运行时不加载编译工具。 */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { migrateComponent, migrateLayout } from '@liteshop/shared-types/layout';
+
+// 一页覆盖全部组件，广告与轮播故意共用原始素材，确保两者迁移后互不影响。
+const banner = { art: 'CARE', target: 'DAILY' };
+const base = { version: 1, preset: 'PLAIN' };
+const search = { ...base, id: 1, type: 'SEARCH', hint: 'PRODUCT' };
+const slides = [banner, { art: 'HEALTH', target: 'GUIDE' }, { art: 'RITUAL', target: 'CATALOG' }];
+const carousel = { ...base, id: 2, type: 'CAROUSEL', slides, intervalMs: 3000 };
+const grid = { ...base, id: 3, type: 'PRODUCT_GRID', source: 'FEATURED', count: 8, columns: 2 };
+const ad = { ...base, id: 4, type: 'IMAGE_AD', banner };
+const spacer = { ...base, id: 5, type: 'SPACER', size: 'SMALL', preset: 'TINT' };
+const page = [search, carousel, grid, ad, spacer];
+
+// 后续编辑草稿时，任何一帧都不能通过引用回写到原快照。
+test('五类组件保持原顺序且深层配置独立', () => {
+  const next = migrateLayout(page);
+  assert.deepEqual(next, page);
+  next[1].slides[0].art = 'HEALTH';
+  assert.equal(next[3].banner.art, 'CARE');
+  assert.equal(banner.art, 'CARE');
+  assert.deepEqual(migrateLayout(page), page);
+});
+
+// 对每类配置逐个移除必填字段，或混入其他字段。非法区块不能被跳过后继续渲染。
+test('缺字段、未知版本、未声明属性与错误编号均使整页不可用', () => {
+  const invalid = [null, [], 'SEARCH', true, { ...spacer, type: 'SCRIPT' }];
+  for (const block of page) {
+    for (const key of Object.keys(block)) {
+      const incomplete = { ...block };
+      delete incomplete[key];
+      invalid.push(incomplete);
+    }
+    invalid.push({ ...block, version: 2 }, { ...block, preset: 'CUSTOM' }, { ...block, url: '/other' });
+  }
+  for (const id of [0, -1, 1.01, '2', true, 2147483648]) invalid.push({ ...grid, id });
+  for (const item of invalid) {
+    assert.equal(migrateComponent(item), null);
+    assert.equal(migrateLayout([item]), null);
+  }
+  assert.equal(migrateComponent({ ...ad, id: 2147483647 }).id, 2147483647);
+});
+
+// 避免素材内嵌自由文案或任意动作。轮播时间单位必须为毫秒，不能截断或擅改帧数。
+test('广告、轮播、搜索、商品与空白配置均按白名单读取', () => {
+  const invalid = [
+    { ...search, hint: '自由文案' }, { ...spacer, size: '90vh' },
+    { ...carousel, intervalMs: 3 }, { ...carousel, slides: [banner] },
+    { ...carousel, slides: [...slides, ...slides] }, { ...carousel, slides: Array(3) },
+    { ...grid, source: 'PRIVATE' }, { ...grid, count: 3 }, { ...grid, columns: '1' },
+  ];
+  for (const frame of [null, { ...banner, art: 'REMOTE' }, { ...banner, target: 'https://example.invalid' },
+    { ...banner, title: '自选文案' }, { art: 'HEALTH' }]) {
+    invalid.push({ ...ad, banner: frame }, { ...carousel, slides: [banner, frame] });
+  }
+  for (const item of invalid) assert.equal(migrateComponent(item), null);
+  const valid = { ...carousel, slides: [...slides, banner, banner], intervalMs: 8000 };
+  assert.deepEqual(migrateComponent(valid), valid);
+});
+
+// 结构校验允许空草稿。能否作为首页发布由发布层额外判断，不能误删全空白的编辑中页面。
+test('整页上限为 20 块、一个搜索与三个网格，编号必须唯一', () => {
+  assert.deepEqual(migrateLayout([]), []);
+  assert.equal(migrateLayout({}), null);
+  assert.equal(migrateLayout(Array(1)), null);
+  const full = Array.from({ length: 20 }, (_, i) => ({ ...spacer, id: i + 1 }));
+  assert.deepEqual(migrateLayout(full), full);
+  assert.equal(migrateLayout([...full, { ...ad, id: 21 }]), null);
+  assert.equal(migrateLayout([search, { ...ad, id: 1 }]), null);
+  assert.equal(migrateLayout([search, { ...search, id: 2 }]), null);
+  const grids = [1, 2, 3].map((id) => ({ ...grid, id, source: 'DAILY' }));
+  assert.deepEqual(migrateLayout(grids), grids);
+  assert.equal(migrateLayout([...grids, { ...grid, id: 4 }]), null);
+});

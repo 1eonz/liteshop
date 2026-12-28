@@ -39,6 +39,12 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## 商城装修客户端布局
+
+`package.json` 使用独立子路径 `@liteshop/shared-types/layout` 暴露 [布局类型](layout.d.ts) 和 [纯 JavaScript 校验入口](layout.js)。编辑器从这里导入 `StoreBlock`、`StoreBanner`、`StoreLayout` 和 `migrateComponent`、`migrateLayout`。根入口、v2.2.0 版本和网络契约不变。布局只用于本地编辑、导入导出和预览，不代表已向服务器提交。
+
+对解析后的区块数组调用 `migrateLayout`。合法结果是独立副本，空数组可继续编辑。未知组件版本、额外字段、非法动作或无效编号等都会使整页返回 `null`，此时应保留原稿并提示导入失败。单块预览可以使用 `migrateComponent`，整页数量和编号限制仍需检查。消费示例见 [类型用例](tests/layout.ts) 与 [布局测试](tests/layout.test.mjs)。
+
 ## v2.2.0 兼容说明
 
 与 v2.0 相比，v2.1 和 v2.2 累计增加 22 个运营操作。当前契约共 61 个操作（含微信通知）和 95 个具名模型。原接口补充的字段可选，旧客户端仍可按原参数调用。使用新增能力前先确认服务端版本。
