@@ -33,6 +33,7 @@ class OrderSummary(Output):
     status: OrderStatus
     payment_status: PaymentStatus
     total_cents: Cents
+    refunded_cents: Cents
     item_count: int
     created_at: AwareDatetime
     expires_at: AwareDatetime
@@ -59,6 +60,8 @@ class TicketCreate(Input):
     kind: TicketKind
     description: Nonempty = Field(max_length=500)
     return_requested: StrictBool = False
+    # 未传时维持整退。序列化省略内部零值，旧客户端重放的请求摘要保持不变。
+    return_quantity: int = Field(default=0, strict=True, ge=1, le=99, exclude_if=lambda n: n == 0)
 
 
 class TicketUpdate(Input):
@@ -80,6 +83,9 @@ class TicketResponse(Output):
     reply: str
     created_at: AwareDatetime
     return_requested: bool
+    return_quantity: int
+    refund_cents: Cents
+    refund_verified: bool
     inspection: ReturnReceiptResponse | None
 
 

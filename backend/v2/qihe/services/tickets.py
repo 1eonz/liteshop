@@ -5,7 +5,7 @@ from qihe.repositories import funds
 from qihe.repositories.base import insert
 from qihe.schemas.common import PageResponse, PaginationQuery, TicketStatus
 from qihe.schemas.orders import TicketCreate, TicketResponse, TicketUpdate
-from qihe.services import channel_scope, refunds
+from qihe.services import channel_scope, refunds, return_amounts
 from qihe.services import order_views as views
 from qihe.services.access import permissions
 from qihe.services.context import Work
@@ -31,6 +31,9 @@ async def create(work: Work, order_id: str, body: TicketCreate) -> TicketRespons
         raise conflict("请在支付核实后申请订单服务")
     if body.return_requested and body.kind != "REFUND":
         raise invalid("returnRequested")
+    if body.return_quantity and not body.return_requested:
+        raise invalid("returnQuantity")
+    amount = 0
     if body.kind == "REFUND":
         # 原交易无法核实仍可咨询、投诉；不能建立可能交给错误商户处理的退款意图。
         channel_scope.require(work.runtime.config, order)
@@ -40,12 +43,11 @@ async def create(work: Work, order_id: str, body: TicketCreate) -> TicketRespons
             else order.status == "PAID"
         )
         if not valid_status or order.payment_status != "SUCCESS":
-            raise conflict("请按当前履约状态选择未发货退款或整单退回")
-        if body.return_requested and await funds.returned(work.db, order.id):
-            raise conflict("原单已完成退回验收")
+            raise conflict("请按当前履约状态选择未发货退款或退回商品")
         pending = await funds.tickets(work.db, order.shop, order_id=order.id, status="OPEN")
         if any(t.kind == "REFUND" for t in pending):
             raise conflict("本单已有退款申请")
+        amount = await return_amounts.quote(work, order, body.sku_id, body.return_quantity)
     row = await insert(
         work.db,
         funds.Ticket(
@@ -55,6 +57,8 @@ async def create(work: Work, order_id: str, body: TicketCreate) -> TicketRespons
             kind=body.kind,
             description_secret=work.security.seal(body.description),
             return_requested=body.return_requested,
+            return_quantity=body.return_quantity,
+            refund_cents=amount,
             inspection=None,
         ),
     )
@@ -90,10 +94,12 @@ async def reply(work: Work, ticket_id: str, body: TicketUpdate) -> TicketRespons
     if body.action == "REFUND":
         channel_scope.require(work.runtime.config, order)
     if previous:
-        if body.action == "REFUND" and order.payment_status == "REFUNDING":
+        # 前一笔回执迟到时不能误查后续独立工单的退款。
+        if body.action == "REFUND" and row.status == "OPEN" and order.payment_status == "REFUNDING":
             payment = await funds.payment(work.db, order.id)
             if payment:
                 await refunds.verify(work, order, payment)
+                return views.ticket(work, await _lookup(work, ticket_id))
         return views.ticket(work, row)
     if not body.reply.strip():
         raise invalid("reply")

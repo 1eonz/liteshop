@@ -29,6 +29,8 @@ class Order(Record):
     subtotal_cents: Mapped[int]
     freight_cents: Mapped[int]
     total_cents: Mapped[int]
+    # 核销时随退款事件同事务更新，列表只读摘要，不逐单查询流水。
+    refunded_cents: Mapped[int] = mapped_column(default=0, server_default="0")
     item_count: Mapped[int]
     expires_at: Mapped[datetime]
     groups: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
@@ -39,6 +41,7 @@ class Order(Record):
     shipping_sync: Mapped[str] = mapped_column(default="NOT_REQUIRED")
     shipped_at: Mapped[datetime | None]
     __table_args__ = (
+        CheckConstraint("refunded_cents BETWEEN 0 AND total_cents"),
         UniqueConstraint("account_id", "client_request_id"),
         CheckConstraint("status IN ('PENDING_PAYMENT','PAID','SHIPPED','COMPLETED','CANCELLED')"),
         CheckConstraint(

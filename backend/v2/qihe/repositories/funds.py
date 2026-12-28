@@ -1,6 +1,6 @@
 """支付、已核实流水、服务工单与退款查询，所有状态更新遵循先锁原订单的顺序。"""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
@@ -73,6 +73,9 @@ async def ticket_page(
         Ticket.kind,
         Ticket.status,
         Ticket.return_requested,
+        Ticket.return_quantity,
+        Ticket.refund_cents,
+        Ticket.refund_verified,
         Ticket.description_secret,
         Ticket.reply_secret,
         Ticket.created_at,
@@ -102,10 +105,12 @@ async def ticket(db: AsyncSession, shop: str, ticket_id: str) -> Ticket | None:
 
 
 async def refund(db: AsyncSession, payment_id: str) -> Refund | None:
-    """仅按原支付单查找唯一的整单退款。"""
+    """优先核实唯一未决款。已核实的末笔只供重复查证直接返回。"""
     return await db.scalar(
         select(Refund)
         .where(Refund.payment_id == payment_id)
+        .order_by(Refund.verified, Refund.created_at.desc(), Refund.id)
+        .limit(1)
         .execution_options(populate_existing=True)
     )
 
@@ -117,6 +122,18 @@ async def attempted(db: AsyncSession, order_id: str) -> bool:
     )
 
 
-async def returned(db: AsyncSession, order_id: str) -> ReturnReceipt | None:
-    """在原订单锁内核实该订单是否已经做过整单退回验收。"""
-    return await db.scalar(select(ReturnReceipt).where(ReturnReceipt.order_id == order_id))
+async def receipts(db: AsyncSession, order_id: str) -> list[ReturnReceipt]:
+    """在原单锁下汇总所有历史实收，不限工单申请顺序。"""
+    return list(await db.scalars(select(ReturnReceipt).where(ReturnReceipt.order_id == order_id)))
+
+
+async def confirmed_cents(db: AsyncSession, payment_id: str) -> int:
+    """核账直接累加本支付已核实的退款，不单独依赖订单摘要。"""
+    return int(
+        await db.scalar(
+            select(func.sum(Refund.amount_cents)).where(
+                Refund.payment_id == payment_id, Refund.verified
+            )
+        )
+        or 0
+    )

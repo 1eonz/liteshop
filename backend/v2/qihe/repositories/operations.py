@@ -35,7 +35,9 @@ async def metrics(
     active = listed_ids(shop, departments, artwork).subquery()
     warnings = low_skus(shop, departments, cutoff, artwork).subquery()
     waiting = and_(Order.status == "PAID", Order.payment_status == "SUCCESS")
-    paid = func.sum(Order.total_cents).filter(Order.payment_status.in_(("SUCCESS", "REFUNDING")))
+    paid = func.sum(Order.total_cents - Order.refunded_cents).filter(
+        Order.payment_status.in_(("SUCCESS", "REFUNDING"))
+    )
     tickets = select(func.count(Ticket.id)).where(Ticket.shop == shop, Ticket.status == "OPEN")
     query = select(
         func.count(Order.id),

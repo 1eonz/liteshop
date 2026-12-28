@@ -144,6 +144,9 @@ async def test_real_async_sdk_only_on_mock_transport(monkeypatch: pytest.MonkeyP
             status = 204
             body = b""
         elif path in ("/v3/refund/domestic/refunds", "/v3/refund/domestic/refunds/" + refund_id):
+            if request.method == "POST":
+                # 比较 SDK 最终送出的原单总额及本次退回金额，避免两者被混用。
+                assert json.loads(request.content)["amount"] == refund["amount"]
             body = json.dumps(refund).encode()
         else:
             raise AssertionError("不允许意外的外部调用或证书下载")
@@ -167,6 +170,13 @@ async def test_real_async_sdk_only_on_mock_transport(monkeypatch: pytest.MonkeyP
             assert (await channel.refund(refund_id, transaction, 920, query)).status == "SUCCESS"
         with pytest.raises(ApiError):
             await channel.refund(refund_id, transaction, 921, True)
+        refund["amount"] = {"total": 920, "refund": 230, "currency": "CNY"}
+        for query in (False, True):
+            assert (
+                await channel.refund(refund_id, transaction, 230, query, total=920)
+            ).status == "SUCCESS"
+        with pytest.raises(ApiError):
+            await channel.refund(refund_id, transaction, 230, True, total=919)
         await channel.close(trade_id)
         headers, body = fixture.callback(trade)
         assert channel.callback(headers, body) == result

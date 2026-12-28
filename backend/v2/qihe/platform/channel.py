@@ -63,9 +63,15 @@ class Channel(Protocol):
         ...
 
     async def refund(
-        self, reference: str, transaction: str, amount: int, query: bool
+        self,
+        reference: str,
+        transaction: str,
+        amount: int,
+        query: bool,
+        *,
+        total: int | None = None,
     ) -> RefundResult:
-        """按唯一退款编号提交或核对整单退款。"""
+        """按退款号提交或核实本次 amount 分。total 为原交易总分，省略时沿用整退。"""
         ...
 
     async def shipping(

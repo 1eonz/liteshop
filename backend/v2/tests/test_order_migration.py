@@ -88,6 +88,7 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
                         Order.status,
                         Order.payment_status,
                         Order.total_cents,
+                        Order.refunded_cents,
                         Order.quote_id,
                         Order.item_count,
                     ).where(Order.id == "legacy")
@@ -100,6 +101,7 @@ async def test_identity_columns_are_forward_only_and_nullable(settings: Settings
                 "PENDING_PAYMENT",
                 "PENDING",
                 1800,
+                0,  # 无历史核销流水，新增累计退款应为零。
                 "quote",
                 1,
             )

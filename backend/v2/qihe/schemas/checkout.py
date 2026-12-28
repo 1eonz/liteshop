@@ -97,6 +97,8 @@ class OrderLine(Output):
     department: Department
     price_cents: Cents
     quantity: Quantity
+    # 只在读取原单详情时补充，报价、下单与改单的不可变快照不携带当前退回状态。
+    returnable_quantity: int | None = Field(default=None, ge=0, exclude_if=lambda n: n is None)
     # 老订单缺失的字段在序列化时省略，禁止以当前资料伪造原确认。
     weight_grams: int | None = Field(
         default=None, ge=1, le=1000000, exclude_if=lambda value: value is None

@@ -89,6 +89,8 @@ class DispatchLot(Output):
     sku_id: Reference
     lot_no: Reference
     quantity: Quantity
+    # 从未验收时沿用出库件数，保持整单交接输入兼容。
+    returnable_quantity: int | None = Field(default=None, ge=0, exclude_if=lambda n: n is None)
 
 
 class ReturnItem(Input):
@@ -102,7 +104,7 @@ class ReturnItem(Input):
 
 
 class ReturnInspection(Input):
-    """按整单提交实物清单，最多五十项规格各拆成九十九个单件批次。"""
+    """按工单提交实物清单，最多五十项规格各拆成九十九个单件批次。"""
 
     items: list[ReturnItem] = Field(min_length=1, max_length=4950)
     evidence: str = Field(min_length=1, max_length=120)

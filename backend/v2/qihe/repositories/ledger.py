@@ -17,6 +17,8 @@ async def append(
     quantity: int,
     physical_delta: int,
     locked_delta: int,
+    *,
+    ticket_id: str | None = None,
 ) -> None:
     """按已锁定的批次一次插入库存快照。无匹配即中断上层事务，防止库存与台账分离。"""
     columns = (
@@ -27,6 +29,7 @@ async def append(
         "sku_id",
         "batch_id",
         "order_id",
+        "ticket_id",
         "request_id",
         "title",
         "sku_label",
@@ -47,6 +50,7 @@ async def append(
             Sku.id,
             Batch.id,
             literal(order_id),
+            literal(ticket_id),
             literal(request_id),
             Product.title,
             Sku.label,

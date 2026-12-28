@@ -101,14 +101,21 @@ class OfflineChannel:
         return self.charge
 
     async def refund(
-        self, reference: str, transaction: str, amount: int, query: bool
+        self,
+        reference: str,
+        transaction: str,
+        amount: int,
+        query: bool,
+        *,
+        total: int | None = None,
     ) -> RefundResult:
         """首次退款可以模拟渠道成功、响应丢失。再次查询须使用同一编号。"""
         self.refund_checks += int(query)
         if (
             not self.charge
             or self.charge.transaction != transaction
-            or self.charge.amount != amount
+            or self.charge.amount != (amount if total is None else total)
+            or not 0 < amount <= self.charge.amount
         ):
             raise forbidden()
         if query and reference not in self.refunded:

@@ -197,9 +197,18 @@ class Wechat(MiniProgram):
         return self._trade(data)
 
     async def refund(
-        self, reference: str, transaction: str, amount: int, query: bool
+        self,
+        reference: str,
+        transaction: str,
+        amount: int,
+        query: bool,
+        *,
+        total: int | None = None,
     ) -> RefundResult:
-        """按原交易流水全额退款；只承认编号、金额、币种和微信流水均匹配的结果。"""
+        """分开核验原单支付总分与本次申请金额，禁止将部分退款当作原单总额。"""
+        original = amount if total is None else total
+        if not 0 < amount <= original:
+            raise forbidden()
         if query:
             result = await _call(
                 self._sdk.query_refund(out_refund_no=reference), absent="RESOURCE_NOT_EXISTS"
@@ -209,7 +218,7 @@ class Wechat(MiniProgram):
                 self._sdk.refund(
                     out_refund_no=reference,
                     transaction_id=transaction,
-                    amount={"total": amount, "refund": amount, "currency": "CNY"},
+                    amount={"total": original, "refund": amount, "currency": "CNY"},
                 )
             )
         if not result:
@@ -223,7 +232,7 @@ class Wechat(MiniProgram):
             or type(money.get("refund")) is not int
             or money.get("refund") != amount
             or type(money.get("total")) is not int
-            or money.get("total") != amount
+            or money.get("total") != original
             or money.get("currency", "CNY") != "CNY"
             or not isinstance(channel_id, str)
             or not channel_id

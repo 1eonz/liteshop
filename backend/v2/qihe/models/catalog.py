@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from qihe.models.base import Record
@@ -102,6 +102,8 @@ class InventoryEntry(Record):
     sku_id: Mapped[str] = mapped_column(ForeignKey("skus.id"))
     batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"))
     order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"))
+    # 原出库仍按订单和批次唯一。逆向调账按本次实收工单唯一，以便分次从同一批退货。
+    ticket_id: Mapped[str | None] = mapped_column(ForeignKey("tickets.id"))
     request_id: Mapped[str]
     title: Mapped[str]
     sku_label: Mapped[str]
@@ -113,7 +115,15 @@ class InventoryEntry(Record):
     physical: Mapped[int]
     locked: Mapped[int]
     __table_args__ = (
-        UniqueConstraint("batch_id", "order_id", "kind"),
+        Index(
+            "uq_stock_forward",
+            "batch_id",
+            "order_id",
+            "kind",
+            unique=True,
+            postgresql_where=text("ticket_id IS NULL"),
+        ),
+        UniqueConstraint("batch_id", "ticket_id", "kind", name="uq_stock_ticket"),
         CheckConstraint("quantity >= 0 AND physical >= locked AND locked >= 0"),
         Index("ix_inventory_shop_time", "shop", "created_at"),
         Index("ix_inventory_shop_sku", "shop", "sku_id", "created_at"),

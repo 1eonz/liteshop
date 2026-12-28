@@ -7,7 +7,13 @@ from qihe.services.context import Work
 
 
 async def record(
-    work: Work, kind: Movement, batch_id: str, quantity: int, order_id: str | None = None
+    work: Work,
+    kind: Movement,
+    batch_id: str,
+    quantity: int,
+    order_id: str | None = None,
+    *,
+    ticket_id: str | None = None,
 ) -> None:
     """实物只因入库、出库和合格复入发生增减，隔离和召回只记录涉及件数。"""
     physical = 0
@@ -30,6 +36,7 @@ async def record(
         quantity,
         physical,
         locked,
+        ticket_id=ticket_id,
     )
 
 

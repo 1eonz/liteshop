@@ -20,7 +20,7 @@ from qihe.schemas.orders import (
     ShippingSync,
     TicketResponse,
 )
-from qihe.services import catalog, channel_scope
+from qihe.services import catalog, channel_scope, return_amounts
 from qihe.services.access import permissions
 from qihe.services.context import Work
 from qihe.services.freight import allowed_rule
@@ -46,6 +46,7 @@ def summary(order: repo.Order) -> OrderSummary:
         status=cast(OrderStatus, order.status),
         payment_status=cast(PaymentStatus, order.payment_status),
         total_cents=order.total_cents,
+        refunded_cents=order.refunded_cents,
         item_count=order.item_count,
         created_at=order.created_at,
         expires_at=order.expires_at,
@@ -81,6 +82,9 @@ def ticket(work: Work, row: funds.Ticket, *, hidden: bool = False) -> TicketResp
         reply=work.security.open(row.reply_secret) if row.reply_secret and not hidden else "",
         created_at=row.created_at,
         return_requested=row.return_requested,
+        return_quantity=row.return_quantity,
+        refund_cents=row.refund_cents,
+        refund_verified=row.refund_verified,
         inspection=receipt(row.inspection) if row.return_requested and row.inspection else None,
     )
 
@@ -198,6 +202,14 @@ async def detail(work: Work, order: repo.Order, *, admin: bool = False) -> Order
         for item in g.items
     }
     tickets = await funds.tickets(work.db, order.shop, order_id=order.id)
+    # 利用工单已批量加载的实收关系，不为每个规格另查数据库。
+    received = return_amounts.received([row.inspection for row in tickets if row.inspection])
+    if received.units:
+        for group in original:
+            for line in group.items:
+                line.returnable_quantity = max(0, line.quantity - received.units[line.sku_id])
+        for lot in check.dispatched:
+            lot.returnable_quantity = max(0, lot.quantity - received.lots[lot.sku_id, lot.lot_no])
     refund_open = any(t.kind == "REFUND" and t.status == "OPEN" for t in tickets)
     if refund_open and paid and not check.reason:
         check.reason = "退款申请待处理"

@@ -92,13 +92,19 @@ async def products(
              WHERE o.shop=:shop AND NOT c.needs_review AND o.payment_status IN ('SUCCESS','REFUNDING')
                AND o.status IN ('PAID','SHIPPED','COMPLETED')
                AND c.created_at>=:start_at AND c.created_at<:end_at GROUP BY o.id
+        ), returned AS (
+            SELECT t.order_id, t.sku_id, sum(t.return_quantity) AS units
+              FROM tickets t JOIN sold s ON s.id=t.order_id
+             WHERE t.refund_verified AND t.return_quantity>0 GROUP BY t.order_id,t.sku_id
         )
         SELECT item->>'productId' AS product_id,
                (array_agg(item->>'title' ORDER BY posted DESC,sold.id))[1] AS title,
-               sum((item->>'quantity')::int) AS quantity,
-               sum((item->>'priceCents')::bigint*(item->>'quantity')::int) AS subtotal
+               sum((item->>'quantity')::int - coalesce(r.units,0)) AS quantity,
+               sum((item->>'priceCents')::bigint*((item->>'quantity')::int-coalesce(r.units,0))) AS subtotal
           FROM sold CROSS JOIN LATERAL jsonb_array_elements(sold.groups) AS package
                     CROSS JOIN LATERAL jsonb_array_elements(package->'items') AS item
+              LEFT JOIN returned r ON r.order_id=sold.id AND r.sku_id=item->>'skuId'
+             WHERE (item->>'quantity')::int>coalesce(r.units,0)
          GROUP BY product_id ORDER BY quantity DESC,subtotal DESC,product_id LIMIT 10
     """)
     result = await db.execute(query, {"shop": shop, "start_at": start_at, "end_at": end_at})

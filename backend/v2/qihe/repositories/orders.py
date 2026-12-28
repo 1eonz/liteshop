@@ -39,6 +39,7 @@ async def orders(
         Order.status,
         Order.payment_status,
         Order.total_cents,
+        Order.refunded_cents,
         Order.item_count,
         Order.created_at,
         Order.expires_at,

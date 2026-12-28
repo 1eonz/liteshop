@@ -1,4 +1,4 @@
-"""仓配按整单核实实收。入库可售只由明确合格复入产生，资金核实由独立退款服务执行。"""
+"""仓配按工单核实实收。入库可售只由明确合格复入产生，资金核实由独立退款服务执行。"""
 
 from collections import Counter
 
@@ -8,7 +8,7 @@ from qihe.repositories import funds, orders
 from qihe.repositories import ledger as repository
 from qihe.repositories.base import insert
 from qihe.schemas.fulfillment import ReturnInspection, ReturnItem, ReturnReceiptResponse
-from qihe.services import catalog, channel_scope, ledger, order_views
+from qihe.services import catalog, channel_scope, ledger, order_views, return_amounts
 from qihe.services.context import Work
 
 
@@ -19,14 +19,17 @@ async def receive(
     batch: stock.Batch,
     selected: catalog.Selection,
     policy: str | None,
+    ticket_id: str,
 ) -> int:
     """待检数量不计入库存。只允许仓配明确核实原条款、现行资料和封签后复入日用品。"""
     total = sum(item.quantity for item in items)
     approved = sum(item.quantity for item in items if item.restock)
     # 一个批次允许多种实收状态，但每种库存动作只汇总一条流水，防止解包后重复记账。
-    await ledger.record(work, "RETURN", batch.id, total, order.id)
+    await ledger.record(work, "RETURN", batch.id, total, order.id, ticket_id=ticket_id)
     if total > approved:
-        await ledger.record(work, "QUARANTINE", batch.id, total - approved, order.id)
+        await ledger.record(
+            work, "QUARANTINE", batch.id, total - approved, order.id, ticket_id=ticket_id
+        )
     if not approved:
         return 0
     product = selected.product
@@ -42,12 +45,14 @@ async def receive(
     if not await repository.restock(work.db, batch.id, approved):
         raise conflict("原批次状态已变化")
     product.revision += 1
-    await ledger.record(work, "RESTOCK", batch.id, approved, order.id)
+    await ledger.record(work, "RESTOCK", batch.id, approved, order.id, ticket_id=ticket_id)
     return approved
 
 
-async def check_items(work: Work, order: orders.Order, body: ReturnInspection) -> int:
-    """一规格可拆批，同批可按封签与处置拆分。每批汇总须和原出库精确一致。"""
+async def check_items(
+    work: Work, order: orders.Order, ticket: funds.Ticket, body: ReturnInspection
+) -> int:
+    """一规格可拆批，同批可按封签与处置拆分。累计件数不能超过原出库，本次实收必须匹配工单。"""
     lines = {line.sku_id: line for group in order_views.groups(order) for line in group.items}
     selections = await catalog.select_skus(work, list(lines), editing=True)
     if set(selections) != set(lines) or any(
@@ -65,7 +70,8 @@ async def check_items(work: Work, order: orders.Order, body: ReturnInspection) -
             raise invalid("items")
         seen.add(key)
         requested.setdefault((item.sku_id, item.lot_no), []).append(item)
-    if len(requested) != len(allocations):
+    prior = return_amounts.received(await funds.receipts(work.db, order.id))
+    if not ticket.return_quantity and len(requested) != len(allocations):
         raise invalid("items")
     received: Counter[str] = Counter()
     restocked = 0
@@ -73,16 +79,34 @@ async def check_items(work: Work, order: orders.Order, body: ReturnInspection) -
         batch = batches.get(allocation.batch_id)
         if not batch or allocation.state != "SHIPPED":
             raise conflict("无法核对原出库批次")
-        parts = requested.pop((batch.sku_id, batch.lot_no), [])
-        if not parts or sum(part.quantity for part in parts) != allocation.quantity:
+        lot = (batch.sku_id, batch.lot_no)
+        parts = requested.pop(lot, [])
+        quantity = sum(part.quantity for part in parts)
+        if quantity + prior.lots[lot] > allocation.quantity or (
+            not ticket.return_quantity and quantity != allocation.quantity
+        ):
             raise conflict("实收数量或批号与原出库不一致")
-        received[batch.sku_id] += allocation.quantity
+        if not parts:
+            continue
+        received[batch.sku_id] += quantity
         restocked += await receive(
-            work, order, parts, batch, selections[batch.sku_id], lines[batch.sku_id].return_policy
+            work,
+            order,
+            parts,
+            batch,
+            selections[batch.sku_id],
+            lines[batch.sku_id].return_policy,
+            ticket.id,
         )
+    expected = (
+        {ticket.sku_id: ticket.return_quantity}
+        if ticket.return_quantity
+        else {sku: line.quantity for sku, line in lines.items()}
+    )
     if (
-        received != {sku: line.quantity for sku, line in lines.items()}
-        or sum(received.values()) != order.item_count
+        requested
+        or received != expected
+        or received.total() != (ticket.return_quantity or order.item_count)
     ):
         raise conflict("实收与原单总数不符")
     return restocked
@@ -104,7 +128,7 @@ async def inspect(work: Work, ticket_id: str, body: ReturnInspection) -> ReturnR
     ):
         raise missing()
     channel_scope.require(work.runtime.config, order)
-    receipt = await funds.returned(work.db, order.id)
+    receipt = ticket.inspection
     if replay:
         if not receipt or receipt.id != replay.resource or receipt.ticket_id != ticket.id:
             raise missing()
@@ -119,7 +143,12 @@ async def inspect(work: Work, ticket_id: str, body: ReturnInspection) -> ReturnR
         raise conflict("请核对原单和实收状态")
     if not body.evidence.strip():
         raise invalid("evidence")
-    restocked = await check_items(work, order, body)
+    if ticket.refund_cents != await return_amounts.quote(
+        work, order, ticket.sku_id, ticket.return_quantity
+    ):
+        raise conflict("原单计价与申请金额不符")
+    restocked = await check_items(work, order, ticket, body)
+    count = ticket.return_quantity or order.item_count
     receipt = await insert(
         work.db,
         funds.ReturnReceipt(
@@ -128,9 +157,9 @@ async def inspect(work: Work, ticket_id: str, body: ReturnInspection) -> ReturnR
             actor=work.actor,
             evidence_secret=work.security.seal(body.evidence.strip()),
             items=[item.model_dump() for item in body.items],
-            received=order.item_count,
+            received=count,
             restocked=restocked,
-            quarantined=order.item_count - restocked,
+            quarantined=count - restocked,
         ),
     )
     await work.record(

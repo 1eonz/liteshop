@@ -1,4 +1,4 @@
-"""未交运整退释放原占用，交运后整退需先核验实收且不重复动库存。"""
+"""未交运整退释放原占用，交运后退回需先核验实收且不重复动库存。"""
 
 from dataclasses import dataclass
 
@@ -6,7 +6,7 @@ from qihe.core.errors import conflict, missing
 from qihe.platform.channel import RefundResult
 from qihe.repositories import funds, orders
 from qihe.repositories.base import insert, now
-from qihe.services import channel_scope, inventory, settlement
+from qihe.services import channel_scope, inventory, return_amounts, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -21,8 +21,28 @@ def receipt_matches(order: orders.Order, ticket: funds.Ticket) -> bool:
         and receipt
         and receipt.order_id == order.id
         and receipt.ticket_id == ticket.id
-        and receipt.received == order.item_count
+        and receipt.received == (ticket.return_quantity or order.item_count)
     )
+
+
+async def check_amount(
+    work: Work, order: orders.Order, payment: funds.Payment, ticket: funds.Ticket
+) -> None:
+    """提交和核销都要独立核对原到账、已退流水和申请金额，不能信任单一缓存数值。"""
+    charge = await funds.charge(work.db, payment.transaction_id or "")
+    amount = await return_amounts.quote(
+        work, order, ticket.sku_id, ticket.return_quantity, exclude=ticket.id
+    )
+    if (
+        not charge
+        or charge.order_id != order.id
+        or charge.payment_id != payment.id
+        or charge.amount_cents != order.total_cents
+        or ticket.refund_verified
+        or amount != ticket.refund_cents
+        or await funds.confirmed_cents(work.db, payment.id) != order.refunded_cents
+    ):
+        raise conflict("本单支付、申请及退款记录需人工核对")
 
 
 async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.Payment:
@@ -39,14 +59,16 @@ async def begin(work: Work, order: orders.Order, ticket: funds.Ticket) -> funds.
         or await funds.needs_review(work.db, order.id)
     ):
         raise conflict("请先核实付款及退回实收情况")
-    if await funds.refund(work.db, payment.id):
+    await check_amount(work, order, payment, ticket)
+    active = await funds.refund(work.db, payment.id)
+    if active and not active.verified:
         raise conflict("退款申请正在处理")
     await insert(
         work.db,
         funds.Refund(
             payment_id=payment.id,
             ticket_id=ticket.id,
-            amount_cents=order.total_cents,
+            amount_cents=ticket.refund_cents,
             submitted=True,
         ),
     )
@@ -91,11 +113,15 @@ async def _target(work: Work, order: orders.Order, payment: funds.Payment) -> Re
     if (
         order.payment_status != "REFUNDING"
         or payment.status != "REFUNDING"
-        or event.amount_cents != order.total_cents
+        or not 0 < event.amount_cents <= order.total_cents - order.refunded_cents
     ):
         raise conflict()
     if isinstance(event, funds.LateRefund):
-        if order.status != "CANCELLED" or order.mode != "WECHAT":
+        if (
+            order.status != "CANCELLED"
+            or order.mode != "WECHAT"
+            or event.amount_cents != order.total_cents
+        ):
             raise conflict()
         return RefundTarget(event, payment.transaction_id, None)
     ticket = await funds.ticket(work.db, order.shop, event.ticket_id)
@@ -106,7 +132,8 @@ async def _target(work: Work, order: orders.Order, payment: funds.Payment) -> Re
         or ticket.status != "OPEN"
     ):
         raise missing()
-    if not receipt_matches(order, ticket):
+    await check_amount(work, order, payment, ticket)
+    if not receipt_matches(order, ticket) or event.amount_cents != ticket.refund_cents:
         raise conflict()
     return RefundTarget(event, payment.transaction_id, ticket)
 
@@ -123,14 +150,21 @@ async def verify(
     else:
         await work.reserve_channel("refund", order.id)
         identity = target.identity
+        total = order.total_cents
         reference, transaction, amount, _ = identity
         # 迟到款从补偿任务进入，必须先查原退款号；只有首次人工受理可直接提交。
         query = not initial or target.ticket is None
         async with work.outside():
-            result = await work.channel.refund(reference, transaction, amount, query=query)
+            result = await work.channel.refund(
+                reference, transaction, amount, query=query, total=total
+            )
             if query and result.status == "ABSENT":
-                result = await work.channel.refund(reference, transaction, amount, query=False)
+                result = await work.channel.refund(
+                    reference, transaction, amount, query=False, total=total
+                )
         await settlement.refresh(work, order, payment)
+        if payment.transaction_id != transaction or order.total_cents != total:
+            raise conflict("退款资料变化，请按原渠道核实")
         target = await _target(work, order, payment)
         if target is None:
             return
@@ -146,9 +180,12 @@ async def verify(
             await settlement.advance(work, order, "PAID", "CANCELLED")
         # 出库后的实收已由仓库登记，财务退款不能再次增加实物或撤销历史物流。
         target.ticket.status = "RESOLVED"
+        target.ticket.refund_verified = True
     target.event.verified = True
     target.event.verified_at = now()
     target.event.channel_id = result.reference
-    order.payment_status = "REFUNDED"
-    payment.status = "REFUNDED"
+    # 已交运原单在部分退款后仍支持签收与后续申请。累计退清才标为全额退款。
+    order.refunded_cents += target.event.amount_cents
+    order.payment_status = "REFUNDED" if order.refunded_cents == order.total_cents else "SUCCESS"
+    payment.status = order.payment_status
     await work.audit("refundConfirmed" if target.ticket else "lateRefundConfirmed", order.id)
