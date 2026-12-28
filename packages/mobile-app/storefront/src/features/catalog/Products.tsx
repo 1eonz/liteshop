@@ -17,7 +17,7 @@ import { Notice, Waiting } from '../../components/Feedback';
 import { productArt } from './artwork';
 import { availableDepartments, catalogRecovery } from './model';
 import CategoryFilter from './CategoryFilter';
-import ProductPicture from './ProductPicture';
+import CatalogImage from './CatalogImage';
 import next from '../../assets/icons/next.png';
 import './catalog.css';
 
@@ -31,7 +31,7 @@ function ProductTile({ product }: ProductTileProps) {
   const art = productArt(product);
   return (
     <ShopButton variant="plain" className="product-tile" onClick={() => openScene('product', product.id)}>
-      {art && <ProductPicture className="product-tile__image" src={art} lazy />}
+      {art && <CatalogImage className="product-tile__image" src={art} lazy />}
       <Text className="product-tile__name">{product.title}</Text>
       <Text className="shop-note">{product.subtitle}</Text>
       <View className="product-tile__meta">

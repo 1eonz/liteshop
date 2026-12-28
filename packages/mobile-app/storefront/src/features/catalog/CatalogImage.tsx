@@ -4,14 +4,14 @@ import { Image, Text, View } from '@tarojs/components';
 import { catalogWords } from '../../words/catalog';
 
 /** 地址只能来自当前可见范围内的 productArt，列表可延迟首屏外的图片加载。 */
-interface ProductPictureProps {
+interface CatalogImageProps {
   src: string;
   className: string;
   lazy?: boolean;
 }
 
 /** 单次失败不重复请求。替换素材时按新地址判断，避免旧图片迟到的错误遮掉新图。 */
-export default function ProductPicture({ src, className, lazy = false }: ProductPictureProps) {
+export default function CatalogImage({ src, className, lazy = false }: CatalogImageProps) {
   const [failed, setFailed] = useState<string>();
   if (failed === src) {
     return (

@@ -2,7 +2,7 @@
 import { Text, View } from '@tarojs/components';
 import type { ProductResponse, Sku } from '@liteshop/shared-types';
 import { productArt } from '../../../features/catalog/artwork';
-import ProductPicture from '../../../features/catalog/ProductPicture';
+import CatalogImage from '../../../features/catalog/CatalogImage';
 import QuantityInput from '../../../components/QuantityInput';
 import ShopButton from '../../../components/ShopButton';
 import { Notice } from '../../../components/Feedback';
@@ -30,7 +30,7 @@ export default function SkuPicker({
   return (
     <View className="shop-stack">
       <View className="shop-row product-detail__picked">
-        {art && <ProductPicture src={art} className="product-detail__thumbnail" />}
+        {art && <CatalogImage src={art} className="product-detail__thumbnail" />}
         <View className="shop-grow">
           <Text className="shop-price">{formatPrice(sku.priceCents)}</Text>
           <Text className="shop-subtitle">{product.title}</Text>

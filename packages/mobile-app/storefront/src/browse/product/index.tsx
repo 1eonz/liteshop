@@ -8,7 +8,7 @@ import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
 import { productArt } from '../../features/catalog/artwork';
-import ProductPicture from '../../features/catalog/ProductPicture';
+import CatalogImage from '../../features/catalog/CatalogImage';
 import { currentSku } from '../../features/catalog/model';
 import { catalogService } from '../../services/catalog';
 import { useBuyer } from '../../store/session';
@@ -132,7 +132,7 @@ function Detail({ shop, id }: DetailProps) {
   );
   return (
     <>
-      {art && <ProductPicture className="product-detail__hero" src={art} />}
+      {art && <CatalogImage className="product-detail__hero" src={art} />}
       <View className="product-detail__title">
         <View className="shop-row">
           {/* 公开浏览只报最低价，购买渠道显示当前所选规格的实时单价。 */}
