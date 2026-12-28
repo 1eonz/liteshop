@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.3.0
+  version: 2.4.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -2787,6 +2787,226 @@ paths:
                     format: uuid
         default:
           $ref: '#/components/responses/Error'
+  /admin/artworks:
+    get:
+      operationId: listArtworks
+      summary: 本店按类目分页选图
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 本店按类目分页选图
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/ArtworksResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: uploadArtwork
+      summary: 上传并规范化一张本店商品图
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ArtworkCreate'}
+      responses:
+        '200':
+          description: 上传并规范化一张本店商品图
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/ArtworkResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /admin/artworks/{imageKey}:
+    delete:
+      operationId: archiveArtwork
+      summary: 停用本店未引用的上传图
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: imageKey
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '200':
+          description: 停用本店未引用的上传图
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/ResultResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /notifications:
+    get:
+      operationId: getNotifications
+      summary: 读取本人本店订阅及最近服务通知
+      tags: [买家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 读取本人本店订阅及最近服务通知
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/NotificationsResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+    put:
+      operationId: updateNotifications
+      summary: 本人明确选择本店通知渠道或撤销授权
+      tags: [买家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NotificationUpdate'}
+      responses:
+        '200':
+          description: 本人明确选择本店通知渠道或撤销授权
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/NotificationsResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /admin/orders/{orderId}/care:
+    get:
+      operationId: getOrderCare
+      summary: 读取本店原单凭证、药学服务及召回跟进
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - name: orderId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '200':
+          description: 读取本店原单凭证、药学服务及召回跟进
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/OrderCareResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: recordOrderCare
+      summary: 登记服务、跟进或重试本单通知
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - name: orderId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CareCreate'}
+      responses:
+        '200':
+          description: 登记服务、跟进或重试本单通知
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/OrderCareResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /orders/{orderId}/voucher:
+    get:
+      operationId: getVoucher
+      summary: 读取本人本店已付款原单的销售凭证
+      tags: [买家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Age'
+      - name: orderId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '200':
+          description: 读取本人本店已付款原单的销售凭证
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: {$ref: '#/components/schemas/VoucherResponse'}
+                  requestId: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     Bearer:
@@ -2937,6 +3157,119 @@ components:
           type: string
         data:
           type: 'null'
+    # 受控商品图。原文件经服务端核实并去除元数据，只返回规范化 JPEG，不接收外链。
+    ArtworkCreate:
+      type: object
+      additionalProperties: false
+      required: [department, mime, content]
+      properties:
+        department: {$ref: '#/components/schemas/Department'}
+        mime: {type: string, enum: [image/jpeg, image/png]}
+        content: {type: string, minLength: 4, maxLength: 1048576, description: 原图的标准 Base64，无 data 前缀，解码后最多 768 KiB}
+    ArtworkResponse:
+      type: object
+      additionalProperties: false
+      required: [imageKey, department, imageData]
+      properties:
+        imageKey: {type: string, maxLength: 64}
+        department: {$ref: '#/components/schemas/Department'}
+        imageData: {type: string, maxLength: 32768, description: 规范化后的 JPEG Base64，不带前缀}
+    ArtworksResponse:
+      type: object
+      additionalProperties: false
+      required: [list, page, total, size]
+      properties:
+        list: {type: array, items: {$ref: '#/components/schemas/ArtworkResponse'}}
+        page: {type: integer}
+        size: {type: integer}
+        total: {type: integer}
+    # 买家只接收中性的服务通知，本地模拟不会调用短信或微信平台。
+    NotificationUpdate:
+      type: object
+      additionalProperties: false
+      required: [subscribe, sms, revision]
+      properties:
+        subscribe: {type: boolean}
+        sms: {type: boolean}
+        revision: {type: integer, minimum: 1}
+    ServiceNotice:
+      type: object
+      additionalProperties: false
+      required: [id, orderId, kind, createdAt, subscriptionState, smsState]
+      properties:
+        id: {type: string}
+        orderId: {type: string}
+        kind: {type: string, enum: [RECALL, SHIPMENT, REFUND, SERVICE]}
+        createdAt: {type: string, format: date-time}
+        subscriptionState: {$ref: '#/components/schemas/DeliveryState'}
+        batchId: {type: string, description: 仅商家查看召回时带出原批次编号}
+        smsState: {$ref: '#/components/schemas/DeliveryState'}
+    DeliveryState:
+      type: string
+      enum: [DISABLED, SIMULATED, FAILED, PENDING]
+    NotificationsResponse:
+      type: object
+      additionalProperties: false
+      required: [subscribe, sms, revision, list]
+      properties:
+        subscribe: {type: boolean}
+        sms: {type: boolean}
+        revision: {type: integer, minimum: 1}
+        list: {type: array, items: {$ref: '#/components/schemas/ServiceNotice'}, maxItems: 50}
+    # 凭证沿用原单快照，不包含收货地址和电话。药学记录仅供本店有权人员查阅。
+    VoucherResponse:
+      type: object
+      additionalProperties: false
+      required: [orderNo, shopName, paidAt, paidCents, refundedCents, lines]
+      properties:
+        orderNo: {type: string}
+        shopName: {type: string}
+        paidAt: {type: string, format: date-time}
+        paidCents: {type: integer, minimum: 0}
+        refundedCents: {type: integer, minimum: 0}
+        lines: {type: array, items: {$ref: '#/components/schemas/VoucherLine'}}
+    VoucherLine:
+      type: object
+      additionalProperties: false
+      required: [title, label, quantity, unitCents, lots, approvalNo, manufacturer]
+      properties:
+        title: {type: string}
+        label: {type: string}
+        quantity: {type: integer}
+        unitCents: {type: integer}
+        lots: {type: array, items: {type: string}}
+        approvalNo: {type: string}
+        manufacturer: {type: string}
+    CareCreate:
+      type: object
+      additionalProperties: false
+      required: [kind, note]
+      properties:
+        kind: {type: string, enum: [PHARMACY, FOLLOW_UP, RETRY]}
+        note: {type: string, minLength: 1, maxLength: 300}
+        noticeId: {type: string, minLength: 1, maxLength: 64, description: 仅跟进或重试时指定本单的原通知}
+        outcome: {type: string, enum: [UNREACHED, CONTACTED, DISPOSED], description: 仅召回跟进时必填}
+    CareRecord:
+      type: object
+      additionalProperties: false
+      required: [id, kind, note, createdAt, noticeId, actorId, outcome]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [PHARMACY, FOLLOW_UP, RETRY]}
+        note: {type: string}
+        noticeId: {type: string}
+        actorId: {type: string, description: 本店操作人编号}
+        outcome: {type: string, enum: ['', UNREACHED, CONTACTED, DISPOSED]}
+        createdAt: {type: string, format: date-time}
+    OrderCareResponse:
+      type: object
+      additionalProperties: false
+      required: [orderId, voucher, records, notices]
+      properties:
+        orderId: {type: string}
+        voucher: {anyOf: [{$ref: '#/components/schemas/VoucherResponse'}, {type: 'null'}]}
+        records: {type: array, items: {$ref: '#/components/schemas/CareRecord'}}
+        notices: {type: array, items: {$ref: '#/components/schemas/ServiceNotice'}}
     StoreBanner:
       type: object
       description: 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。
@@ -3197,7 +3530,7 @@ components:
           type: boolean
     ProductSummary:
       type: object
-      description: imageKey 只允许映射已随包发布的静物素材，不解析成链接。
+      description: imageKey 是素材标识。仅使用本店规范化图片或已知随包素材，不解析成链接。
       additionalProperties: false
       required:
       - id
@@ -3208,6 +3541,7 @@ components:
       - priceCents
       - available
       properties:
+        imageData: {type: string, maxLength: 32768, description: 本店规范化 JPEG 的 Base64，随包素材省略或为空}
         id:
           type: string
           minLength: 1
@@ -3282,6 +3616,7 @@ components:
       - maxPerOrder
       - skus
       properties:
+        imageData: {type: string, maxLength: 32768}
         id:
           type: string
           minLength: 1
@@ -3380,6 +3715,7 @@ components:
       - maxPerOrder
       - blockedReason
       properties:
+        imageData: {type: string, maxLength: 32768}
         skuId:
           type: string
           minLength: 1
@@ -3582,6 +3918,8 @@ components:
       - priceCents
       - quantity
       properties:
+        imageData: {type: string, maxLength: 32768}
+        returnableQuantity: {type: integer, minimum: 0, description: 该行当前可申请的件数}
         productId:
           type: string
           minLength: 1
@@ -3729,6 +4067,7 @@ components:
       - createdAt
       - expiresAt
       properties:
+        refundedCents: {type: integer, minimum: 0}
         id:
           type: string
           minLength: 1
@@ -3788,13 +4127,14 @@ components:
           maxItems: 3
     TicketCreate:
       type: object
-      description: 未交运整单退款仍用 REFUND。已发货或已收货需显式 returnRequested=true 申请整单退回。质量反馈独立受理。
+      description: 未交运整单退款仍用 REFUND。已发货或已收货需显式 returnRequested=true 申请退回，携带 returnQuantity 时只退指定规格。质量反馈独立受理。
       additionalProperties: false
       required:
       - skuId
       - kind
       - description
       properties:
+        returnQuantity: {type: integer, minimum: 1, maximum: 99, description: 交运后只退所选规格的件数。省略时仍按原整退流程处理}
         skuId:
           type: string
           minLength: 1
@@ -3820,6 +4160,9 @@ components:
       - reply
       - createdAt
       properties:
+        returnQuantity: {type: integer, minimum: 0}
+        refundCents: {type: integer, minimum: 0, description: 服务端按原单计算的退款申请金额，到账以核实状态为准}
+        refundVerified: {type: boolean, description: 仅该工单的渠道退款已成功核实}
         id:
           type: string
           minLength: 1
@@ -3851,7 +4194,7 @@ components:
           type: boolean
     TicketUpdate:
       type: object
-      description: 售后答复与资金退回独立。未交运的整单退款走原程序，已交运订单整单退款需要本店仓配完成原批次验收，退回实物另行隔离或复入。
+      description: 售后答复与资金退回独立。未交运的整单退款走原程序，已交运订单整退或按件退款均需要本店仓配完成原批次验收，退回实物另行隔离或复入。
       additionalProperties: false
       required:
       - action
@@ -3895,6 +4238,7 @@ components:
       - merchantTradeNo
       - shippingSync
       properties:
+        refundedCents: {type: integer, minimum: 0}
         id:
           type: string
           minLength: 1
@@ -4204,6 +4548,7 @@ components:
       - revision
       - skus
       properties:
+        imageData: {type: string, maxLength: 32768}
         id:
           type: string
           minLength: 1
@@ -4353,6 +4698,7 @@ components:
       - canShip
       - batchNumbers
       properties:
+        refundedCents: {type: integer, minimum: 0}
         id:
           type: string
           minLength: 1
@@ -5757,6 +6103,7 @@ components:
       - lotNo
       - quantity
       properties:
+        returnableQuantity: {type: integer, minimum: 0, description: 原出库批次扣除历次已验收数量的可退上限}
         skuId:
           type: string
           minLength: 1
