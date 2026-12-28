@@ -41,23 +41,23 @@ export default function TicketProgress({ order, onRefresh, refreshing }: TicketP
         <ShopButton variant="plain" loading={refreshing} onClick={onRefresh}>{orderWords.queryService}</ShopButton>
       </View>
       {order.tickets.map((item) => (
-        <View key={item.id} className="shop-section shop-stack">
+        <View key={item.id} className="ticket-progress shop-stack">
           <View className="shop-row">
             <Text className="shop-subtitle">{item.returnRequested ? orderWords.returnRequest : orderWords.kinds[item.kind]}</Text>
             <Text className="shop-pill">{orderWords.progress[item.status]}</Text>
           </View>
           <Text className="shop-note">{localTime(item.createdAt)}</Text>
           {visible.has(item.skuId) && item.description ? (
-            <>
+            <View className="ticket-progress__message">
               <Text>{item.description}</Text>
               {item.reply && <Text className="shop-note">{orderWords.reply} · {item.reply}</Text>}
-            </>
+            </View>
           ) : <Text>{orderWords.hiddenTicket}</Text>}
           {item.kind === 'REFUND' && (
-            <>
+            <View className="ticket-progress__refund">
               <ReturnProgress item={item} />
               <Text className="shop-note">{orderWords.funds} · {orderWords.payments[order.paymentStatus]}</Text>
-            </>
+            </View>
           )}
         </View>
       ))}

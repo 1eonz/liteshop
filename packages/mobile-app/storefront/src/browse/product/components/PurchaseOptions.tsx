@@ -14,7 +14,6 @@ import { queryClient } from '../../../api/query';
 import { catalogWords } from '../../../words/catalog';
 import { feedback } from '../../../words/feedback';
 import { storeWords } from '../../../words/store';
-import { formatPrice } from '../../../utils/display';
 import { ActionBar, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
 import BottomDrawer from '../../../platform/BottomDrawer';
@@ -151,11 +150,8 @@ export default function PurchaseOptions({
           )}
         </BottomDrawer>
       )}
-      <View className="shop-section shop-stack">
-        <View className="shop-row">
-          <Text className="shop-price">{formatPrice(sku.priceCents)}</Text>
-          <Text className="shop-note">{catalogWords.remaining(sku.availableStock, product.maxPerOrder)}</Text>
-        </View>
+      <View className="shop-section product-detail__purchase">
+        <Text className="product-detail__stock">{catalogWords.remaining(sku.availableStock, product.maxPerOrder)}</Text>
         <ShopButton
           className="product-detail__summary"
           variant="plain"

@@ -1,6 +1,17 @@
 /** 买家订单的展示和可操作性只来自服务端能力及当前页可见范围，不引入额外状态机。 */
 import type { OrderResponse, OrderSummary } from '@liteshop/shared-types';
 
+/** 只从履约状态确定当前节点。退款不回退已发货的事实，取消单没有可延续的节点。 */
+export function fulfillmentStep(status: OrderSummary['status']) {
+  switch (status) {
+    case 'PENDING_PAYMENT': return 0;
+    case 'PAID': return 1;
+    case 'SHIPPED': return 2;
+    case 'COMPLETED': return 3;
+    case 'CANCELLED': return null;
+  }
+}
+
 /** 仅以已展示的件数判断是否需要恢复声明，金额始终沿用服务端总额。 */
 export function hasHiddenGroup(order: Pick<OrderResponse, 'itemCount' | 'groups'>) {
   const visible = order.groups.reduce((count, group) =>

@@ -1,12 +1,27 @@
 /* 独立商品陈列不裁切包装，规格和警示留在可滚动正文，不放进遮罩。 */
 .product-detail__hero {
   width: 100%;
-  height: calc(var(--size-banner) + var(--spacing-24));
+  display: block;
+  aspect-ratio: 1;
+  height: auto;
+  min-height: calc(var(--size-banner) + var(--spacing-24));
   background: var(--color-background);
   border-radius: var(--radius-lg);
 }
 .product-detail__title { margin-top: var(--spacing-4); }
 .product-detail__title .shop-title { margin-top: var(--spacing-2); }
+.product-detail__title .shop-price, .product-detail__picked .shop-price { font-size: var(--font-size-feature); }
+.product-detail__from { margin-left: var(--spacing-1); font-size: var(--font-size-small); }
+.shop-section.product-detail__purchase { padding: var(--spacing-3) 0; }
+.product-detail__stock {
+  display: block;
+  color: var(--color-accent);
+  background: var(--color-tint);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-small);
+  margin-bottom: var(--spacing-3);
+}
 /* 摘要和抽屉使用同一规格、件数与价格。长名称允许折行，保持箭头的可见性。 */
 .product-detail__summary { width: 100%; justify-content: flex-start; gap: var(--spacing-3); text-align: left; }
 .product-detail__summary .shop-subtitle { flex-shrink: 0; }
@@ -17,9 +32,14 @@
   aspect-ratio: 1;
   height: auto;
   border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+.product-detail__picked {
+  padding-bottom: var(--spacing-3);
+  border-bottom: var(--size-stroke) solid var(--color-line);
 }
 /* 规格相邻排列，短规格不分散到两端。窄屏较长规格自动折行。 */
-.product-detail__choices { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+.product-detail__choices { display: flex; flex-wrap: wrap; gap: var(--spacing-2); padding-block: var(--spacing-2); }
 .product-detail__option {
   gap: var(--spacing-2);
   border: var(--size-stroke) solid var(--color-line);
@@ -33,6 +53,11 @@
   font-weight: var(--font-weight-heading);
 }
 .product-detail__tag { font-size: var(--font-size-caption); flex-shrink: 0; }
+.product-detail__choices .product-detail__option.shop-button--blocked {
+  opacity: 1;
+  color: var(--color-muted);
+  background: var(--color-background);
+}
 /* 按钮利用可用行宽，窄屏减少横向留白。系统放大文字后换行的按钮独占整行。 */
 .product-detail__actions { display: flex; width: 100%; flex-wrap: wrap; gap: var(--spacing-1); }
 .product-detail__actions .shop-button { flex: 1 1 auto; font-size: var(--font-size-small); }

@@ -48,6 +48,11 @@ export default function HomeCarousel({ block }: HomeCarouselProps) {
         ))}
       </Swiper>
       <View className="home-carousel__controls">
+        <View className="home-carousel__dots" aria-hidden>
+          {slides.map((_, index) => (
+            <View key={index} className={index === position ? 'home-carousel__dot home-carousel__dot--current' : 'home-carousel__dot'} />
+          ))}
+        </View>
         <ShopButton variant="plain" label={homeWords.previous} onClick={() => move(-1)}>
           <Image className="shop-chevron home-carousel__back" src={next} mode="aspectFit" aria-hidden />
         </ShopButton>

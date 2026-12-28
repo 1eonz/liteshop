@@ -32,6 +32,7 @@ function CatalogContent({ shop }: CatalogContentProps) {
           <ShopButton
             key={item ?? 'all'}
             variant={department === item ? 'soft' : 'plain'}
+            pressed={department === item}
             className="catalog-tabs__item"
             onClick={() => {
               setQuery('');

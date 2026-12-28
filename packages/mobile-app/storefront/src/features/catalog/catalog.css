@@ -3,7 +3,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: var(--spacing-5) var(--spacing-3);
+  gap: var(--spacing-3);
   margin: var(--spacing-2) 0 var(--spacing-4);
 }
 .product-tile {
@@ -14,31 +14,36 @@
   justify-content: flex-start;
   text-align: left;
   color: var(--color-text);
+  padding: var(--spacing-2);
+  background-color: var(--color-paper);
+  border-radius: var(--radius-md);
 }
 .product-tile__image {
   width: 100%;
-  aspect-ratio: 600 / 560;
+  aspect-ratio: 1;
   height: auto;
   min-height: var(--size-cover);
   border-radius: var(--radius-md);
   background-color: var(--color-background);
 }
-.product-tile__name { font-weight: var(--font-weight-heading); margin-top: var(--spacing-2); }
+.product-tile__name { font-weight: var(--font-weight-heading); margin-top: var(--spacing-3); }
 .product-tile__meta {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: var(--spacing-1);
-  padding-top: var(--spacing-1);
+  padding-top: var(--spacing-3);
   margin-top: auto;
 }
-.product-tile__price { color: var(--color-accent); font-weight: var(--font-weight-heading); font-size: var(--font-size-label); }
+.product-tile__price { color: var(--color-accent); font-weight: var(--font-weight-heading); font-size: var(--font-size-title); }
+.product-tile__more { margin-left: auto; align-self: center; }
 .product-tile__suffix { color: var(--color-muted); font-size: var(--font-size-caption); }
 /* 单列沿用相同的摘要和价格，横向封面避免一张图片占满整屏。 */
 .product-grid--single .product-tile { flex-basis: 100%; }
 .product-grid--single .product-tile__image { aspect-ratio: 2; }
 .catalog-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin: var(--spacing-3) 0; }
 .catalog-tabs__item { flex: 1; padding: var(--spacing-1); font-size: var(--font-size-small); }
+.catalog-tabs__item.shop-button--soft { font-weight: var(--font-weight-heading); }
 /* 分组比监管分类低一级。名称可换行，不缩小触控区或横向挤出视口。 */
 .catalog-filters {
   display: flex;

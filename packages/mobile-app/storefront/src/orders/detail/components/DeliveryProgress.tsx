@@ -12,6 +12,7 @@ import { useDebounceAction } from '../../../hooks/useDebounceAction';
 import { confirmByWeChat, supportsWeChat } from '../../../platform/capabilities';
 import { Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
+import { fulfillmentStep } from '../../../features/orders/model';
 
 /** 订单详情页在收货确认后采用新的服务端快照，失败时可在原页刷新。 */
 interface DeliveryProgressProps {
@@ -45,12 +46,27 @@ export default function DeliveryProgress({ order, onResult }: DeliveryProgressPr
     });
   }
 
-  if (!order.shipments.length && !order.canConfirm) return null;
+  const current = fulfillmentStep(order.status);
+  if (current === null && !order.shipments.length && !order.canConfirm) return null;
   return (
     <View className="shop-section shop-stack">
-      <Text className="shop-subtitle">{orderWords.delivery}</Text>
+      <View className="shop-row">
+        <Text className="shop-subtitle">{orderWords.delivery}</Text>
+        {!!order.shipments.length && <Text className="shop-note">{orderWords.shipmentCount(order.shipments.length)}</Text>}
+      </View>
+      {/* 进度只取原单状态，未登记的物流和预计送达时间不做推断。 */}
+      {current !== null && (
+        <View className="order-steps">
+          {orderWords.steps.map((label, index) => (
+            <View key={label} className={index <= current ? 'order-step order-step--done' : 'order-step'}>
+              <View className="order-step__dot" aria-hidden>{index < current ? '✓' : index + 1}</View>
+              <Text>{label}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       {order.shipments.map((shipment) => (
-        <View key={shipment.department}>
+        <View key={shipment.department} className="order-shipment">
           <Text>
             {shipment.department === 'PRIVATE' && !pass ? '' : catalogWords.department[shipment.department] + ' · '}
             {shipment.carrier}

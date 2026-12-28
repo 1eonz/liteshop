@@ -1,8 +1,57 @@
+/* 首页抬头让出可编辑的搜索空间；长店名或大字模式下搜索可换到下一行。 */
+.shop-page.shop-page--home { background: var(--color-background); }
+.shop-page--home .shop-header {
+  margin: calc(-1 * var(--spacing-2)) calc(-1 * var(--spacing-4)) var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--color-paper);
+}
+.shop-page--home .shop-header__name { font-size: var(--font-size-title); max-width: 100%; }
+.shop-page--home .shop-header__logo { width: var(--spacing-6); height: var(--spacing-6); }
+.shop-header__search { flex: 1 1 var(--size-cover); min-width: 0; }
+.shop-header__search .guide-search { padding-inline: var(--spacing-2); gap: var(--spacing-1); }
+.shop-header__search .guide-search__input { font-size: var(--font-size-small); }
+.shop-header__search .home-block { margin: 0; padding: 0; }
+.shop-header__search .home-block--tint .guide-search { background: var(--color-tint); }
+.shop-page--home .shop-header__local { color: var(--color-muted); }
+.shop-page--home .shop-header__help { flex-direction: column; gap: 0; font-size: var(--font-size-caption); }
+/* 窄屏保留店名和服务，单独一行容纳搜索和清空按钮。 */
+@media (max-width: 360px) {
+  .shop-header__search { flex-basis: 100%; order: 1; }
+}
+
+/* 门店说明和准入在商品上方始终可见，点击展开后长证照和客服电话仍能换行。 */
+.shop-page--home .store-disclosure {
+  padding: var(--spacing-1) var(--spacing-3);
+  background-color: var(--color-tint);
+  border-radius: var(--radius-sm);
+  margin-block: var(--spacing-3);
+}
+.shop-page--home .store-disclosure__name { color: var(--color-text); }
+.shop-page--home .guide-shortcuts {
+  background-color: var(--color-paper);
+  border: 0;
+  padding: var(--spacing-4) 0;
+  margin-bottom: var(--spacing-3);
+  border-radius: var(--radius-md);
+}
+.guide-shortcuts__badge {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+.guide-shortcuts__badge--private { background: var(--color-danger-soft); }
+.guide-shortcuts__badge--health { background: var(--color-tint); }
+.guide-shortcuts__badge .guide-shortcuts__image { width: var(--spacing-6); height: var(--spacing-6); }
+
 /* 主图右侧静物与左侧独立文案互不覆盖。长标题可自然撑高按钮。 */
 .care-banner {
   width: 100%;
   min-height: var(--size-banner);
-  margin-top: var(--spacing-4);
+  margin-top: var(--spacing-3);
   border-radius: var(--radius-lg);
   background-color: var(--color-tint);
   text-align: left;

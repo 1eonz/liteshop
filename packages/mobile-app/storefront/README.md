@@ -8,6 +8,12 @@
 
 在本机运营台导入[五组件示例](../../../docs/assets/plan-45/home-example.json)并保存，先核对访客仍看旧页。发布后在商城下拉刷新，核对搜索、清空、轮播暂停与手切、日用品网格和购物服务跳转。商品仍由原目录接口按当前范围读取。正式 H5 只允许原有的匿名浏览。撤回首页后再次刷新，确认恢复固定页。完整验收见 [Plan 45](../../../plans/plan-45.md)。
 
+## 商品陈列与原单进度
+
+[首页](src/pages/home/index.tsx)和[已发布布局](src/pages/home/components/PublishedLayout.tsx)共用本店抬头、主图后的公示和分类入口。商品卡和详情只使用本店本类目已核准的随包图。列表支持延迟加载，图片读取失败时显示文字，保留商品名和价格。核准范围不满足时仍由目录服务过滤商品。
+
+[订单列表](src/orders/list/index.tsx)按订单状态筛选，不显示商品名称、私密图片或地址。[履约进度](src/orders/detail/components/DeliveryProgress.tsx)读取原单状态和已登记运单，取消单不推断后续节点。[服务进度](src/orders/detail/components/TicketProgress.tsx)分开列出门店答复、仓库实收和资金结果。仅使用本机演示资料核验，微信真实交运和商户到账需单独验证。
+
 ## 在本机运行
 
 先按[独立服务端说明](../../../backend/v2/README.md)启动本地 API。只使用隔离演示数据。以下命令在当前目录执行，实测 Node 22.22.0、pnpm 9.15.0。脚本依赖 Node 的 TypeScript 类型擦除能力。

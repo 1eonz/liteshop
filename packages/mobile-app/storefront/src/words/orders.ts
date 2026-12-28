@@ -32,6 +32,10 @@ export const orderWords = {
   returnHint: '请先联系门店确认交接方式和地点，保留原包装、封签和批次信息。所有包裹都需核验，仓库实收后再审核原路退款。',
   waitingReceipt: '仓库尚未验收，请先联系门店确认交接安排。', noReceipt: '暂无仓库实收记录',
   funds: '原单资金状态', queryService: '查询处理进度',
+  deadline: '支付截止', total: '订单金额',
+  steps: ['下单', '付款', '发货', '收货'],
+  // 仅统计商家已登记的运单，不把运单数量当作签收数量。
+  shipmentCount: (count: number) => '已登记 ' + count + ' 个包裹',
   // 按原单全部件数确认，包含当前查看范围之外的包裹。
   returnConsent: (count: number) => '我确认申请退回全部包裹，共 ' + count + ' 件。',
   // 只说明实收件数，不由仓配处理结果推断款项已退。

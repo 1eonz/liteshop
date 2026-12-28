@@ -63,7 +63,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
   const order = result.data;
   return (
     <View>
-      <View className="shop-section">
+      <View className="order-overview-heading">
         <View className="shop-row">
           <Text className="shop-title">{orderWords.statuses[order.status]}</Text>
           <Text className="shop-pill">{orderWords.payments[order.paymentStatus]}</Text>
@@ -72,7 +72,10 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         <Text className="shop-note">{orderWords.number} {order.orderNo}</Text>
         <Text className="shop-note">{orderWords.created} {localTime(order.createdAt)}</Text>
         <Text className="shop-note">{orderWords.receiver} · {order.receiverSummary}</Text>
-        <Text className="shop-price">{formatPrice(order.totalCents)}</Text>
+        <View className="shop-row">
+          <Text className="shop-subtitle">{orderWords.total}</Text>
+          <Text className="shop-price">{formatPrice(order.totalCents)}</Text>
+        </View>
         {order.paymentStatus === 'REFUNDED' && (
           <Text className="shop-note">{orderWords.amountReturned} {formatPrice(order.totalCents)}</Text>
         )}

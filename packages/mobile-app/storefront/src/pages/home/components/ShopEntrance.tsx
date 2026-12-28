@@ -23,14 +23,25 @@ export default function ShopEntrance({ shop }: ShopEntranceProps) {
     <View className="guide-shortcuts">
       {availableDepartments(shop).map((department) => (
         <ShopButton key={department} variant="plain" className="guide-shortcuts__item" onClick={() => openCatalog(department)}>
-          <Image className="guide-shortcuts__image" src={logos[department]} mode="aspectFit" aria-hidden />
+          <View className={iconStyle[department]}>
+            <Image className="guide-shortcuts__image" src={logos[department]} mode="aspectFit" aria-hidden />
+          </View>
           <Text>{catalogWords.department[department]}</Text>
         </ShopButton>
       ))}
       <ShopButton variant="plain" className="guide-shortcuts__item" onClick={() => openGuide()}>
-        <Image className="guide-shortcuts__image" src={help} mode="aspectFit" aria-hidden />
+        <View className="guide-shortcuts__badge">
+          <Image className="guide-shortcuts__image" src={help} mode="aspectFit" aria-hidden />
+        </View>
         <Text>{catalogWords.services}</Text>
       </ShopButton>
     </View>
   );
 }
+
+// 使用本地静态类分配图标底色，入口和素材仍以当前店的实时准入为准。
+const iconStyle = {
+  DAILY: 'guide-shortcuts__badge',
+  PRIVATE: 'guide-shortcuts__badge guide-shortcuts__badge--private',
+  OTC: 'guide-shortcuts__badge guide-shortcuts__badge--health',
+};

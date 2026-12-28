@@ -11,6 +11,7 @@ export const catalogWords = {
   services: '购物服务', from: '起', unavailable: '暂不可购买', stockOut: '当前规格暂时无货',
   refreshProduct: '商品可能已下架或需要确认访问条件。', details: '商品介绍',
   artworkPending: '部分商品资料暂未更新，可重新加载、查看其他分组或更新商城版本。',
+  artworkUnavailable: '图片暂不可用',
   notPublic: '本页暂时无法展示该商品。请回首页查看其他商品，或前往微信小程序。',
   publicBrowse: '查看商品', prices: '规格与价格',
   approvalNo: '批准信息', manufacturer: '生产单位', instructions: '说明书', warning: '使用提示',

@@ -17,6 +17,8 @@ import { Notice, Waiting } from '../../components/Feedback';
 import { productArt } from './artwork';
 import { availableDepartments, catalogRecovery } from './model';
 import CategoryFilter from './CategoryFilter';
+import ProductPicture from './ProductPicture';
+import next from '../../assets/icons/next.png';
 import './catalog.css';
 
 /** 每个商品卡只持有公开摘要，点击后重新发起详情授权与规格查询。 */
@@ -29,12 +31,13 @@ function ProductTile({ product }: ProductTileProps) {
   const art = productArt(product);
   return (
     <ShopButton variant="plain" className="product-tile" onClick={() => openScene('product', product.id)}>
-      {art && <Image className="product-tile__image" src={art} mode="aspectFill" aria-hidden />}
+      {art && <ProductPicture className="product-tile__image" src={art} lazy />}
       <Text className="product-tile__name">{product.title}</Text>
       <Text className="shop-note">{product.subtitle}</Text>
       <View className="product-tile__meta">
         <Text className="product-tile__price">{formatPrice(product.priceCents)}</Text>
         <Text className="product-tile__suffix">{product.available ? catalogWords.from : catalogWords.unavailable}</Text>
+        <Image className="shop-chevron product-tile__more" src={next} mode="aspectFit" aria-hidden />
       </View>
     </ShopButton>
   );

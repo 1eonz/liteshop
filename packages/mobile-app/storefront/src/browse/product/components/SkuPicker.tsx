@@ -1,7 +1,8 @@
 /** 当前商品的规格与数量选择。只上报买家选择，不发起交易或把数量写回购物车。 */
-import { Image, Text, View } from '@tarojs/components';
+import { Text, View } from '@tarojs/components';
 import type { ProductResponse, Sku } from '@liteshop/shared-types';
 import { productArt } from '../../../features/catalog/artwork';
+import ProductPicture from '../../../features/catalog/ProductPicture';
 import QuantityInput from '../../../components/QuantityInput';
 import ShopButton from '../../../components/ShopButton';
 import { Notice } from '../../../components/Feedback';
@@ -28,11 +29,11 @@ export default function SkuPicker({
   const art = productArt(product);
   return (
     <View className="shop-stack">
-      <View className="shop-row">
-        {art && <Image src={art} className="product-detail__thumbnail" mode="aspectFit" aria-hidden />}
+      <View className="shop-row product-detail__picked">
+        {art && <ProductPicture src={art} className="product-detail__thumbnail" />}
         <View className="shop-grow">
-          <Text className="shop-subtitle">{product.title}</Text>
           <Text className="shop-price">{formatPrice(sku.priceCents)}</Text>
+          <Text className="shop-subtitle">{product.title}</Text>
           <Text className="shop-note">{catalogWords.remaining(sku.availableStock, product.maxPerOrder)}</Text>
         </View>
       </View>

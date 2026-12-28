@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
-import type { OrderStatus } from '@liteshop/shared-types';
+import type { OrderStatus, OrderSummary } from '@liteshop/shared-types';
 import StoreScreen from '../../features/store/StoreScreen';
 import ShopButton from '../../components/ShopButton';
 import { Notice, Waiting } from '../../components/Feedback';
@@ -20,6 +20,37 @@ import './index.css';
 
 const states = Object.keys(orderWords.statuses) as OrderStatus[];
 
+/** 列表仅拿到订单摘要，不能从商品缓存拼接私密名称、规格、图片或地址。 */
+interface OrderOverviewProps {
+  summary: OrderSummary;
+}
+
+/** 待付显示实际截止时间，其他状态保留下单时间。全部操作都回到原单再次核对资格。 */
+function OrderOverview({ summary }: OrderOverviewProps) {
+  const pending = summary.status === 'PENDING_PAYMENT';
+  return (
+    <View className="order-overview shop-stack">
+      <View className="shop-row">
+        <Text className="order-overview__number">{orderWords.number} {summary.orderNo}</Text>
+        <Text className="shop-pill">{orderWords.statuses[summary.status]}</Text>
+      </View>
+      <View className="shop-row order-overview__status">
+        <Text>{orderWords.payments[summary.paymentStatus]}</Text>
+        <Text>{pending ? orderWords.deadline : orderWords.created} {localTime(pending ? summary.expiresAt : summary.createdAt)}</Text>
+      </View>
+      <View className="shop-row">
+        <Text className="shop-note">{feedback.count(summary.itemCount)}</Text>
+        <Text className="shop-price">{formatPrice(summary.totalCents)}</Text>
+      </View>
+      <View className="order-overview__actions">
+        <ShopButton variant={pending ? 'solid' : 'soft'} onClick={() => openScene('order', summary.id)}>
+          {orderWords.detail}
+        </ShopButton>
+      </View>
+    </View>
+  );
+}
+
 /** 页码、筛选和刷新由列表持有，返回时统一页面边界刷新本次会话查询。 */
 function BuyerOrders() {
   const scope = useBuyer((state) => state.scope);
@@ -32,7 +63,7 @@ function BuyerOrders() {
     queryFn: ({ signal }) => orderService.list({ status, page, size: 12 }, signal),
   });
   return (
-    <View>
+    <View className="orders-list">
       <View className="shop-row">
         <Text className="shop-title">{messages.orders}</Text>
         <ShopButton variant="plain" loading={result.isFetching} onClick={() => void result.refetch()}>{feedback.refresh}</ShopButton>
@@ -41,7 +72,8 @@ function BuyerOrders() {
         {[undefined, ...states].map((item) => (
           <ShopButton
             key={item ?? 'all'}
-            variant={status === item ? 'soft' : 'plain'}
+            variant={status === item ? 'solid' : 'plain'}
+            pressed={status === item}
             className="order-filters__item"
             onClick={() => {
               setStatus(item);
@@ -60,20 +92,7 @@ function BuyerOrders() {
           <ShopButton onClick={() => switchSection('home')}>{messages.continue}</ShopButton>
         </View>
       )}
-      {result.isSuccess && result.data.list.map((summary) => (
-        <View key={summary.id} className="shop-section">
-          <View className="shop-row">
-            <Text className="shop-subtitle">{orderWords.statuses[summary.status]}</Text>
-            <Text className="shop-pill">{orderWords.payments[summary.paymentStatus]}</Text>
-          </View>
-          <Text className="shop-note">{orderWords.number} {summary.orderNo}</Text>
-          <Text className="shop-note">{localTime(summary.createdAt)} · {feedback.count(summary.itemCount)}</Text>
-          <View className="shop-row">
-            <Text className="shop-price">{formatPrice(summary.totalCents)}</Text>
-            <ShopButton variant="plain" onClick={() => openScene('order', summary.id)}>{orderWords.detail}</ShopButton>
-          </View>
-        </View>
-      ))}
+      {result.isSuccess && result.data.list.map((summary) => <OrderOverview key={summary.id} summary={summary} />)}
       {result.data && <Pagination page={page} size={result.data.size} total={result.data.total} onChange={setPage} />}
     </View>
   );

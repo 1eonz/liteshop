@@ -1,5 +1,5 @@
 /* 各区块沿用页面左右边距，浅色预设延伸到屏幕边缘，不改变同一行商品的可用宽度。 */
-.home-block { padding: var(--spacing-3) 0; }
+.home-block { padding: var(--spacing-1) 0; }
 .home-block--tint {
   background: var(--color-tint);
   margin-inline: calc(-1 * var(--spacing-4));
@@ -45,15 +45,32 @@
 }
 .home-banner--wide .home-banner__title { font-size: var(--font-size-title); }
 
-/* 为轮播预留一行原生图注，帧切换不推动下方商品。手动控制保持完整触摸尺寸。 */
-.home-carousel .home-carousel__slides { height: calc(var(--size-banner) + var(--size-touch)); }
+/* 轮播固定高度。普通素材在不透明底条上标出目标，宽幅图仍使用原图左侧留白。 */
+.home-carousel .home-carousel__slides { height: var(--size-banner); }
+.home-carousel .home-banner:not(.home-banner--wide) .home-banner__caption {
+  position: absolute;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 0 var(--spacing-3);
+  background-color: var(--color-paper);
+}
 .home-carousel__controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--spacing-3);
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
   font-size: var(--font-size-small);
   color: var(--color-muted);
 }
+/* 页码提示与触控按钮分开放置，窄屏可折行。 */
+.home-carousel__dots { margin-right: auto; display: flex; align-items: center; gap: var(--spacing-1); }
+.home-carousel__dot {
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+}
+.home-carousel__dot--current { width: var(--spacing-5); background: var(--color-accent); }
 .home-carousel__toggle { font-size: var(--font-size-small); }
 .home-carousel__back { transform: rotate(180deg); }

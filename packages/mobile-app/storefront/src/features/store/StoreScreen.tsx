@@ -64,9 +64,11 @@ export default function StoreScreen(props: StoreScreenProps) {
 
   // Taro H5 的自定义元素样式可能覆盖 hidden 属性。显式隐藏内容区，确保旧控件不能显示或聚焦。
   return (
-    <View className="shop-page" style={{ display: visible ? '' : 'none' }}>
+    <View className={tab === 'home' ? 'shop-page shop-page--home' : 'shop-page'} style={{ display: visible ? '' : 'none' }}>
       {tab && <TabRefresh onRefresh={refresh} />}
-      {tab ? <ShopHeader title={tab === 'home' ? undefined : messages[tab]} name={store?.name} /> : (
+      {/* 首页正常展示时由布局放置带搜索的店铺抬头，加载失败仍需保留服务与定位信息。 */}
+      {tab && (tab !== 'home' || !revealed) && <ShopHeader title={tab === 'home' ? undefined : messages[tab]} name={store?.name} />}
+      {!tab && (
         <View className="shop-row">
           {!supportsWeChat && <ShopButton variant="plain" onClick={returnToStore}>{feedback.back}</ShopButton>}
           {__LOCAL_SIMULATION__ && <Text className="shop-note">{messages.local}</Text>}

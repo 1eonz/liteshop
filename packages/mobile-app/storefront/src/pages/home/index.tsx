@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import type { ShopResponse } from '@liteshop/shared-types';
 import SearchField from '../../components/SearchField';
+import ShopHeader from '../../components/ShopHeader';
 import ShopButton from '../../components/ShopButton';
 import StoreScreen from '../../features/store/StoreScreen';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
@@ -46,10 +47,12 @@ function HomeContent({ shop }: HomeContentProps) {
   const searching = Boolean(query.trim());
   return (
     <View>
-      <SearchField value={query} placeholder={catalogWords.search} onChange={setQuery} />
+      <ShopHeader name={shop.name}>
+        <SearchField value={query} placeholder={catalogWords.search} onChange={setQuery} />
+      </ShopHeader>
       {!searching && <CareBanner />}
-      {!searching && <ShopEntrance shop={shop} />}
       <StoreDisclosure shop={shop} />
+      {!searching && <ShopEntrance shop={shop} />}
       {!searching && (
         <View className="guide-heading">
           <Text className="shop-title">{catalogWords.featured}</Text>

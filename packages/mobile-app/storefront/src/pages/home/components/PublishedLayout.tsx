@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import type { ShopResponse, StoreBlock, StoreLayout } from '@liteshop/shared-types';
 import SearchField from '../../../components/SearchField';
+import ShopHeader from '../../../components/ShopHeader';
 import ShopButton from '../../../components/ShopButton';
 import StoreDisclosure from '../../../features/store/StoreDisclosure';
 import Products from '../../../features/catalog/Products';
@@ -48,6 +49,12 @@ interface PublishedLayoutProps {
 export default function PublishedLayout({ shop, blocks }: PublishedLayoutProps) {
   const [query, setQuery] = useState('');
   const searching = Boolean(query.trim());
+  // 仅首个搜索块并入抬头。后置搜索保留运营指定顺序，检索时仍复用同一个输入节点。
+  const first = blocks[0];
+  const headerSearch = first.type === 'SEARCH';
+  const start = headerSearch ? 1 : 0;
+  const lead = blocks[start];
+  const hasBanner = lead?.type === 'CAROUSEL' || lead?.type === 'IMAGE_AD';
 
   /** 封闭联合仅映射到随包组件，间距和底色都使用本地预设。 */
   function renderBlock(block: StoreBlock) {
@@ -65,15 +72,20 @@ export default function PublishedLayout({ shop, blocks }: PublishedLayoutProps) 
     }
   }
 
+  /** 公示固定在首图之后、任何商品之前。检索时卸载其他区块，避免重复请求。 */
+  function renderSection(block: StoreBlock) {
+    if (searching && block.type !== 'SEARCH') return null;
+    const style = block.preset === 'TINT' ? 'home-block home-block--tint' : 'home-block';
+    return <View key={block.id} className={style}>{renderBlock(block)}</View>;
+  }
+
   return (
     <View>
+      <ShopHeader name={shop.name}>{headerSearch && renderSection(first)}</ShopHeader>
+      {hasBanner && renderSection(lead)}
       <StoreDisclosure shop={shop} />
       {!searching && <ShopEntrance shop={shop} />}
-      {blocks.map((block) => {
-        if (searching && block.type !== 'SEARCH') return null;
-        const style = block.preset === 'TINT' ? 'home-block home-block--tint' : 'home-block';
-        return <View key={block.id} className={style}>{renderBlock(block)}</View>;
-      })}
+      {blocks.slice(start + Number(hasBanner)).map(renderSection)}
       {searching && <Products tab="home" shop={shop} search={query} onClearSearch={() => setQuery('')} />}
     </View>
   );

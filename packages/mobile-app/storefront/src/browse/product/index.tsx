@@ -1,13 +1,14 @@
 /** 详情分包按商品引用重新鉴权。不可见、停售与缺货分开处理，不沿用首页商品快照。 */
 import { useEffect, useState } from 'react';
 import { useRouter } from '@tarojs/taro';
-import { Image, Text, View } from '@tarojs/components';
+import { Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { ProductResponse, ShopResponse } from '@liteshop/shared-types';
 import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import StoreDisclosure from '../../features/store/StoreDisclosure';
 import { productArt } from '../../features/catalog/artwork';
+import ProductPicture from '../../features/catalog/ProductPicture';
 import { currentSku } from '../../features/catalog/model';
 import { catalogService } from '../../services/catalog';
 import { useBuyer } from '../../store/session';
@@ -131,9 +132,16 @@ function Detail({ shop, id }: DetailProps) {
   );
   return (
     <>
-      {art && <Image className="product-detail__hero" src={art} mode="aspectFit" aria-hidden />}
+      {art && <ProductPicture className="product-detail__hero" src={art} />}
       <View className="product-detail__title">
-        <Text className="shop-pill">{catalogWords.department[product.department]}</Text>
+        <View className="shop-row">
+          {/* 公开浏览只报最低价，购买渠道显示当前所选规格的实时单价。 */}
+          <Text className="shop-price">
+            {formatPrice(__PUBLIC_BROWSE_ONLY__ ? product.priceCents : sku.priceCents)}
+            {__PUBLIC_BROWSE_ONLY__ && <Text className="product-detail__from">{catalogWords.from}</Text>}
+          </Text>
+          <Text className="shop-pill">{catalogWords.department[product.department]}</Text>
+        </View>
         <Text className="shop-title">{product.title}</Text>
         <Text className="shop-note">{product.subtitle}</Text>
       </View>

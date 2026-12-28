@@ -1,3 +1,24 @@
 /* 筛选项可换行，使用可见文字表达状态，保留每项最小触摸尺寸。 */
 .order-filters { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-top: var(--spacing-2); }
-.order-filters__item { font-size: var(--font-size-small); padding: 0 var(--spacing-2); }
+.order-filters .order-filters__item { font-size: var(--font-size-small); padding: 0 var(--spacing-2); }
+/* 白色订单摘要之间由底色留白分隔。窄屏或长单号自动换行，不省略核对所需的字符。 */
+.orders-list {
+  background-color: var(--color-background);
+  margin-inline: calc(-1 * var(--spacing-4));
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-6);
+}
+.order-overview {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--color-paper);
+  border-radius: var(--radius-md);
+}
+.order-overview__number { font-size: var(--font-size-small); overflow-wrap: anywhere; color: var(--color-muted); }
+.order-overview__status {
+  padding: var(--spacing-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-tint);
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+.order-overview__actions { display: flex; justify-content: flex-end; }
