@@ -56,6 +56,8 @@ export const routes = {
   "updateCategory": {"method":"PUT","path":"/admin/categories/{categoryId}","bearer":true},
   "updateProductDraft": {"method":"PUT","path":"/admin/products/{productId}/draft","bearer":true},
   "archiveProduct": {"method":"PUT","path":"/admin/products/{productId}/archive","bearer":true},
+  "getStorePages": {"method":"GET","path":"/admin/store-pages","bearer":true},
+  "updateStorePages": {"method":"PUT","path":"/admin/store-pages","bearer":true},
   "getFreight": {"method":"GET","path":"/admin/freight","bearer":true},
   "updateFreight": {"method":"PUT","path":"/admin/freight","bearer":true},
   "listInventory": {"method":"GET","path":"/admin/inventory-entries","bearer":true},

@@ -56,6 +56,8 @@ export declare const routes: {
   readonly "updateCategory": Readonly<{"method":"PUT","path":"/admin/categories/{categoryId}","bearer":true}>;
   readonly "updateProductDraft": Readonly<{"method":"PUT","path":"/admin/products/{productId}/draft","bearer":true}>;
   readonly "archiveProduct": Readonly<{"method":"PUT","path":"/admin/products/{productId}/archive","bearer":true}>;
+  readonly "getStorePages": Readonly<{"method":"GET","path":"/admin/store-pages","bearer":true}>;
+  readonly "updateStorePages": Readonly<{"method":"PUT","path":"/admin/store-pages","bearer":true}>;
   readonly "getFreight": Readonly<{"method":"GET","path":"/admin/freight","bearer":true}>;
   readonly "updateFreight": Readonly<{"method":"PUT","path":"/admin/freight","bearer":true}>;
   readonly "listInventory": Readonly<{"method":"GET","path":"/admin/inventory-entries","bearer":true}>;

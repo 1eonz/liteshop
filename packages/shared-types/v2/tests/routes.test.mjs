@@ -63,14 +63,14 @@ test('每个业务模型均可具名导入，枚举保持大写字面量约定',
   }
 });
 
-// 逐项覆盖两批经营增量，防止重生成时遗漏某个操作，或在 Bearer 之外意外允许匿名访问。
-test('建店、商品、履约和对账的新增操作均限运营端登录后调用', () => {
+// 逐项覆盖经营与装修增量，防止重生成时遗漏某个操作，或在 Bearer 之外意外允许匿名访问。
+test('建店、商品、履约、对账和装修的新增操作均限运营端登录后调用', () => {
   const operations = [
     'getAccess', 'listStaff', 'createStaff', 'updateStaff', 'changePassword',
     'getStoreProfile', 'updateStoreProfile', 'listAdminCategories', 'createCategory', 'updateCategory',
     'createProduct', 'updateProductDraft', 'archiveProduct', 'getFreight', 'updateFreight',
     'listInventory', 'getSalesReport', 'changeOrder', 'inspectReturn', 'listFunds',
-    'compareStatement', 'getStatement',
+    'compareStatement', 'getStatement', 'getStorePages', 'updateStorePages',
   ];
   for (const id of operations) {
     const route = routes[id];
@@ -80,6 +80,18 @@ test('建店、商品、履约和对账的新增操作均限运营端登录后�
     const operation = contract.paths[route.path][route.method.toLowerCase()];
     assert.deepEqual(operation.security ?? contract.security, [{ Bearer: [] }], id);
   }
+});
+
+// 公开首页只读生效快照，避免把草稿名称和回退记录写入访客响应。旧店无需提供新增字段。
+test('门店响应兼容固定首页，只有运营端可读取完整草稿与前次版本', () => {
+  const shop = schemas.ShopResponse;
+  assert.equal(shop.required.includes('home'), false);
+  assert.deepEqual(shop.properties.home.anyOf, [{ $ref: '#/components/schemas/StoreHome' }, { type: 'null' }]);
+  assert.deepEqual(Object.keys(schemas.StoreHome.properties).sort(), ['components', 'pageId', 'revision']);
+  assert.equal(schemas.StoreHome.additionalProperties, false);
+  assert.deepEqual([...schemas.StorePagesResponse.required].sort(), ['pages', 'previous', 'published', 'revision']);
+  assert.deepEqual(routes.getStorePages, { path: '/admin/store-pages', method: 'GET', bearer: true });
+  assert.deepEqual(routes.updateStorePages, { path: '/admin/store-pages', method: 'PUT', bearer: true });
 });
 
 // 生成后的 string 类型无法体现只写约束，单独核对密码字段及对外可见的资料边界。

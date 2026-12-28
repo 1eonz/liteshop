@@ -4,7 +4,7 @@
 
 ## 在请求层使用
 
-`index.d.ts` 导出 [OpenAPI](../../../docs/api-contracts/v2/openapi.yaml) 的全部具名模型、`paths`、`operations`、`components` 和按操作名索引的工具类型。业务枚举使用字符串联合。运行时只有普通 ESM 路由表与相对前缀，不引入网络库、浏览器、微信或旧应用依赖。
+`index.d.ts` 导出 [OpenAPI](../../../docs/api-contracts/v2/openapi.yaml) 的全部具名模型、`paths`、`operations`、`components` 和按操作名索引的工具类型。业务枚举使用字符串联合。根入口运行时只有普通 ESM 路由表与相对前缀，不引入网络库、浏览器、微信或旧应用依赖。
 
 ```ts
 import {
@@ -39,15 +39,17 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
-## 商城装修客户端布局
+## v2.3.0 商城首页
 
-`package.json` 使用独立子路径 `@liteshop/shared-types/layout` 暴露 [布局类型](layout.d.ts) 和 [纯 JavaScript 校验入口](layout.js)。编辑器从这里导入 `StoreBlock`、`StoreBanner`、`StoreLayout` 和 `migrateComponent`、`migrateLayout`。根入口、v2.2.0 版本和网络契约不变。布局只用于本地编辑、导入导出和预览，不代表已向服务器提交。
+本版共 102 个具名模型、63 个操作。新增的 `getStorePages` 和 `updateStorePages` 要求运营身份与本店经营设置权限，写入需携带当前装修修订号及防重标识。访客只使用 `getShop` 的可选 `home`，缺失或为 `null` 时继续显示固定首页。完整字段与发布规则见 [v2.3 约定](../../../docs/api-contracts/v2/README.md#v23-商城首页装修)。
 
-对解析后的区块数组调用 `migrateLayout`。合法结果是独立副本，空数组可继续编辑。未知组件版本、额外字段、非法动作或无效编号等都会使整页返回 `null`，此时应保留原稿并提示导入失败。单块预览可以使用 `migrateComponent`，整页数量和编号限制仍需检查。消费示例见 [类型用例](tests/layout.ts) 与 [布局测试](tests/layout.test.mjs)。
+编辑器沿用 `@liteshop/shared-types/layout` 导入 `StoreBanner`、`StoreBlock` 和 `StoreLayout`。该子路径与包根入口均重导出同一份 OpenAPI 生成类型，保留布局文件导入导出的字段和语义。
+
+`package.json` 通过独立子路径 `@liteshop/shared-types/layout` 导出纯 JavaScript 的 `migrateComponent` 和 `migrateLayout`，声明见 [layout.d.ts](layout.d.ts)，根入口仍只提供原有运行时路由和前缀。两端都应在渲染前对 JSON 配置执行校验。版本 1 只接受已编译的五类组件，未来新增版本需保留旧版校验并追加向前迁移。任何非法区块都使整页返回 `null`，避免不兼容布局被删减后覆盖原稿。正常结果是独立副本。空数组和纯空白布局可用于草稿，不能发布。消费示例见 [类型用例](tests/layout.ts)，组件数量、编号和动作规则见 [运行时用例](tests/layout.test.mjs)。
 
 ## v2.2.0 兼容说明
 
-与 v2.0 相比，v2.1 和 v2.2 累计增加 22 个运营操作。当前契约共 61 个操作（含微信通知）和 95 个具名模型。原接口补充的字段可选，旧客户端仍可按原参数调用。使用新增能力前先确认服务端版本。
+与 v2.0 相比，v2.1 和 v2.2 累计增加 22 个运营操作。v2.2 契约共 61 个操作（含微信通知）和 95 个具名模型。原接口补充的字段可选，旧客户端仍可按原参数调用。使用新增能力前先确认服务端版本。
 
 - 运营台登录后调用 `getAccess`，用本店的 `permissions` 决定可见入口。未能取得权限时仅提供重试与退出。员工写入的 `position` 排除店主，密码只用于提交。门店档案与营业开关共用修订号，未授权类目的截止时间可显式传 `null`。
 - 新规格必须提交单件含包装重量（克）和预警件数。历史规格没有重量时保留缺失状态。买家侧展示分组使用 `categories`，旧响应可退回原大类。内部归档筛选和库存预警只在运营端开放。

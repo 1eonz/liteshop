@@ -1,13 +1,34 @@
-/** 只参与类型检查，验证编辑器可以从同一子路径读取布局类型和校验函数。 */
-import { migrateComponent, migrateLayout, type StoreBlock, type StoreBanner, type StoreLayout } from '@liteshop/shared-types/layout';
+/** 运营台保存与移动端回退的消费示例，只由 TypeScript 编译，覆盖独立 ESM 子路径及旧端响应。 */
+import type { ApiClient, ApiData, StoreLayout as ApiLayout } from '@liteshop/shared-types';
+import { migrateComponent, migrateLayout, type StoreBanner, type StoreBlock, type StoreLayout } from '@liteshop/shared-types/layout';
 
-// 导入的布局属于未知数据，调用方要处理无效配置。
+// 草稿需要通过同一份类型与运行时校验才能保存。空数组允许作为未完成的草稿。
+declare const api: ApiClient;
 declare const input: unknown;
-const checked: StoreLayout | null = migrateLayout(input);
+declare const requestId: string;
 const block: StoreBlock | null = migrateComponent(input);
+const layout: StoreLayout | null = migrateLayout(input);
+// 编辑器原有子路径与根入口类型必须可双向赋值，避免替换生成类型后破坏现有导入。
 const banner: StoreBanner = { art: 'CARE', target: 'DAILY' };
 const ad: StoreBlock = { type: 'IMAGE_AD', id: 1, preset: 'TINT', version: 1, banner };
+const compatible: ApiLayout = [ad];
+const preview: StoreLayout = compatible;
 // @ts-expect-error 图片不能配置外链。
 const link: StoreBanner = { art: 'CARE', target: 'https://example.invalid' };
+if (layout) {
+  api('updateStorePages', {
+    header: { 'X-Request-Id': requestId },
+    body: { action: 'CREATE', name: '通用首页', revision: 1, components: layout },
+  });
+}
+// @ts-expect-error 保存动作必须附带防重请求标识。
+api('updateStorePages', { body: { action: 'WITHDRAW', revision: 2 } });
 // @ts-expect-error 商品网格不能选择私密商品作为独立数据源。
 const restricted: StoreBlock = { type: 'PRODUCT_GRID', source: 'PRIVATE', columns: 1, count: 2, id: 1, preset: 'TINT', version: 1 };
+
+// 买家只能读当前快照，旧响应省略 home 仍可按固定首页处理。
+declare const oldShop: Omit<ApiData<'getShop'>, 'home'>;
+const shop: ApiData<'getShop'> = oldShop;
+const published = migrateLayout(shop.home?.components);
+// @ts-expect-error 首页快照不应暴露后台草稿名称。
+const privateName = shop.home?.name;

@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 28a5b03048e5b6724e873aee8f1b56a6bde19de4e7475709e3cde072f621db26 */
+/** 契约 SHA-256 052d0c74cfaf9169f1a4936fce15b933c203af054667f92cb300ad6696251b90 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -741,6 +741,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/store-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按本店经营设置权限读取首页草稿与发布快照 */
+        get: operations["getStorePages"];
+        /** 按店铺装修修订号处理一次草稿、发布、回退或撤回操作 */
+        put: operations["updateStorePages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/freight": {
         parameters: {
             query?: never;
@@ -888,8 +906,100 @@ export interface components {
             field?: string;
             data?: null;
         };
+        /** @description 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。 */
+        StoreBanner: {
+            /** @enum {string} */
+            art: "RITUAL" | "CARE" | "HEALTH";
+            /** @enum {string} */
+            target: "DAILY" | "CATALOG" | "GUIDE";
+        };
+        /** @description 组件编号仅在当前页面内唯一。各类型只接受对应字段，版本不匹配时不可发布。 */
+        StoreBlock: {
+            id: number;
+            /** @enum {string} */
+            type: "SEARCH";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            /** @enum {string} */
+            hint: "PRODUCT" | "KEYWORD";
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "CAROUSEL";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            slides: components["schemas"]["StoreBanner"][];
+            /** @enum {integer} */
+            intervalMs: 3000 | 5000 | 8000;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "PRODUCT_GRID";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            /** @enum {string} */
+            source: "FEATURED" | "DAILY";
+            /** @enum {integer} */
+            count: 2 | 4 | 6 | 8;
+            /** @enum {integer} */
+            columns: 1 | 2;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "IMAGE_AD";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            banner: components["schemas"]["StoreBanner"];
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "SPACER";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            /** @enum {string} */
+            size: "SMALL" | "MEDIUM" | "LARGE";
+        };
+        /** @description 最多 20 个区块，编号不能重复，搜索最多 1 个，商品网格最多 3 个。草稿可空，发布需至少一个非空白组件。 */
+        StoreLayout: components["schemas"]["StoreBlock"][];
+        StoreDraft: {
+            pageId: number;
+            name: string;
+            components: components["schemas"]["StoreLayout"];
+        };
+        /** @description 版本取发布生效时的修订号，只下发中性布局，不暴露草稿名称与人员。 */
+        StoreHome: {
+            pageId: number;
+            revision: number;
+            components: components["schemas"]["StoreLayout"];
+        };
+        StorePagesResponse: {
+            revision: number;
+            pages: components["schemas"]["StoreDraft"][];
+            published: components["schemas"]["StoreHome"] | null;
+            previous: components["schemas"]["StoreHome"] | null;
+        };
+        /** @description CREATE 传名称和组件。SAVE 另传页面编号。PUBLISH 与 DELETE 只附页面编号。WITHDRAW 和 RESTORE 只传动作与修订号。 */
+        StorePagesUpdate: {
+            revision: number;
+            /** @enum {string} */
+            action: "CREATE" | "SAVE" | "PUBLISH" | "DELETE" | "WITHDRAW" | "RESTORE";
+            pageId?: number;
+            name?: string;
+            components?: components["schemas"]["StoreLayout"];
+        };
         /** @description 公开能力为服务端裁剪后的有效值。药学人员离岗须明示，已售订单仍可办理服务。 */
         ShopResponse: {
+            home?: components["schemas"]["StoreHome"] | null;
             code: string;
             name: string;
             privateEnabled: boolean;
@@ -1193,6 +1303,7 @@ export interface components {
             revision: number;
         };
         AdminSettingsResponse: {
+            home?: components["schemas"]["StoreHome"] | null;
             privateEnabled: boolean;
             otcEnabled: boolean;
             pharmacistOnDuty: boolean;
@@ -1721,6 +1832,13 @@ export type TicketStatus = components['schemas']['TicketStatus'];
 export type TicketKind = components['schemas']['TicketKind'];
 export type PaymentMode = components['schemas']['PaymentMode'];
 export type ApiError = components['schemas']['ApiError'];
+export type StoreBanner = components['schemas']['StoreBanner'];
+export type StoreBlock = components['schemas']['StoreBlock'];
+export type StoreLayout = components['schemas']['StoreLayout'];
+export type StoreDraft = components['schemas']['StoreDraft'];
+export type StoreHome = components['schemas']['StoreHome'];
+export type StorePagesResponse = components['schemas']['StorePagesResponse'];
+export type StorePagesUpdate = components['schemas']['StorePagesUpdate'];
 export type ShopResponse = components['schemas']['ShopResponse'];
 export type AgeConfirmationCreate = components['schemas']['AgeConfirmationCreate'];
 export type AgePassResponse = components['schemas']['AgePassResponse'];
@@ -3704,6 +3822,74 @@ export interface operations {
                         code: 0;
                         message: string;
                         data: components["schemas"]["AdminProductResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getStorePages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 只有获准的店主或店长可见，页面名称仅限管理端。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["StorePagesResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateStorePages: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePagesUpdate"];
+            };
+        };
+        responses: {
+            /** @description 当前店铺最新装修状态。同一意图重试不重复写入。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["StorePagesResponse"];
                         /** Format: uuid */
                         requestId: string;
                     };
