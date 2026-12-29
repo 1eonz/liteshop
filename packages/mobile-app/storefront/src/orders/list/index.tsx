@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { OrderStatus, OrderSummary } from '@liteshop/shared-types';
 import StoreScreen from '../../features/store/StoreScreen';
 import ShopButton from '../../components/ShopButton';
+import EmptyState from '../../components/EmptyState';
+import { orderListRecovery } from '../../features/orders/model';
 import { Notice, Waiting } from '../../components/Feedback';
 import Pagination from '../../components/Pagination';
 import { useBuyer } from '../../store/session';
@@ -30,7 +32,7 @@ function OrderOverview({ summary }: OrderOverviewProps) {
   const pending = summary.status === 'PENDING_PAYMENT';
   return (
     <View className="order-overview shop-stack">
-      <View className="shop-row">
+      <View className="order-overview__header">
         <Text className="order-overview__number">{orderWords.number} {summary.orderNo}</Text>
         <Text className="shop-pill">{orderWords.statuses[summary.status]}</Text>
       </View>
@@ -66,11 +68,31 @@ function BuyerOrders() {
     enabled: active,
     queryFn: ({ signal }) => orderService.list({ status, page, size: 12 }, signal),
   });
+  const recovery = result.isSuccess && !result.data.list.length ? orderListRecovery(page, status) : undefined;
+  const actions = { first: orderWords.firstPage, all: orderWords.showAll, home: messages.continue };
+
+  /** 刷新与错误重试共享正在执行的读取，避免在退出或切店后唤醒旧订单。 */
+  function reload() {
+    if (!active || result.isFetching || useBuyer.getState().scope !== scope) return;
+    void result.refetch({ cancelRefetch: false });
+  }
+
+  /** 当前筛选仍可能有其他页订单。只在买家主动请求查看全部时移除筛选。 */
+  function recover() {
+    if (!active || !recovery || useBuyer.getState().scope !== scope) return;
+    if (recovery.action === 'home') {
+      switchSection('home');
+      return;
+    }
+    if (recovery.action === 'all') setStatus(undefined);
+    setPage(1);
+  }
+
   return (
     <View className="orders-list">
       <View className="shop-row">
         <Text className="shop-title">{messages.orders}</Text>
-        <ShopButton variant="plain" loading={result.isFetching} onClick={() => void result.refetch()}>{feedback.refresh}</ShopButton>
+        <ShopButton variant="plain" loading={result.isFetching} onClick={reload}>{feedback.refresh}</ShopButton>
       </View>
       <View className="order-filters">
         {[undefined, ...states].map((item) => (
@@ -89,15 +111,19 @@ function BuyerOrders() {
         ))}
       </View>
       {result.isPending && <Waiting />}
-      {result.isError && <Notice text={errorText(result.error)} onRetry={() => void result.refetch()} />}
-      {result.isSuccess && !result.data.list.length && (
-        <View className="shop-empty">
-          <Text>{orderWords.empty}</Text>
-          <ShopButton onClick={() => switchSection('home')}>{messages.continue}</ShopButton>
-        </View>
+      {result.isError && <Notice text={errorText(result.error)} onRetry={reload} retrying={result.isFetching} />}
+      {recovery && (
+        <EmptyState
+          title={orderWords.empty}
+          description={recovery.description}
+          actionLabel={actions[recovery.action]}
+          onAction={recover}
+        />
       )}
       {result.isSuccess && result.data.list.map((summary) => <OrderOverview key={summary.id} summary={summary} />)}
-      {result.data && <Pagination page={page} size={result.data.size} total={result.data.total} onChange={setPage} />}
+      {result.isSuccess && !recovery && (
+        <Pagination page={page} size={result.data.size} total={result.data.total} onChange={setPage} />
+      )}
     </View>
   );
 }

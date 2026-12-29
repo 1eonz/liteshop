@@ -71,7 +71,7 @@ export default function ServiceInbox({ onClose }: ServiceInboxProps) {
         </ShopButton>
       </View>
       {inbox.isPending && <Waiting />}
-      {inbox.isError && <Notice text={errorText(inbox.error)} onRetry={reload} />}
+      {inbox.isError && <Notice text={errorText(inbox.error)} onRetry={reload} retrying={busy} />}
       {data && (
         <>
           <Text>{__LOCAL_SIMULATION__ ? words.simulation : words.unavailable}</Text>
@@ -101,7 +101,7 @@ export default function ServiceInbox({ onClose }: ServiceInboxProps) {
               {feedback.loading}
             </Text>
           )}
-          <Notice text={error} onRetry={reload} />
+          <Notice text={error} onRetry={reload} retrying={busy} />
           <NoticeHistory records={data.list} />
         </>
       )}

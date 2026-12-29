@@ -28,14 +28,17 @@ interface ProductTileProps {
 
 /** 价格显示服务端最低价。不可购买的合规商品仍可查看说明和药学咨询。 */
 function ProductTile({ product }: ProductTileProps) {
+  // 长价签改用正文字号并单独成行，避免货币符号和小数位被箭头挤开。
+  const price = formatPrice(product.priceCents);
+  const priceClass = price.length > 8 ? 'product-tile__price product-tile__price--long' : 'product-tile__price';
   const art = productArt(product);
   return (
     <ShopButton variant="plain" className="product-tile" onClick={() => openScene('product', product.id)}>
       {art && <CatalogImage className="product-tile__image" src={art} lazy />}
       <Text className="product-tile__name">{product.title}</Text>
-      <Text className="shop-note">{product.subtitle}</Text>
+      <Text className="shop-note product-tile__description">{product.subtitle}</Text>
       <View className="product-tile__meta">
-        <Text className="product-tile__price">{formatPrice(product.priceCents)}</Text>
+        <Text className={priceClass}>{price}</Text>
         <Text className="product-tile__suffix">{product.available ? catalogWords.from : catalogWords.unavailable}</Text>
         <Image className="shop-chevron product-tile__more" src={next} mode="aspectFit" aria-hidden />
       </View>

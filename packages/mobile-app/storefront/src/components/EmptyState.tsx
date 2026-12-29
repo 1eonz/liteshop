@@ -1,4 +1,4 @@
-/** 购物车与商品目录复用的插画空态。只展示提示并上报操作，不读门店、会话或查询状态。 */
+/** 商品目录、购物车和订单列表复用的插画空态。只展示提示并上报操作，不读门店、会话或查询状态。 */
 import { Image, Text, View } from '@tarojs/components';
 import empty from '../assets/icons/empty.png';
 import ShopButton from './ShopButton';

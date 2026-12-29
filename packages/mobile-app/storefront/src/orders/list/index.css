@@ -13,7 +13,16 @@
   background: var(--color-paper);
   border-radius: var(--radius-md);
 }
-.order-overview__number { font-size: var(--font-size-small); overflow-wrap: anywhere; color: var(--color-muted); }
+/* 长单号在左列折行，右侧独立保留状态，窄屏也不会把状态挤到单号下方。 */
+.order-overview__header { display: flex; align-items: flex-start; gap: var(--spacing-2); }
+.order-overview__header .shop-pill { flex-shrink: 0; }
+.order-overview__number {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-small);
+  word-break: break-all;
+  color: var(--color-muted);
+}
 .order-overview__status {
   padding: var(--spacing-2);
   border-radius: var(--radius-sm);

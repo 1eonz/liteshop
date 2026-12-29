@@ -1,5 +1,13 @@
 /** 买家订单的展示和可操作性只来自服务端能力及当前页可见范围，不引入额外状态机。 */
 import type { OrderLine, OrderResponse, OrderSummary, TicketCreate, TicketKind, TicketResponse } from '@liteshop/shared-types';
+import { orderWords } from '../../words/orders.ts';
+
+/** 仅在订单查询成功且当前页为空时调用。先恢复有效页码，再由买家决定是否清除筛选。 */
+export function orderListRecovery(page: number, status?: OrderSummary['status']) {
+  if (page > 1) return { action: 'first', description: orderWords.emptyPage } as const;
+  if (status) return { action: 'all', description: orderWords.emptyStatus } as const;
+  return { action: 'home', description: orderWords.emptyShop } as const;
+}
 
 /** 只从履约状态确定当前节点。退款不回退已发货的事实，取消单没有可延续的节点。 */
 export function fulfillmentStep(status: OrderSummary['status']) {

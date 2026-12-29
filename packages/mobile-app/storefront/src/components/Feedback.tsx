@@ -8,16 +8,18 @@ import ShopButton from './ShopButton';
 interface NoticeProps {
   text?: string;
   onRetry?: () => void;
+  /** 主动刷新与错误重试共用请求时，两处都要阻止重复发起。 */
+  retrying?: boolean;
   positive?: boolean;
 }
 
 /** 操作失败保留可见文字，买家不依赖临时弹出的 Toast 判断结果。 */
-export function Notice({ text, onRetry, positive }: NoticeProps) {
+export function Notice({ text, onRetry, retrying, positive }: NoticeProps) {
   if (!text) return null;
   return (
     <View className={positive ? 'shop-notice shop-notice--ok' : 'shop-notice'} aria-live="polite">
       <Text>{text}</Text>
-      {onRetry && <ShopButton variant="plain" onClick={onRetry}>{feedback.retry}</ShopButton>}
+      {onRetry && <ShopButton variant="plain" loading={retrying} onClick={onRetry}>{feedback.retry}</ShopButton>}
     </View>
   );
 }
@@ -59,6 +61,7 @@ export function Choice({ checked, disabled, onChange, children }: ChoiceProps) {
       variant="plain"
       className="shop-choice"
       disabled={disabled}
+      pressed={checked}
       onClick={() => onChange(!checked)}
     >
       <Text className={checked ? 'shop-choice__mark shop-choice__mark--checked' : 'shop-choice__mark'}>

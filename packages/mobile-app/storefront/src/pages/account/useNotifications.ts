@@ -38,7 +38,8 @@ export function useNotifications() {
   function reload() {
     if (!active || busy) return;
     write.clearError();
-    void inbox.refetch();
+    // 刷新和错误提示都能触发读取。同一帧的第二次点击只等待已发出的那一轮。
+    void inbox.refetch({ cancelRefetch: false });
   }
 
   return { inbox, busy, saving: write.busy, error: write.error, reload, toggle };

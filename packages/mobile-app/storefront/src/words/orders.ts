@@ -10,6 +10,11 @@ export const orderWords = {
   kinds: { SERVICE: '申请售后', QUALITY: '反馈质量问题', REFUND: '申请整单退款' },
   progress: { OPEN: '待处理', RESOLVED: '已处理', REJECTED: '已拒绝' },
   empty: '暂无相关订单', number: '订单号', detail: '查看订单', missing: '未找到可查看的订单。',
+  // 订单状态更新可能移除最后一页。区分页码失效、筛选无匹配与新买家，避免误导用户再次下单。
+  emptyPage: '本页订单已变动，返回第一页查看最新记录。',
+  emptyStatus: '当前状态下没有订单，可查看其他状态。',
+  emptyShop: '在本店下单后，可在这里查看订单进度。',
+  firstPage: '返回第一页', showAll: '查看全部订单',
   receiver: '收货信息', delivery: '物流进度', sync: '微信物流', confirm: '确认收货', confirmAgain: '已经收到全部包裹',
   receiptQuestion: '请在核对所有包裹并确认收货后继续。', submitted: '已提交，正在核实。',
   receiptUnknown: '未收到有效的收货确认，请刷新原订单或联系门店。',
