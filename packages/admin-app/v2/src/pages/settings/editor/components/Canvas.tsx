@@ -6,7 +6,7 @@ import {
 } from '@dnd-kit/core'
 import type { Announcements, CollisionDetection, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { GalleryHorizontal, Image, LayoutGrid, Plus, Search, Space } from 'lucide-react'
+import { GalleryHorizontal, Image, LayoutGrid, Plus, Search, Space, Megaphone, Ticket, Images, PanelsTopLeft, Type, Columns3 } from 'lucide-react'
 import type { StoreBlock } from '@liteshop/shared-types/layout'
 import Button from '../../../../components/Button'
 import { editorCopy as copy } from '../copy'
@@ -18,6 +18,8 @@ import StoreSample, { FixedShopArea } from './StoreSample'
 const types = [
   ['SEARCH', Search], ['CAROUSEL', GalleryHorizontal], ['PRODUCT_GRID', LayoutGrid],
   ['IMAGE_AD', Image], ['SPACER', Space],
+  ['CATEGORY_NAV', PanelsTopLeft], ['PRODUCT_ROW', Columns3], ['NOTICE', Megaphone],
+  ['RICH_TEXT', Type], ['COUPONS', Ticket], ['ARTWORK_AD', Images],
 ] as const
 const END = 'canvas-end'
 

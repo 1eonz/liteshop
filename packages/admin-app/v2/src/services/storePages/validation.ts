@@ -34,7 +34,11 @@ export function checkStorePages(data: StorePagesResponse): StorePagesResponse {
   function snapshot(value: StoreHome | null) {
     if (value === null) return null
     if (!value || !ids.has(value.pageId) || positive(value.revision) > revision) throw new RequestError(common.invalid)
-    return { pageId: value.pageId, revision: value.revision, components: checkedBlocks(value.components, true) }
+    const components = checkedBlocks(value.components, true)
+    const keys = new Set(components.flatMap(block => block.type === 'ARTWORK_AD' ? [block.imageKey] : []))
+    // 快照仅保留展示所需的日用图。外层布局导出和保存仍只读取 components。
+    const artworks = value.artworks?.filter(item => item.department === 'DAILY' && keys.has(item.imageKey))
+    return { pageId: value.pageId, revision: value.revision, components, ...(artworks ? { artworks } : {}) }
   }
   return { revision, pages, published: snapshot(data.published), previous: snapshot(data.previous) }
 }

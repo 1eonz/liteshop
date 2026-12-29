@@ -3,9 +3,10 @@ import { migrateLayout } from '@liteshop/shared-types/layout'
 import { produce } from 'immer'
 import type { StoreBlock, StoreLayout } from '@liteshop/shared-types/layout'
 import type { StorePagesResponse } from '@liteshop/shared-types'
+import { editorCopy as copy } from './copy.ts'
 
 /** 侧栏插入和模板共用初始值，每次都创建独立的轮播帧与图片设置。 */
-function makeBlock(type: StoreBlock['type'], id: number): StoreBlock {
+function makeBlock(type: StoreBlock['type'], id: number, imageKey?: string): StoreBlock | undefined {
   const base = { id, version: 1, preset: 'PLAIN' } as const
   switch (type) {
     case 'SEARCH': return { ...base, type, hint: 'PRODUCT' }
@@ -15,6 +16,12 @@ function makeBlock(type: StoreBlock['type'], id: number): StoreBlock {
     }
     case 'PRODUCT_GRID': return { ...base, type, columns: 2, count: 4, source: 'FEATURED' }
     case 'SPACER': return { ...base, type, size: 'MEDIUM' }
+    case 'PRODUCT_ROW': return { ...base, type, source: 'DAILY', count: 4 }
+    case 'CATEGORY_NAV': return { ...base, type, columns: 4 }
+    case 'COUPONS': return { ...base, type }
+    case 'NOTICE': return { ...base, type, text: copy.defaultNotice }
+    case 'RICH_TEXT': return { ...base, type, text: copy.defaultText, align: 'LEFT', emphasis: false }
+    case 'ARTWORK_AD': return imageKey ? { ...base, type, imageKey, target: 'DAILY' } : undefined
   }
 }
 
@@ -43,6 +50,7 @@ export function templateBlocks(data: StorePagesResponse, source: TemplateName | 
 export function templateLayout(name: TemplateName): StoreLayout {
   const blocks = templates[name].map((type, index): StoreBlock => {
     const block = makeBlock(type, index + 1)
+    if (!block) throw new Error('Invalid built-in block')
     if (block.type !== 'PRODUCT_GRID') return block
     if (name === 'fashion') return { ...block, columns: 1, count: 2 }
     if (name === 'market' && index === 1) return { ...block, source: 'DAILY', count: 2, preset: 'TINT' }
@@ -78,15 +86,18 @@ export type LayoutAction =
   | { kind: 'select'; id: number }
   | { kind: 'undo' | 'redo' | 'remove' | 'copy' | 'up' | 'down' }
   | { kind: 'move'; id: number; at: number }
-  | { kind: 'add'; type: StoreBlock['type']; at?: number }
+  | { kind: 'add'; type: StoreBlock['type']; at?: number; imageKey?: string }
   | { kind: 'edit'; block: StoreBlock }
   | { kind: 'replace'; blocks: StoreLayout }
 
 /** 组件上限与共享迁移校验一致，按钮提前显示不可添加状态。 */
 export function canInsert(blocks: StoreLayout, type: StoreBlock['type']) {
   if (blocks.length >= 20) return false
-  if (type === 'SEARCH') return !blocks.some(block => block.type === type)
-  if (type === 'PRODUCT_GRID') return blocks.filter(block => block.type === type).length < 3
+  if (['SEARCH', 'COUPONS', 'CATEGORY_NAV'].includes(type)) return !blocks.some(block => block.type === type)
+  if (type === 'ARTWORK_AD') return blocks.filter(block => block.type === type).length < 3
+  if (type === 'PRODUCT_GRID' || type === 'PRODUCT_ROW') {
+    return blocks.filter(block => block.type === 'PRODUCT_GRID' || block.type === 'PRODUCT_ROW').length < 3
+  }
   return true
 }
 
@@ -118,7 +129,8 @@ function changeLayout(current: LayoutFrame, action: LayoutAction): LayoutFrame |
   }
   const next = blocks.slice()
   if (action.kind === 'add') {
-    const block = makeBlock(action.type, freeId(blocks))
+    const block = makeBlock(action.type, freeId(blocks), action.imageKey)
+    if (!block) return
     next.splice(action.at ?? index + 1, 0, block)
     return { blocks: next, selected: block.id }
   }

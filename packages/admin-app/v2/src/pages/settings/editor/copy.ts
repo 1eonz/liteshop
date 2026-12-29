@@ -1,4 +1,4 @@
-/** 装修编辑器、预览和文件操作共用文案；布局中只存枚举，导入文件不能插入自定义文字。 */
+/** 装修编辑器、预览和文件操作共用文案。输入的正文仅按纯文本渲染。 */
 export const editorCopy = {
   export: '导出布局', import: '导入布局', preview: '预览',
   pages: '页面选择', name: '页面名称', newPage: '新建页面', local: '未创建', create: '创建草稿', save: '保存草稿',
@@ -25,7 +25,17 @@ export const editorCopy = {
   previewMode: '预览身份', audience: { public: '公开访客', limited: '受限访客', granted: '已授权访客' },
   scopeHint: { public: '仅展示公开内容', limited: '进入受限专区前需确认访问条件', granted: '模拟已确认访问条件，实际商品仍按门店许可展示' },
   undo: '撤销', redo: '重做', zoom: '画布缩放', templates: '页面模板', components: '组件库',
-  types: { SEARCH: '搜索框', CAROUSEL: '轮播图', PRODUCT_GRID: '商品网格', IMAGE_AD: '图片广告', SPACER: '辅助空白' },
+  types: {
+    SEARCH: '搜索框', CAROUSEL: '轮播图', PRODUCT_GRID: '商品网格', IMAGE_AD: '图片广告', SPACER: '辅助空白',
+    PRODUCT_ROW: '横滑商品', COUPONS: '优惠券', CATEGORY_NAV: '分类导航', ARTWORK_AD: '本店广告',
+    NOTICE: '公告栏', RICH_TEXT: '排版文字',
+  },
+  defaultNotice: '到店服务与配送安排请咨询客服。', defaultText: '欢迎来到本店',
+  alignment: '文字对齐', aligns: { LEFT: '左对齐', CENTER: '居中' }, bold: '加粗', text: '正文',
+  editText: '编辑文字', apply: '应用文字', textError: '请输入纯文字，不能包含链接、标签、换行或控制字符。',
+  couponSlot: '本店优惠券', couponHelp: '权益以买家可领取的实际优惠券为准。', sampleNav: ['日常护理', '全部分类', '购物服务', '咨询客服'],
+  chooseArtwork: '选择本店日用图片', changeArtwork: '更换广告图', noArtwork: '暂无可用日用图片，可在商品图库上传。',
+  artworkMissing: '图片未载入，请在属性栏重新选图。', galleryHelp: '选用后图片将随首页对访客公开。', image: '日用广告图',
   templateNames: { standard: '通用', fashion: '服装', market: '生鲜', empty: '空白' },
   center: '模板中心', builtIn: '内置模板', drafts: '本店已保存的方案', chooseTemplate: '选择布局',
   useTemplate: '用此布局新建', cancel: '取消', saveFirst: '当前画布有未保存的内容，请先保存再新建。',
@@ -34,7 +44,7 @@ export const editorCopy = {
   drag: '按空格键拾取，方向键移动，再按空格键放下，按 Esc 取消。',
   picked: '已拾取组件', moving: '准备放置在第', position: '个位置', dropped: '已放置组件', cancelled: '已取消拖动',
   block: '组件', canvas: '手机画布',
-  limit: '每页最多 20 个组件，含 1 个搜索框和 3 个商品网格。', add: '添加', count: '个组件',
+  limit: '每页最多 20 个组件。搜索、分类、优惠券各 1 个，商品列表共 3 个，本店广告最多 3 个。', add: '添加', count: '个组件',
   properties: '组件属性', content: '内容', style: '样式', up: '上移', down: '下移', copy: '复制', remove: '删除',
   keyboard: 'Ctrl + Z 撤销，Ctrl + Y 重做。选中画布组件后按 Delete 删除。',
   empty: '从组件库添加第一个组件', noSelection: '选择画布上的组件后，可调整内容和样式。',

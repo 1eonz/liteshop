@@ -1,7 +1,7 @@
 /** 维护一次页面编辑的内存历史、文件和弹窗。与服务端确认过的基准始终来自本店查询。 */
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Download, Eye, LayoutTemplate, Redo2, Undo2, Upload } from 'lucide-react'
-import type { StoreLayout, StorePagesResponse } from '@liteshop/shared-types'
+import type { ArtworkResponse, StoreBlock, StoreLayout, StorePagesResponse } from '@liteshop/shared-types'
 import Button from '../../../components/Button'
 import Dialog from '../../../components/Dialog'
 import { copy as settingsCopy } from '../copy'
@@ -13,6 +13,7 @@ import Canvas from './components/Canvas'
 import Inspector from './components/Inspector'
 import StorePreview from './components/StorePreview'
 import TemplateCenter from './components/TemplateCenter'
+import ArtworkPicker, { StudioImages } from './components/ArtworkPicker'
 import PageControls from './components/PageControls'
 import EditorConfirm from './components/EditorConfirm'
 import type { EditorPrompt } from './components/EditorConfirm'
@@ -27,6 +28,9 @@ interface EditorSessionProps {
   data: StorePagesResponse
   queryKey: readonly string[]
   shop: string
+  shopCode: string
+  images: ArtworkResponse[]
+  onImage: (image: ArtworkResponse) => void
   initialPageId?: number
   deleted: boolean
   reloading: boolean
@@ -45,6 +49,7 @@ export default function EditorSession(props: EditorSessionProps) {
   const [name, setName] = useState(draft?.name ?? '')
   const [history, update] = useReducer(layoutReducer, draft?.components ?? props.seed ?? initial, startEditor)
   const [center, setCenter] = useState(false)
+  const [picker, setPicker] = useState<{ at?: number; replacement?: Extract<StoreBlock, { type: 'ARTWORK_AD' }> }>()
   const [preview, setPreview] = useState(false)
   const [prompt, setPrompt] = useState<EditorPrompt>()
   const [feedback, setFeedback] = useState<keyof typeof copy.feedback>()
@@ -61,7 +66,7 @@ export default function EditorSession(props: EditorSessionProps) {
   const importing = feedback === 'reading'
   const writes = usePageWrites({
     queryKey, data, pageId, name, blocks, dirty,
-    paused: importing || !!prompt || preview || center || reloading || !!reloadError,
+    paused: importing || !!prompt || preview || center || !!picker || reloading || !!reloadError,
     onAccepted: () => setFeedback(undefined),
     onCreated: setPageId,
     onDeleted: id => onSwitch(id, true),
@@ -73,6 +78,7 @@ export default function EditorSession(props: EditorSessionProps) {
   const navigate = usePageExit(guardExit || busy, busy, () => {
     setPreview(false)
     setCenter(false)
+    setPicker(undefined)
     setPrompt({ kind: 'navigate' })
   })
   const risk = feedback === 'invalid' || feedback === 'unreadable' || feedback === 'tooLarge' || feedback === 'exportError'
@@ -80,8 +86,22 @@ export default function EditorSession(props: EditorSessionProps) {
   /** 旧的下载状态只对当时那份布局有效，后续编辑不沿用上一条成功回执。 */
   function dispatch(action: LayoutAction) {
     if (reading.current || frozen) return
+    if (action.kind === 'add' && action.type === 'ARTWORK_AD' && !action.imageKey) {
+      setPicker({ at: action.at })
+      return
+    }
     if (action.kind !== 'select') setFeedback(undefined)
     update(action)
+  }
+
+  /** 打开图库时只保留插入意图，选图成功再写入历史。换图沿用原广告的目标和背景。 */
+  function chooseImage(image: ArtworkResponse) {
+    if (!picker || frozen || image.department !== 'DAILY') return
+    props.onImage(image)
+    const { imageKey } = image
+    if (picker.replacement) dispatch({ kind: 'edit', block: { ...picker.replacement, imageKey } })
+    else dispatch({ kind: 'add', type: 'ARTWORK_AD', imageKey, at: picker.at })
+    setPicker(undefined)
   }
 
   /** 确认时仍使用同一会话和修订号。发布不上传画布，服务端只读取已经保存的页面。 */
@@ -160,7 +180,7 @@ export default function EditorSession(props: EditorSessionProps) {
   }
 
   useEffect(() => {
-    if (frozen || prompt || preview || center) return
+    if (frozen || prompt || preview || center || picker) return
     /** 删除按钮或画布选项卸载后焦点可能暂回文档，撤销仍须可用。拖放和输入期间保留原控件的按键行为。 */
     function handleKey(event: KeyboardEvent) {
       if (reading.current || event.isComposing || !(event.target instanceof HTMLElement)) return
@@ -179,11 +199,12 @@ export default function EditorSession(props: EditorSessionProps) {
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [frozen, preview, prompt, center])
+  }, [frozen, preview, prompt, center, picker])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   return <Dialog title={settingsCopy.editor + ' · ' + shop} onClose={() => request({ kind: 'leave' })} locked={busy}>
+    <StudioImages.Provider value={props.images}>
     <div className="studio">
       <PageControls data={data} name={name} pageId={pageId} dirty={dirty} deleted={deleted}
         hasContent={blocks.some(block => block.type !== 'SPACER')} writes={writes} busy={busy}
@@ -211,13 +232,16 @@ export default function EditorSession(props: EditorSessionProps) {
       <div className="studio-columns" data-frozen={frozen}>
         <Canvas shop={shop} current={history.current} dispatch={dispatch} frozen={frozen}
           onTemplate={name => request({ kind: 'template', blocks: templateLayout(name) })} />
-        <Inspector key={history.current.selected} current={history.current} dispatch={dispatch} frozen={frozen} />
+        <Inspector key={history.current.selected} current={history.current} dispatch={dispatch} frozen={frozen}
+          onImage={replacement => setPicker({ replacement })} />
       </div>
       {preview && <StorePreview shop={shop} revision={data.revision} blocks={blocks} onClose={() => setPreview(false)} />}
+      {picker && <ArtworkPicker shopCode={props.shopCode} onChoose={chooseImage} onClose={() => setPicker(undefined)} />}
       {center && <TemplateCenter shop={shop} data={data} dirty={dirty} frozen={frozen} onClose={() => setCenter(false)}
         onUse={seed => onSwitch(undefined, false, seed)} />}
       {prompt && <EditorConfirm prompt={prompt} target={confirmationTarget()} uncertain={uncertain}
         onClose={() => setPrompt(undefined)} onConfirm={confirm} />}
     </div>
+    </StudioImages.Provider>
   </Dialog>
 }

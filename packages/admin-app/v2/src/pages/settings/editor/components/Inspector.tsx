@@ -1,5 +1,6 @@
 /** 属性栏按组件种类生成有限选项。所有改动回交给编辑历史，表单不持有另一份布局。 */
 import { useState } from 'react'
+import { migrateComponent } from '@liteshop/shared-types/layout'
 import { ArrowDown, ArrowUp, Copy, Trash2 } from 'lucide-react'
 import type { StoreBanner, StoreBlock } from '@liteshop/shared-types/layout'
 import Button from '../../../../components/Button'
@@ -49,10 +50,32 @@ function BannerFields({ banner, onChange }: BannerFieldsProps) {
 interface BlockFieldsProps {
   block: StoreBlock
   onChange: (block: StoreBlock) => void
+  onImage: (block: Extract<StoreBlock, { type: 'ARTWORK_AD' }>) => void
+}
+
+/** 文本编辑时允许临时为空，确认后一次写入历史。切换组件或撤销时不沿用其他文字。 */
+interface TextFieldsProps {
+  block: Extract<StoreBlock, { type: 'NOTICE' | 'RICH_TEXT' }>
+  onChange: BlockFieldsProps['onChange']
+}
+
+/** 共享迁移器负责控制字符、链接、首尾空白和码点上限校验。 */
+function TextFields({ block, onChange }: TextFieldsProps) {
+  const [text, setText] = useState(block.text)
+  const value = migrateComponent({ ...block, text })
+  return <>
+    <label className="field">{copy.text}
+      <textarea value={text} aria-invalid={!value} onChange={event => setText(event.target.value)} />
+      <span className="muted">{Array.from(text.trim()).length} / {block.type === 'NOTICE' ? 80 : 360}</span>
+    </label>
+    {!value && <p className="risk" role="alert">{copy.textError}</p>}
+    <Button disabled={!value || text.trim() === block.text}
+      onClick={() => value && onChange(value)}>{copy.apply}</Button>
+  </>
 }
 
 /** 轮播始终保留 2 至 5 帧，表单以秒展示、布局以毫秒保存。 */
-function BlockFields({ block, onChange }: BlockFieldsProps) {
+function BlockFields({ block, onChange, onImage }: BlockFieldsProps) {
   switch (block.type) {
     case 'SEARCH':
       return <LayoutChoice label={copy.hint} value={block.hint} options={['PRODUCT', 'KEYWORD'] as const}
@@ -80,14 +103,36 @@ function BlockFields({ block, onChange }: BlockFieldsProps) {
           ...block, slides: [...block.slides, { art: 'CARE', target: 'DAILY' }],
         })}>{copy.addSlide}</Button>
       </>
+    case 'COUPONS': return <p className="muted">{copy.couponHelp}</p>
+    case 'CATEGORY_NAV':
+      return <LayoutChoice label={copy.columns} value={block.columns} options={[2, 4] as const}
+        onChange={columns => onChange({ ...block, columns })} />
+    case 'ARTWORK_AD':
+      return <>
+        <Button onClick={() => onImage(block)}>{copy.changeArtwork}</Button>
+        <LayoutChoice label={copy.target} value={block.target} options={['DAILY', 'CATALOG', 'GUIDE'] as const}
+          display={target => copy.targets[target]} onChange={target => onChange({ ...block, target })} />
+      </>
+    case 'NOTICE':
+    case 'RICH_TEXT':
+      return <>
+        <TextFields key={block.text} block={block} onChange={onChange} />
+        {block.type === 'RICH_TEXT' && <>
+          <LayoutChoice label={copy.alignment} value={block.align} options={['LEFT', 'CENTER'] as const}
+            display={align => copy.aligns[align]} onChange={align => onChange({ ...block, align })} />
+          <label className="row"><input type="checkbox" checked={block.emphasis}
+            onChange={event => onChange({ ...block, emphasis: event.target.checked })} />{copy.bold}</label>
+        </>}
+      </>
+    case 'PRODUCT_ROW':
     case 'PRODUCT_GRID':
       return <>
         <LayoutChoice label={copy.source} value={block.source} options={['FEATURED', 'DAILY'] as const}
           display={source => copy.sources[source]} onChange={source => onChange({ ...block, source })} />
         <LayoutChoice label={copy.quantity} value={block.count} options={[2, 4, 6, 8] as const}
           onChange={count => onChange({ ...block, count })} />
-        <LayoutChoice label={copy.columns} value={block.columns} options={[1, 2] as const}
-          onChange={columns => onChange({ ...block, columns })} />
+        {block.type === 'PRODUCT_GRID' && <LayoutChoice label={copy.columns} value={block.columns} options={[1, 2] as const}
+          onChange={columns => onChange({ ...block, columns })} />}
       </>
     case 'SPACER':
       return <LayoutChoice label={copy.height} value={block.size} options={['SMALL', 'MEDIUM', 'LARGE'] as const}
@@ -97,13 +142,14 @@ function BlockFields({ block, onChange }: BlockFieldsProps) {
 
 /** 由主画布控制当前选择，属性栏仅保留内容与样式的切换。 */
 interface InspectorProps {
+  onImage: BlockFieldsProps['onImage']
   frozen: boolean
   current: LayoutHistory['current']
   dispatch: (action: LayoutAction) => void
 }
 
 /** 键盘和窄屏均可用按钮排序，不依赖鼠标拖放。 */
-export default function Inspector({ current, dispatch, frozen }: InspectorProps) {
+export default function Inspector({ current, dispatch, frozen, onImage }: InspectorProps) {
   const [style, setStyle] = useState(false)
   const { selected, blocks } = current
   const index = blocks.findIndex(item => item.id === selected)
@@ -130,7 +176,7 @@ export default function Inspector({ current, dispatch, frozen }: InspectorProps)
         </div>
         {style ? <LayoutChoice label={copy.background} value={block.preset} options={['PLAIN', 'TINT'] as const}
           display={preset => copy.preset[preset]} onChange={preset => dispatch({ kind: 'edit', block: { ...block, preset } })} />
-          : <BlockFields block={block} onChange={next => dispatch({ kind: 'edit', block: next })} />}
+          : <BlockFields block={block} onImage={onImage} onChange={next => dispatch({ kind: 'edit', block: next })} />}
       </>}
     </fieldset>
   </section>

@@ -45,6 +45,22 @@
 /* 样例用于核对网格列数和间距，价格从示例整数分格式化。 */
 .studio-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--spacing-3); gap: var(--spacing-3); }
 .studio-products[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+/* 横滑示意保留半张卡片提示后续内容，预览允许横向浏览。 */
+.studio-products[data-columns="row"] {
+  overflow-x: auto;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 42%;
+}
+/* 公告和分类保持静态，窄画布允许长文本在格内折行。 */
+.studio-text { display: block; text-align: left; overflow-wrap: anywhere; }
+.studio-text[data-align="CENTER"] { text-align: center; }
+.studio-nav, .studio-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2); }
+.studio-nav { text-align: center; font-size: var(--font-size-small); }
+.studio-nav[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.studio-images img { width: 100%; aspect-ratio: 2; object-fit: contain; }
+.studio-images button { border: var(--border); border-radius: var(--radius-md); cursor: pointer; }
+.studio-images button:hover { border-color: var(--color-accent); }
 .studio-product { display: grid; align-content: start; gap: var(--spacing-1); }
 .studio-product img { width: 100%; object-fit: cover; aspect-ratio: 1.1; border-radius: var(--radius-md); }
 .studio-products[data-columns="1"] img { aspect-ratio: 2; }

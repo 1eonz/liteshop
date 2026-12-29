@@ -1,5 +1,8 @@
-/** 画布与预览共用的本地示意陈列。素材只从构建包加载，禁止执行配置里的链接或读取商品数据。 */
-import { useEffect, useState } from 'react'
+/** 画布与预览共用的示意陈列。仅显示随包图和当前店铺核准图，不执行外部链接或查询买家。 */
+import { useContext, useEffect, useState } from 'react'
+import { Megaphone, Ticket } from 'lucide-react'
+import { StudioImages } from './ArtworkPicker'
+import { previewSource } from '../../../../features/artworks/preview'
 import { ArrowRight, ChevronLeft, ChevronRight, Headset, Leaf, LockKeyhole, Search } from 'lucide-react'
 import type { StoreBanner, StoreBlock } from '@liteshop/shared-types/layout'
 import Button from '../../../../components/Button'
@@ -94,6 +97,7 @@ interface StoreSampleProps {
 
 /** 所有示意商品和金额均来自编译时样例，布局文件不能携带商品标题和价格。 */
 export default function StoreSample({ block, preview }: StoreSampleProps) {
+  const images = useContext(StudioImages)
   switch (block.type) {
     case 'SEARCH': return <span className="studio-search row muted"><Search aria-hidden />{copy.hints[block.hint]}</span>
     case 'CAROUSEL': {
@@ -105,11 +109,30 @@ export default function StoreSample({ block, preview }: StoreSampleProps) {
       </>
     }
     case 'IMAGE_AD': return <SampleImage banner={block.banner} />
+    case 'ARTWORK_AD': {
+      const image = images.find(item => item.department === 'DAILY' && item.imageKey === block.imageKey)
+      const source = previewSource(block.imageKey, image?.imageData)
+      return <span className="studio-art">
+        {source ? <img src={source} alt={copy.image} draggable={false} /> : <span>{copy.artworkMissing}</span>}
+        <span className="studio-art-caption">{copy.targets[block.target]}<ArrowRight aria-hidden /></span>
+      </span>
+    }
+    case 'COUPONS': return <span className="row accent"><Ticket aria-hidden />{copy.couponSlot}</span>
+    case 'NOTICE': return <span className="row"><Megaphone aria-hidden />{block.text}</span>
+    case 'RICH_TEXT':
+      return <span className="studio-text" data-align={block.align}>
+        {block.emphasis ? <strong>{block.text}</strong> : block.text}
+      </span>
+    case 'CATEGORY_NAV':
+      return <span className="studio-nav" data-columns={block.columns}>
+        {copy.sampleNav.map(item => <span key={item}>{item}</span>)}
+      </span>
     case 'SPACER': return <span className="studio-space" data-size={block.size} />
+    case 'PRODUCT_ROW':
     case 'PRODUCT_GRID':
       return <>
         <span className="spread"><strong>{copy.sources[block.source]}</strong><span className="muted">{copy.sample}</span></span>
-        <span className="studio-products" data-columns={block.columns}>
+        <span className="studio-products" data-columns={block.type === 'PRODUCT_ROW' ? 'row' : block.columns}>
           {Array.from({ length: block.count }, (_, i) => (
             <span className="studio-product" key={i}>
               <img alt="" src={i % 2 ? care : ritual} draggable={false} />

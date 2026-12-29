@@ -1,7 +1,7 @@
 /** 仅对当前店铺加载装修草稿。显式切页或重新读取后重建历史，保存成功保留原会话。 */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import type { StoreLayout } from '@liteshop/shared-types'
+import type { ArtworkResponse, StoreLayout } from '@liteshop/shared-types'
 import Dialog from '../../../components/Dialog'
 import LoadBoundary from '../../../components/LoadBoundary'
 import { storePagesService } from '../../../services/storePages'
@@ -23,6 +23,8 @@ export default function StoreEditor({ shop, shopCode, onClose }: StoreEditorProp
   const query = useQuery({ queryKey, queryFn: storePagesService.read, refetchOnReconnect: false })
   const [session, setSession] = useState<{ key: number; pageId?: number; deleted?: boolean; seed?: StoreLayout }>()
   const data = query.data
+  // 选图仅保存在本次门店编辑器，创建副本时复用；成功保存的快照也可提供示意图。
+  const [pictures, setPictures] = useState<ArtworkResponse[]>([])
   if (!data) return <Dialog title={copy.editor + ' · ' + shop} onClose={onClose}>
     <LoadBoundary query={query}>{() => null}</LoadBoundary>
   </Dialog>
@@ -43,6 +45,8 @@ export default function StoreEditor({ shop, shopCode, onClose }: StoreEditorProp
   }
 
   return <EditorSession key={session?.key ?? 0} queryKey={queryKey} data={data} shop={shop}
+    shopCode={shopCode} images={[...pictures, ...data.published?.artworks ?? [], ...data.previous?.artworks ?? []]}
+    onImage={item => setPictures(previous => [item, ...previous.filter(image => image.imageKey !== item.imageKey)].slice(0, 60))}
     initialPageId={session ? session.pageId : data.published?.pageId ?? data.pages[0]?.pageId}
     deleted={!!session?.deleted} reloading={query.isFetching} reloadError={query.error}
     seed={session?.seed} onSwitch={switchPage} onReload={reload} onClose={onClose} />

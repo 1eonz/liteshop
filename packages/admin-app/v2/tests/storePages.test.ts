@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { StorePagesResponse } from '@liteshop/shared-types'
-import { templateBlocks, templateLayout, templateNames } from '../src/pages/settings/editor/model.ts'
+import { canInsert, layoutReducer, startEditor, templateBlocks, templateLayout, templateNames } from '../src/pages/settings/editor/model.ts'
 import { matchesReceipt, sameLayout, saveBody, validPageName } from '../src/pages/settings/editor/pages.ts'
 import { checkStorePages } from '../src/services/storePages/validation.ts'
 
@@ -12,6 +12,31 @@ const page = { pageId: 2, name: '春季', components }
 const created = { ...empty, revision: 2, pages: [page] }
 const home = { pageId: 2, revision: 3, components }
 const published = { ...created, revision: 3, published: home }
+
+/** 六种扩展组件共同进入同一历史。上传图只能在用户选图后添加，网格和横滑共享列表上限。 */
+test('扩展装修使用同一份数量限制，文本与图片导入不携带外部链接', () => {
+  const imageKey = 'img_' + 'a'.repeat(32)
+  let history = startEditor(components)
+  assert.equal(layoutReducer(history, { kind: 'add', type: 'ARTWORK_AD' }), history)
+  for (const type of ['ARTWORK_AD', 'PRODUCT_ROW', 'NOTICE', 'CATEGORY_NAV', 'COUPONS', 'RICH_TEXT'] as const) {
+    history = layoutReducer(history, { kind: 'add', type, imageKey })
+    assert.ok(history.current.blocks.some(block => block.type === type))
+  }
+  const text = history.current.blocks.find(block => block.type === 'RICH_TEXT')
+  assert.ok(text)
+  assert.equal(layoutReducer(history, { kind: 'edit', block: { ...text, text: '<a>' } }), history)
+  history = layoutReducer(history, { kind: 'add', type: 'PRODUCT_GRID' })
+  for (const type of ['PRODUCT_GRID', 'PRODUCT_ROW', 'CATEGORY_NAV', 'COUPONS'] as const) {
+    assert.equal(canInsert(history.current.blocks, type), false)
+  }
+  const data = checkStorePages({ ...published, published: {
+    ...home, components: history.current.blocks, artworks: [
+      { department: 'DAILY', imageKey, imageData: 'sample' },
+      { department: 'PRIVATE', imageKey, imageData: 'hidden' },
+    ],
+  } })
+  assert.deepEqual(data.published?.artworks?.map(item => item.department), ['DAILY'])
+})
 
 /** 复用草稿时只取独立布局。编辑轮播图也不能改写原页，最终保存必须是创建新页。 */
 test('模板中心只复制当前店铺的有效布局，不继承页面号和发布快照', () => {
