@@ -39,9 +39,15 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## v2.5.0 日用品列表图片复用
+
+`package.json` 与 [v2 契约](../../../docs/api-contracts/v2/openapi.yaml)同步。仅为 `listProducts` 增加可选查询参数 `knownImages`，操作与模型数量不变。旧调用省略该项仍按原规则返回商品图。仅在当前页仍持有已验证的日用品上传图时，才把这些键用英文逗号连接为单个字符串，最多 12 个。无图时省略参数。受限类目图片键不得提交。
+
+服务端仍核对商品可见性。命中的日用品行可返回空 `imageData`，宿主仅按该行返回的 `imageKey` 在当前查询内取图。切店、退出和切换查询时不沿用旧页图片。类型示例见[消费用例](tests/client.ts)。
+
 ## v2.4.0 门店经营与按件退回
 
-`package.json` 的版本与 [v2.4 契约](../../../docs/api-contracts/v2/README.md#v24-门店经营与按件退回)同步。本次兼容扩展后共 114 个具名模型、71 个操作。新增操作均需登录，客户端不应因此扩大匿名读取范围。类型示例见[经营服务用例](tests/care.ts)。
+[v2.4 契约](../../../docs/api-contracts/v2/README.md#v24-门店经营与按件退回)兼容扩展后共 114 个具名模型、71 个操作。新增操作均需登录，客户端不应因此扩大匿名读取范围。类型示例见[经营服务用例](tests/care.ts)。
 
 - 上传 `uploadArtwork` 必须传类目、实际 MIME 和裸 Base64。`listArtworks` 按店铺与类目选图，`archiveArtwork` 按路径中的图片键停用。商品上的 `imageData` 可缺省。装修区块仍使用原有随包图片。
 - `getNotifications` 与 `updateNotifications` 分别读取、修改本店授权。两渠道独立记状态，`SIMULATED` 只表示本机模拟。买家在 `getVoucher` 读取自己的销售凭证，私密原单须携带专区声明。商家通过 `getOrderCare`、`recordOrderCare` 核对本单服务及召回进度。

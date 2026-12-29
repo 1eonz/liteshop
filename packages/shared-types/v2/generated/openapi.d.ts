@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 87e013e3d2b986cc23a0d85b83e2e98b1d3e4d816c55f81a5dde2981d6bf8243 */
+/** 契约 SHA-256 e3ec1c43e53db78c1363ade48d721d87494fa368a0788c0988e58363f36eb687 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -2334,6 +2334,8 @@ export interface operations {
                 department?: components["parameters"]["Department"];
                 /** @description 关键词，仅匹配可见商品，禁止在日志记录。 */
                 q?: components["parameters"]["Query"];
+                /** @description 当前页已验证且仍在内存的日用品上传图键，以英文逗号分隔，最多 12 个。仅当前可见日用品的相同键可返回空 imageData。省略则沿用原行为。 */
+                knownImages?: string;
                 categoryId?: string;
             };
             header?: {

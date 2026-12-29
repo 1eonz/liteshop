@@ -73,7 +73,12 @@ type CheckChannelAmount = Assert<Same<ApiData<'compareStatement'>['differences']
 // 通过统一函数推断分页查询和写操作的返回值。声明的业务意图标识只作类型样例。
 declare const request: ApiClient;
 declare const requestId: string;
+// 旧端首次检索不带图片键。新端刷新日用品时可提供当前页已验证的键，返回类型保持一致。
 const list: Promise<ProductsResponse> = request('listProducts', { query: { department: 'DAILY', page: 1 } });
+const knownImages = 'img_0123456789abcdef0123456789abcdef';
+const refreshed: Promise<ProductsResponse> = request('listProducts', { query: { department: 'DAILY', page: 1, knownImages } });
+// @ts-expect-error 图片键用逗号连接成一个查询值，不能将数组交给请求层自行序列化。
+request('listProducts', { query: { knownImages: [knownImages] } });
 const cart: Promise<CartResponse> = request('setCartItem', {
   header: { 'X-Request-Id': requestId },
   path: { skuId: 'example' },
