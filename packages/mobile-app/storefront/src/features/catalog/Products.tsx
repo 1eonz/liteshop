@@ -15,7 +15,7 @@ import EmptyState from '../../components/EmptyState';
 import Pagination from '../../components/Pagination';
 import { Notice, Waiting } from '../../components/Feedback';
 import { productArt } from './artwork';
-import { availableDepartments, catalogRecovery } from './model';
+import { availableDepartments, catalogBatch, catalogRecovery } from './model';
 import CategoryFilter from './CategoryFilter';
 import CatalogImage from './CatalogImage';
 import next from '../../assets/icons/next.png';
@@ -61,7 +61,7 @@ interface ProductsProps {
 export default function Products({ tab, shop, search, onClearSearch, department, featured, grid }: ProductsProps) {
   const { scope, pass } = useBuyer();
   const active = usePageReadable();
-  const [page, setPage] = useState(1);
+  const [requestedPage, setPage] = useState(1);
   const [categoryId, setCategory] = useState<string>();
   const [term, setTerm] = useState('');
   const text = search.trim();
@@ -78,7 +78,8 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     return () => clearTimeout(timer);
   }, [text, department, scope]);
 
-  const size = grid?.count ?? (featured ? 4 : 12);
+  // 只订阅可见的一页，自动复核和下拉刷新均不唤醒之前浏览过的分页。
+  const { page, size, paginated } = catalogBatch(requestedPage, featured, grid?.count);
   const results = useQuery({
     queryKey: ['buyer', scope, 'products', tab, department, categoryId, term, page, size],
     queryFn: ({ signal }) => catalogService.list({ q: term, department, categoryId, page, size }, signal),
@@ -90,6 +91,12 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     setPage(1);
   }
 
+  /** 重试仅复用本页读取。即使同一帧连续点击，也不会取消已发请求后再下载一份图片。 */
+  function retryBatch() {
+    if (!active || !allowed || text !== term || scope !== useBuyer.getState().scope) return;
+    void results.refetch({ cancelRefetch: false });
+  }
+
   // 门店可能停用原分组。移除过期标识后重读当前类目，任何时候都不缓存旧分组名称。
   useEffect(() => {
     if (!categoryId || !results.isSuccess) return;
@@ -99,7 +106,8 @@ export default function Products({ tab, shop, search, onClearSearch, department,
   if (term !== text || results.isPending) return <Waiting />;
   if (results.isError) return (
     <>
-      <Notice text={errorText(results.error)} onRetry={() => void results.refetch()} />
+      <Notice text={errorText(results.error)} onRetry={retryBatch} />
+      {page > 1 && <ShopButton variant="plain" onClick={() => setPage(1)}>{catalogWords.firstPage}</ShopButton>}
       {categoryId && <ShopButton variant="plain" onClick={() => changeCategory()}>{catalogWords.allGroups}</ShopButton>}
     </>
   );
@@ -119,7 +127,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     } else if (recovery.action === 'first') {
       setPage(1);
     } else {
-      void results.refetch({ cancelRefetch: false });
+      retryBatch();
     }
   }
   return (
@@ -127,7 +135,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
       {tab === 'catalog' && department && (
         <CategoryFilter categories={results.data.categories ?? []} selected={categoryId} onChange={changeCategory} />
       )}
-      {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={() => void results.refetch()} />}
+      {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={retryBatch} />}
       {recovery && (
         <EmptyState
           title={recovery.title}
@@ -140,7 +148,8 @@ export default function Products({ tab, shop, search, onClearSearch, department,
       <View className={grid?.columns === 1 ? 'product-grid product-grid--single' : 'product-grid'}>
         {list.map((item) => <ProductTile key={item.id} product={item} />)}
       </View>
-      {!featured && !grid && <Pagination page={page} total={total} size={size} onChange={setPage} />}
+      {/* 门店下架导致末页消失时只提供空态的「返回第一页」，避免出现 3 / 1 等过期页码。 */}
+      {paginated && !recovery && <Pagination page={page} total={total} size={size} onChange={setPage} />}
     </View>
   );
 }

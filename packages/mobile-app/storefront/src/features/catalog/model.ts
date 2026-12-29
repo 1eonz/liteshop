@@ -2,6 +2,16 @@
 import type { Department, ProductResponse, ShopResponse, Sku } from '@liteshop/shared-types';
 import { catalogWords } from '../../words/catalog.ts';
 
+// 普通列表一次传两行双列商品。每张上传图最多 32 KiB Base64，单批图像字段最多 128 KiB。
+const CATALOG_PAGE_SIZE = 4;
+
+/** 首页陈列只取首批。普通搜索和分类逐页请求，避免把全部上传图随首次查询发到移动端。 */
+export function catalogBatch(requestedPage: number, featured?: boolean, gridCount?: number) {
+  if (gridCount !== undefined) return { page: 1, size: gridCount, paginated: false };
+  if (featured) return { page: 1, size: CATALOG_PAGE_SIZE, paginated: false };
+  return { page: requestedPage, size: CATALOG_PAGE_SIZE, paginated: true };
+}
+
 /** 只传筛选条件是否存在，不需要关键词原文、分组名和任何买家身份信息。 */
 interface EmptyCatalogFilters {
   page: number;
