@@ -30,6 +30,9 @@ const tampered: OrderCreate = { ...oldOrder, discountCents: 999 };
 // 运营台按页面与修订申请预览，撤销使用预览编号。短码不出现在请求路径和查询参数中。
 const preview: Promise<PreviewResponse> = request('createStorePreview', { header, body: { pageId: 1, revision: 2 } });
 const snapshot: Promise<StoreHome> = request('openStorePreview', { header, body: { code } });
+// 普通发布快照和限时预览共享结构，预览值保留时区信息，消费端在到期时撤下。
+declare const home: StoreHome;
+const expiresAt: string | undefined = home.previewExpiresAt;
 request('revokeStorePreview', { header, path: { previewId: 'sample' } });
 // @ts-expect-error 预览通过正文提交短码，不能作为查询参数。
 request('openStorePreview', { header, query: { code } });

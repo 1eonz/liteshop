@@ -90,7 +90,12 @@ test('门店响应兼容固定首页，只有运营端可读取完整草稿与�
   const shop = schemas.ShopResponse;
   assert.equal(shop.required.includes('home'), false);
   assert.deepEqual(shop.properties.home.anyOf, [{ $ref: '#/components/schemas/StoreHome' }, { type: 'null' }]);
-  assert.deepEqual(Object.keys(schemas.StoreHome.properties).sort(), ['artworks', 'components', 'pageId', 'revision']);
+  assert.deepEqual(Object.keys(schemas.StoreHome.properties).sort(), [
+    'artworks', 'components', 'pageId', 'previewExpiresAt', 'revision',
+  ]);
+  // 只有短码预览需要到期时间，已发布首页和旧快照仍可省略。
+  assert.equal(schemas.StoreHome.required.includes('previewExpiresAt'), false);
+  assert.equal(schemas.StoreHome.properties.previewExpiresAt.format, 'date-time');
   assert.equal(schemas.StoreHome.required.includes('artworks'), false);
   assert.equal(schemas.StoreHome.properties.artworks.maxItems, 3);
   assert.equal(schemas.StoreHome.additionalProperties, false);

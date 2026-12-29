@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 459538205ee0198eb2c85ceb01d435b22bd641495c465c9331252917b815d895 */
+/** 契约 SHA-256 75157909641005d2bf7d0b0c414d3e83acfe71fd2abc1e92fcd49670c8ed1ed6 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -1682,6 +1682,11 @@ export interface components {
         };
         /** @description 版本取发布生效时的修订号，只下发中性布局，不暴露草稿名称与人员。 */
         StoreHome: {
+            /**
+             * Format: date-time
+             * @description 仅限时预览返回。到期必须撤下预览内容。
+             */
+            previewExpiresAt?: string;
             pageId: number;
             revision: number;
             components: components["schemas"]["StoreLayout"];
