@@ -9,6 +9,7 @@ import pytest
 from redis.exceptions import RedisError
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
+from structlog.testing import capture_logs
 
 from qihe.core.config import Settings
 from qihe.core.errors import ApiError
@@ -23,6 +24,47 @@ from tests.client import ADDRESS, Api
 from tests.offline import OfflineChannel, offline_app
 from tests.test_catalog import change
 from tests.test_wechat_protocol import keys
+
+
+async def test_private_response_headers(api: Api) -> None:
+    """业务成功、权限拒绝、预检及 Host 拦截均使用相同策略，获准来源仍能读取业务错误。"""
+    origin = "http://127.0.0.1:4180"
+    preflight = {"Origin": origin, "Access-Control-Request-Method": "GET"}
+    allowed = await api.client.options("/products", headers=preflight)
+    denied = await api.client.get("/admin/orders", headers={"Origin": origin})
+    assert allowed.headers["Access-Control-Allow-Origin"] == origin
+    assert denied.headers["Access-Control-Allow-Origin"] == origin
+    assert denied.headers["X-Request-Id"] == denied.json()["requestId"]
+    rejected = await api.client.options(
+        "/products", headers={**preflight, "Origin": "https://invalid.example"}
+    )
+    assert "Access-Control-Allow-Origin" not in rejected.headers
+    for response, status in (
+        (allowed, 200),
+        (denied, 401),
+        (rejected, 403),
+        (await api.client.get("/products", headers={"Host": "invalid.example"}), 400),
+        (await api.client.get("/products"), 200),
+        (await api.client.get("/missing"), 404),
+    ):
+        assert response.status_code == status
+        assert response.headers.get_list("Cache-Control") == ["private, no-store"]
+        assert response.headers.get_list("X-Content-Type-Options") == ["nosniff"]
+        assert response.headers.get_list("Referrer-Policy") == ["no-referrer"]
+
+
+async def test_redacted_request_log(api: Api) -> None:
+    """模拟查询与表单校验失败，只允许追踪号及操作名进入业务日志，不记录参数、原文或令牌。"""
+    marker = uuid4().hex
+    with capture_logs() as records:
+        await api.get("/products", q=marker, knownImages="img_" + marker)
+        error = await api.post("/sessions", {"mode": "LOCAL", "code": marker * 20}, status=422)
+        await api.with_headers(Authorization="Bearer " + marker).get("/shop", status=401)
+    events = [row for row in records if row.get("event") == "http_request"]
+    assert [row["status"] for row in events] == [200, 422, 401]
+    assert events[0]["action"] == "listProducts"
+    assert events[1]["request_id"] == error["requestId"]
+    assert marker not in str(records) and marker not in str(error)
 
 
 async def test_age_scope_and_stale_replay(api: Api) -> None:

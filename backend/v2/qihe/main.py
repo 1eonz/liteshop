@@ -11,7 +11,9 @@ import yaml
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
+from starlette.types import Message, Receive, Scope, Send
 
 from qihe.api import (
     artwork,
@@ -35,6 +37,23 @@ from qihe.services.runtime import open_runtime, ready
 
 class QiheApp(FastAPI):
     """使用共享的 v2 契约作为文档，独立回归测试核对实际路由和真实响应。"""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """在 HTTP 出口统一保护业务、预检、提前拒绝及框架错误响应，保持启动和退出事件原样。"""
+        if scope["type"] != "http":
+            await super().__call__(scope, receive, send)
+            return
+
+        async def send_private(message: Message) -> None:
+            """仅在发头时覆盖三项策略，保留跨域许可、请求标识和后续流式正文。"""
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers["Cache-Control"] = "private, no-store"
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["Referrer-Policy"] = "no-referrer"
+            await send(message)
+
+        await super().__call__(scope, receive, send_private)
 
     def openapi(self) -> dict[str, Any]:
         """本机外的模式不展示或注册支付模拟接口。"""

@@ -133,7 +133,7 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
         request.app.state.runtime.incidents.record(
             "http_failure", request.state.request_id, response.status_code
         )
-    response.headers["Cache-Control"] = "private, no-store"
+    # 缓存和浏览器隐私策略由应用出口统一设置，覆盖未进入本中间件的预检和拒绝响应。
     response.headers["X-Request-Id"] = str(request.state.request_id)
     log.info(
         "http_request",
