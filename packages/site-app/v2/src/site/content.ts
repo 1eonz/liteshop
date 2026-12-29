@@ -1,0 +1,32 @@
+/** 官网使用的静态词条与图片说明。当前域没有用户鉴权或交易入口。 */
+export const words = {
+  menu: '菜单',
+  close: '收起导航',
+  navigation: '主导航',
+  footer: '页脚导航',
+  skip: '跳到正文',
+  top: '回到顶部',
+  home: '回到首页',
+  faqSearch: '搜索问题',
+  noResults: '没有找到相关问题。',
+  month: '月付',
+  year: '年付',
+  cycle: '计费周期',
+  name: '称呼（选填）',
+  topic: '咨询内容',
+  copy: '复制咨询内容',
+  copied: '已复制，可发送给门店客服。',
+  copyFail: '复制未成功，请选中下方内容手动复制。',
+  privacy: '内容仅在此页整理。请勿填写证件、病历或支付信息。',
+  required: '请先填写咨询内容。',
+  note: '咨询草稿',
+  notFound: '找不到此页面',
+  copyright: '©',
+}
+export const photos = {
+  ritual: '台面上的栖和日用护理用品',
+  care: '干净的毛巾和洗护用品',
+  bottle: '青柚净手液瓶身',
+  towel: '云柔洁面巾包装',
+  mask: '日常防护用品',
+}

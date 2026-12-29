@@ -1,0 +1,490 @@
+/* 公共主题之外的品牌尺寸仅在官网树内生效，编辑器借助独立视口复用同一份样式。 */
+.brand-site {
+  --brand-width: 72rem;
+  --brand-side: var(--spacing-16);
+  --brand-space: var(--spacing-16);
+  --brand-title: 3.875rem;
+  --brand-subtitle: 2.25rem;
+  --brand-text: 1.125rem;
+  --brand-bar: 4.75rem;
+  --brand-ink: #103e39;
+  --brand-reading: #425e5b;
+  --brand-separator: #a9c0bc;
+  --band-bg: var(--color-paper);
+  --band-ink: var(--brand-ink);
+  --band-note: var(--brand-reading);
+  background: var(--color-paper);
+  color: var(--brand-ink);
+  font: var(--font-size-label) / 1.7 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.brand-site :is(a, button, summary) {
+  cursor: pointer;
+}
+.brand-site :focus-visible {
+  outline: var(--size-focus) solid currentColor;
+  outline-offset: var(--spacing-1);
+}
+.brand-site :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-touch);
+}
+.brand-site svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+}
+.brand-site a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-1);
+}
+.brand-width {
+  width: min(var(--brand-width), 100% - 2 * var(--brand-side));
+  margin-inline: auto;
+}
+.brand-skip {
+  position: fixed;
+  z-index: 3;
+  inset-block-start: var(--spacing-2);
+  inset-inline-start: var(--spacing-3);
+  background: var(--color-paper);
+  padding-inline: var(--spacing-3);
+}
+.brand-skip:not(:focus) {
+  transform: translateY(-180%);
+}
+/* 顶部栏与菜单共享吸顶位置，窄屏打开时页面链接可垂直滚动。 */
+.brand-header {
+  position: relative;
+  top: 0;
+  z-index: 2;
+  background: var(--color-paper);
+  border-bottom: var(--size-stroke) solid var(--color-line);
+}
+.brand-header[data-sticky='true'] {
+  position: sticky;
+}
+.brand-header .brand-width {
+  min-height: var(--brand-bar);
+  gap: var(--spacing-6);
+}
+.brand-mark {
+  font-size: var(--font-size-brand);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.25;
+}
+.brand-mark img {
+  flex: none;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+}
+.brand-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-1) var(--spacing-8);
+}
+.brand-header [aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-heading);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-2);
+}
+.brand-site .brand-menu {
+  display: none;
+}
+.brand-shortcut {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-body);
+}
+/* 色带仅用三种核准配色。深色背景同时反转正文和操作，确保浅色衬底不会继承白字。 */
+.brand-band {
+  position: relative;
+  background: var(--band-bg);
+  color: var(--band-ink);
+  scroll-margin-top: var(--brand-bar);
+}
+.brand-band[data-tone='tint'] {
+  --band-bg: var(--color-tint);
+}
+.brand-band[data-tone='pine'] {
+  --band-bg: var(--brand-ink);
+  --band-ink: var(--color-paper);
+  --band-note: var(--color-tint);
+}
+.brand-content {
+  padding-block: var(--brand-space);
+}
+.brand-caption {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.brand-caption :is(h1, h2) {
+  font-size: var(--brand-subtitle);
+  line-height: 1.28;
+  font-weight: var(--font-weight-heading);
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.brand-caption h1 {
+  font-size: var(--brand-title);
+}
+.brand-caption p {
+  font-size: var(--brand-text);
+  margin-top: var(--spacing-5);
+  white-space: pre-line;
+  max-width: 38em;
+  color: var(--band-note);
+}
+[data-align='center'] .brand-caption {
+  text-align: center;
+}
+[data-align='center'] .brand-caption p {
+  margin-inline: auto;
+}
+[data-align='center'] .brand-actions {
+  justify-content: center;
+}
+.brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+}
+.brand-site .brand-action {
+  background: var(--brand-ink);
+  color: var(--color-paper);
+  border-radius: var(--radius-pill);
+  min-height: var(--spacing-12);
+  padding: var(--spacing-2) var(--spacing-6);
+  gap: var(--spacing-4);
+  text-align: center;
+  outline-color: var(--color-accent);
+}
+.brand-action:is(:hover, :focus-visible) {
+  background: var(--color-accent);
+}
+[data-tone='pine'] .brand-action {
+  background: var(--color-paper);
+  color: var(--brand-ink);
+  outline-color: var(--color-paper);
+}
+.brand-rule {
+  width: min(var(--brand-width), 100% - 2 * var(--brand-side));
+  margin: auto;
+  border-color: var(--brand-separator);
+}
+/* 主图使用本地日用品插画，文字留在图像左侧的负空间。非横幅图片以独立媒体列显示，避免文字覆盖主体。 */
+[data-type='Hero'] {
+  background: var(--color-tint);
+  isolation: isolate;
+  color: var(--brand-ink);
+  --band-note: var(--brand-reading);
+}
+[data-type='Hero'] .brand-content {
+  display: flex;
+  align-items: center;
+  min-height: min(40rem, 58vh);
+}
+[data-type='Hero'] .brand-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60%;
+}
+[data-type='Hero'] .brand-caption {
+  width: 39%;
+  max-width: 25rem;
+}
+[data-type='Hero']:not(:has(img[src$='ritual.jpg'])) .brand-photo {
+  width: 55%;
+  inset-inline-start: auto;
+}
+:is([data-type='ImageWithText'], [data-type='HeroSplit']) .brand-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--brand-space);
+  align-items: center;
+}
+:is([data-type='ImageWithText'], [data-type='HeroSplit'])[data-reverse='true'] .brand-photo {
+  order: -1;
+}
+:is([data-type='ImageWithText'], [data-type='HeroSplit']) .brand-photo {
+  width: 100%;
+  max-height: 25rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+/* 商品、统计与评价使用条目自身的真实图片，无素材时仅保留商家正文。 */
+[data-type='Features'] .brand-caption:has(.brand-actions):not(:has(p)),
+[data-type='CTA'] .brand-caption:not(:has(p)) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}
+:is([data-type='Features'], [data-type='CTA']) .brand-caption:not(:has(p)) .brand-actions {
+  margin: 0;
+}
+[data-type='Features'] .brand-actions .brand-action {
+  padding: 0;
+  background: transparent;
+  color: var(--band-ink);
+}
+.brand-collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-8);
+}
+.brand-collection[data-columns='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.brand-collection[data-columns='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.brand-collection img {
+  width: 100%;
+  aspect-ratio: 6/5;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--spacing-5);
+}
+.brand-collection h3,
+.brand-collection figcaption {
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-title);
+}
+.brand-collection p {
+  margin-block-start: var(--spacing-2);
+  color: var(--band-note);
+}
+.brand-collection strong {
+  font-size: var(--brand-subtitle);
+}
+.brand-collection blockquote {
+  font-size: var(--brand-text);
+  margin-bottom: var(--spacing-4);
+}
+[data-type='LogoWall'] img {
+  object-fit: contain;
+  aspect-ratio: 2;
+}
+[data-type='Testimonials'] img {
+  width: var(--spacing-12);
+  height: var(--spacing-12);
+  border-radius: var(--radius-pill);
+}
+/* 表单与手风琴在桌面和单列共用原生控件，始终显示系统焦点。 */
+:is([data-type='FAQ'], [data-type='ContactForm']) .brand-content {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--spacing-8);
+}
+.brand-faq details {
+  border-block-end: var(--size-stroke) solid var(--brand-separator);
+}
+.brand-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--spacing-5);
+  font-weight: var(--font-weight-heading);
+  gap: var(--spacing-4);
+}
+.brand-faq summary::-webkit-details-marker {
+  display: none;
+}
+.brand-faq details[open] svg {
+  transform: rotate(45deg);
+}
+.brand-faq details p {
+  padding-bottom: var(--spacing-5);
+  white-space: pre-line;
+  color: var(--band-note);
+}
+.brand-contact {
+  display: grid;
+  gap: var(--spacing-4);
+  justify-items: start;
+}
+.brand-site :is(input, textarea) {
+  display: block;
+  min-height: var(--size-touch);
+  width: 100%;
+  border: var(--size-stroke) solid var(--color-muted);
+  padding: var(--spacing-3);
+  background: var(--color-paper);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  margin-top: var(--spacing-2);
+}
+.brand-site label {
+  width: 100%;
+}
+.brand-contact p {
+  font-size: var(--font-size-body);
+  color: var(--band-note);
+}
+.brand-period {
+  display: flex;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+}
+.brand-period [aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-1);
+}
+.brand-footer {
+  background: var(--brand-ink);
+  color: var(--color-paper);
+  padding-block: var(--spacing-12);
+}
+.brand-footer .brand-width {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+}
+.brand-footer nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}
+.brand-footer strong {
+  font-size: var(--font-size-brand);
+}
+.brand-footer p,
+.brand-end {
+  font-size: var(--font-size-body);
+  color: var(--color-tint);
+}
+.brand-end {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  border-top: var(--size-stroke) solid var(--color-muted);
+  padding-top: var(--spacing-4);
+}
+.brand-missing {
+  padding: var(--brand-space) var(--brand-side);
+}
+.brand-missing h1 {
+  font-size: var(--brand-subtitle);
+}
+/* 窄屏降低标题字号、菜单改为原位展开。主图保留完整产品区域和紧凑文字间距。 */
+@media (max-width: 64rem) {
+  .brand-site {
+    --brand-side: var(--spacing-8);
+    --brand-space: var(--spacing-12);
+    --brand-title: 3rem;
+    --brand-subtitle: 1.875rem;
+  }
+  [data-type='Hero'] .brand-content {
+    min-height: 25rem;
+  }
+  .brand-collection[data-columns='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 48rem) {
+  .brand-site {
+    --brand-side: var(--spacing-5);
+    --brand-space: var(--spacing-8);
+    --brand-title: 2.5rem;
+    --brand-subtitle: var(--font-size-feature);
+    --brand-text: var(--font-size-label);
+    --brand-bar: var(--spacing-16);
+  }
+  .brand-header .brand-width {
+    gap: var(--spacing-3);
+  }
+  .brand-site .brand-menu {
+    display: flex;
+    order: 3;
+    min-width: var(--size-touch);
+  }
+  .brand-header nav {
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    left: 0;
+    display: none;
+    max-height: 65vh;
+    overflow: auto;
+    background: var(--color-paper);
+    padding: var(--spacing-4) var(--brand-side);
+    border-block-end: var(--size-stroke) solid var(--color-line);
+  }
+  .brand-header nav[data-open='true'] {
+    display: grid;
+    justify-content: stretch;
+  }
+  .brand-header nav a {
+    justify-content: flex-start;
+  }
+  .brand-shortcut {
+    margin-left: auto;
+  }
+  .brand-header .brand-mark {
+    font-size: var(--font-size-title);
+  }
+  .brand-caption p {
+    margin-top: var(--spacing-3);
+  }
+  .brand-actions {
+    margin-top: var(--spacing-5);
+  }
+  [data-type='Hero'] .brand-content {
+    display: block;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  [data-type='Hero'] .brand-caption {
+    width: 100%;
+  }
+  [data-type='Hero'] .brand-photo,
+  [data-type='Hero']:not(:has(img[src$='ritual.jpg'])) .brand-photo {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: calc(100% + 2 * var(--brand-side));
+    max-width: none;
+    height: auto;
+    max-height: 18rem;
+    object-fit: cover;
+    object-position: right center;
+    margin: var(--spacing-4) calc(-1 * var(--brand-side)) 0;
+  }
+  [data-type='Hero'] img[src$='ritual.jpg'] {
+    aspect-ratio: 1.7;
+  }
+  :is([data-type='ImageWithText'], [data-type='HeroSplit'], [data-type='FAQ'], [data-type='ContactForm'])
+    .brand-content,
+  .brand-collection[data-columns] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6);
+  }
+  .brand-collection img {
+    aspect-ratio: 1.65;
+    margin-bottom: var(--spacing-3);
+  }
+  :is([data-type='ImageWithText'], [data-type='HeroSplit'])[data-reverse='true'] .brand-photo {
+    order: initial;
+  }
+  .brand-footer {
+    padding-block: var(--spacing-8);
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "brand": "栖和",
+  "motion": true,
+  "home": "home",
+  "notFound": "这个页面已移走，去看看栖和的日用选集。",
+  "navbar": {
+    "version": 1,
+    "type": "Navbar",
+    "sticky": true,
+    "cta": {
+      "label": "选购答疑",
+      "page": "contact",
+      "anchor": "faq"
+    }
+  },
+  "footer": {
+    "version": 1,
+    "type": "Footer",
+    "note": "栖和日用 · 商品与服务信息以小程序门店为准。",
+    "copyright": "栖和日用",
+    "links": [
+      {
+        "label": "关于栖和",
+        "page": "about"
+      },
+      {
+        "label": "日用选集",
+        "page": "products"
+      },
+      {
+        "label": "联系我们",
+        "page": "contact"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "home",
+      "name": "首页",
+      "seo": {
+        "title": "栖和日用",
+        "description": "从一张洁面巾到一瓶净手液，了解栖和的日常清洁与居家护理选集。",
+        "keywords": "栖和,日用品,居家护理",
+        "image": "ritual",
+        "index": true
+      },
+      "blocks": [
+        {
+          "version": 1,
+          "id": "brand",
+          "type": "Hero",
+          "title": "栖和日用",
+          "body": "从洗漱台到随身包，挑几件顺手的日用品，陪你过好每一天。",
+          "image": "ritual",
+          "links": [
+            {
+              "label": "浏览日用选集",
+              "page": "products"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "collection",
+          "type": "Features",
+          "title": "日常所需",
+          "body": "",
+          "items": [
+            {
+              "title": "云柔洁面巾",
+              "body": "从一张洁面巾开始，让清晨的洗漱柔和一点。",
+              "image": "towel"
+            },
+            {
+              "title": "青柚净手液",
+              "body": "按压取用，洗去忙碌，留下清新的柚香。",
+              "image": "bottle"
+            },
+            {
+              "title": "日常防护",
+              "body": "为出门的随身包留出一小块位置。",
+              "image": "mask"
+            }
+          ],
+          "motion": "rise",
+          "links": [
+            {
+              "label": "看全部",
+              "page": "products"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "story",
+          "type": "ImageWithText",
+          "title": "好用，才会常用",
+          "body": "我们关心一瓶净手液放在洗手台上是否顺手，也关心一包洁面巾能用多久。挑选日用品，从每天的小事开始。",
+          "image": "care",
+          "tone": "tint",
+          "reverse": true,
+          "links": [
+            {
+              "label": "关于栖和",
+              "page": "about"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "service",
+          "type": "FAQ",
+          "title": "选购答疑",
+          "body": "",
+          "items": [
+            {
+              "title": "怎样选择适合自己的规格？",
+              "body": "在小程序商品页核对包装、数量和实际库存，按使用频率选择。"
+            },
+            {
+              "title": "在哪里查询物流进度？",
+              "body": "登录原下单门店，在「我的订单」打开订单，查看已登记的承运商和运单号。"
+            },
+            {
+              "title": "收到包裹有问题怎么办？",
+              "body": "请保留外包装和批号，在小程序原订单提交售后申请。质量问题可单独反馈。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "name": "关于栖和",
+      "seo": {
+        "title": "关于栖和",
+        "description": "了解栖和在选品、包装和售后沟通中的日常取舍。",
+        "keywords": "栖和,日用品,居家护理",
+        "image": "care",
+        "index": true
+      },
+      "blocks": [
+        {
+          "version": 1,
+          "id": "about",
+          "type": "HeroSplit",
+          "title": "关于栖和",
+          "body": "家里最常用的物件，往往最容易被忽略。栖和从清洁、洗护和随身用品出发，关注细小而反复的使用体验。",
+          "image": "care",
+          "tone": "tint"
+        },
+        {
+          "version": 1,
+          "id": "values",
+          "type": "Features",
+          "title": "我们在意的事",
+          "body": "",
+          "items": [
+            {
+              "title": "手感",
+              "body": "洗脸时的柔软，擦手时的吸水，都能直接感受到。"
+            },
+            {
+              "title": "分量",
+              "body": "不同家庭用量不同，规格和件数应当一眼看清。"
+            },
+            {
+              "title": "交接",
+              "body": "从下单到收货，每次交接都能回到原单确认。"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "go",
+          "type": "CTA",
+          "title": "从一件小物开始",
+          "body": "",
+          "tone": "pine",
+          "links": [
+            {
+              "label": "看日用选集",
+              "page": "products"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "slug": "products",
+      "name": "日用选集",
+      "seo": {
+        "title": "日用选集",
+        "description": "了解云柔洁面巾、青柚净手液和日常防护用品，选择适合自己的日用规格。",
+        "keywords": "栖和,日用品,居家护理",
+        "image": "towel",
+        "index": true
+      },
+      "blocks": [
+        {
+          "version": 1,
+          "id": "heading",
+          "type": "Section",
+          "title": "日用选集",
+          "body": "从清晨洗漱，到出门前的最后一件小事。",
+          "tone": "tint"
+        },
+        {
+          "version": 1,
+          "id": "care-0",
+          "type": "ImageWithText",
+          "title": "云柔洁面巾",
+          "body": "从一张洁面巾开始，让清晨的洗漱柔和一点。",
+          "image": "towel",
+          "reverse": true,
+          "motion": "fade",
+          "links": [
+            {
+              "label": "选购答疑",
+              "page": "contact",
+              "anchor": "faq"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "care-1",
+          "type": "ImageWithText",
+          "title": "青柚净手液",
+          "body": "按压取用，洗去忙碌，留下清新的柚香。",
+          "image": "bottle",
+          "reverse": false,
+          "motion": "fade",
+          "links": [
+            {
+              "label": "选购答疑",
+              "page": "contact",
+              "anchor": "faq"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "care-2",
+          "type": "ImageWithText",
+          "title": "日常防护",
+          "body": "为出门的随身包留出一小块位置。",
+          "image": "mask",
+          "reverse": true,
+          "motion": "fade",
+          "links": [
+            {
+              "label": "选购答疑",
+              "page": "contact",
+              "anchor": "faq"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "help",
+          "type": "CTA",
+          "title": "需要选购建议？",
+          "body": "",
+          "tone": "tint",
+          "links": [
+            {
+              "label": "联系门店",
+              "page": "contact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "name": "联系我们",
+      "seo": {
+        "title": "联系与服务",
+        "description": "查看常见问题，整理咨询内容，了解如何在原下单门店获得帮助。",
+        "keywords": "栖和,日用品,居家护理",
+        "image": "care",
+        "index": true
+      },
+      "blocks": [
+        {
+          "version": 1,
+          "id": "contact",
+          "type": "Section",
+          "title": "联系我们",
+          "body": "打开栖和小程序，进入「我的」联系门店客服。已有订单可从订单详情直接申请售后。",
+          "tone": "tint"
+        },
+        {
+          "version": 1,
+          "id": "faq",
+          "type": "FAQ",
+          "title": "选购与售后",
+          "body": "",
+          "items": [
+            {
+              "title": "怎样选择适合自己的规格？",
+              "body": "在小程序商品页核对包装、数量和实际库存，按使用频率选择。"
+            },
+            {
+              "title": "在哪里查询物流进度？",
+              "body": "登录原下单门店，在「我的订单」打开订单，查看已登记的承运商和运单号。"
+            },
+            {
+              "title": "收到包裹有问题怎么办？",
+              "body": "请保留外包装和批号，在小程序原订单提交售后申请。质量问题可单独反馈。"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "id": "message",
+          "type": "ContactForm",
+          "title": "整理咨询内容",
+          "body": "写好问题，复制给门店客服。",
+          "tone": "tint"
+        }
+      ]
+    }
+  ]
+}

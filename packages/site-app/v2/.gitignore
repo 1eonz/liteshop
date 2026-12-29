@@ -1,0 +1,11 @@
+# 仅保留官网源文件和经确认的页面配置，构建副本、工作区缓存和保存临时文件不入库。
+.next/
+out/
+node_modules/
+*.tsbuildinfo
+next-env.d.ts
+content/*.tmp
+content/*.lock
+test-results/
+test-vite.log
+.env*

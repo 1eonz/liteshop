@@ -1,0 +1,5 @@
+/* 只扫描官网组件，不将本机编辑器的工具样式引入公开站。 */
+@import 'tailwindcss' source(none);
+@import '@liteshop/shared-tokens/tokens.css';
+@import '../src/components/website.css';
+@source '../src/components';
