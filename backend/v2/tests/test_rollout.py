@@ -2,12 +2,14 @@
 
 import io
 import tarfile
+import zipfile
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from qihe.core.deployment import SCHEMA_HEAD
+from tools import release
 from tools.rollout import activation, images
 from tools.rollout.machine import Machine, initialize, location
 from tools.rollout.recovery import definition
@@ -59,6 +61,39 @@ def test_context_only_packages_required_files(tmp_path: Path) -> None:
                 assert all(forbidden not in entry for entry in names)
             requirements = archive.extractfile("requirements.txt")
             assert requirements and b"pytest" not in requirements.read()
+
+
+def _wheel(folder: Path, stem: str) -> None:
+    """模拟归档目录，不放可执行代码、不安装样例包。"""
+    name, version, _ = stem.split("-", 2)
+    with zipfile.ZipFile(folder / f"{stem}.whl", "w") as package:
+        prefix = f"{name}-{version}.dist-info/"
+        package.writestr(prefix + "METADATA", f"Name: {name}\nVersion: {version}\n")
+        package.writestr(prefix + "WHEEL", "Wheel-Version: 1.0\n")
+
+
+def test_wheels_before_engine(
+    machine: Machine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """缺件先于引擎检查失败。补齐直接依赖后只读预检成功，不要求同时具备开发工具。"""
+    lock = "Pillow==12.3.0\npython-jose[cryptography]==3.5.0\n# 仅本机验证使用\npytest==9.2.0"
+    (tmp_path / "requirements.txt").write_text(lock, "utf-8")
+    monkeypatch.setattr(images, "ROOT", tmp_path)
+
+    def unexpected_engine() -> None:
+        """缺件时连本机引擎都不应查询。"""
+        pytest.fail("离线检查意外调用 Docker")
+
+    monkeypatch.setattr(images, "local_engine", unexpected_engine)
+    _wheel(tmp_path, "pillow-12.2.0-py3-none-any")
+    _wheel(tmp_path, "pillow-12.3.0-cp312-cp312-win_amd64")
+    (tmp_path / "pillow-12.3.0-py3-none-any.whl").touch()
+    with pytest.raises(ValueError, match=r"Pillow==12.3.0、python-jose\[cryptography\]==3.5.0"):
+        images.build(machine, "r1", tmp_path)
+    _wheel(tmp_path, "python_jose-3.5.0-py2.py3-none-any")
+    _wheel(tmp_path, "pillow-12.3.0-cp312-cp312-manylinux_2_28_x86_64")
+    assert images.check_wheels(tmp_path) == 2
+    release.main(release.parser().parse_args(["check-wheels", "--wheels", str(tmp_path)]))
 
 
 def test_unregistered_or_changed_images(machine: Machine, monkeypatch: pytest.MonkeyPatch) -> None:

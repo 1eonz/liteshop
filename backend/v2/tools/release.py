@@ -14,7 +14,7 @@ from tools.rollout.activation import (
     restore,
     rollback_target,
 )
-from tools.rollout.images import build, registered
+from tools.rollout.images import build, check_wheels, registered
 from tools.rollout.machine import Machine, initialize, local_engine, location
 
 
@@ -29,7 +29,11 @@ def parser() -> argparse.ArgumentParser:
     actions.add_parser("preflight").add_argument("--host", action="store_true")
     image = actions.add_parser("build")
     image.add_argument("tag")
-    image.add_argument("--wheels", type=Path, default=Path("E:/LiteShop/cache/plan41-wheelhouse"))
+    # 单独检查和构建共享相同的依赖目录，避免默认值随升级分叉。
+    for command in (image, actions.add_parser("check-wheels")):
+        command.add_argument(
+            "--wheels", type=Path, default=Path("E:/LiteShop/cache/plan41-wheelhouse")
+        )
     actions.add_parser("start").add_argument("tag")
     for name in ("ready", "rollback", "stop", "backup", "archives", "seed"):
         actions.add_parser(name)
@@ -45,6 +49,10 @@ def parser() -> argparse.ArgumentParser:
 def main(args: argparse.Namespace) -> None:
     """预检只读文件。其余动作只在本机单一项目执行，最后一次已通过的镜像作为默认核验目标。"""
     action = args.action
+    if action == "check-wheels":
+        count = check_wheels(args.wheels)
+        print(f"已找到 {count} 项直接运行依赖的候选 wheel，传递依赖和目标平台仍需构建核验")
+        return
     if action == "preflight" and args.host:
         if args.release:
             raise ValueError("HOST 与 RELEASE 不可混用")
@@ -60,11 +68,11 @@ def main(args: argparse.Namespace) -> None:
     if action == "preflight":
         print(f"preflight {machine.config.profile}")
         return
-    local_engine()
     if action == "build":
         build(machine, args.tag, args.wheels)
         print(f"built {args.tag}")
         return
+    local_engine()
     tags = history(folder)
     if action == "start":
         activate(machine, args.tag, rollback=False)

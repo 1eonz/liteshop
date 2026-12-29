@@ -16,12 +16,18 @@
 
 ## 从空白实例开始
 
+`check-wheels` 只读取运行依赖清单与本机 wheel 目录，核对直接依赖的名称、固定版本、Linux 或通用平台标记及归档中的元数据文件是否存在。缺少候选包时返回非零，并一次列出待补版本。按提示在可信环境补齐后重跑。构建也会在访问 Docker 前执行该检查。传递依赖、CPU 架构、Python ABI、文件完整性和来源仍需另行核实。
+
 本地应已有 `python:3.12-slim-bookworm`、`postgres:16-alpine`、`redis:7-alpine` 镜像。默认读 `E:/LiteShop/cache/plan41-wheelhouse` 的 Linux wheel，也可在 `build` 后使用 `--wheels` 指定经核对的离线目录。仅使用可信环境准备、留存和复核离线依赖和基础镜像。工具只从 [requirements.txt](../requirements.txt) 读取运行部分，轮子和构建工具不会随应用运行层交付。
 
 ```powershell
 # 先只读验证原有开发环境。此命令不迁移、不连接数据库。
 $py = 'E:/LiteShop/tools/python312/Scripts/python.exe'
 & $py -m tools.release preflight --host
+
+# 不需要 Docker、实例或密钥。若使用自备目录，检查和 build 均附加同一个 --wheels 参数。
+& $py -m tools.release check-wheels
+if ($LASTEXITCODE -ne 0) { throw '核对提示的包与版本，补齐离线依赖后重试' }
 
 # 给本轮选取未用过的短名和回环端口。init 排他创建配置，此后重启不再执行 init。
 $p = @('--instance','practice')
