@@ -1,0 +1,91 @@
+/* 独立手机入口优先展示本店任务。宽屏预览限制为单列，避免混入桌面侧栏留白。 */
+.merchant-phone {
+  --phone-content: var(--admin-dialog-wide);
+  --phone-bar: calc(var(--size-touch) + var(--spacing-4));
+  --phone-inset: env(safe-area-inset-bottom, 0px);
+  --admin-content-padding: var(--spacing-4);
+  max-width: var(--phone-content);
+  margin-inline: auto;
+}
+.merchant-phone .login {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.merchant-phone .login-art { padding: var(--spacing-4); gap: var(--spacing-2); }
+.merchant-phone .login-art h1 { font-size: var(--font-size-title); text-align: left; }
+.merchant-phone .login-content { padding: var(--spacing-4); }
+.merchant-phone .login-form { gap: var(--spacing-4); }
+.merchant-phone .store-art { display: none; }
+.merchant-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  min-height: var(--admin-header-height);
+  padding: var(--spacing-2) var(--spacing-4);
+  padding-top: calc(var(--spacing-2) + env(safe-area-inset-top, 0px));
+  background: var(--color-paper);
+  border-bottom: var(--border);
+}
+.merchant-heading .shop-name { max-width: none; color: var(--color-accent); }
+.merchant-phone #main {
+  margin-inline: 0;
+  padding-bottom: calc(var(--phone-bar) + var(--phone-inset) + var(--spacing-6));
+}
+/* 键盘定位及浏览器自动滚至表单时，目标下方保留底栏的可用空间。 */
+.merchant-phone #main :focus { scroll-margin-bottom: calc(var(--phone-bar) + var(--phone-inset)); }
+.merchant-phone .queues { grid-template-columns: minmax(0, 1fr); }
+.merchant-phone .page-heading { flex-wrap: wrap; }
+.merchant-phone .page-heading h1 { font-size: var(--font-size-title); }
+.merchant-phone .toolbar { gap: var(--spacing-2); }
+.merchant-phone .table-guide { flex-wrap: wrap; }
+.merchant-phone .table-guide > span { flex-basis: auto; }
+.merchant-phone .pager { flex-wrap: wrap; }
+.merchant-phone dialog { max-height: calc(95dvh - var(--phone-inset)); }
+
+/* 按钮和导航均使用真实可聚焦元素，按授权数量均分。操作菜单以原生对话框隔离底部触控。 */
+.merchant-tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--admin-header-level);
+  display: flex;
+  max-width: var(--phone-content);
+  margin-inline: auto;
+  background: var(--color-paper);
+  border-top: var(--border);
+  padding-bottom: var(--phone-inset);
+}
+.merchant-tabs > * {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+  min-height: var(--phone-bar);
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+.merchant-tabs [aria-current="page"], .merchant-tabs [aria-expanded="true"],
+.merchant-sections [aria-current="page"] {
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-heading);
+}
+.merchant-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--admin-label)), 1fr));
+  gap: var(--spacing-2);
+}
+.merchant-sections a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-small);
+  padding-inline: var(--spacing-2);
+  min-height: var(--size-touch);
+  border-radius: var(--radius-sm);
+}

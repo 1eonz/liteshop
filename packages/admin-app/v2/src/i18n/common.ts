@@ -2,6 +2,10 @@
 export const common = {
   brand: 'LiteShop',
   app: '门店运营台',
+  mobile: {
+    app: '手机商家端', menu: '更多',
+    labels: { overview: '工作台', products: '商品', orders: '订单', tickets: '工单' },
+  },
   navigation: '运营导航',
   skip: '跳到主内容',
   switchShop: '切换门店',

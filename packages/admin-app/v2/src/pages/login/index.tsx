@@ -14,8 +14,13 @@ import StoreIllustration from './components/StoreIllustration'
 import { loginCopy as copy, demoLabel, demoNote, shortcuts } from './copy'
 import './login.css'
 
+/** 手机入口只调整门店标题和排版，凭据校验和会话范围与桌面一致。 */
+interface LoginPageProps {
+  mobile: boolean
+}
+
 /** 只在提交时读取 FormData，切换门店时卸载旧的账号密码输入，避免误用。 */
-export default function LoginPage() {
+export default function LoginPage({ mobile }: LoginPageProps) {
   const { shop: previous, notice, enter } = useSession()
   const [shop, setShop] = useState(previous)
   const [visible, setVisible] = useState(false)
@@ -49,7 +54,7 @@ export default function LoginPage() {
       <section className="login-art">
         <Brand />
         <div>
-          <h1>{common.app}</h1>
+          <h1>{mobile ? common.mobile.app : common.app}</h1>
           <StoreIllustration />
         </div>
         {demoNote && <p className="small">{demoNote}</p>}

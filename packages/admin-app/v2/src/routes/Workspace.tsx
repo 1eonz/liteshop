@@ -16,15 +16,17 @@ import { accountCopy } from '../features/session/copy'
 import { roleName } from '../i18n/status'
 import { demoLabel } from '../pages/login/copy'
 import { areas } from './areas'
+import MobileMenu from './MobileMenu'
 import './workspace.css'
 
 /** owner 只能来自已校验 ADMIN 身份的内存会话。 */
 interface WorkspaceProps {
+  mobile: boolean
   owner: Operator
 }
 
 /** 大屏固定导航，窄屏改为横向导航。切店与退出对服务端均为注销。 */
-export default function Workspace({ owner }: WorkspaceProps) {
+export default function Workspace({ owner, mobile }: WorkspaceProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const leaving = useRef(false)
@@ -71,7 +73,11 @@ export default function Workspace({ owner }: WorkspaceProps) {
   return (
     <div className="workspace">
       <Button className="skip" onClick={() => main.current?.focus()}>{common.skip}</Button>
-      <header className="topbar">
+      {mobile ? <header className="merchant-heading">
+        <strong className="shop-name"><Store aria-hidden />{shop}</strong>
+        {demoLabel && <span className="badge">{demoLabel}</span>}
+        {!access.isSuccess && <Button variant="text" onClick={() => leave('signedOut')}>{common.logout}</Button>}
+      </header> : <header className="topbar">
         <Brand />
         <strong className="shop-name"><Store aria-hidden />{shop}</strong>
         {demoLabel && <span className="badge">{demoLabel}</span>}
@@ -89,14 +95,15 @@ export default function Workspace({ owner }: WorkspaceProps) {
         <Button variant="text" onClick={() => leave('signedOut')}>
           <LogOut aria-hidden />{common.logout}
         </Button>
-      </header>
+      </header>}
       <LoadBoundary query={access}>{data => (
         <AccessContext.Provider value={data}>
-          <nav aria-label={common.navigation} className="sidebar">
+          {mobile ? <MobileMenu key={pathname} visible={visible} access={data}
+            onPassword={() => setPassword(true)} onLeave={leave} /> : <nav aria-label={common.navigation} className="sidebar">
             {visible.map(({ key, path, icon: Icon }) => (
               <NavLink key={key} to={path} end><Icon aria-hidden />{common.routes[key]}</NavLink>
             ))}
-          </nav>
+          </nav>}
           <main id="main" tabIndex={-1} ref={main}>
             <div className="work-area">
               <Suspense fallback={<p role="status">{common.loading}</p>}>
