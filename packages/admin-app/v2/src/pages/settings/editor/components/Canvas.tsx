@@ -12,13 +12,13 @@ import Button from '../../../../components/Button'
 import { editorCopy as copy } from '../copy'
 import { canInsert } from '../model'
 import type { LayoutAction, LayoutHistory, TemplateName } from '../model'
+import { templateNames } from '../model'
 import StoreSample, { FixedShopArea } from './StoreSample'
 
 const types = [
   ['SEARCH', Search], ['CAROUSEL', GalleryHorizontal], ['PRODUCT_GRID', LayoutGrid],
   ['IMAGE_AD', Image], ['SPACER', Space],
 ] as const
-const templates: TemplateName[] = ['standard', 'fashion', 'market', 'empty']
 const END = 'canvas-end'
 
 /** 鼠标和手指必须进入真实放置区，键盘按方向挑选最近的组件。 */
@@ -142,7 +142,7 @@ export default function Canvas({ current, shop, dispatch, onTemplate, frozen }: 
       <fieldset disabled={frozen} className="stack">
         <h3>{copy.templates}</h3>
         <div className="studio-templates">
-          {templates.map(name => <Button key={name} onClick={() => onTemplate(name)}>{copy.templateNames[name]}</Button>)}
+          {templateNames.map(name => <Button key={name} onClick={() => onTemplate(name)}>{copy.templateNames[name]}</Button>)}
         </div>
         <h3>{copy.components}</h3>
         <div className="studio-tools">

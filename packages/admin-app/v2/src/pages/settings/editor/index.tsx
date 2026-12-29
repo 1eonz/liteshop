@@ -1,6 +1,7 @@
 /** 仅对当前店铺加载装修草稿。显式切页或重新读取后重建历史，保存成功保留原会话。 */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import type { StoreLayout } from '@liteshop/shared-types'
 import Dialog from '../../../components/Dialog'
 import LoadBoundary from '../../../components/LoadBoundary'
 import { storePagesService } from '../../../services/storePages'
@@ -20,15 +21,15 @@ interface StoreEditorProps {
 export default function StoreEditor({ shop, shopCode, onClose }: StoreEditorProps) {
   const queryKey = ['storePages', shopCode]
   const query = useQuery({ queryKey, queryFn: storePagesService.read, refetchOnReconnect: false })
-  const [session, setSession] = useState<{ key: number; pageId?: number; deleted?: boolean }>()
+  const [session, setSession] = useState<{ key: number; pageId?: number; deleted?: boolean; seed?: StoreLayout }>()
   const data = query.data
   if (!data) return <Dialog title={copy.editor + ' · ' + shop} onClose={onClose}>
     <LoadBoundary query={query}>{() => null}</LoadBoundary>
   </Dialog>
 
   /** 空编号表示新建，不能退回默认首页。删除后将反馈交给新会话。 */
-  function switchPage(pageId?: number, deleted = false) {
-    setSession(previous => ({ key: (previous?.key ?? 0) + 1, pageId, deleted }))
+  function switchPage(pageId?: number, deleted = false, seed?: StoreLayout) {
+    setSession(previous => ({ key: (previous?.key ?? 0) + 1, pageId, deleted, seed }))
   }
 
   /** 读取失败仍保留旧画布和导出入口。当前页已删除时，优先打开本店生效的首页方案。 */
@@ -44,5 +45,5 @@ export default function StoreEditor({ shop, shopCode, onClose }: StoreEditorProp
   return <EditorSession key={session?.key ?? 0} queryKey={queryKey} data={data} shop={shop}
     initialPageId={session ? session.pageId : data.published?.pageId ?? data.pages[0]?.pageId}
     deleted={!!session?.deleted} reloading={query.isFetching} reloadError={query.error}
-    onSwitch={switchPage} onReload={reload} onClose={onClose} />
+    seed={session?.seed} onSwitch={switchPage} onReload={reload} onClose={onClose} />
 }

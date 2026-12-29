@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { StorePagesResponse } from '@liteshop/shared-types'
-import { templateLayout } from '../src/pages/settings/editor/model.ts'
+import { templateBlocks, templateLayout, templateNames } from '../src/pages/settings/editor/model.ts'
 import { matchesReceipt, sameLayout, saveBody, validPageName } from '../src/pages/settings/editor/pages.ts'
 import { checkStorePages } from '../src/services/storePages/validation.ts'
 
@@ -12,6 +12,23 @@ const page = { pageId: 2, name: '春季', components }
 const created = { ...empty, revision: 2, pages: [page] }
 const home = { pageId: 2, revision: 3, components }
 const published = { ...created, revision: 3, published: home }
+
+/** 复用草稿时只取独立布局。编辑轮播图也不能改写原页，最终保存必须是创建新页。 */
+test('模板中心只复制当前店铺的有效布局，不继承页面号和发布快照', () => {
+  const snapshot = structuredClone(published)
+  const blocks = templateBlocks(published, page.pageId)
+  assert.ok(blocks)
+  assert.deepEqual(blocks, components)
+  const carousel = blocks.find(block => block.type === 'CAROUSEL')
+  assert.ok(carousel?.slides[0])
+  carousel.slides[0].art = 'HEALTH'
+  assert.deepEqual(published, snapshot)
+  assert.deepEqual(saveBody(published.revision, undefined, '春季副本', blocks), {
+    action: 'CREATE', revision: published.revision, name: '春季副本', components: blocks,
+  })
+  assert.equal(templateBlocks(empty, page.pageId), null)
+  for (const name of templateNames) assert.deepEqual(templateBlocks(empty, name), templateLayout(name))
+})
 
 /** 动作只带契约字段，不能将未分配的页面编号作为空值提交。 */
 test('新建、改名与空白草稿严格区分写入字段', () => {

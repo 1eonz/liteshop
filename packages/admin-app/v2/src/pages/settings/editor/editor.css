@@ -22,6 +22,16 @@ dialog:has(> .dialog-body > .studio) > .dialog-body { padding: 0; flex: 1; min-h
 .studio-message { overflow-wrap: anywhere; }
 .studio-toolbar .notice { flex: 1; min-width: min(100%, var(--admin-sidebar-width)); }
 
+/* 模板中心沿用手机画布宽度。窄屏自动换列，长方案名不能把预览和操作挤到可视区之外。 */
+.studio-center {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--studio-inspector)), 1fr));
+  align-items: start;
+  gap: var(--spacing-5);
+}
+.studio-center select { width: 100%; min-width: 0; }
+.studio-center-outline { display: grid; gap: var(--spacing-2); color: var(--color-muted); }
+
 /* 两侧独立滚动，长轮播配置不会把中间操作区挤出窗口。画布宽度按 PRD 的逻辑像素定义。 */
 .studio-columns {
   display: grid;

@@ -1,7 +1,7 @@
 /** 维护一次页面编辑的内存历史、文件和弹窗。与服务端确认过的基准始终来自本店查询。 */
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Download, Eye, Redo2, Undo2, Upload } from 'lucide-react'
-import type { StorePagesResponse } from '@liteshop/shared-types'
+import { Download, Eye, LayoutTemplate, Redo2, Undo2, Upload } from 'lucide-react'
+import type { StoreLayout, StorePagesResponse } from '@liteshop/shared-types'
 import Button from '../../../components/Button'
 import Dialog from '../../../components/Dialog'
 import { copy as settingsCopy } from '../copy'
@@ -12,6 +12,7 @@ import type { LayoutAction } from './model'
 import Canvas from './components/Canvas'
 import Inspector from './components/Inspector'
 import StorePreview from './components/StorePreview'
+import TemplateCenter from './components/TemplateCenter'
 import PageControls from './components/PageControls'
 import EditorConfirm from './components/EditorConfirm'
 import type { EditorPrompt } from './components/EditorConfirm'
@@ -30,7 +31,8 @@ interface EditorSessionProps {
   deleted: boolean
   reloading: boolean
   reloadError: Error | null
-  onSwitch: (pageId?: number, deleted?: boolean) => void
+  seed?: StoreLayout
+  onSwitch: (pageId?: number, deleted?: boolean, seed?: StoreLayout) => void
   onReload: (pageId?: number) => void
   onClose: () => void
 }
@@ -41,7 +43,8 @@ export default function EditorSession(props: EditorSessionProps) {
   const [pageId, setPageId] = useState(initialPageId)
   const draft = data.pages.find(page => page.pageId === pageId)
   const [name, setName] = useState(draft?.name ?? '')
-  const [history, update] = useReducer(layoutReducer, draft?.components ?? initial, startEditor)
+  const [history, update] = useReducer(layoutReducer, draft?.components ?? props.seed ?? initial, startEditor)
+  const [center, setCenter] = useState(false)
   const [preview, setPreview] = useState(false)
   const [prompt, setPrompt] = useState<EditorPrompt>()
   const [feedback, setFeedback] = useState<keyof typeof copy.feedback>()
@@ -52,11 +55,13 @@ export default function EditorSession(props: EditorSessionProps) {
   const timer = useRef<number>()
   const { blocks } = history.current
   const layoutChanged = !sameLayout(blocks, draft?.components ?? initial)
-  const dirty = layoutChanged || name.trim() !== (draft?.name ?? '')
+  // 即使复用的布局恰好与默认布局一致，也必须先由操作者明确创建，禁止带入原页面编号自动保存。
+  const freshCopy = !pageId && props.seed !== undefined
+  const dirty = freshCopy || layoutChanged || name.trim() !== (draft?.name ?? '')
   const importing = feedback === 'reading'
   const writes = usePageWrites({
     queryKey, data, pageId, name, blocks, dirty,
-    paused: importing || !!prompt || preview || reloading || !!reloadError,
+    paused: importing || !!prompt || preview || center || reloading || !!reloadError,
     onAccepted: () => setFeedback(undefined),
     onCreated: setPageId,
     onDeleted: id => onSwitch(id, true),
@@ -67,6 +72,7 @@ export default function EditorSession(props: EditorSessionProps) {
   const guardExit = dirty || uncertain || writes.pending
   const navigate = usePageExit(guardExit || busy, busy, () => {
     setPreview(false)
+    setCenter(false)
     setPrompt({ kind: 'navigate' })
   })
   const risk = feedback === 'invalid' || feedback === 'unreadable' || feedback === 'tooLarge' || feedback === 'exportError'
@@ -154,7 +160,7 @@ export default function EditorSession(props: EditorSessionProps) {
   }
 
   useEffect(() => {
-    if (frozen || prompt || preview) return
+    if (frozen || prompt || preview || center) return
     /** 删除按钮或画布选项卸载后焦点可能暂回文档，撤销仍须可用。拖放和输入期间保留原控件的按键行为。 */
     function handleKey(event: KeyboardEvent) {
       if (reading.current || event.isComposing || !(event.target instanceof HTMLElement)) return
@@ -173,7 +179,7 @@ export default function EditorSession(props: EditorSessionProps) {
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [frozen, preview, prompt])
+  }, [frozen, preview, prompt, center])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -183,6 +189,7 @@ export default function EditorSession(props: EditorSessionProps) {
         hasContent={blocks.some(block => block.type !== 'SPACER')} writes={writes} busy={busy}
         reloadError={reloadError} onName={setName} onRequest={request} />
       <div className="studio-toolbar row">
+        <Button disabled={frozen} onClick={() => setCenter(true)}><LayoutTemplate aria-hidden />{copy.center}</Button>
         <Button disabled={frozen || !history.past.length} onClick={() => dispatch({ kind: 'undo' })}>
           <Undo2 aria-hidden />{copy.undo}
         </Button>
@@ -197,6 +204,7 @@ export default function EditorSession(props: EditorSessionProps) {
           <Download aria-hidden />{copy.export}
         </Button>
       </div>
+      {freshCopy && !name && <p role="status" className="studio-message accent">{copy.newFromTemplate}</p>}
       {feedback && <p role={risk ? 'alert' : 'status'} className={risk ? 'studio-message risk' : 'studio-message accent'}>
         {copy.feedback[feedback]}
       </p>}
@@ -206,6 +214,8 @@ export default function EditorSession(props: EditorSessionProps) {
         <Inspector key={history.current.selected} current={history.current} dispatch={dispatch} frozen={frozen} />
       </div>
       {preview && <StorePreview shop={shop} revision={data.revision} blocks={blocks} onClose={() => setPreview(false)} />}
+      {center && <TemplateCenter shop={shop} data={data} dirty={dirty} frozen={frozen} onClose={() => setCenter(false)}
+        onUse={seed => onSwitch(undefined, false, seed)} />}
       {prompt && <EditorConfirm prompt={prompt} target={confirmationTarget()} uncertain={uncertain}
         onClose={() => setPrompt(undefined)} onConfirm={confirm} />}
     </div>

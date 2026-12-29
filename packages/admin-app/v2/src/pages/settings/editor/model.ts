@@ -2,6 +2,7 @@
 import { migrateLayout } from '@liteshop/shared-types/layout'
 import { produce } from 'immer'
 import type { StoreBlock, StoreLayout } from '@liteshop/shared-types/layout'
+import type { StorePagesResponse } from '@liteshop/shared-types'
 
 /** 侧栏插入和模板共用初始值，每次都创建独立的轮播帧与图片设置。 */
 function makeBlock(type: StoreBlock['type'], id: number): StoreBlock {
@@ -27,6 +28,16 @@ const templates = {
 
 /** 可选模板和空白画布的本地标识。 */
 export type TemplateName = keyof typeof templates
+
+// 侧栏和模板中心保持相同的内置模板顺序。
+export const templateNames = Object.keys(templates) as TemplateName[]
+
+/** 来源仅允许内置标识或本次查询中实际存在的页面。通过迁移器取得深拷贝，避免复用旧页面元数据。 */
+export function templateBlocks(data: StorePagesResponse, source: TemplateName | number) {
+  if (typeof source === 'string') return templateLayout(source)
+  const page = data.pages.find(item => item.pageId === source)
+  return page ? migrateLayout(page.components) : null
+}
 
 /** 新建模板时重置区块编号，避免把上一个页面的选中项带过来。 */
 export function templateLayout(name: TemplateName): StoreLayout {
