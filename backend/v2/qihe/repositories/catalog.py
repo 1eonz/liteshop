@@ -25,10 +25,10 @@ _ARTWORK_MATCH = and_(
     Artwork.department == Product.department,
     Artwork.active.is_(True),
 )
-_PRODUCT_IMAGE = with_expression(
-    Product.image_data,
-    select(Artwork.image_data).where(_ARTWORK_MATCH).correlate(Product).scalar_subquery(),
+_IMAGE_CONTENT = (
+    select(Artwork.image_data).where(_ARTWORK_MATCH).correlate(Product).scalar_subquery()
 )
+_PRODUCT_IMAGE = with_expression(Product.image_data, _IMAGE_CONTENT)
 
 
 def listed_ids(
@@ -94,6 +94,7 @@ async def public_page(
     cutoff: date,
     artwork: dict[str, frozenset[str]],
     category_id: str | None,
+    known_images: frozenset[str],
 ) -> tuple[list[tuple[Product, int, bool]], int]:
     """货架只取当页卡片字段。价签看全部规格，库存看可售批次，二者不互相过滤。"""
     ids = listed_ids(shop, departments, artwork)
@@ -120,9 +121,13 @@ async def public_page(
             Batch.physical > Batch.locked,
         )
     )
-    rows = (
-        await db.execute(page.options(columns, _PRODUCT_IMAGE).add_columns(lowest, in_stock))
-    ).all()
+    # 仅跳过日用品命中键的大字段读取。上面的 listed_ids 仍逐项核对图片归属及有效性，
+    # 受限类目、未命中的新图以及未提供提示的旧客户端继续执行原始图片子查询。
+    picture = _PRODUCT_IMAGE
+    if known_images:
+        known = and_(Product.department == "DAILY", Product.image_key.in_(known_images))
+        picture = with_expression(Product.image_data, case((known, ""), else_=_IMAGE_CONTENT))
+    rows = (await db.execute(page.options(columns, picture).add_columns(lowest, in_stock))).all()
     return [(row, price, available) for row, _, price, available in rows if row is not None], rows[
         0
     ][1]

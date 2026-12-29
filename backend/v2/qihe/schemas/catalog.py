@@ -25,7 +25,10 @@ class ProductSummary(Output):
     title: Nonempty = Field(max_length=80)
     subtitle: Nonempty = Field(max_length=120)
     image_key: Reference
-    image_data: str = Field(default="", max_length=32768, exclude_if=lambda value: not value)
+    # 随包素材为 None，仍省略该字段。明确命中的日用上传图用空字符串通知当前页复用。
+    image_data: str | None = Field(
+        default=None, max_length=32768, exclude_if=lambda value: value is None
+    )
     category_id: str = Field(max_length=64)
     price_cents: Cents
     available: bool

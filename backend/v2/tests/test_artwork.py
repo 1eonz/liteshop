@@ -111,3 +111,58 @@ async def test_uploaded_product(api: Api, runtime: Runtime) -> None:
     async with runtime.sessions() as db:
         snapshot = await db.scalar(select(Order.groups).where(Order.id == order["id"]))
         assert snapshot and "imageData" not in str(snapshot)
+
+
+async def test_reuse_daily_list_images(api: Api) -> None:
+    """同一页仅可省略日用命中图。旧端、换图、跨店和受限商品仍由当前可见范围决定。"""
+    owner = await api.admin()
+    reviewer = await employee(api, owner, "REVIEWER")
+    adult = await api.adult()
+    title = "本机列表复用"
+    uploads: dict[str, Json] = {}
+    for department in ("DAILY", "PRIVATE", "OTC"):
+        image = await owner.post(ROUTE, {**photo(), "department": department})
+        uploads[department] = image
+        draft = {
+            **product_draft(department),
+            "title": title + department,
+            "imageKey": image["imageKey"],
+        }
+        created = await owner.post(GOODS, draft)
+        await reviewer.request(
+            "PUT", GOODS + "/" + created["id"], {"revision": created["revision"], "published": True}
+        )
+
+    original = await adult.get("/products", q=title)
+    assert original["total"] == 3
+    assert all(
+        row["imageData"] == uploads[row["department"]]["imageData"] for row in original["list"]
+    )
+    # 以非当前图片模拟已换图的旧页面。即使提示包含全部三种键，也只应节省日用图片。
+    stale = "img_" + uuid4().hex
+    assert await adult.get("/products", q=title, knownImages=stale) == original
+    keys = ",".join(image["imageKey"] for image in uploads.values())
+    expected = [
+        {**row, "imageData": ""} if row["department"] == "DAILY" else row
+        for row in original["list"]
+    ]
+    assert await adult.get("/products", q=title, knownImages=keys) == {**original, "list": expected}
+    assert await adult.get("/products", q=title) == original
+    assert not (await api.get("/products", department="PRIVATE", knownImages=keys))["list"]
+    other = api.with_headers(**{"X-Shop-Code": "songyu"})
+    assert not (await other.get("/products", q=title, knownImages=keys))["list"]
+
+
+async def test_image_hint_shape(api: Api) -> None:
+    """12 个键恰好达到契约长度。重复查询字段不能被框架悄悄合并为最后一个值。"""
+    keys = ["img_" + uuid4().hex for _ in range(12)]
+    longest = ",".join(keys)
+    packaged = await api.get("/products")
+    assert packaged["list"] and all("imageData" not in row for row in packaged["list"])
+    assert await api.get("/products", knownImages=longest) == packaged
+    for bad in ("", "towel", "img_" + "A" * 32, keys[0] + ",", longest + "," + keys[0]):
+        await api.get("/products", knownImages=bad, status=422)
+    response = await api.client.get(
+        "/products", params=[("knownImages", keys[0]), ("knownImages", keys[1])]
+    )
+    assert response.status_code == 422 and keys[0] not in response.text

@@ -1,8 +1,11 @@
 """公开店铺、登录、声明和商品检索接口。"""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Request
 
 from qihe.api.dependencies import Authenticated, CategoryId, Identifier, Page, Public, Search
+from qihe.core.errors import invalid
 from qihe.schemas.catalog import ProductResponse, ProductsResponse
 from qihe.schemas.common import Department, ResultResponse, Success
 from qihe.schemas.identity import (
@@ -16,6 +19,12 @@ from qihe.schemas.identity import (
 from qihe.services import catalog, identity, shops
 
 router = APIRouter()
+
+# 仅接收不可变的上传图键。12 个 36 字符的键和 11 个逗号共 443 字符。
+KnownImages = Annotated[
+    str | None,
+    Query(min_length=36, max_length=443, pattern=r"^img_[a-f0-9]{32}(,img_[a-f0-9]{32}){0,11}$"),
+]
 
 
 @router.get("/shop", operation_id="getShop")
@@ -50,14 +59,20 @@ async def logout(work: Authenticated) -> Success[ResultResponse]:
 
 @router.get("/products", operation_id="listProducts")
 async def list_products(
+    request: Request,
     work: Public,
     page: Page,
     department: Department | None = None,
     q: Search = "",
     categoryId: CategoryId = None,
+    knownImages: KnownImages = None,
 ) -> Success[ProductsResponse]:
-    """公开检索仅在当前可见范围内匹配。"""
-    return work.success(await catalog.search(work, page, department, q, categoryId))
+    """公开检索只接收一份可选的日用图片提示，未传时照常返回本页全部图片。"""
+    # 标量参数默认取最后一个值。拒绝重复字段，避免不同 HTTP 客户端对同一请求理解不一。
+    if len(request.query_params.getlist("knownImages")) > 1:
+        raise invalid("knownImages")
+    keys = frozenset(knownImages.split(",")) if knownImages else frozenset()
+    return work.success(await catalog.search(work, page, department, q, categoryId, keys))
 
 
 @router.get("/products/{productId}", operation_id="getProduct")

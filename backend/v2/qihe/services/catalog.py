@@ -122,7 +122,7 @@ def summary(work: Work, product: repo.Product, admin: bool = False) -> ProductSu
         title=product.title,
         subtitle=product.subtitle,
         image_key=product.image_key,
-        image_data=product.image_data or "",
+        image_data=product.image_data,
         category_id=product.category_id or "",
         price_cents=min((s.price_cents for s in product.skus), default=0),
         available=not held(work, product, age_required=not admin)
@@ -211,8 +211,9 @@ async def search(
     department: Department | None,
     q: str,
     category_id: str | None,
+    known_images: frozenset[str],
 ) -> ProductsResponse:
-    """公开列表只返回裁剪后的简要资料。"""
+    """先按本次门店与声明核对可见类目，图片提示仅影响列表的图片内容。"""
     visible_names = departments(work)
     values, total = await repo.public_page(
         work.db,
@@ -225,6 +226,7 @@ async def search(
         cutoff(),
         work.artwork,
         category_id,
+        known_images,
     )
     items = [
         ProductSummary(
@@ -233,7 +235,7 @@ async def search(
             title=p.title,
             subtitle=p.subtitle,
             image_key=p.image_key,
-            image_data=p.image_data or "",
+            image_data=p.image_data,
             category_id=p.category_id or "",
             price_cents=price,
             available=in_stock and (p.department != "OTC" or work.store.pharmacist_on_duty),
