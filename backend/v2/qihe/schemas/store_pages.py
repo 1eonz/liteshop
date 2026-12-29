@@ -1,6 +1,7 @@
 """商城草稿、发布快照与操作的契约。仅接受当前客户端已编译的布局，不接收脚本和交易数据。"""
 
 import re
+from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -191,6 +192,10 @@ class StoreHome(Output):
     page_id: Revision
     revision: Revision
     components: StoreLayout
+    # 只由短时预览服务补充，正式首页、草稿、已保存快照均省略。
+    preview_expires_at: datetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     # 从图库按当前有效性加载，只随公开读取返回，不入数据库或草稿。
     artworks: list[ArtworkResponse] = Field(
         default_factory=list, max_length=3, exclude_if=lambda values: not values

@@ -53,6 +53,7 @@ async def ping(db: AsyncSession) -> None:
     from qihe.models.identity import Store
     from qihe.models.marketing import Campaign, Entitlement, Membership, OrderReward
     from qihe.models.orders import Order
+    from qihe.models.previews import StorePreview
     from qihe.models.profits import OrderCost
     from qihe.models.store_pages import StorePages
     from qihe.models.supply import Purchase, StockMove, Supplier, Warehouse, WarehouseStock
@@ -78,6 +79,7 @@ async def ping(db: AsyncSession) -> None:
         Entitlement,
         Membership,
         OrderReward,
+        StorePreview,
     ):
         await db.execute(select(model).limit(0))
     await db.execute(

@@ -17,7 +17,7 @@ from qihe.schemas.store_pages import (
 from qihe.services.context import Work
 
 
-async def _pictures(work: Work, blocks: list[StoreBlock]) -> list[ArtworkResponse] | None:
+async def pictures(work: Work, blocks: list[StoreBlock]) -> list[ArtworkResponse] | None:
     """每次按已验证布局批量取本店公开图，缺失或受限类目时拒绝整份布局。"""
     keys = list(dict.fromkeys(block.image_key for block in blocks if block.type == "ARTWORK_AD"))
     pictures = await artwork.selected(work.db, work.store.code, keys)
@@ -36,11 +36,12 @@ async def home(work: Work) -> StoreHome | None:
         return None
     try:
         layout = StoreHome.model_validate(value)
-        images = await _pictures(work, layout.components)
+        images = await pictures(work, layout.components)
         if images is None:
             return None
         # 始终替换快照携带的内容，图片只来自本次已授权的图库读取。
         layout.artworks = images
+        layout.preview_expires_at = None
         return layout
     except ValidationError:
         # 不跳过单个失败区块，也不回显完整配置。编辑端保留冲突提示供运营核对。
@@ -141,11 +142,11 @@ async def update(work: Work, body: StorePagesUpdate) -> StorePagesResponse:
     page_id = _apply(state, body)
     if body.action in ("CREATE", "SAVE"):
         assert body.components is not None
-        if await _pictures(work, body.components) is None:
+        if await pictures(work, body.components) is None:
             raise invalid("components")
     if body.action in ("PUBLISH", "RESTORE"):
         assert state.published is not None
-        if await _pictures(work, state.published.components) is None:
+        if await pictures(work, state.published.components) is None:
             raise conflict("公开图片已不可用，请重新选图")
     repo.save(work.db, work.store.code, row, state)
     await work.record(

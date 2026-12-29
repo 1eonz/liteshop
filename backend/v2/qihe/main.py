@@ -26,6 +26,7 @@ from qihe.api import (
     merchandise,
     operations,
     orders,
+    previews,
     staff,
     storefront,
     supply,
@@ -139,6 +140,7 @@ def create_app(
         artwork.router,
         supply.router,
         marketing.router,
+        previews.router,
     ):
         app.include_router(router, prefix="/api/v2")
     if settings.mode == "LOCAL":

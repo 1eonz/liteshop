@@ -14,14 +14,14 @@ from tests.client import SPEC, Api
 
 
 def test_exact_routes_and_registration() -> None:
-    """80 个操作必须实际注册，覆盖进销存与利润核算。非本机模式不暴露模拟支付入口。"""
+    """88 个操作必须实际注册，覆盖进销存、会员与短时预览。非本机模式不暴露模拟支付入口。"""
     settings = Settings.load()
     expected = {
         (path, method, operation["operationId"])
         for path, methods in SPEC["paths"].items()
         for method, operation in methods.items()
     }
-    assert len(expected) == 80 and len(SPEC["components"]["schemas"]) == 129
+    assert len(expected) == 88 and len(SPEC["components"]["schemas"]) == 139
     for mode in ("LOCAL", "DISABLED", "WECHAT"):
         app = create_app(replace(settings, mode=mode))
         actual = get_openapi(title="验收", version="2", routes=app.routes)

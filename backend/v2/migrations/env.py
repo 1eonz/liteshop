@@ -15,6 +15,7 @@ from qihe.models import (  # noqa: F401  注册映射
     identity,
     marketing,
     orders,
+    previews,
     profits,
     store_pages,
     supply,

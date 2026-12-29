@@ -15,6 +15,8 @@ ACTIONS: dict[Permission, tuple[str, ...]] = {
         "updateSettings",
         "getStorePages",
         "updateStorePages",
+        "createStorePreview",
+        "revokeStorePreview",
         "listCampaigns",
         "createCampaign",
         "updateCampaign",
