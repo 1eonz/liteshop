@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.4.0
+  version: 2.5.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -224,6 +224,15 @@ paths:
       - $ref: '#/components/parameters/Size'
       - $ref: '#/components/parameters/Department'
       - $ref: '#/components/parameters/Query'
+      - name: knownImages
+        in: query
+        required: false
+        description: 当前页已验证且仍在内存的日用品上传图键，以英文逗号分隔，最多 12 个。仅当前可见日用品的相同键可返回空 imageData。省略则沿用原行为。
+        schema:
+          type: string
+          minLength: 36
+          maxLength: 443
+          pattern: '^img_[a-f0-9]{32}(,img_[a-f0-9]{32}){0,11}$'
       - name: categoryId
         in: query
         required: false
