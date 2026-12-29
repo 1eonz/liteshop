@@ -2,6 +2,8 @@
 export const tabs = ['home', 'catalog', 'cart', 'account'] as const;
 export const serviceRoot = 'service';
 export const guidePath = 'guide/index';
+// 此页仅由限时预览独立进入。普通购物场景不传递或拼接预览码。
+export const previewPath = 'preview/index';
 
 /** 三条次级业务路径分包，应用配置和导航由同一个白名单产生。 */
 export const subpages = {
