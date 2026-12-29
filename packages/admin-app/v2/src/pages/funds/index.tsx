@@ -17,11 +17,15 @@ import { formatPrice, formatTime } from '../../utils/format'
 import StatementDialog from './components/StatementDialog'
 import StatementResult from './components/StatementResult'
 import { copy, fundKindName } from './copy'
+import { ChartNoAxesCombined } from 'lucide-react'
+import ProfitDialog from './components/ProfitDialog'
+import { profitCopy } from './profit'
 
 /** 本地流水与最近复查结果独立查询，未核对、已匹配和读取失败分开呈现。 */
 export default function FundsPage() {
   const [day, setDay] = useState(() => businessDate())
   const [open, setOpen] = useState(false)
+  const [profit, setProfit] = useState(false)
   const [saved, setSaved] = useState(false)
   const access = useContext(AccessContext)
   const client = useQueryClient()
@@ -56,6 +60,7 @@ export default function FundsPage() {
             <Button variant="primary" disabled={!books.isSuccess || result.isFetching} onClick={() => setOpen(true)}>
               {copy.upload}
             </Button>
+            <Button onClick={() => setProfit(true)}><ChartNoAxesCombined aria-hidden />{profitCopy.open}</Button>
           </div>
           {saved && <Notice tone="success">{copy.saved}</Notice>}
           <h2>{copy.latest}</h2>
@@ -81,6 +86,7 @@ export default function FundsPage() {
           </>}</LoadBoundary>
         </section>
       </div>
+      {profit && <ProfitDialog day={day} onClose={() => setProfit(false)} />}
       {open && access && <StatementDialog day={day} shop={access.shop} onClose={() => setOpen(false)}
         onSaved={response => {
           setOpen(false)
