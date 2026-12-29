@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.5.0
+  version: 2.6.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -2393,6 +2393,261 @@ paths:
                   requestId: {type: string, format: uuid}
         default:
           $ref: '#/components/responses/Error'
+  /admin/supply:
+    get:
+      operationId: getSupply
+      summary: 查看本店仓库与获准的供应商资料
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 查看本店仓库与获准的供应商资料
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/SupplyResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateSupply
+      summary: 新建或按修订更新供应商或仓库
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplyUpdate' }
+      responses:
+        '200':
+          description: 新建或按修订更新供应商或仓库
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/SupplyResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/purchases:
+    get:
+      operationId: listPurchases
+      summary: 查询本店采购单
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 查询本店采购单
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/PurchasesResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createPurchase
+      summary: 按本店供应商与规格建立待收货采购单
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseCreate' }
+      responses:
+        '200':
+          description: 按本店供应商与规格建立待收货采购单
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/PurchaseResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/purchases/{purchaseId}:
+    put:
+      operationId: updatePurchase
+      summary: 核验采购修订后收货、取消或退回
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - {name: purchaseId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseUpdate' }
+      responses:
+        '200':
+          description: 核验采购修订后收货、取消或退回
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/PurchaseResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/stock-moves:
+    get:
+      operationId: listStockMoves
+      summary: 查看本店批次分仓余额和流水
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - {name: batchId, in: query, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: 查看本店批次分仓余额和流水
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/StockMovesResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createStockMove
+      summary: 按预期库存盘点或调拨
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StockMoveCreate' }
+      responses:
+        '200':
+          description: 按预期库存盘点或调拨
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/StockMove' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/reports/profit:
+    get:
+      operationId: getProfitReport
+      summary: 按收款日查询逐行实收、已退、成本及利润
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - {name: day, in: query, required: true, schema: {type: string, format: date}}
+      - {name: orderId, in: query, required: false, schema: {type: string}}
+      - {name: productId, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: 按收款日查询逐行实收、已退、成本及利润
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/ProfitResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/orders/{orderId}/costs:
+    put:
+      operationId: updateOrderCosts
+      summary: 登记原单实际物流支出或规格单位成本
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - {name: orderId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CostUpdate' }
+      responses:
+        '200':
+          description: 登记原单实际物流支出或规格单位成本
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/ResultResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
   /admin/freight:
     get:
       operationId: getFreight
@@ -3279,6 +3534,207 @@ components:
         voucher: {anyOf: [{$ref: '#/components/schemas/VoucherResponse'}, {type: 'null'}]}
         records: {type: array, items: {$ref: '#/components/schemas/CareRecord'}}
         notices: {type: array, items: {$ref: '#/components/schemas/ServiceNotice'}}
+    Warehouse:
+      type: object
+      description: 本店仓库，MAIN 为适用于商城的主仓。
+      additionalProperties: false
+      required: [id, name, active, revision]
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 80}
+        active: {type: boolean}
+        revision: {type: integer, minimum: 1}
+    Supplier:
+      type: object
+      description: 仅限有权员工查看的本店供应商资料。
+      additionalProperties: false
+      required: [id, name, active, revision, contact, phone, address, note]
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 80}
+        active: {type: boolean}
+        revision: {type: integer, minimum: 1}
+        contact: {type: string, maxLength: 40}
+        phone: {type: string, maxLength: 32}
+        address: {type: string, maxLength: 200}
+        note: {type: string, maxLength: 200}
+    SupplyResponse:
+      type: object
+      description: 按岗位裁剪，无权读取供应商时返回空数组。
+      additionalProperties: false
+      required: [suppliers, warehouses]
+      properties:
+        suppliers: {type: array, items: { $ref: '#/components/schemas/Supplier' }}
+        warehouses: {type: array, items: { $ref: '#/components/schemas/Warehouse' }}
+    SupplyUpdate:
+      type: object
+      description: 新建不传编号，修改需提交当前修订号。
+      additionalProperties: false
+      required: [kind, name]
+      properties:
+        kind: {type: string, enum: [SUPPLIER, WAREHOUSE]}
+        name: {type: string, maxLength: 80}
+        id: {type: string}
+        revision: {type: integer, minimum: 1}
+        active: {type: boolean}
+        contact: {type: string, maxLength: 40}
+        phone: {type: string, maxLength: 32}
+        address: {type: string, maxLength: 200}
+        note: {type: string, maxLength: 200}
+    PurchaseCreate:
+      type: object
+      description: 单价与总金额均为整数分。
+      additionalProperties: false
+      required: [supplierId, skuId, quantity, unitCents]
+      properties:
+        supplierId: {type: string}
+        skuId: {type: string}
+        quantity: {type: integer, minimum: 1, maximum: 1000000}
+        unitCents: {type: integer, minimum: 1, maximum: 2147483647}
+    PurchaseResponse:
+      type: object
+      description: 仓库人员可按批实收，无权查看的金额和供应商资料以零和空串隐藏。
+      additionalProperties: false
+      required: [id, supplierId, supplierName, skuId, title, skuLabel, quantity, unitCents, status, returned, batchId, lotNo, expiresOn, revision, createdAt]
+      properties:
+        id: {type: string}
+        supplierId: {type: string}
+        supplierName: {type: string}
+        skuId: {type: string}
+        title: {type: string}
+        skuLabel: {type: string}
+        quantity: {type: integer, minimum: 1, maximum: 1000000}
+        unitCents: {type: integer, minimum: 0, maximum: 2147483647}
+        status: {type: string, enum: [PENDING, RECEIVED, CANCELLED, RETURNED]}
+        returned: {type: integer, minimum: 0}
+        batchId: {type: string}
+        lotNo: {type: string}
+        expiresOn: {type: [string, 'null'], format: date}
+        revision: {type: integer, minimum: 1}
+        createdAt: {type: string, format: date-time}
+    PurchaseUpdate:
+      type: object
+      description: 实收包含批号及到期日，退回包含数量和依据。
+      additionalProperties: false
+      required: [action, revision]
+      properties:
+        action: {type: string, enum: [RECEIVE, CANCEL, RETURN]}
+        revision: {type: integer, minimum: 1}
+        lotNo: {type: string, maxLength: 48}
+        expiresOn: {type: string, format: date}
+        quantity: {type: integer, minimum: 1, maximum: 1000000}
+        reason: {type: string, maxLength: 200}
+    PurchasesResponse:
+      type: object
+      description: 本店采购单分页。
+      additionalProperties: false
+      required: [list, page, total, size]
+      properties:
+        list: {type: array, items: { $ref: '#/components/schemas/PurchaseResponse' }}
+        page: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+        size: {type: integer, minimum: 1}
+    WarehouseBalance:
+      type: object
+      description: 按批次计算实物数和占用数。
+      additionalProperties: false
+      required: [warehouseId, physical, locked]
+      properties:
+        warehouseId: {type: string}
+        physical: {type: integer, minimum: 0}
+        locked: {type: integer, minimum: 0}
+    StockMoveCreate:
+      type: object
+      description: 盘点传入实盘数量，调拨传入移动数量，expected 为原仓预期件数。
+      additionalProperties: false
+      required: [batchId, warehouseId, action, quantity, expected, reason]
+      properties:
+        batchId: {type: string}
+        warehouseId: {type: string}
+        action: {type: string, enum: [COUNT, TRANSFER]}
+        quantity: {type: integer, minimum: 0}
+        expected: {type: integer, minimum: 0}
+        reason: {type: string, maxLength: 200}
+        targetId: {type: string}
+    StockMove:
+      type: object
+      description: 采购、盘点或调拨时原仓变更前后的实物件数。
+      additionalProperties: false
+      required: [id, batchId, warehouseId, targetId, action, quantity, before, after, reason, createdAt, actorId]
+      properties:
+        id: {type: string}
+        batchId: {type: string}
+        warehouseId: {type: string}
+        targetId: {type: string}
+        action: {type: string, enum: [COUNT, TRANSFER, RECEIVE, RETURN]}
+        quantity: {type: integer, minimum: 0}
+        before: {type: integer, minimum: 0}
+        after: {type: integer, minimum: 0}
+        reason: {type: string}
+        createdAt: {type: string, format: date-time}
+        actorId: {type: string}
+    StockMovesResponse:
+      type: object
+      description: 批次当前分仓数与分页变动。
+      additionalProperties: false
+      required: [list, page, total, size, balances]
+      properties:
+        list: {type: array, items: { $ref: '#/components/schemas/StockMove' }}
+        page: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+        size: {type: integer, minimum: 1}
+        balances: {type: array, items: { $ref: '#/components/schemas/WarehouseBalance' }}
+    ProfitLine:
+      type: object
+      description: 原单收退均含给买家核算的运费，实际物流支出和留存件成本缺失时利润待核。
+      additionalProperties: false
+      required: [orderId, orderNo, productId, skuId, title, skuLabel, quantity, returned, paidCents, refundedCents, freightCents, shippingCents, costCents, profitCents, unitCents, revision, paidAt]
+      properties:
+        orderId: {type: string}
+        orderNo: {type: string}
+        productId: {type: string}
+        skuId: {type: string}
+        title: {type: string}
+        skuLabel: {type: string}
+        quantity: {type: integer, minimum: 1}
+        returned: {type: integer, minimum: 0}
+        paidCents: {type: integer, minimum: 0}
+        refundedCents: {type: integer, minimum: 0}
+        freightCents: {type: integer, minimum: 0}
+        shippingCents: {type: [integer, 'null']}
+        costCents: {type: [integer, 'null']}
+        profitCents: {type: [integer, 'null']}
+        unitCents: {type: [integer, 'null']}
+        revision: {type: integer, minimum: 1}
+        paidAt: {type: string, format: date-time}
+    ProfitResponse:
+      type: object
+      description: 金额汇总基于完整筛选，pending 是待核行数。
+      additionalProperties: false
+      required: [list, page, total, size, paidCents, refundedCents, freightCents, shippingCents, costCents, profitCents, pending]
+      properties:
+        list: {type: array, items: { $ref: '#/components/schemas/ProfitLine' }}
+        page: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+        size: {type: integer, minimum: 1}
+        paidCents: {type: integer, minimum: 0}
+        refundedCents: {type: integer, minimum: 0}
+        freightCents: {type: integer, minimum: 0}
+        shippingCents: {type: [integer, 'null']}
+        costCents: {type: [integer, 'null']}
+        profitCents: {type: [integer, 'null']}
+        pending: {type: integer, minimum: 0}
+    CostUpdate:
+      type: object
+      description: 手工登记整单物流支出或单一规格的单位成本，单位均为分。
+      additionalProperties: false
+      required: [revision, reason]
+      properties:
+        revision: {type: integer, minimum: 1}
+        reason: {type: string, maxLength: 200}
+        shippingCents: {type: integer, minimum: 0, maximum: 2147483647}
+        skuId: {type: string}
+        unitCents: {type: integer, minimum: 0, maximum: 2147483647}
     StoreBanner:
       type: object
       description: 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。
@@ -3344,6 +3800,63 @@ components:
           version: {type: integer, enum: [1]}
           preset: {type: string, enum: [PLAIN, TINT]}
           size: {type: string, enum: [SMALL, MEDIUM, LARGE]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, columns]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [CATEGORY_NAV]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          columns: {type: integer, enum: [2, 4]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, source, count]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [PRODUCT_ROW]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          source: {type: string, enum: [FEATURED, DAILY]}
+          count: {type: integer, enum: [2, 4, 6, 8]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [COUPONS]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, text]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [NOTICE]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          text: {type: string, minLength: 1, maxLength: 80}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, text, align, emphasis]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [RICH_TEXT]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          text: {type: string, minLength: 1, maxLength: 360}
+          align: {type: string, enum: [LEFT, CENTER]}
+          emphasis: {type: boolean}
+      - type: object
+        additionalProperties: false
+        required: [id, type, version, preset, imageKey, target]
+        properties:
+          id: {type: integer, minimum: 1, maximum: 2147483647}
+          type: {type: string, enum: [ARTWORK_AD]}
+          version: {type: integer, enum: [1]}
+          preset: {type: string, enum: [PLAIN, TINT]}
+          imageKey: {type: string, pattern: '^img_[a-f0-9]{32}$'}
+          target: {type: string, enum: [DAILY, CATALOG, GUIDE]}
     StoreLayout:
       type: array
       description: 最多 20 个区块，编号不能重复，搜索最多 1 个，商品网格最多 3 个。草稿可空，发布需至少一个非空白组件。
@@ -3369,6 +3882,12 @@ components:
         revision: {type: integer, minimum: 1}
         components:
           $ref: '#/components/schemas/StoreLayout'
+        artworks:
+          type: array
+          maxItems: 3
+          description: 仅展示时返回本店有效的日用广告图片。不得写进草稿或布局导出文件。
+          items:
+            $ref: '#/components/schemas/ArtworkResponse'
     StorePagesResponse:
       type: object
       additionalProperties: false
