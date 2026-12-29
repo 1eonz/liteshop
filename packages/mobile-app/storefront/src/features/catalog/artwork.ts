@@ -9,6 +9,9 @@ type ProductPicture = Pick<ProductSummary, 'department' | 'imageKey' | 'imageDat
 // 服务端已核验并重编码像素。小程序无须依赖浏览器的 atob，也不必把整张图再复制成字节数组。
 const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const MAX_JPEG_CHARACTERS = 32768;
+const UPLOADED_KEY = /^img_[0-9a-f]{32}$/;
+// v2.5 的单次协商上限。键仅来自本次刷新的原查询，不跨页合并。
+const MAX_KNOWN_IMAGES = 12;
 
 /** 只接受标准 Base64、JPEG 起始 FF D8 FF 与结束 FF D9。合法标记但像素损坏时由图片控件给出占位。 */
 function uploadedPicture(data?: string) {
@@ -28,8 +31,30 @@ function uploadedPicture(data?: string) {
 export function productArt({ department, imageKey, imageData }: ProductPicture): string | undefined {
   const { shop, pass } = useBuyer.getState();
   if (department === 'PRIVATE' && (!pass || !(Date.parse(pass.expiresAt) > Date.now()))) return;
-  if (/^img_[0-9a-f]{32}$/.test(imageKey)) return uploadedPicture(imageData);
+  if (UPLOADED_KEY.test(imageKey)) return uploadedPicture(imageData);
   return __STORE_ARTWORK__[shop + ':' + department + ':' + imageKey];
+}
+
+/** 从同一查询的成功快照选出仍持有的日用品上传图。临时索引仅供本次请求使用，禁止跨查询保存。 */
+export function knownDailyImages(previous?: ProductsResponse) {
+  const images = new Map<string, string>();
+  for (const { department, imageKey, imageData } of previous?.list ?? []) {
+    if (department !== 'DAILY' || !UPLOADED_KEY.test(imageKey) || images.has(imageKey)) continue;
+    if (imageData && uploadedPicture(imageData)) images.set(imageKey, imageData);
+    if (images.size === MAX_KNOWN_IMAGES) break;
+  }
+  return images;
+}
+
+/** 仅补服务端明确省略的同键日用品图。缺字段、换图和损坏内容都交给现有缺图处理，不复用旧商品资料。 */
+export function restoreDailyImages(products: ProductsResponse, images: ReadonlyMap<string, string>): ProductsResponse {
+  if (!images.size) return products;
+  const list = products.list.map((item) => {
+    if (item.department !== 'DAILY' || item.imageData !== '') return item;
+    const imageData = images.get(item.imageKey);
+    return imageData ? { ...item, imageData } : item;
+  });
+  return { ...products, list };
 }
 
 /** 购买范围比历史订单更窄，关闭专区后不能借查单时的声明恢复销售。 */

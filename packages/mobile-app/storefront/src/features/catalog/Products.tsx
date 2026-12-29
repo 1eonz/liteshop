@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
-import type { Department, ProductSummary, ShopResponse, StoreBlock } from '@liteshop/shared-types';
+import type { Department, ProductSummary, ProductsResponse, ShopResponse, StoreBlock } from '@liteshop/shared-types';
 import { useBuyer } from '../../store/session';
 import { usePageReadable } from '../../hooks/usePageActive';
 import { openScene } from '../../navigation';
@@ -82,7 +82,11 @@ export default function Products({ tab, shop, search, onClearSearch, department,
   const { page, size, paginated } = catalogBatch(requestedPage, featured, grid?.count);
   const results = useQuery({
     queryKey: ['buyer', scope, 'products', tab, department, categoryId, term, page, size],
-    queryFn: ({ signal }) => catalogService.list({ q: term, department, categoryId, page, size }, signal),
+    // 获取这次读取自身的成功数据。门店、身份、声明、筛选或分页发生变化时，查询键也随之变化。
+    queryFn: ({ signal, client, queryKey }) => {
+      const previous = client.getQueryData<ProductsResponse>(queryKey);
+      return catalogService.list({ q: term, department, categoryId, page, size }, signal, previous);
+    },
     enabled: active && allowed && term === text,
   });
   /** 切换展示分组只复位页码。原检索词继续在本类目内起效。 */

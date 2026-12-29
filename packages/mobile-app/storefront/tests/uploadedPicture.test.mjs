@@ -6,13 +6,46 @@ import test from 'node:test';
 globalThis.__SHOP_CODE__ = 'north';
 globalThis.__APPROVED_SHOPS__ = [{ code: 'north' }, { code: 'south' }];
 globalThis.__STORE_ARTWORK__ = { 'north:DAILY:packaged': '/artwork/packaged.jpg' };
-const { productArt, canDisplayProduct, visibleCart, visibleCatalog } = await import('../src/features/catalog/artwork.ts');
+const {
+  productArt, canDisplayProduct, visibleCart, visibleCatalog, knownDailyImages, restoreDailyImages,
+} = await import('../src/features/catalog/artwork.ts');
 const { changePass, signOut, syncStoreAccess, useBuyer } = await import('../src/store/session.ts');
 const { queryClient } = await import('../src/api/query.ts');
 
 // 用本地合法 JPEG 验证普通路径，合成序列仅压测标记和长度，像素真实性由服务端重编码保证。
 const imageData = readFileSync('src/assets/products/ring.jpg').toString('base64');
 const product = { department: 'DAILY', imageKey: 'img_' + 'a2'.repeat(16), imageData };
+
+test('只把本页已校验的日用上传图键发给门店，跨类目、缺图、随包图都不参与', () => {
+  assert.equal(knownDailyImages().size, 0);
+  const images = knownDailyImages({ list: [
+    { ...product, department: 'OTC' },
+    { ...product, department: 'PRIVATE' },
+    { ...product, imageKey: 'packaged' },
+    { ...product, imageData: imageData.slice(4) },
+  ] });
+  assert.equal(images.size, 0);
+  // 一件商品的多个引用只占一个名额，过长的异常列表也不能突破协议上限。
+  const items = Array.from({ length: 14 }, (_, i) => ({ ...product, imageKey: 'img_' + i.toString(16).repeat(32) }));
+  const selected = knownDailyImages({ list: [items[0], ...items] });
+  assert.deepEqual([...selected.keys()], items.slice(0, 12).map((item) => item.imageKey));
+});
+
+test('匹配空串才补日用图；仅使用本次价格和库存，完整返回的图、缺字段和坏图均不被旧图覆盖', () => {
+  const selected = knownDailyImages({ list: [{ ...product, priceCents: 200, available: true }] });
+  const current = { ...product, imageData: '', priceCents: 150, available: false };
+  const unchanged = [
+    { ...current, department: 'OTC' }, { ...current, department: 'PRIVATE' },
+    { ...current, imageKey: 'img_' + 'a'.repeat(32) }, { ...current, imageData: undefined },
+    { ...current, imageData: 'broken' }, { ...current, imageData: jpegMarkers(12) },
+  ];
+  const page = { total: 7, list: [current, ...unchanged] };
+  assert.equal(restoreDailyImages(page, knownDailyImages()), page);
+  const restored = restoreDailyImages(page, selected);
+  assert.deepEqual(restored.list[0], { ...current, imageData });
+  assert.equal(current.imageData, '');
+  assert.deepEqual(restored.list.slice(1), unchanged);
+});
 
 /** 末尾 FF D9 横跨不同的 Base64 分组，允许零、一或两个填充等号。 */
 function jpegMarkers(size) {
