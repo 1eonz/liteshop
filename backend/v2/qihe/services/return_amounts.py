@@ -34,7 +34,7 @@ def received(rows: list[funds.ReturnReceipt], exclude: str = "") -> Received:
 
 
 def _value(groups: list[DeliveryGroup], units: Counter[str]) -> int:
-    """按组累计成交单价乘件数，只有最后一件退清时才把该组原运费计入累计额。"""
+    """先按各行实际成交额计算累计退回值，只有最后一件退清时才计入该组原运费。"""
     total = 0
     for group in groups:
         complete = True
@@ -42,7 +42,11 @@ def _value(groups: list[DeliveryGroup], units: Counter[str]) -> int:
             quantity = units[line.sku_id]
             if quantity > line.quantity:
                 raise conflict("申请件数超过原单剩余可退数量")
-            total += line.price_cents * quantity
+            # 同规格分次退回取两次累计分值的差，退完恰好等于原行实付。
+            net = line.price_cents * line.quantity - line.discount_cents
+            if net < line.quantity:
+                raise conflict("商品实付金额需复核")
+            total += net * quantity // line.quantity
             complete = complete and quantity == line.quantity
         if complete:
             total += group.freight_cents

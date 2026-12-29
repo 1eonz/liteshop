@@ -10,7 +10,15 @@ ACTIONS: dict[Permission, tuple[str, ...]] = {
     "TEAM": ("listStaff", "createStaff", "updateStaff"),
     "SUMMARY": ("getSummary", "getSalesReport"),
     # 装修权随本店日常设置权，共用店主、店长授权，商品岗位不能直接修改首页。
-    "SETTINGS": ("getSettings", "updateSettings", "getStorePages", "updateStorePages"),
+    "SETTINGS": (
+        "getSettings",
+        "updateSettings",
+        "getStorePages",
+        "updateStorePages",
+        "listCampaigns",
+        "createCampaign",
+        "updateCampaign",
+    ),
     "CATALOG": ("listAdminProducts", "listAdminCategories"),
     "EDIT": (
         "createCategory",

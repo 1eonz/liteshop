@@ -55,6 +55,7 @@ WITH sold AS (
            i.data->>'productId' AS product_id,i.data->>'skuId' AS sku_id,
            i.data->>'title' AS title,i.data->>'skuLabel' AS sku_label,
            (i.data->>'quantity')::int AS quantity,(i.data->>'priceCents')::bigint AS price,
+           coalesce((i.data->>'discountCents')::bigint,0) AS discount,
            CASE WHEN s.payment_status='REFUNDED' THEN (i.data->>'quantity')::int
                 ELSE coalesce(bc.returned,0) END AS returned,
            bc.amount,bc.kept,coalesce(oc.revision,1) AS revision,oc.shipping_cents::bigint AS shipping,
@@ -80,8 +81,8 @@ WITH sold AS (
            WHEN kept=quantity-returned THEN amount END AS cost_cents
     FROM weights
 ), gross AS (
-    SELECT *,price*quantity+freight_cents AS paid_cents,
-           price*returned+CASE WHEN completed THEN freight_cents ELSE 0 END AS refunded_cents
+    SELECT *,price*quantity-discount+freight_cents AS paid_cents,
+           floor((price*quantity-discount)::numeric*returned/quantity)+CASE WHEN completed THEN freight_cents ELSE 0 END AS refunded_cents
     FROM allocated
 ), filtered AS (
     SELECT *,paid_cents-refunded_cents-shipping_cents-cost_cents AS profit_cents,

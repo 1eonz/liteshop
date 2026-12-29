@@ -12,7 +12,7 @@ from qihe.schemas.orders import (
     PaymentResponse,
     WechatPaymentArgs,
 )
-from qihe.services import channel_scope, inventory, settlement
+from qihe.services import channel_scope, inventory, marketing, settlement
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -148,6 +148,7 @@ async def cancel_unpaid(work: Work, order: orders.Order) -> None:
     await inventory.finish(work, check.allocations, shipping=False)
     order.payment_status = "CLOSED"
     await settlement.advance(work, order, "PENDING_PAYMENT", "CANCELLED")
+    await marketing.release(work, order.id)
 
 
 async def cancel(work: Work, order_id: str) -> OrderResponse:

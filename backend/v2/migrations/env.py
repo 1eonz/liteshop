@@ -13,6 +13,7 @@ from qihe.models import (  # noqa: F401  注册映射
     checkout,
     funds,
     identity,
+    marketing,
     orders,
     profits,
     store_pages,

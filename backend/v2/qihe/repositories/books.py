@@ -100,9 +100,12 @@ async def products(
         SELECT item->>'productId' AS product_id,
                (array_agg(item->>'title' ORDER BY posted DESC,sold.id))[1] AS title,
                sum((item->>'quantity')::int - coalesce(r.units,0)) AS quantity,
-               sum((item->>'priceCents')::bigint*((item->>'quantity')::int-coalesce(r.units,0))) AS subtotal
+               -- 与按件退回共用净额累计向下取整口径，保留尚未退给买家的尾分。
+               sum(net.amount-floor(net.amount::numeric*coalesce(r.units,0)/(item->>'quantity')::int)) AS subtotal
           FROM sold CROSS JOIN LATERAL jsonb_array_elements(sold.groups) AS package
                     CROSS JOIN LATERAL jsonb_array_elements(package->'items') AS item
+              CROSS JOIN LATERAL (SELECT (item->>'priceCents')::bigint*(item->>'quantity')::int
+                    -coalesce((item->>'discountCents')::bigint,0) AS amount) AS net
               LEFT JOIN returned r ON r.order_id=sold.id AND r.sku_id=item->>'skuId'
              WHERE (item->>'quantity')::int>coalesce(r.units,0)
          GROUP BY product_id ORDER BY quantity DESC,subtotal DESC,product_id LIMIT 10

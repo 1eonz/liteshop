@@ -85,6 +85,8 @@ class QuoteCreate(ItemsCreate):
     """服务端按省份和商品分组计费。"""
 
     province: Region
+    # 老客户端省略时保持原报价及请求指纹，不自动选择折扣。
+    campaign_id: Reference = Field(default="", exclude_if=lambda value: not value)
 
 
 class OrderLine(Output):
@@ -99,6 +101,8 @@ class OrderLine(Output):
     department: Department
     price_cents: Cents
     quantity: Quantity
+    # 记录整行优惠，保留原始单价，避免非整除时舍弃尾分。
+    discount_cents: Cents = Field(default=0, exclude_if=lambda n: not n)
     # 只在读取原单详情时补充，报价、下单与改单的不可变快照不携带当前退回状态。
     returnable_quantity: int | None = Field(default=None, ge=0, exclude_if=lambda n: n is None)
     # 老订单缺失的字段在序列化时省略，禁止以当前资料伪造原确认。
@@ -124,6 +128,7 @@ class QuoteResponse(Output):
 
     groups: list[DeliveryGroup] = Field(min_length=1)
     subtotal_cents: Cents
+    discount_cents: Cents = Field(default=0, exclude_if=lambda n: not n)
     freight_cents: Cents
     total_cents: Cents
     quote_token: Nonempty
@@ -141,3 +146,4 @@ class OrderCreate(ItemsCreate):
     private_consent: StrictBool
     otc_consent: StrictBool
     from_cart: StrictBool
+    campaign_id: Reference = Field(default="", exclude_if=lambda value: not value)

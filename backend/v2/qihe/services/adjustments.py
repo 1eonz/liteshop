@@ -83,6 +83,8 @@ async def change(work: Work, order_id: str, body: OrderChange) -> AdminOrderResp
     elif body.action == "ADDRESS":
         address(work, order, body, entry)
     elif body.action == "PRICE":
+        if any(line.discount_cents for group in order_views.groups(order) for line in group.items):
+            raise conflict("已享优惠的订单不能重复改价")
         await discount(work, order, body, entry)
     else:
         # 在途单先走原支付查证，不在运营取消操作中跨越外部网络后继续使用过时的修订号。

@@ -181,7 +181,11 @@ async def review(
     if dict(reserved) != requested:
         result.reason = "库存分配异常，请联系门店"
     elif (
-        sum(item.quantity * item.price_cents for g in original for item in g.items)
+        sum(
+            item.quantity * item.price_cents - item.discount_cents
+            for g in original
+            for item in g.items
+        )
         != order.subtotal_cents
     ):
         result.reason = "订购金额异常，请联系门店核对"

@@ -59,6 +59,8 @@ async def current(
         "createPurchase",
         "updatePurchase",
         "createStockMove",
+        # 入会、退会、领券与店内交易互斥，避免核实收款时读取不同版本的入会状态。
+        "updateMembership",
     }
     async with unit(runtime(request), shop, request.state.request_id, editing) as work:
         auth = request.headers.get("authorization")

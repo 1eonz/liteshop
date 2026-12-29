@@ -49,17 +49,22 @@ async def document(
     for group in groups:
         for line in group.items:
             saved = snapshot.get(line.sku_id, {})
-            lines.append(
-                VoucherLine(
-                    title=line.title,
-                    label=line.sku_label,
-                    quantity=line.quantity,
-                    unit_cents=line.price_cents,
-                    lots=lots.get(line.sku_id, []),
-                    approval_no=saved.get("approvalNo", ""),
-                    manufacturer=saved.get("manufacturer", ""),
-                )
-            )
+            # 原行净额有尾分时拆分为两档相邻整数分，沿用旧凭证结构并保留原规格批号。
+            net = line.price_cents * line.quantity - line.discount_cents
+            unit, extra = divmod(net, line.quantity)
+            for price, count in ((unit, line.quantity - extra), (unit + 1, extra)):
+                if count:
+                    lines.append(
+                        VoucherLine(
+                            title=line.title,
+                            label=line.sku_label,
+                            quantity=count,
+                            unit_cents=price,
+                            lots=lots.get(line.sku_id, []),
+                            approval_no=saved.get("approvalNo", ""),
+                            manufacturer=saved.get("manufacturer", ""),
+                        )
+                    )
     if (
         sum(line.unit_cents * line.quantity for line in lines) + order.freight_cents
         != charge.amount_cents

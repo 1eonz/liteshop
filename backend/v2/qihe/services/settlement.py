@@ -6,7 +6,7 @@ from qihe.core.errors import ApiError, conflict, forbidden, missing, upstream
 from qihe.platform.channel import Trade
 from qihe.repositories import funds, orders
 from qihe.repositories.base import insert
-from qihe.services import channel_scope, order_views
+from qihe.services import channel_scope, marketing, order_views
 from qihe.services.context import Runtime, Work, unit
 
 
@@ -82,6 +82,7 @@ async def account(work: Work, order: orders.Order, payment: funds.Payment, trade
     payment.status = "SUCCESS"
     order.payment_status = "SUCCESS"
     await advance(work, order, "PENDING_PAYMENT", "PAID")
+    await marketing.redeem(work, order)
     await work.audit("paymentConfirmed", order.id)
 
 

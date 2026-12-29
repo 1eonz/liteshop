@@ -22,6 +22,7 @@ from qihe.api import (
     checkout,
     fulfillment,
     http,
+    marketing,
     merchandise,
     operations,
     orders,
@@ -137,6 +138,7 @@ def create_app(
         care.router,
         artwork.router,
         supply.router,
+        marketing.router,
     ):
         app.include_router(router, prefix="/api/v2")
     if settings.mode == "LOCAL":

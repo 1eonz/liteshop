@@ -19,7 +19,7 @@ from qihe.schemas.checkout import (
     QuoteResponse,
 )
 from qihe.schemas.common import Department
-from qihe.services import catalog
+from qihe.services import catalog, marketing
 from qihe.services import freight as rates
 from qihe.services.context import Work
 
@@ -51,6 +51,9 @@ class Calculation:
         departments = {group.department for group in display_groups}
         return QuoteResponse(
             groups=display_groups,
+            discount_cents=sum(
+                line.discount_cents for group in display_groups for line in group.items
+            ),
             subtotal_cents=self.subtotal,
             freight_cents=self.freight,
             total_cents=self.subtotal + self.freight,
@@ -62,7 +65,7 @@ class Calculation:
 
 
 async def calculate(
-    work: Work, items: list[LineInput], province: str, *, editing: bool
+    work: Work, items: list[LineInput], province: str, *, editing: bool, campaign_id: str = ""
 ) -> Calculation:
     """服务端重新查产品、价格和数量；报价不占用，下单时锁住商品后执行相同计算。"""
     ids = [item.sku_id for item in items]
@@ -107,6 +110,11 @@ async def calculate(
         if key in lines
     ]
     subtotal = int(total_yuan * 100)
+    if campaign_id:
+        amount, revision = await marketing.discount(
+            work, campaign_id, groups, subtotal, editing=editing
+        )
+        subtotal -= amount
     freight = sum(group.freight_cents for group in groups)
     if not 0 < subtotal + freight <= 2147483647:
         raise conflict("单笔金额超出支持范围")
@@ -119,6 +127,9 @@ async def calculate(
         province,
         [group.model_dump() for group in groups],
     ]
+    # 原价订单沿用历史报价指纹，活动单另绑定实际活动和发布版本。
+    if campaign_id:
+        conditions.append((campaign_id, revision))
     digest = work.security.digest(
         "quote", json.dumps(conditions, ensure_ascii=False, sort_keys=True)
     )
@@ -135,7 +146,9 @@ def _verify(row: repo.Quote | None, calculation: Calculation) -> repo.Quote:
 async def quote(work: Work, body: QuoteCreate) -> QuoteResponse:
     """每次重试按最新可见范围重算；原有效期不顺延。"""
     existing = await work.intent("createQuote", body)
-    calculation = await calculate(work, body.items, body.province, editing=False)
+    calculation = await calculate(
+        work, body.items, body.province, editing=False, campaign_id=body.campaign_id
+    )
     if existing:
         row = _verify(await repo.quote(work.db, work.actor, existing.resource), calculation)
     else:
@@ -156,7 +169,9 @@ async def consume(work: Work, body: OrderCreate) -> Calculation:
     original = await repo.quote(work.db, work.actor, body.quote_token)
     if not original:
         raise conflict("报价无效，请重新结算")
-    calculation = await calculate(work, body.items, body.address.province, editing=True)
+    calculation = await calculate(
+        work, body.items, body.address.province, editing=True, campaign_id=body.campaign_id
+    )
     row = _verify(original, calculation)
     result = calculation.response(row)
     if result.total_cents != body.total_cents:

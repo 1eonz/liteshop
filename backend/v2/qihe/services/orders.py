@@ -8,7 +8,7 @@ from qihe.repositories.base import identifier, insert, now
 from qihe.schemas.checkout import OrderCreate
 from qihe.schemas.common import OrderStatus, PageResponse, PaginationQuery
 from qihe.schemas.orders import AdminOrderResponse, OrderResponse, OrderSummary
-from qihe.services import addresses, cart, channel_scope, inventory, pricing, vouchers
+from qihe.services import addresses, cart, channel_scope, inventory, marketing, pricing, vouchers
 from qihe.services import order_views as views
 from qihe.services.context import Work
 
@@ -50,6 +50,8 @@ async def create(work: Work, body: OrderCreate) -> OrderResponse:
             otc_consent=body.otc_consent,
         ),
     )
+    if body.campaign_id:
+        await marketing.reserve(work, body.campaign_id, order.id)
     for item in sorted(body.items, key=lambda line: line.sku_id):
         await inventory.reserve(
             work, order.id, calculation.selections[item.sku_id].sku, item.quantity
