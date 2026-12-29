@@ -39,6 +39,14 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## v2.6.0 商城组件、采购与利润
+
+`package.json` 同步独立契约的次版本。根入口重导出全部生成模型与操作，布局子路径沿用 `StoreBlock` 联合。原五类组件及缺少 `artworks` 的旧快照仍可读取。旧客户端遇到不认识的新组件应回退，支持新版的编辑器上线后再使用扩展组件。
+
+- 分类导航、领券和搜索各最多一个。商品横滑与网格合计最多三个。本店图库广告最多三个，仅引用受控图键。发布前由服务端核对本店日用品图，渲染端只用同一快照的有效日用品图片，不从键拼接外链。
+- 公告限 80 个码点，格式化文字限 360 个码点，只允许纯文本与预设的对齐和强调方式。布局导入裁掉首尾空白，拒绝空内容、尖括号、控制符和链接。详见[布局用例](tests/layout.test.mjs)。
+- 采购、仓库与调拨按修订或预期库存核对，业务写入携带防重标识。利润报表中未核实的成本、物流支出和利润可为 null，不能将其视为零。字段及权限边界见[财务与供应链类型用例](tests/supply.ts)和[操作表测试](tests/routes.test.mjs)。
+
 ## v2.5.0 日用品列表图片复用
 
 `package.json` 与 [v2 契约](../../../docs/api-contracts/v2/openapi.yaml)同步。仅为 `listProducts` 增加可选查询参数 `knownImages`，操作与模型数量不变。旧调用省略该项仍按原规则返回商品图。仅在当前页仍持有已验证的日用品上传图时，才把这些键用英文逗号连接为单个字符串，最多 12 个。无图时省略参数。受限类目图片键不得提交。

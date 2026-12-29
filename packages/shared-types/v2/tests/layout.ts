@@ -30,5 +30,14 @@ const restricted: StoreBlock = { type: 'PRODUCT_GRID', source: 'PRIVATE', column
 declare const oldShop: Omit<ApiData<'getShop'>, 'home'>;
 const shop: ApiData<'getShop'> = oldShop;
 const published = migrateLayout(shop.home?.components);
+// 新旧首页均可读。上传图仅由服务端装配，页面配置不能自行提供图片内容或外链。
+const oldPage: NonNullable<typeof shop.home> = { pageId: 1, revision: 1, components: preview };
+const imageKey = 'img_' + 'a'.repeat(32);
+const advertisement: StoreBlock = { id: 2, type: 'ARTWORK_AD', preset: 'TINT', version: 1, imageKey, target: 'GUIDE' };
+const currentPage: NonNullable<typeof shop.home> = {
+  ...oldPage, components: [ad, advertisement], artworks: [{ department: 'DAILY', imageKey, imageData: 'sample' }],
+};
+// @ts-expect-error 图片内容不能回写页面布局。
+const mixed: StoreBlock = { ...advertisement, imageData: 'sample' };
 // @ts-expect-error 首页快照不应暴露后台草稿名称。
 const privateName = shop.home?.name;

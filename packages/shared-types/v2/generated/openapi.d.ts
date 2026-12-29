@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 e3ec1c43e53db78c1363ade48d721d87494fa368a0788c0988e58363f36eb687 */
+/** 契约 SHA-256 dc01e75c58de91d235b7bfcf10697fb048d741764904aef0a51e9c115507f7d9 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -759,6 +759,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/supply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看本店仓库与获准的供应商资料 */
+        get: operations["getSupply"];
+        /** 新建或按修订更新供应商或仓库 */
+        put: operations["updateSupply"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询本店采购单 */
+        get: operations["listPurchases"];
+        put?: never;
+        /** 按本店供应商与规格建立待收货采购单 */
+        post: operations["createPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/purchases/{purchaseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 核验采购修订后收货、取消或退回 */
+        put: operations["updatePurchase"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stock-moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看本店批次分仓余额和流水 */
+        get: operations["listStockMoves"];
+        put?: never;
+        /** 按预期库存盘点或调拨 */
+        post: operations["createStockMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/profit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按收款日查询逐行实收、已退、成本及利润 */
+        get: operations["getProfitReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{orderId}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 登记原单实际物流支出或规格单位成本 */
+        put: operations["updateOrderCosts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/freight": {
         parameters: {
             query?: never;
@@ -1086,6 +1191,172 @@ export interface components {
             records: components["schemas"]["CareRecord"][];
             notices: components["schemas"]["ServiceNotice"][];
         };
+        /** @description 本店仓库，MAIN 为适用于商城的主仓。 */
+        Warehouse: {
+            id: string;
+            name: string;
+            active: boolean;
+            revision: number;
+        };
+        /** @description 仅限有权员工查看的本店供应商资料。 */
+        Supplier: {
+            id: string;
+            name: string;
+            active: boolean;
+            revision: number;
+            contact: string;
+            phone: string;
+            address: string;
+            note: string;
+        };
+        /** @description 按岗位裁剪，无权读取供应商时返回空数组。 */
+        SupplyResponse: {
+            suppliers: components["schemas"]["Supplier"][];
+            warehouses: components["schemas"]["Warehouse"][];
+        };
+        /** @description 新建不传编号，修改需提交当前修订号。 */
+        SupplyUpdate: {
+            /** @enum {string} */
+            kind: "SUPPLIER" | "WAREHOUSE";
+            name: string;
+            id?: string;
+            revision?: number;
+            active?: boolean;
+            contact?: string;
+            phone?: string;
+            address?: string;
+            note?: string;
+        };
+        /** @description 单价与总金额均为整数分。 */
+        PurchaseCreate: {
+            supplierId: string;
+            skuId: string;
+            quantity: number;
+            unitCents: number;
+        };
+        /** @description 仓库人员可按批实收，无权查看的金额和供应商资料以零和空串隐藏。 */
+        PurchaseResponse: {
+            id: string;
+            supplierId: string;
+            supplierName: string;
+            skuId: string;
+            title: string;
+            skuLabel: string;
+            quantity: number;
+            unitCents: number;
+            /** @enum {string} */
+            status: "PENDING" | "RECEIVED" | "CANCELLED" | "RETURNED";
+            returned: number;
+            batchId: string;
+            lotNo: string;
+            /** Format: date */
+            expiresOn: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description 实收包含批号及到期日，退回包含数量和依据。 */
+        PurchaseUpdate: {
+            /** @enum {string} */
+            action: "RECEIVE" | "CANCEL" | "RETURN";
+            revision: number;
+            lotNo?: string;
+            /** Format: date */
+            expiresOn?: string;
+            quantity?: number;
+            reason?: string;
+        };
+        /** @description 本店采购单分页。 */
+        PurchasesResponse: {
+            list: components["schemas"]["PurchaseResponse"][];
+            page: number;
+            total: number;
+            size: number;
+        };
+        /** @description 按批次计算实物数和占用数。 */
+        WarehouseBalance: {
+            warehouseId: string;
+            physical: number;
+            locked: number;
+        };
+        /** @description 盘点传入实盘数量，调拨传入移动数量，expected 为原仓预期件数。 */
+        StockMoveCreate: {
+            batchId: string;
+            warehouseId: string;
+            /** @enum {string} */
+            action: "COUNT" | "TRANSFER";
+            quantity: number;
+            expected: number;
+            reason: string;
+            targetId?: string;
+        };
+        /** @description 采购、盘点或调拨时原仓变更前后的实物件数。 */
+        StockMove: {
+            id: string;
+            batchId: string;
+            warehouseId: string;
+            targetId: string;
+            /** @enum {string} */
+            action: "COUNT" | "TRANSFER" | "RECEIVE" | "RETURN";
+            quantity: number;
+            before: number;
+            after: number;
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+            actorId: string;
+        };
+        /** @description 批次当前分仓数与分页变动。 */
+        StockMovesResponse: {
+            list: components["schemas"]["StockMove"][];
+            page: number;
+            total: number;
+            size: number;
+            balances: components["schemas"]["WarehouseBalance"][];
+        };
+        /** @description 原单收退均含给买家核算的运费，实际物流支出和留存件成本缺失时利润待核。 */
+        ProfitLine: {
+            orderId: string;
+            orderNo: string;
+            productId: string;
+            skuId: string;
+            title: string;
+            skuLabel: string;
+            quantity: number;
+            returned: number;
+            paidCents: number;
+            refundedCents: number;
+            freightCents: number;
+            shippingCents: number | null;
+            costCents: number | null;
+            profitCents: number | null;
+            unitCents: number | null;
+            revision: number;
+            /** Format: date-time */
+            paidAt: string;
+        };
+        /** @description 金额汇总基于完整筛选，pending 是待核行数。 */
+        ProfitResponse: {
+            list: components["schemas"]["ProfitLine"][];
+            page: number;
+            total: number;
+            size: number;
+            paidCents: number;
+            refundedCents: number;
+            freightCents: number;
+            shippingCents: number | null;
+            costCents: number | null;
+            profitCents: number | null;
+            pending: number;
+        };
+        /** @description 手工登记整单物流支出或单一规格的单位成本，单位均为分。 */
+        CostUpdate: {
+            revision: number;
+            reason: string;
+            shippingCents?: number;
+            skuId?: string;
+            unitCents?: number;
+        };
         /** @description 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。 */
         StoreBanner: {
             /** @enum {string} */
@@ -1148,6 +1419,68 @@ export interface components {
             preset: "PLAIN" | "TINT";
             /** @enum {string} */
             size: "SMALL" | "MEDIUM" | "LARGE";
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "CATEGORY_NAV";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            /** @enum {integer} */
+            columns: 2 | 4;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "PRODUCT_ROW";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            /** @enum {string} */
+            source: "FEATURED" | "DAILY";
+            /** @enum {integer} */
+            count: 2 | 4 | 6 | 8;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "COUPONS";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "NOTICE";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            text: string;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "RICH_TEXT";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            text: string;
+            /** @enum {string} */
+            align: "LEFT" | "CENTER";
+            emphasis: boolean;
+        } | {
+            id: number;
+            /** @enum {string} */
+            type: "ARTWORK_AD";
+            /** @enum {integer} */
+            version: 1;
+            /** @enum {string} */
+            preset: "PLAIN" | "TINT";
+            imageKey: string;
+            /** @enum {string} */
+            target: "DAILY" | "CATALOG" | "GUIDE";
         };
         /** @description 最多 20 个区块，编号不能重复，搜索最多 1 个，商品网格最多 3 个。草稿可空，发布需至少一个非空白组件。 */
         StoreLayout: components["schemas"]["StoreBlock"][];
@@ -1161,6 +1494,8 @@ export interface components {
             pageId: number;
             revision: number;
             components: components["schemas"]["StoreLayout"];
+            /** @description 仅展示时返回本店有效的日用广告图片。不得写进草稿或布局导出文件。 */
+            artworks?: components["schemas"]["ArtworkResponse"][];
         };
         StorePagesResponse: {
             revision: number;
@@ -2044,6 +2379,21 @@ export type VoucherLine = components['schemas']['VoucherLine'];
 export type CareCreate = components['schemas']['CareCreate'];
 export type CareRecord = components['schemas']['CareRecord'];
 export type OrderCareResponse = components['schemas']['OrderCareResponse'];
+export type Warehouse = components['schemas']['Warehouse'];
+export type Supplier = components['schemas']['Supplier'];
+export type SupplyResponse = components['schemas']['SupplyResponse'];
+export type SupplyUpdate = components['schemas']['SupplyUpdate'];
+export type PurchaseCreate = components['schemas']['PurchaseCreate'];
+export type PurchaseResponse = components['schemas']['PurchaseResponse'];
+export type PurchaseUpdate = components['schemas']['PurchaseUpdate'];
+export type PurchasesResponse = components['schemas']['PurchasesResponse'];
+export type WarehouseBalance = components['schemas']['WarehouseBalance'];
+export type StockMoveCreate = components['schemas']['StockMoveCreate'];
+export type StockMove = components['schemas']['StockMove'];
+export type StockMovesResponse = components['schemas']['StockMovesResponse'];
+export type ProfitLine = components['schemas']['ProfitLine'];
+export type ProfitResponse = components['schemas']['ProfitResponse'];
+export type CostUpdate = components['schemas']['CostUpdate'];
 export type StoreBanner = components['schemas']['StoreBanner'];
 export type StoreBlock = components['schemas']['StoreBlock'];
 export type StoreLayout = components['schemas']['StoreLayout'];
@@ -4104,6 +4454,332 @@ export interface operations {
                         code: 0;
                         message: string;
                         data: components["schemas"]["StorePagesResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSupply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 查看本店仓库与获准的供应商资料 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["SupplyResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateSupply: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyUpdate"];
+            };
+        };
+        responses: {
+            /** @description 新建或按修订更新供应商或仓库 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["SupplyResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listPurchases: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 查询本店采购单 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PurchasesResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createPurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseCreate"];
+            };
+        };
+        responses: {
+            /** @description 按本店供应商与规格建立待收货采购单 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PurchaseResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updatePurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                purchaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseUpdate"];
+            };
+        };
+        responses: {
+            /** @description 核验采购修订后收货、取消或退回 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PurchaseResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listStockMoves: {
+        parameters: {
+            query: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                batchId: string;
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 查看本店批次分仓余额和流水 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["StockMovesResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createStockMove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMoveCreate"];
+            };
+        };
+        responses: {
+            /** @description 按预期库存盘点或调拨 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["StockMove"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getProfitReport: {
+        parameters: {
+            query: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                day: string;
+                orderId?: string;
+                productId?: string;
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 按收款日查询逐行实收、已退、成本及利润 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ProfitResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateOrderCosts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostUpdate"];
+            };
+        };
+        responses: {
+            /** @description 登记原单实际物流支出或规格单位成本 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ResultResponse"];
                         /** Format: uuid */
                         requestId: string;
                     };

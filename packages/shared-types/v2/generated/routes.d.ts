@@ -58,6 +58,15 @@ export declare const routes: {
   readonly "archiveProduct": Readonly<{"method":"PUT","path":"/admin/products/{productId}/archive","bearer":true}>;
   readonly "getStorePages": Readonly<{"method":"GET","path":"/admin/store-pages","bearer":true}>;
   readonly "updateStorePages": Readonly<{"method":"PUT","path":"/admin/store-pages","bearer":true}>;
+  readonly "getSupply": Readonly<{"method":"GET","path":"/admin/supply","bearer":true}>;
+  readonly "updateSupply": Readonly<{"method":"PUT","path":"/admin/supply","bearer":true}>;
+  readonly "listPurchases": Readonly<{"method":"GET","path":"/admin/purchases","bearer":true}>;
+  readonly "createPurchase": Readonly<{"method":"POST","path":"/admin/purchases","bearer":true}>;
+  readonly "updatePurchase": Readonly<{"method":"PUT","path":"/admin/purchases/{purchaseId}","bearer":true}>;
+  readonly "listStockMoves": Readonly<{"method":"GET","path":"/admin/stock-moves","bearer":true}>;
+  readonly "createStockMove": Readonly<{"method":"POST","path":"/admin/stock-moves","bearer":true}>;
+  readonly "getProfitReport": Readonly<{"method":"GET","path":"/admin/reports/profit","bearer":true}>;
+  readonly "updateOrderCosts": Readonly<{"method":"PUT","path":"/admin/orders/{orderId}/costs","bearer":true}>;
   readonly "getFreight": Readonly<{"method":"GET","path":"/admin/freight","bearer":true}>;
   readonly "updateFreight": Readonly<{"method":"PUT","path":"/admin/freight","bearer":true}>;
   readonly "listInventory": Readonly<{"method":"GET","path":"/admin/inventory-entries","bearer":true}>;

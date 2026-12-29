@@ -71,6 +71,8 @@ test('建店、商品、履约、对账和装修的新增操作均限运营端�
     'createProduct', 'updateProductDraft', 'archiveProduct', 'getFreight', 'updateFreight',
     'listInventory', 'getSalesReport', 'changeOrder', 'inspectReturn', 'listFunds',
     'compareStatement', 'getStatement', 'getStorePages', 'updateStorePages',
+    'getSupply', 'updateSupply', 'listPurchases', 'createPurchase', 'updatePurchase',
+    'listStockMoves', 'createStockMove', 'getProfitReport', 'updateOrderCosts',
   ];
   for (const id of operations) {
     const route = routes[id];
@@ -87,7 +89,9 @@ test('门店响应兼容固定首页，只有运营端可读取完整草稿与�
   const shop = schemas.ShopResponse;
   assert.equal(shop.required.includes('home'), false);
   assert.deepEqual(shop.properties.home.anyOf, [{ $ref: '#/components/schemas/StoreHome' }, { type: 'null' }]);
-  assert.deepEqual(Object.keys(schemas.StoreHome.properties).sort(), ['components', 'pageId', 'revision']);
+  assert.deepEqual(Object.keys(schemas.StoreHome.properties).sort(), ['artworks', 'components', 'pageId', 'revision']);
+  assert.equal(schemas.StoreHome.required.includes('artworks'), false);
+  assert.equal(schemas.StoreHome.properties.artworks.maxItems, 3);
   assert.equal(schemas.StoreHome.additionalProperties, false);
   assert.deepEqual([...schemas.StorePagesResponse.required].sort(), ['pages', 'previous', 'published', 'revision']);
   assert.deepEqual(routes.getStorePages, { path: '/admin/store-pages', method: 'GET', bearer: true });

@@ -10,13 +10,26 @@ function hasFields(value, fields) {
     && fields.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
 
+// 两类广告共用站内动作白名单，不以图片来源决定用户有权访问的页面。
+const TARGETS = ['DAILY', 'CATALOG', 'GUIDE'];
+
 /** 仅深拷贝随包素材键和站内动作，拒绝额外的跳转参数或文本。 */
 function readBanner(value) {
   if (!hasFields(value, ['art', 'target'])) return null;
   const { art, target } = value;
   if (!['RITUAL', 'CARE', 'HEALTH'].includes(art)) return null;
-  if (!['DAILY', 'CATALOG', 'GUIDE'].includes(target)) return null;
+  if (!TARGETS.includes(target)) return null;
   return { art, target };
+}
+
+/** 公告和排版文字均只接受纯文本。先排除控制符，再裁掉首尾空白，按 Unicode 码点与服务端对齐。 */
+function readText(value, limit) {
+  if (typeof value !== 'string' || /[<>\x00-\x1f\x7f-\x9f]/.test(value)) return null;
+  const text = value.trim();
+  if (!text || text.length > limit * 2 || Array.from(text).length > limit) return null;
+  // 文案不承载跳转。除常见协议外也拦截省略协议的链接，防止导入后引导用户到外站。
+  if (/\/\/|www\.|(?:https?|javascript|data|mailto|tel|ftp):|[a-z0-9-]+\.[a-z]{2,}\b/i.test(text)) return null;
+  return text;
 }
 
 /** 轮播至少两帧。按顺序逐项读取，不能跳过稀疏数组的空位或丢弃非法帧。 */
@@ -54,12 +67,42 @@ export function migrateComponent(value) {
       const slides = readSlides(value.slides);
       return slides ? { ...base, slides, intervalMs: value.intervalMs } : null;
     }
-    case 'PRODUCT_GRID': {
-      if (!hasFields(value, [...keys, 'source', 'count', 'columns'])) return null;
+    case 'PRODUCT_GRID':
+    case 'PRODUCT_ROW': {
+      const fields = [...keys, 'source', 'count'];
+      if (type === 'PRODUCT_GRID') fields.push('columns');
+      if (!hasFields(value, fields)) return null;
       const { source, count, columns } = value;
       if (!['FEATURED', 'DAILY'].includes(source)) return null;
-      if (![2, 4, 6, 8].includes(count) || ![1, 2].includes(columns)) return null;
+      if (![2, 4, 6, 8].includes(count)) return null;
+      if (type === 'PRODUCT_ROW') return { ...base, source, count };
+      if (![1, 2].includes(columns)) return null;
       return { ...base, source, count, columns };
+    }
+    case 'CATEGORY_NAV':
+      if (!hasFields(value, [...keys, 'columns']) || ![2, 4].includes(value.columns)) return null;
+      return { ...base, columns: value.columns };
+    case 'COUPONS':
+      // 权益由门店实时查询，配置里不允许保存具体券码或会员资料。
+      return hasFields(value, keys) ? base : null;
+    case 'NOTICE': {
+      if (!hasFields(value, [...keys, 'text'])) return null;
+      const text = readText(value.text, 80);
+      return text ? { ...base, text } : null;
+    }
+    case 'RICH_TEXT': {
+      if (!hasFields(value, [...keys, 'text', 'align', 'emphasis'])) return null;
+      const { align, emphasis } = value;
+      if (!['LEFT', 'CENTER'].includes(align) || typeof emphasis !== 'boolean') return null;
+      const text = readText(value.text, 360);
+      return text ? { ...base, text, align, emphasis } : null;
+    }
+    case 'ARTWORK_AD': {
+      // 只保存规范键，图片是否属于当前店可用的日用品素材由服务端和渲染端核对。
+      if (!hasFields(value, [...keys, 'imageKey', 'target'])) return null;
+      const { imageKey, target } = value;
+      if (typeof imageKey !== 'string' || !/^img_[a-f0-9]{32}$/.test(imageKey) || !TARGETS.includes(target)) return null;
+      return { ...base, imageKey, target };
     }
     case 'IMAGE_AD': {
       if (!hasFields(value, [...keys, 'banner'])) return null;
@@ -83,16 +126,21 @@ export function migrateLayout(value) {
   if (!Array.isArray(value) || value.length > 20) return null;
   const result = [];
   const ids = new Set();
-  let searches = 0;
-  let grids = 0;
+  const uniqueSections = new Set();
+  let productLists = 0;
+  let artworkAds = 0;
   for (const item of value) {
     const block = migrateComponent(item);
     if (!block || ids.has(block.id)) return null;
     ids.add(block.id);
-    // 同一页只保留一个检索入口，限制独立取数的商品网格数量。
-    if (block.type === 'SEARCH') searches += 1;
-    if (block.type === 'PRODUCT_GRID') grids += 1;
-    if (searches > 1 || grids > 3) return null;
+    // 每种导航或领券入口只能出现一次。横滑和网格共享列表请求上限，上传图另计。
+    if (['SEARCH', 'CATEGORY_NAV', 'COUPONS'].includes(block.type)) {
+      if (uniqueSections.has(block.type)) return null;
+      uniqueSections.add(block.type);
+    }
+    if (block.type === 'PRODUCT_GRID' || block.type === 'PRODUCT_ROW') productLists += 1;
+    if (block.type === 'ARTWORK_AD') artworkAds += 1;
+    if (productLists > 3 || artworkAds > 3) return null;
     result.push(block);
   }
   return result;
