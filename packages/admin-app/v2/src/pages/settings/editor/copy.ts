@@ -1,6 +1,9 @@
 /** 装修编辑器、预览和文件操作共用文案。输入的正文仅按纯文本渲染。 */
 export const editorCopy = {
   export: '导出布局', import: '导入布局', preview: '预览',
+  shortPreview: '限时预览', issue: '签发预览码', revoke: '立即撤销', code: '预览场景码', expires: '有效期至',
+  codeHint: '仅供授权体验人员查看已保存的草稿。最长有效五分钟，关闭窗口不会撤销。请勿公开。',
+  expired: '预览码已到期。', revoked: '预览码已撤销。',
   pages: '页面选择', name: '页面名称', newPage: '新建页面', local: '未创建', create: '创建草稿', save: '保存草稿',
   fixedHome: '固定首页', home: '当前首页', version: '装修版本', publishedVersion: '发布版本',
   fresh: '先命名并创建草稿，创建后可自动保存。', dirty: '尚未保存，每 30 秒自动保存更改。', synced: '草稿已保存',

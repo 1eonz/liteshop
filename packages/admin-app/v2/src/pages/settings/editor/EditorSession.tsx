@@ -12,6 +12,7 @@ import type { LayoutAction } from './model'
 import Canvas from './components/Canvas'
 import Inspector from './components/Inspector'
 import StorePreview from './components/StorePreview'
+import PreviewAccess from './components/PreviewAccess'
 import TemplateCenter from './components/TemplateCenter'
 import ArtworkPicker, { StudioImages } from './components/ArtworkPicker'
 import PageControls from './components/PageControls'
@@ -221,6 +222,8 @@ export default function EditorSession(props: EditorSessionProps) {
           onChange={event => importFile(event.currentTarget)} />
         <Button busy={importing} disabled={frozen} onClick={() => file.current?.click()}><Upload aria-hidden />{copy.import}</Button>
         <Button disabled={busy} onClick={() => setPreview(true)}><Eye aria-hidden />{copy.preview}</Button>
+        <PreviewAccess key={data.revision} pageId={pageId} revision={data.revision}
+          disabled={dirty || frozen || !blocks.some(block => block.type !== 'SPACER')} />
         <Button disabled={busy || cooling} onClick={exportFile}>
           <Download aria-hidden />{copy.export}
         </Button>
