@@ -5,7 +5,7 @@ import { activePreview, validPreviewCode } from '../src/service/preview/model.ts
 
 test('短码严格限制为 32 位，缺少有效期、已经过期或未知布局均拒绝', () => {
   assert.ok(validPreviewCode('a'.repeat(32)));
-  for (const code of ['a'.repeat(31), 'a'.repeat(33), '/', 'https://example.org', null]) {
+  for (const code of ['a'.repeat(31), 'a'.repeat(33), 'G'.repeat(32), '_'.repeat(32), '/', 'https://example.org', null]) {
     assert.ok(!validPreviewCode(code));
   }
   const home = {
