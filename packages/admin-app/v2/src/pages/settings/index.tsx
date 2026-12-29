@@ -1,6 +1,8 @@
 /** 门店资料和范围设置共享一次读取。保存后使用服务端返回的修订号替换旧表单。 */
 import { lazy, Suspense, useState } from 'react'
-import { PanelsTopLeft } from 'lucide-react'
+import { PanelsTopLeft, Ticket } from 'lucide-react'
+import { campaignCopy } from './campaign'
+import CampaignDialog from './components/CampaignDialog'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../components/Button'
 import { usePermission } from '../../features/session/access'
@@ -26,6 +28,7 @@ export default function SettingsPage() {
   const canEditProfile = usePermission('PROFILE')
   const canDesign = usePermission('SETTINGS')
   const [editing, setEditing] = useState(false)
+  const [campaigns, setCampaigns] = useState(false)
   const [profile, setProfile] = useState(false)
   const settings = useQuery({ queryKey: settingsKey, queryFn: settingsService.get })
   const [message, setMessage] = useState<'profileSaved' | 'saved' | 'conflict' | 'reloading' | 'forbidden'>()
@@ -46,7 +49,9 @@ export default function SettingsPage() {
           {canDesign && <div className="spread surface toolbar">
             <div><h2>{copy.storefront}</h2><p className="muted">{copy.layoutHint}</p></div>
             <Button variant="primary" onClick={() => setEditing(true)}><PanelsTopLeft aria-hidden />{copy.editor}</Button>
+            <Button onClick={() => setCampaigns(true)}><Ticket aria-hidden />{campaignCopy.title}</Button>
           </div>}
+          {canDesign && campaigns && <CampaignDialog onClose={() => setCampaigns(false)} />}
           {message && <Notice tone={message === 'saved' || message === 'profileSaved' ? 'success' : 'risk'}>{copy[message]}</Notice>}
           <div className="settings-grid">
             {/* 自然失效不一定变更修订号，许可变化同样需要丢弃旧草稿。 */}
