@@ -10,6 +10,27 @@
 .home-space--large { height: var(--spacing-8); }
 .home-block .guide-heading { margin-top: 0; }
 .home-block .product-grid { margin-bottom: 0; }
+/* 本店仅允许两列或四列。未指定时沿用固定首页入口，按已开放类目均分一行。 */
+.home-block .guide-shortcuts--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: var(--spacing-3);
+}
+/* 标题和正文使用同一组文本预设，长数字和英文也不挤出画布。 */
+.home-copy {
+  padding: var(--spacing-3) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.home-copy--center { text-align: center; }
+.home-copy__title, .home-copy__strong { font-weight: var(--font-weight-heading); }
+.home-copy__title {
+  color: var(--color-accent);
+  margin-right: var(--spacing-2);
+}
+.home-coupons { width: 100%; gap: var(--spacing-2); flex-wrap: wrap; }
+.home-coupons .shop-note { margin-left: auto; }
 
 /* 静物图预留独立高度，宽幅素材左侧留白可容纳标题，其他素材在下方排标题和目标。 */
 .home-banner { width: 100%; flex-direction: column; }

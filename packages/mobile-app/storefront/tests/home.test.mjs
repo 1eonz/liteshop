@@ -1,5 +1,6 @@
 /** 校验买家首页只消费安全快照，避免未知区块导致公示不可用或执行自定义跳转。 */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { publishedHome, adjacentSlide } from '../src/pages/home/layout.ts';
 import { channelShop } from '../src/platform/catalogAccess.ts';
@@ -13,6 +14,29 @@ const grid = { ...base, type: 'PRODUCT_GRID', id: 3, source: 'DAILY', columns: 2
 const spacer = { ...base, type: 'SPACER', id: 4, size: 'MEDIUM', preset: 'TINT' };
 const ad = { ...base, type: 'IMAGE_AD', id: 5, banner: { art: 'HEALTH', target: 'GUIDE' } };
 const home = { pageId: 2, revision: 3, components: [search, slides, grid, spacer, ad] };
+
+// 上传图只能来自同一个快照，禁止拿历史图片或其他类目内容补齐新首页。
+test('扩展首页保留六类区块及本店日用广告，拒绝受限图、损坏图和不明键', () => {
+  const imageKey = 'img_' + 'ab'.repeat(16);
+  const imageData = readFileSync('src/assets/care.jpg').toString('base64');
+  const oversized = readFileSync('src/assets/products/towel.jpg').toString('base64');
+  const art = { imageKey, imageData, department: 'DAILY' };
+  const components = [
+    { ...base, id: 1, type: 'CATEGORY_NAV', columns: 2 },
+    { ...base, id: 2, type: 'NOTICE', text: '本店公告' },
+    { ...base, id: 3, type: 'RICH_TEXT', text: '到店选购', align: 'CENTER', emphasis: true },
+    { ...base, id: 4, type: 'PRODUCT_ROW', source: 'DAILY', count: 4 },
+    { ...base, id: 5, type: 'COUPONS' },
+    { ...base, id: 6, type: 'ARTWORK_AD', imageKey, target: 'GUIDE' },
+  ];
+  const current = { ...home, components, artworks: [art] };
+  assert.deepEqual(publishedHome(current), current);
+  for (const artworks of [undefined, [], [art, art], [{ ...art, imageData: oversized }], [{ ...art, imageKey: 'img_' + '00'.repeat(16) }],
+    [{ ...art, department: 'OTC' }], [{ ...art, department: 'PRIVATE' }], [{ ...art, imageData: 'https://invalid' }]]) {
+    assert.equal(publishedHome({ ...current, artworks }), null);
+  }
+  assert.deepEqual(publishedHome({ ...home, artworks: [art] }), home);
+});
 
 test('公开浏览收窄专区后仍能取同一发布顺序，布局与网络响应不共享引用', () => {
   const shop = channelShop({ privateEnabled: true, home }, true);

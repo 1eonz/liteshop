@@ -1,6 +1,6 @@
 /** 首页与分类页共用商品检索。可见性在服务器分页前裁剪，前端只展示当前有效身份返回的页面。 */
 import { useEffect, useState } from 'react';
-import { Image, Text, View } from '@tarojs/components';
+import { Image, ScrollView, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { Department, ProductSummary, ProductsResponse, ShopResponse, StoreBlock } from '@liteshop/shared-types';
 import { useBuyer } from '../../store/session';
@@ -57,7 +57,7 @@ interface ProductsProps {
   department?: Department;
   featured?: boolean;
   /** 已通过布局校验的首页商品块。数量进入查询键，列数只影响排版。 */
-  grid?: Extract<StoreBlock, { type: 'PRODUCT_GRID' }>;
+  grid?: Extract<StoreBlock, { type: 'PRODUCT_GRID' | 'PRODUCT_ROW' }>;
 }
 
 /** 防抖期间不展示上一关键词的结果。分类及授权切换后清除旧分页。 */
@@ -119,6 +119,8 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     </>
   );
   const { list, total, missingArtwork } = results.data;
+  const tiles = list.map((item) => <ProductTile key={item.id} product={item} />);
+  const single = grid?.type === 'PRODUCT_GRID' && grid.columns === 1;
   const recovery = !list.length && !missingArtwork ? catalogRecovery({
     page, hasSearch: Boolean(term), hasGroup: Boolean(categoryId), hasDepartment: Boolean(department),
   }) : undefined;
@@ -152,9 +154,14 @@ export default function Products({ tab, shop, search, onClearSearch, department,
           loading={recovery.action === 'reload' && results.isFetching}
         />
       )}
-      <View className={grid?.columns === 1 ? 'product-grid product-grid--single' : 'product-grid'}>
-        {list.map((item) => <ProductTile key={item.id} product={item} />)}
-      </View>
+      {/* 横滑和网格共用相同商品卡与读取。内层不折行，外层保留原生横向滚动与页面纵向手势。 */}
+      {grid?.type === 'PRODUCT_ROW' ? (
+        <ScrollView scrollX className="product-rail">
+          <View className="product-grid product-grid--row">{tiles}</View>
+        </ScrollView>
+      ) : (
+        <View className={single ? 'product-grid product-grid--single' : 'product-grid'}>{tiles}</View>
+      )}
       {/* 门店下架导致末页消失时只提供空态的「返回第一页」，避免出现 3 / 1 等过期页码。 */}
       {paginated && !recovery && <Pagination page={page} total={total} size={size} onChange={setPage} />}
     </View>

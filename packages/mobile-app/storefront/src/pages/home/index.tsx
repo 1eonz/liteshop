@@ -73,7 +73,7 @@ export default function StorefrontHome() {
     const home = publishedHome(shop.home);
     if (!home) return <HomeContent key={shop.code} shop={shop} />;
     return (
-      <PublishedLayout key={[shop.code, home.pageId, home.revision].join(':')} shop={shop} blocks={home.components} />
+      <PublishedLayout key={[shop.code, home.pageId, home.revision].join(':')} shop={shop} home={home} />
     );
   }}</StoreScreen>;
 }

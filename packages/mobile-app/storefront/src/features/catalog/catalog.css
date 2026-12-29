@@ -51,6 +51,11 @@
 /* 单列沿用相同的摘要和价格，横向封面避免一张图片占满整屏。 */
 .product-grid--single .product-tile { flex-basis: 100%; }
 .product-grid--single .product-tile__image { aspect-ratio: 2; }
+/* 超过两件时露出下一件的边缘，提示可向右浏览。仅横滑容器承担溢出。 */
+.product-rail { width: 100%; min-width: 0; }
+.product-grid--row { flex-wrap: nowrap; }
+.product-grid--row .product-tile { flex-basis: 44%; }
+.product-grid--row .product-tile__price--long { font-size: var(--font-size-small); }
 .catalog-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin: var(--spacing-3) 0; }
 /* 分类名称按内容分配宽度，避免四字分类在窄屏被均分布局压成两行。 */
 .catalog-tabs .catalog-tabs__item { flex: 1 1 auto; padding: var(--spacing-1); font-size: var(--font-size-small); }
