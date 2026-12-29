@@ -73,6 +73,7 @@ test('建店、商品、履约、对账和装修的新增操作均限运营端�
     'compareStatement', 'getStatement', 'getStorePages', 'updateStorePages',
     'getSupply', 'updateSupply', 'listPurchases', 'createPurchase', 'updatePurchase',
     'listStockMoves', 'createStockMove', 'getProfitReport', 'updateOrderCosts',
+    'listCampaigns', 'createCampaign', 'updateCampaign', 'createStorePreview', 'revokeStorePreview',
   ];
   for (const id of operations) {
     const route = routes[id];
@@ -96,6 +97,24 @@ test('门店响应兼容固定首页，只有运营端可读取完整草稿与�
   assert.deepEqual([...schemas.StorePagesResponse.required].sort(), ['pages', 'previous', 'published', 'revision']);
   assert.deepEqual(routes.getStorePages, { path: '/admin/store-pages', method: 'GET', bearer: true });
   assert.deepEqual(routes.updateStorePages, { path: '/admin/store-pages', method: 'PUT', bearer: true });
+});
+
+// 预览只按本店短码读取首页。会员资产始终需要登录，旧客户端省略活动编号仍可交易。
+test('限时预览只公开指定快照，会员操作认证且保持旧报价与原单兼容', () => {
+  for (const name of ['getMembership', 'updateMembership']) assert.equal(routes[name].bearer, true);
+  const preview = routes.openStorePreview;
+  assert.deepEqual(preview, { method: 'POST', path: '/store-previews', bearer: false });
+  assert.deepEqual(schemas.PreviewOpen.required, ['code']);
+  const response = contract.paths[preview.path].post.responses['200'].content['application/json'];
+  assert.equal(response.schema.properties.data.$ref, '#/components/schemas/StoreHome');
+  for (const dto of [schemas.QuoteCreate, schemas.OrderCreate]) {
+    assert.equal(dto.required.includes('campaignId'), false);
+    assert.equal(dto.properties.discountCents, undefined);
+  }
+  for (const dto of [schemas.QuoteResponse, schemas.OrderLine]) {
+    assert.equal(dto.required.includes('discountCents'), false);
+    assert.equal(dto.properties.discountCents.minimum, 0);
+  }
 });
 
 // 八个操作均要求店内身份。图片上传上限是原图的 Base64 长度，返回给买家的缩略图另用较小的上限。

@@ -67,6 +67,14 @@ export declare const routes: {
   readonly "createStockMove": Readonly<{"method":"POST","path":"/admin/stock-moves","bearer":true}>;
   readonly "getProfitReport": Readonly<{"method":"GET","path":"/admin/reports/profit","bearer":true}>;
   readonly "updateOrderCosts": Readonly<{"method":"PUT","path":"/admin/orders/{orderId}/costs","bearer":true}>;
+  readonly "listCampaigns": Readonly<{"method":"GET","path":"/admin/campaigns","bearer":true}>;
+  readonly "createCampaign": Readonly<{"method":"POST","path":"/admin/campaigns","bearer":true}>;
+  readonly "updateCampaign": Readonly<{"method":"PUT","path":"/admin/campaigns/{campaignId}","bearer":true}>;
+  readonly "getMembership": Readonly<{"method":"GET","path":"/membership","bearer":true}>;
+  readonly "updateMembership": Readonly<{"method":"PUT","path":"/membership","bearer":true}>;
+  readonly "createStorePreview": Readonly<{"method":"POST","path":"/admin/store-previews","bearer":true}>;
+  readonly "revokeStorePreview": Readonly<{"method":"DELETE","path":"/admin/store-previews/{previewId}","bearer":true}>;
+  readonly "openStorePreview": Readonly<{"method":"POST","path":"/store-previews","bearer":false}>;
   readonly "getFreight": Readonly<{"method":"GET","path":"/admin/freight","bearer":true}>;
   readonly "updateFreight": Readonly<{"method":"PUT","path":"/admin/freight","bearer":true}>;
   readonly "listInventory": Readonly<{"method":"GET","path":"/admin/inventory-entries","bearer":true}>;

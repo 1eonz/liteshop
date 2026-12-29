@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 dc01e75c58de91d235b7bfcf10697fb048d741764904aef0a51e9c115507f7d9 */
+/** 契约 SHA-256 459538205ee0198eb2c85ceb01d435b22bd641495c465c9331252917b815d895 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -864,6 +864,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页查看本店营销活动及核销统计 */
+        get: operations["listCampaigns"];
+        put?: never;
+        /** 创建本店日用品营销活动 */
+        post: operations["createCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 按修订暂停或恢复本店活动 */
+        put: operations["updateCampaign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询本人本店会员、积分与权益 */
+        get: operations["getMembership"];
+        /** 主动加入或退出本店会员及领取活动券 */
+        put: operations["updateMembership"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 为已保存草稿签发五分钟预览 */
+        post: operations["createStorePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-previews/{previewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 撤销本店草稿预览 */
+        delete: operations["revokeStorePreview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 检查短时授权并只读打开本店装修布局 */
+        post: operations["openStorePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/freight": {
         parameters: {
             query?: never;
@@ -1357,6 +1461,93 @@ export interface components {
             skuId?: string;
             unitCents?: number;
         };
+        /** @description 固定减免与满减以分计，折扣为应付比例万分数。活动限定日用品，库存限制领取或参与的份数。 */
+        CampaignCreate: {
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED" | "PERCENT" | "FULL_REDUCTION";
+            thresholdCents: number;
+            value: number;
+            limit: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        /** @description 按当前修订号暂停或启用活动。 */
+        CampaignUpdate: {
+            revision: number;
+            active: boolean;
+        };
+        /** @description 仅管理端可查全部领取、占用与核销统计。 */
+        CampaignResponse: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED" | "PERCENT" | "FULL_REDUCTION";
+            thresholdCents: number;
+            value: number;
+            limit: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            revision: number;
+            active: boolean;
+            claimed: number;
+            reserved: number;
+            used: number;
+        };
+        /** @description 按店分页查看营销活动。 */
+        CampaignsResponse: {
+            page: number;
+            size: number;
+            total: number;
+            list: components["schemas"]["CampaignResponse"][];
+        };
+        /** @description 仅本人可查看的活动及可用状态，满减直接选用。 */
+        MemberOffer: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "FIXED" | "PERCENT" | "FULL_REDUCTION";
+            thresholdCents: number;
+            value: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "AVAILABLE" | "CLAIMED" | "RESERVED" | "USED" | "ENDED";
+        };
+        /** @description 当前门店会员及日用品实付累计积分，不包含姓名、手机号和地址。 */
+        MembershipResponse: {
+            joined: boolean;
+            points: number;
+            offers: components["schemas"]["MemberOffer"][];
+        };
+        /** @description 加入、退出与领取指定活动券。 */
+        MembershipUpdate: {
+            /** @enum {string} */
+            action: "JOIN" | "LEAVE" | "CLAIM";
+            campaignId?: string;
+        };
+        /** @description 必须核对已保存的页面和当前装修修订号。 */
+        PreviewCreate: {
+            pageId: number;
+            revision: number;
+        };
+        /** @description 本店可撤销的短时预览，code 为不超过 32 位的随机场景码。 */
+        PreviewResponse: {
+            id: string;
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @description 仅经请求体传输场景码，不授予买家或运营身份。 */
+        PreviewOpen: {
+            code: string;
+        };
         /** @description 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。 */
         StoreBanner: {
             /** @enum {string} */
@@ -1663,10 +1854,14 @@ export interface components {
         };
         /** @description 每个 SKU 只允许出现一次。服务端按地区和履约组重新计费。 */
         QuoteCreate: {
+            /** @description 本人主动选择的一项活动，省略时原价结算 */
+            campaignId?: string;
             items: components["schemas"]["LineInput"][];
             province: string;
         };
         OrderLine: {
+            /** @description 整行优惠分值，按原单摊分，省略时为零 */
+            discountCents?: number;
             imageData?: string;
             /** @description 该行当前可申请的件数 */
             returnableQuantity?: number;
@@ -1691,6 +1886,8 @@ export interface components {
         };
         /** @description 报价绑定身份、店铺、商品与数量、配送地区、金额及规则版本，提交前重新检查。 */
         QuoteResponse: {
+            /** @description 已从商品小计中扣除的优惠分值 */
+            discountCents?: number;
             groups: components["schemas"]["DeliveryGroup"][];
             /** @description 人民币整数分。 */
             subtotalCents: number;
@@ -1706,6 +1903,8 @@ export interface components {
         };
         /** @description 逐类目确认适用限制。直接购买不清除购物车，从购物车下单只消耗已选数量。 */
         OrderCreate: {
+            /** @description 必须与报价时选择的活动一致 */
+            campaignId?: string;
             items: components["schemas"]["LineInput"][];
             address: components["schemas"]["Address"];
             quoteToken: string;
@@ -2394,6 +2593,16 @@ export type StockMovesResponse = components['schemas']['StockMovesResponse'];
 export type ProfitLine = components['schemas']['ProfitLine'];
 export type ProfitResponse = components['schemas']['ProfitResponse'];
 export type CostUpdate = components['schemas']['CostUpdate'];
+export type CampaignCreate = components['schemas']['CampaignCreate'];
+export type CampaignUpdate = components['schemas']['CampaignUpdate'];
+export type CampaignResponse = components['schemas']['CampaignResponse'];
+export type CampaignsResponse = components['schemas']['CampaignsResponse'];
+export type MemberOffer = components['schemas']['MemberOffer'];
+export type MembershipResponse = components['schemas']['MembershipResponse'];
+export type MembershipUpdate = components['schemas']['MembershipUpdate'];
+export type PreviewCreate = components['schemas']['PreviewCreate'];
+export type PreviewResponse = components['schemas']['PreviewResponse'];
+export type PreviewOpen = components['schemas']['PreviewOpen'];
 export type StoreBanner = components['schemas']['StoreBanner'];
 export type StoreBlock = components['schemas']['StoreBlock'];
 export type StoreLayout = components['schemas']['StoreLayout'];
@@ -4780,6 +4989,293 @@ export interface operations {
                         code: 0;
                         message: string;
                         data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listCampaigns: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 分页查看本店营销活动及核销统计 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CampaignsResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createCampaign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignCreate"];
+            };
+        };
+        responses: {
+            /** @description 创建本店日用品营销活动 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CampaignResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateCampaign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                campaignId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            /** @description 按修订暂停或恢复本店活动 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["CampaignResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembership: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 查询本人本店会员、积分与权益 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["MembershipResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMembership: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipUpdate"];
+            };
+        };
+        responses: {
+            /** @description 主动加入或退出本店会员及领取活动券 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["MembershipResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createStorePreview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewCreate"];
+            };
+        };
+        responses: {
+            /** @description 为已保存草稿签发五分钟预览 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PreviewResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    revokeStorePreview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path: {
+                previewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 撤销本店草稿预览 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    openStorePreview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+                /** @description 一次业务意图生成一个 UUID，重试沿用该值。 */
+                "X-Request-Id": components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewOpen"];
+            };
+        };
+        responses: {
+            /** @description 检查短时授权并只读打开本店装修布局 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["StoreHome"];
                         /** Format: uuid */
                         requestId: string;
                     };
