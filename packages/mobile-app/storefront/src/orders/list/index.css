@@ -1,6 +1,15 @@
-/* 筛选项可换行，使用可见文字表达状态，保留每项最小触摸尺寸。 */
-.order-filters { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-top: var(--spacing-2); }
-.order-filters .order-filters__item { font-size: var(--font-size-small); padding: 0 var(--spacing-2); }
+/* 六个筛选项在窄屏均分两行，避免末项单独换行。高度仍由原生按钮的最小触摸尺寸保证。 */
+.order-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-2);
+}
+.order-filters .order-filters__item { font-size: var(--font-size-small); padding: 0; }
+/* 默认字级下 360 逻辑像素可放下六项和间隔。相对断点让放大默认字体的浏览器保留双行。 */
+@media (min-width: 22.5em) {
+  .order-filters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 /* 白色订单摘要之间由底色留白分隔。窄屏或长单号自动换行，不省略核对所需的字符。 */
 .orders-list {
   background-color: var(--color-background);
