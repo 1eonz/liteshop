@@ -1,9 +1,18 @@
 """商城草稿、发布快照与操作的契约。仅接受当前客户端已编译的布局，不接收脚本和交易数据。"""
 
+import re
 from typing import Annotated, Literal, Self
 
-from pydantic import AfterValidator, BeforeValidator, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BeforeValidator,
+    Field,
+    StrictBool,
+    StringConstraints,
+    model_validator,
+)
 
+from qihe.schemas.artwork import ArtworkResponse
 from qihe.schemas.common import Input, Output, Revision
 
 
@@ -67,9 +76,82 @@ class SpacerBlock(_Block):
     size: Literal["SMALL", "MEDIUM", "LARGE"]
 
 
+class CategoryNavBlock(_Block):
+    """仅指定每行列数，实际入口由门店当前资格决定。"""
+
+    type: Literal["CATEGORY_NAV"]
+    columns: Annotated[Literal[2, 4], BeforeValidator(_integer)]
+
+
+class ProductRowBlock(_Block):
+    """横滑商品复用网格的来源和件数，不接受指定商品或外部数据。"""
+
+    type: Literal["PRODUCT_ROW"]
+    source: Literal["FEATURED", "DAILY"]
+    count: Annotated[Literal[2, 4, 6, 8], BeforeValidator(_integer)]
+
+
+class CouponsBlock(_Block):
+    """仅代表权益入口，券的领取、库存与面值不由布局声明。"""
+
+    type: Literal["COUPONS"]
+
+
+def _copy(value: str) -> str:
+    """与编辑端共享纯文本约束，不将自由跳转、控制符或 HTML 带入公开快照。"""
+    unsafe = r"[<>\x00-\x1f\x7f-\x9f]|//|www\.|(?:https?|javascript|data|mailto|tel|ftp):|[a-z0-9-]+\.[a-z]{2,}\b"
+    if not value.strip() or re.search(unsafe, value, re.I | re.ASCII):
+        raise ValueError("文案不能包含链接、标记或控制符")
+    return value.strip()
+
+
+class NoticeBlock(_Block):
+    """短公告仅接受无跳转纯文本。"""
+
+    type: Literal["NOTICE"]
+    text: Annotated[
+        str,
+        Field(min_length=1, max_length=80),
+        AfterValidator(_copy),
+        StringConstraints(min_length=1),
+    ]
+
+
+class RichTextBlock(_Block):
+    """文字排版只接受对齐和强调，禁止直接指定样式或传输 HTML。"""
+
+    type: Literal["RICH_TEXT"]
+    text: Annotated[
+        str,
+        Field(min_length=1, max_length=360),
+        AfterValidator(_copy),
+        StringConstraints(min_length=1),
+    ]
+    align: Literal["LEFT", "CENTER"]
+    emphasis: StrictBool
+
+
+class ArtworkAdBlock(_Block):
+    """广告只保存本店图片键与已知站内动作，真实图像在公开读取时按店核实。"""
+
+    type: Literal["ARTWORK_AD"]
+    image_key: str = Field(pattern=r"^img_[a-f0-9]{32}$")
+    target: Literal["DAILY", "CATALOG", "GUIDE"]
+
+
 # 分类型检查必需字段及额外属性，任意一块不合法时拒绝整份提交。
 type StoreBlock = Annotated[
-    SearchBlock | CarouselBlock | ProductGridBlock | ImageAdBlock | SpacerBlock,
+    SearchBlock
+    | CarouselBlock
+    | ProductGridBlock
+    | ImageAdBlock
+    | SpacerBlock
+    | CategoryNavBlock
+    | ProductRowBlock
+    | CouponsBlock
+    | NoticeBlock
+    | RichTextBlock
+    | ArtworkAdBlock,
     Field(discriminator="type"),
 ]
 
@@ -78,10 +160,13 @@ def _layout(blocks: list[StoreBlock]) -> list[StoreBlock]:
     """同页编号必须唯一，每页限制搜索入口及需要实时请求商品的网格个数。"""
     if len({block.id for block in blocks}) != len(blocks):
         raise ValueError("页内组件编号重复")
-    if sum(block.type == "SEARCH" for block in blocks) > 1:
-        raise ValueError("每页最多一个搜索框")
-    if sum(block.type == "PRODUCT_GRID" for block in blocks) > 3:
-        raise ValueError("每页最多三个商品网格")
+    for kind in ("SEARCH", "CATEGORY_NAV", "COUPONS"):
+        if sum(block.type == kind for block in blocks) > 1:
+            raise ValueError("搜索、分类导航和领券各只允许一个")
+    if sum(block.type in ("PRODUCT_GRID", "PRODUCT_ROW") for block in blocks) > 3:
+        raise ValueError("每页最多三个商品列表")
+    if sum(block.type == "ARTWORK_AD" for block in blocks) > 3:
+        raise ValueError("每页最多三张上传广告图")
     return blocks
 
 
@@ -106,6 +191,10 @@ class StoreHome(Output):
     page_id: Revision
     revision: Revision
     components: StoreLayout
+    # 从图库按当前有效性加载，只随公开读取返回，不入数据库或草稿。
+    artworks: list[ArtworkResponse] = Field(
+        default_factory=list, max_length=3, exclude_if=lambda values: not values
+    )
 
     @model_validator(mode="after")
     def visible(self) -> Self:

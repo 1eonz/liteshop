@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from qihe.models.catalog import Artwork as Artwork
 from qihe.models.catalog import Product
+from qihe.models.store_pages import StorePages
 from qihe.repositories.base import page_query, page_records
 
 
@@ -18,7 +19,18 @@ async def current(db: AsyncSession, shop: str, key: str) -> Artwork | None:
 
 
 async def referenced(db: AsyncSession, shop: str, key: str) -> bool:
-    """下架和归档商品仍可恢复，需先换图才能停用。"""
+    """下架商品和上一版首页仍可恢复，草稿仍可能发布，须先移除全部引用。"""
+    block = {"components": [{"type": "ARTWORK_AD", "imageKey": key}]}
+    layout = await db.scalar(
+        select(StorePages.shop).where(
+            StorePages.shop == shop,
+            StorePages.pages.contains([block])
+            | StorePages.published.contains(block)
+            | StorePages.previous.contains(block),
+        )
+    )
+    if layout:
+        return True
     return (
         await db.scalar(
             select(Product.id).where(Product.shop == shop, Product.image_key == key).limit(1)

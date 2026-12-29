@@ -59,7 +59,7 @@ async def archive(work: Work, key: str) -> ResultResponse:
     if not row:
         raise missing()
     if await repo.referenced(work.db, work.store.code, key):
-        raise conflict("仍有商品引用，请先更换图片")
+        raise conflict("商品或装修方案仍在使用，请先更换图片")
     row.active = False
     await work.record("archiveArtwork", key, resource=key, change="停用商品图片")
     return ResultResponse()

@@ -7,6 +7,7 @@ from qihe.models.store_pages import StorePages
 from qihe.services.context import Runtime
 from tests.client import Api, Json
 from tests.employees import employee
+from tests.test_artwork import ROUTE, photo
 
 PATH = "/admin/store-pages"
 EMPTY = {"revision": 1, "pages": [], "published": None, "previous": None}
@@ -21,6 +22,73 @@ AD = {**STYLE, "id": 4, "type": "IMAGE_AD", "banner": {"art": "CARE", "target": 
 SPACER = {**STYLE, "id": 5, "type": "SPACER", "preset": "TINT", "size": "MEDIUM"}
 LAYOUT = [SEARCH, CAROUSEL, GRID, AD, SPACER]
 CREATE: Json = {"revision": 1, "action": "CREATE", "name": "  内部草稿  ", "components": LAYOUT}
+
+
+async def test_public_artwork_layout(api: Api) -> None:
+    """上传图须本店日用品归属，旧草稿与上一版均应保护引用。"""
+    owner = await api.admin()
+    other = await api.admin("songyu")
+    upload = await owner.post(ROUTE, photo())
+    ad = {**STYLE, "id": 6, "type": "ARTWORK_AD", "imageKey": upload["imageKey"], "target": "GUIDE"}
+    for bad in (
+        await other.post(ROUTE, photo()),
+        await owner.post(ROUTE, {**photo(), "department": "PRIVATE"}),
+    ):
+        await owner.request(
+            "PUT", PATH, {**CREATE, "components": [{**ad, "imageKey": bad["imageKey"]}]}, status=422
+        )
+    blocks = [
+        *LAYOUT,
+        ad,
+        {**STYLE, "id": 7, "type": "CATEGORY_NAV", "columns": 4},
+        {**STYLE, "id": 8, "type": "PRODUCT_ROW", "count": 4, "source": "DAILY"},
+        {**STYLE, "id": 9, "type": "NOTICE", "text": "门店公告"},
+        {
+            **STYLE,
+            "id": 10,
+            "type": "RICH_TEXT",
+            "text": "退换说明",
+            "align": "LEFT",
+            "emphasis": False,
+        },
+        {**STYLE, "id": 11, "type": "COUPONS"},
+    ]
+    target = ROUTE + "/" + upload["imageKey"]
+    state = await owner.request("PUT", PATH, {**CREATE, "components": blocks})
+    assert "imageData" not in str(state) and (await api.get("/shop"))["home"] is None
+    await owner.request("DELETE", target, status=409)
+    state = await owner.request("PUT", PATH, {"action": "PUBLISH", "pageId": 2, "revision": 2})
+    assert "imageData" not in str(state)
+    assert (await api.get("/shop"))["home"] == {
+        "pageId": 2,
+        "revision": 3,
+        "components": blocks,
+        "artworks": [upload],
+    }
+    await owner.request("PUT", PATH, {**CREATE, "action": "SAVE", "revision": 3, "pageId": 2})
+    await owner.request("DELETE", target, status=409)
+    await owner.request("PUT", PATH, {"action": "WITHDRAW", "revision": 4})
+    await owner.request("DELETE", target, status=409)
+    await owner.request("PUT", PATH, {"action": "DELETE", "revision": 5, "pageId": 2})
+    assert (await owner.request("DELETE", target))["ok"]
+
+
+async def test_extended_layout_limits(api: Api) -> None:
+    """图片、商品与导航分别限制数量。纯文本拒绝外站引导、控制符、空白与 HTML。"""
+    owner = await api.admin()
+    limits: list[tuple[str, Json, int]] = [
+        ("PRODUCT_ROW", {"count": 2, "source": "FEATURED"}, 4),
+        ("COUPONS", {}, 2),
+        ("CATEGORY_NAV", {"columns": 2}, 2),
+        ("ARTWORK_AD", {"imageKey": "img_" + "a" * 32, "target": "DAILY"}, 4),
+    ]
+    for kind, extra, count in limits:
+        items = [{**STYLE, "id": i + 1, "type": kind, **extra} for i in range(count)]
+        await owner.request("PUT", PATH, {**CREATE, "components": items}, status=422)
+    for invalid in ("<b>公开</b>", "https://example.org", "前往example.com", "   ", "含有\n控制符"):
+        block = {**STYLE, "type": "NOTICE", "id": 1, "text": invalid}
+        await owner.request("PUT", PATH, {**CREATE, "components": [block]}, status=422)
+    assert await owner.get(PATH) == EMPTY
 
 
 async def test_store_page_access_and_concurrency(api: Api, runtime: Runtime) -> None:
