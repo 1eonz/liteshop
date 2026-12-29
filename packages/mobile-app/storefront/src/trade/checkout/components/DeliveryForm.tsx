@@ -18,13 +18,14 @@ import type { Selection } from '../../../store/session';
 /** 表单与当前结算意图由父页持有，报价失败后保留原地址。 */
 interface DeliveryFormProps {
   selection: Selection;
+  campaignId?: string;
   value: Address;
   onChange: (address: Address) => void;
   onReady: (quote: QuoteResponse) => void;
 }
 
 /** 选择已保存地址时复制六项收货字段，买家仍可单独修改本单信息。 */
-export default function DeliveryForm({ selection, value, onChange, onReady }: DeliveryFormProps) {
+export default function DeliveryForm({ selection, value, campaignId, onChange, onReady }: DeliveryFormProps) {
   const addresses = useAddresses();
   const [invalid, setInvalid] = useState('');
   const quote = useDebounceAction(checkoutService.quote);
@@ -50,7 +51,7 @@ export default function DeliveryForm({ selection, value, onChange, onReady }: De
     setInvalid(reason);
     if (reason) return;
     const { province } = cleanAddress(value);
-    void quote.run({ province, items: selection.items }).then((result) => {
+    void quote.run({ province, items: selection.items, ...(campaignId ? { campaignId } : {}) }).then((result) => {
       if (result) onReady(result);
     });
   }

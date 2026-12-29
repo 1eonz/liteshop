@@ -2,7 +2,7 @@
 import { catalogWords } from './catalog';
 
 export const homeWords = {
-  notice: '门店公告', coupons: '本店优惠券', benefitEntry: '前往我的', artwork: '本店推荐',
+  notice: '门店公告', coupons: '本店优惠券', benefitEntry: '前往我的 · 会员与优惠券', artwork: '本店推荐',
   hints: { PRODUCT: catalogWords.search, KEYWORD: '输入关键词搜索' },
   art: { RITUAL: '护理时光', CARE: '日用好物', HEALTH: '健康服务' },
   target: { DAILY: catalogWords.department.DAILY, CATALOG: '全部分类', GUIDE: catalogWords.services },

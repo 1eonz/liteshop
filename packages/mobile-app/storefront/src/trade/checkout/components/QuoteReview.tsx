@@ -6,6 +6,9 @@ import type { Address, OrderCreate, QuoteResponse } from '@liteshop/shared-types
 import { ActionBar, Choice, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
 import OrderGroups from '../../../features/orders/OrderGroups';
+import MemberPanel from '../../../features/membership/MemberPanel';
+import { dailyQuote } from '../../../features/membership/model';
+import { memberWords } from '../../../words/membership';
 import { addressSummary } from '../../../features/address/model';
 import { useDebounceAction } from '../../../hooks/useDebounceAction';
 import { usePageReadable } from '../../../hooks/usePageActive';
@@ -22,6 +25,8 @@ import { prepareOrder, hasConsents } from '../model';
 /** 费用与资格变动只能回到报价阶段再次确认。 */
 interface QuoteReviewProps {
   quote: QuoteResponse;
+  campaignId?: string;
+  onPick: (campaignId?: string) => void;
   address: Address;
   selection: Selection;
   onChange: () => void;
@@ -29,7 +34,7 @@ interface QuoteReviewProps {
 }
 
 /** 原报价即将失效时按绝对到期时间阻止新下单；网络重试仍可用同一标识查回原订单。 */
-export default function QuoteReview({ quote, address, selection, onChange, onWithdraw }: QuoteReviewProps) {
+export default function QuoteReview({ quote, address, selection, campaignId, onPick, onChange, onWithdraw }: QuoteReviewProps) {
   const scope = useBuyer((state) => state.scope);
   const readable = usePageReadable();
   const review = useQuery({
@@ -71,7 +76,7 @@ export default function QuoteReview({ quote, address, selection, onChange, onWit
       setExpired(true);
       return;
     }
-    void submit.run(prepareOrder(selection, quote, address, consents)).then((order) => {
+    void submit.run(prepareOrder(selection, quote, address, consents, campaignId)).then((order) => {
       if (!order) return;
       useBuyer.setState({ selection: undefined });
       // 跳转前只标记原购物车和列表已过期。页面重新可见时再读取库存与订单，避免刷新隐藏页。
@@ -105,6 +110,12 @@ export default function QuoteReview({ quote, address, selection, onChange, onWit
         <Text className="shop-note">{checkoutWords.quoteUntil} {localTime(quote.expiresAt)}</Text>
       </View>
       <OrderGroups groups={quote.groups} totals={quote} />
+      {dailyQuote(quote) && (
+        <View className="shop-section">
+          <MemberPanel quote={quote} disabled={locked} onPick={onPick} />
+          {campaignId && <ShopButton variant="plain" disabled={locked} onClick={() => onPick()}>{memberWords.remove}</ShopButton>}
+        </View>
+      )}
       {quote.requiresPrivateConsent && (
         <Choice checked={privateConsent} onChange={setPrivate} disabled={locked}>{checkoutWords.privateConsent}</Choice>
       )}

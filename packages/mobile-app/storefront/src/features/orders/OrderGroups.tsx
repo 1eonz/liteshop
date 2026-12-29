@@ -5,13 +5,14 @@ import type { DeliveryGroup, QuoteResponse } from '@liteshop/shared-types';
 import { productArt } from '../catalog/artwork';
 import { catalogWords } from '../../words/catalog';
 import { checkoutWords } from '../../words/checkout';
+import { memberWords } from '../../words/membership';
 import { formatPrice } from '../../utils/display';
 import './groups.css';
 
 /** 总额与可见分组分别传入，避免未声明的历史订单出现错误合计。 */
 interface OrderGroupsProps {
   groups: DeliveryGroup[];
-  totals: Pick<QuoteResponse, 'subtotalCents' | 'freightCents' | 'totalCents'>;
+  totals: Pick<QuoteResponse, 'subtotalCents' | 'freightCents' | 'totalCents' | 'discountCents'>;
 }
 
 /** 每个履约组单独列出运费、包装要求和件数。所有价格均从整数分格式化。 */
@@ -35,6 +36,13 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
                   <Text className="shop-subtitle">{item.title}</Text>
                   <Text className="shop-note">{item.skuLabel}</Text>
                   <Text>{formatPrice(item.priceCents)} × {item.quantity}</Text>
+                  {/* 整行优惠只扣一次。分摊的分值直接读取服务端，不按件平均舍入。 */}
+                  {Boolean(item.discountCents) && (
+                    <View>
+                      <Text className="shop-note">{memberWords.discount} {formatPrice(item.discountCents ?? 0)}</Text>
+                      <Text>{memberWords.net} {formatPrice(item.priceCents * item.quantity - (item.discountCents ?? 0))}</Text>
+                    </View>
+                  )}
                   {/* 历史原单可能未存单件重量和成交条款，不能使用今天的在售资料回填。 */}
                   {item.weightGrams !== undefined && item.weightGrams > 0 && (
                     <Text className="shop-note">{checkoutWords.perUnitWeight(item.weightGrams)}</Text>
@@ -47,7 +55,13 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
         </View>
       ))}
       <View className="shop-section shop-stack">
-        <View className="shop-row"><Text>{checkoutWords.subtotal}</Text><Text>{formatPrice(totals.subtotalCents)}</Text></View>
+        {Boolean(totals.discountCents) && (
+          <View className="shop-row"><Text>{memberWords.total}</Text><Text>{formatPrice(totals.discountCents ?? 0)}</Text></View>
+        )}
+        <View className="shop-row">
+          <Text>{totals.discountCents ? memberWords.subtotal : checkoutWords.subtotal}</Text>
+          <Text>{formatPrice(totals.subtotalCents)}</Text>
+        </View>
         <View className="shop-row"><Text>{checkoutWords.freight}</Text><Text>{formatPrice(totals.freightCents)}</Text></View>
         <View className="shop-row">
           <Text className="shop-subtitle">{checkoutWords.total}</Text>

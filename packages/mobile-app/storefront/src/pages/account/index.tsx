@@ -14,6 +14,7 @@ import { messages } from '../../i18n';
 import { storeWords } from '../../words/store';
 import { notificationWords } from '../../words/notifications';
 import ServiceInbox from './components/ServiceInbox';
+import MemberPanel from '../../features/membership/MemberPanel';
 
 /** 公众公示与登录能力均取自当前门店。 */
 interface BuyerAccountProps {
@@ -36,6 +37,7 @@ function BuyerAccount({ shop }: BuyerAccountProps) {
       ) : <LoginPanel shop={shop} />}
       <View className="shop-section shop-stack">
         <ShopButton variant="soft" onClick={() => openScene('orders')}>{messages.orders}</ShopButton>
+        {session && <MemberPanel disabled={busy} />}
         <ShopButton variant="soft" onClick={() => openScene('addresses')}>{messages.addresses}</ShopButton>
         {/* 访客不读取个人记录。收起即卸载查询，重新展开只用服务端本次确认的授权。 */}
         {session && (showInbox ? <ServiceInbox onClose={() => setShowInbox(false)} /> : (

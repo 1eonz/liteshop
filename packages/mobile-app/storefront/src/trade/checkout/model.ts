@@ -16,8 +16,12 @@ export function hasConsents(quote: QuoteResponse, input: Consents) {
 }
 
 /** 保留服务端报价令牌和总额，只传本次选择的 SKU 与数量，不允许前端重新定价。 */
-export function prepareOrder(selection: Selection, quote: QuoteResponse, address: Address, input: Consents): OrderCreate {
+export function prepareOrder(
+  selection: Selection, quote: QuoteResponse, address: Address, input: Consents, campaignId?: string,
+): OrderCreate {
   return {
+    // 只传入本次报价时选择的活动标识，不回传可自行修改的折扣金额。
+    ...(campaignId ? { campaignId } : {}),
     items: selection.items,
     fromCart: selection.fromCart,
     address: cleanAddress(address),

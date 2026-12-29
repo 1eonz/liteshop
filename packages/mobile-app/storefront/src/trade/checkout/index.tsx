@@ -8,6 +8,7 @@ import ShopButton from '../../components/ShopButton';
 import { Notice } from '../../components/Feedback';
 import { useBuyer } from '../../store/session';
 import { checkoutWords } from '../../words/checkout';
+import { memberWords } from '../../words/membership';
 import { messages } from '../../i18n';
 import { openScene, returnToStore, switchSection } from '../../navigation';
 import DeliveryForm from './components/DeliveryForm';
@@ -18,12 +19,20 @@ function CheckoutSteps() {
   const selection = useBuyer((state) => state.selection);
   const [address, setAddress] = useState<Address>(blankAddress);
   const [quote, setQuote] = useState<QuoteResponse>();
+  const [campaignId, setCampaignId] = useState<string>();
   const [withdrawn, setWithdrawn] = useState(false);
 
   /** 商品失效时立即移除报价和同意项。保留手填地址，重新核算仍须买家主动提交。 */
   function withdrawQuote() {
     setQuote(undefined);
+    setCampaignId(undefined);
     setWithdrawn(true);
+  }
+
+  /** 优惠选择变化必须立即卸载旧确认页。只保留手填地址，重新提交核算后才有新报价。 */
+  function chooseCampaign(id?: string) {
+    setQuote(undefined);
+    setCampaignId(id);
   }
 
   if (!selection?.items.length) {
@@ -55,11 +64,22 @@ function CheckoutSteps() {
           quote={quote}
           selection={selection}
           address={address}
+          campaignId={campaignId}
+          onPick={chooseCampaign}
           onChange={() => setQuote(undefined)}
           onWithdraw={withdrawQuote}
         />
       ) : (
-        <DeliveryForm value={address} selection={selection} onChange={setAddress} onReady={setQuote} />
+        <>
+          {campaignId && (
+            <View className="shop-row">
+              <Text className="shop-note">{memberWords.recalculate}</Text>
+              <ShopButton variant="plain" onClick={() => chooseCampaign()}>{memberWords.remove}</ShopButton>
+            </View>
+          )}
+          <DeliveryForm key={campaignId ?? 'none'} value={address} selection={selection} campaignId={campaignId}
+            onChange={setAddress} onReady={setQuote} />
+        </>
       )}
     </>
   );
