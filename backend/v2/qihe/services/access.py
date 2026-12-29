@@ -23,7 +23,19 @@ ACTIONS: dict[Permission, tuple[str, ...]] = {
         "archiveArtwork",
     ),
     "PUBLISH": ("updateProduct",),
-    "INVENTORY": ("addBatch", "recallBatch", "listInventory"),
+    # 供应商档案、采购价格和审批性质的写入另由服务层核对管理权。
+    "INVENTORY": (
+        "addBatch",
+        "recallBatch",
+        "listInventory",
+        "getSupply",
+        "updateSupply",
+        "createPurchase",
+        "listPurchases",
+        "updatePurchase",
+        "listStockMoves",
+        "createStockMove",
+    ),
     "ORDERS": ("listAdminOrders", "getAdminOrder"),
     "SHIP": ("shipOrder", "checkShipping"),
     "SERVICE": ("listTickets", "replyTicket", "getOrderCare", "recordOrderCare"),
@@ -32,7 +44,13 @@ ACTIONS: dict[Permission, tuple[str, ...]] = {
     "FREIGHT": ("getFreight", "updateFreight"),
     "ADJUST": ("changeOrder",),
     "RETURNS": ("inspectReturn",),
-    "RECONCILE": ("listFunds", "compareStatement", "getStatement"),
+    "RECONCILE": (
+        "listFunds",
+        "compareStatement",
+        "getStatement",
+        "getProfitReport",
+        "updateOrderCosts",
+    ),
 }
 REQUIRED = {operation: right for right, operations in ACTIONS.items() for operation in operations}
 SELF_SERVICE = {"getAccess", "changePassword"}

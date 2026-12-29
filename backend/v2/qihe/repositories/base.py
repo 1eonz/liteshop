@@ -52,14 +52,28 @@ async def ping(db: AsyncSession) -> None:
     from qihe.models.catalog import Artwork
     from qihe.models.identity import Store
     from qihe.models.orders import Order
+    from qihe.models.profits import OrderCost
     from qihe.models.store_pages import StorePages
+    from qihe.models.supply import Purchase, StockMove, Supplier, Warehouse, WarehouseStock
 
     # 不仅检查列是否存在，也拒绝多头、旧版或未知的新版本。全程只读，避免探活改动业务。
     versions = await db.scalars(text("SELECT version_num FROM alembic_version"))
     if versions.all() != [SCHEMA_HEAD]:
         raise OSError("数据库版本不兼容")
     # 旧店可以没有装修行。只检查读写需要的列，不加载草稿或要求店铺已发布。
-    for model in (StorePages, Artwork, Preference, Notice, CareEntry):
+    for model in (
+        StorePages,
+        Artwork,
+        Preference,
+        Notice,
+        CareEntry,
+        Purchase,
+        StockMove,
+        Supplier,
+        Warehouse,
+        WarehouseStock,
+        OrderCost,
+    ):
         await db.execute(select(model).limit(0))
     await db.execute(
         select(
