@@ -27,6 +27,7 @@ from qihe.api import (
     orders,
     staff,
     storefront,
+    supply,
 )
 from qihe.api.dependencies import runtime
 from qihe.core.config import ROOT, Settings
@@ -135,6 +136,7 @@ def create_app(
         books.router,
         care.router,
         artwork.router,
+        supply.router,
     ):
         app.include_router(router, prefix="/api/v2")
     if settings.mode == "LOCAL":

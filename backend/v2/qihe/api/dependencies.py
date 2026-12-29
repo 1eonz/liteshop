@@ -54,6 +54,11 @@ async def current(
         # 批量召回先隔离本店履约写入，再查受影响订单，避免反向取得订单外键锁。
         "recallBatch",
         "updateFreight",
+        # 档案停用、首笔入库与分仓盘点共享同店排他锁，先于商品行锁取得。
+        "updateSupply",
+        "createPurchase",
+        "updatePurchase",
+        "createStockMove",
     }
     async with unit(runtime(request), shop, request.state.request_id, editing) as work:
         auth = request.headers.get("authorization")
