@@ -15,6 +15,9 @@ import { productService } from '../../services/products'
 import { formatTime } from '../../utils/format'
 import { fieldValue } from '../../utils/form'
 import { copy, movement } from './copy'
+import SupplyDialog from './supply'
+import { supplyCopy } from './supply/copy'
+import { Warehouse } from 'lucide-react'
 
 /** 数量增加时保留加号，明确零变化与负数量。 */
 function signed(value: number) {
@@ -27,6 +30,7 @@ export default function LedgerPage() {
   const [filters, setFilters] = useState<{ skuId?: string, orderId?: string }>({})
   const [order, setOrder] = useState('')
   const canView = usePermission('ORDERS')
+  const [supply, setSupply] = useState(false)
   const params = { ...filters, page: paging.page, size: paging.size }
   const query = useQuery({ queryKey: ['ledger', params], queryFn: () => productService.ledger(params) })
 
@@ -46,6 +50,7 @@ export default function LedgerPage() {
             <label className="field">{copy.order}<input name="orderId" maxLength={64} /></label>
           </div>
           <div className="actions">
+            <Button onClick={() => setSupply(true)}><Warehouse aria-hidden />{supplyCopy.open}</Button>
             <Button type="reset">{common.reset}</Button>
             <Button type="submit" variant="primary">{copy.search}</Button>
           </div>
@@ -72,6 +77,7 @@ export default function LedgerPage() {
         </>}</LoadBoundary>
       </section>
       {order && canView && <OrderDialog orderId={order} onClose={() => setOrder('')} />}
+      {supply && <SupplyDialog onClose={() => setSupply(false)} />}
     </>
   )
 }
