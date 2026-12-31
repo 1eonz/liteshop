@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LiteShop 栖和零售 API
-  version: 2.6.0
+  version: 2.8.0
   description: 独立新版，仅使用 /api/v2。请求头 X-Shop-Code 默认 qihe，令牌和资源均校验店铺归属。例外仅限独立验签的微信通知。每项写操作以 X-Request-Id 关联同一业务意图，重复请求检查身份与输入一致性。业务成功时
     code 为 0，错误使用非 2xx 和统一错误结构。时间为带时区 ISO 8601，货币为人民币整数分。
 servers:
@@ -2648,6 +2648,256 @@ paths:
                   requestId: {type: string, format: uuid}
         default:
           $ref: '#/components/responses/Error'
+  /admin/campaigns:
+    get:
+      operationId: listCampaigns
+      summary: 分页查看本店营销活动及核销统计
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 分页查看本店营销活动及核销统计
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/CampaignsResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createCampaign
+      summary: 创建本店日用品营销活动
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignCreate' }
+      responses:
+        '200':
+          description: 创建本店日用品营销活动
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/CampaignResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/campaigns/{campaignId}:
+    put:
+      operationId: updateCampaign
+      summary: 按修订暂停或恢复本店活动
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - {name: campaignId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignUpdate' }
+      responses:
+        '200':
+          description: 按修订暂停或恢复本店活动
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/CampaignResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /membership:
+    get:
+      operationId: getMembership
+      summary: 查询本人本店会员、积分与权益
+      tags: [买家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      responses:
+        '200':
+          description: 查询本人本店会员、积分与权益
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/MembershipResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateMembership
+      summary: 主动加入或退出本店会员及领取活动券
+      tags: [买家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MembershipUpdate' }
+      responses:
+        '200':
+          description: 主动加入或退出本店会员及领取活动券
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/MembershipResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/store-previews:
+    post:
+      operationId: createStorePreview
+      summary: 为已保存草稿签发五分钟预览
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreviewCreate' }
+      responses:
+        '200':
+          description: 为已保存草稿签发五分钟预览
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/PreviewResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/store-previews/{previewId}:
+    delete:
+      operationId: revokeStorePreview
+      summary: 撤销本店草稿预览
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      - {name: previewId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      responses:
+        '200':
+          description: 撤销本店草稿预览
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/ResultResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/store-previews/{previewId}/wechat-code:
+    get:
+      operationId: getPreviewWechatCode
+      summary: 由原签发人在有效期内读取本店微信体验版预览图
+      tags: [商家]
+      security: [{Bearer: []}]
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - {name: previewId, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      responses:
+        '200':
+          description: 场景码仅用于打开预览，二维码不能延长原授权时间。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/PreviewImageResponse' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
+  /store-previews:
+    post:
+      operationId: openStorePreview
+      summary: 检查短时授权并只读打开本店装修布局
+      tags: [买家]
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Shop'
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreviewOpen' }
+      responses:
+        '200':
+          description: 检查短时授权并只读打开本店装修布局
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message, data, requestId]
+                properties:
+                  code: {type: integer, enum: [0]}
+                  message: {type: string}
+                  data: { $ref: '#/components/schemas/StoreHome' }
+                  requestId: {type: string, format: uuid}
+        default:
+          $ref: '#/components/responses/Error'
   /admin/freight:
     get:
       operationId: getFreight
@@ -3735,6 +3985,119 @@ components:
         shippingCents: {type: integer, minimum: 0, maximum: 2147483647}
         skuId: {type: string}
         unitCents: {type: integer, minimum: 0, maximum: 2147483647}
+    CampaignCreate:
+      type: object
+      description: 固定减免与满减以分计，折扣为应付比例万分数。活动限定日用品，库存限制领取或参与的份数。
+      additionalProperties: false
+      required: [name, kind, thresholdCents, value, limit, startsAt, endsAt]
+      properties:
+        name: {type: string, maxLength: 40}
+        kind: {type: string, enum: [FIXED, PERCENT, FULL_REDUCTION]}
+        thresholdCents: {type: integer, minimum: 0, maximum: 2147483647}
+        value: {type: integer, minimum: 1, maximum: 2147483647}
+        limit: {type: integer, minimum: 1, maximum: 1000000}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+    CampaignUpdate:
+      type: object
+      description: 按当前修订号暂停或启用活动。
+      additionalProperties: false
+      required: [revision, active]
+      properties:
+        revision: {type: integer, minimum: 1}
+        active: {type: boolean}
+    CampaignResponse:
+      type: object
+      description: 仅管理端可查全部领取、占用与核销统计。
+      additionalProperties: false
+      required: [id, name, kind, thresholdCents, value, limit, startsAt, endsAt, revision, active, claimed, reserved, used]
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 40}
+        kind: {type: string, enum: [FIXED, PERCENT, FULL_REDUCTION]}
+        thresholdCents: {type: integer, minimum: 0, maximum: 2147483647}
+        value: {type: integer, minimum: 1, maximum: 2147483647}
+        limit: {type: integer, minimum: 1, maximum: 1000000}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        revision: {type: integer, minimum: 1}
+        active: {type: boolean}
+        claimed: {type: integer, minimum: 0}
+        reserved: {type: integer, minimum: 0}
+        used: {type: integer, minimum: 0}
+    CampaignsResponse:
+      type: object
+      description: 按店分页查看营销活动。
+      additionalProperties: false
+      required: [page, size, total, list]
+      properties:
+        page: {type: integer, minimum: 1}
+        size: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+        list: {type: array, items: { $ref: '#/components/schemas/CampaignResponse' }}
+    MemberOffer:
+      type: object
+      description: 仅本人可查看的活动及可用状态，满减直接选用。
+      additionalProperties: false
+      required: [id, name, kind, thresholdCents, value, startsAt, endsAt, status]
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 40}
+        kind: {type: string, enum: [FIXED, PERCENT, FULL_REDUCTION]}
+        thresholdCents: {type: integer, minimum: 0, maximum: 2147483647}
+        value: {type: integer, minimum: 1, maximum: 2147483647}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        status: {type: string, enum: [AVAILABLE, CLAIMED, RESERVED, USED, ENDED]}
+    MembershipResponse:
+      type: object
+      description: 当前门店会员及日用品实付累计积分，不包含姓名、手机号和地址。
+      additionalProperties: false
+      required: [joined, points, offers]
+      properties:
+        joined: {type: boolean}
+        points: {type: integer, minimum: 0}
+        offers: {type: array, items: { $ref: '#/components/schemas/MemberOffer' }}
+    MembershipUpdate:
+      type: object
+      description: 加入、退出与领取指定活动券。
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: {type: string, enum: [JOIN, LEAVE, CLAIM]}
+        campaignId: {type: string}
+    PreviewCreate:
+      type: object
+      description: 必须核对已保存的页面和当前装修修订号。
+      additionalProperties: false
+      required: [pageId, revision]
+      properties:
+        pageId: {type: integer, minimum: 1}
+        revision: {type: integer, minimum: 1}
+    PreviewResponse:
+      type: object
+      description: 本店可撤销的短时预览，code 为不超过 32 位的随机场景码。
+      additionalProperties: false
+      required: [id, code, expiresAt]
+      properties:
+        id: {type: string}
+        code: {type: string, maxLength: 32}
+        expiresAt: {type: string, format: date-time}
+    PreviewImageResponse:
+      type: object
+      description: 仅供原签发操作员在本次窗口显示，不可保存在共享缓存或审计记录。
+      additionalProperties: false
+      required: [imageData, expiresAt]
+      properties:
+        imageData: {type: string, minLength: 1, maxLength: 699052, description: 经核验的 JPEG Base64，不含 URL 前缀}
+        expiresAt: {type: string, format: date-time}
+    PreviewOpen:
+      type: object
+      description: 仅经请求体传输场景码，不授予买家或运营身份。
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, maxLength: 32}
     StoreBanner:
       type: object
       description: 只允许随包公开素材和已编译的站内动作，不接收自定义文案和 URL。
@@ -3878,6 +4241,7 @@ components:
       additionalProperties: false
       required: [pageId, revision, components]
       properties:
+        previewExpiresAt: {type: string, format: date-time, description: 仅限时预览返回。到期必须撤下预览内容。}
         pageId: {type: integer, minimum: 1}
         revision: {type: integer, minimum: 1}
         components:
@@ -4423,6 +4787,7 @@ components:
       - items
       - province
       properties:
+        campaignId: {type: string, minLength: 1, maxLength: 64, description: 本人主动选择的一项活动，省略时原价结算}
         items:
           type: array
           items:
@@ -4446,6 +4811,7 @@ components:
       - priceCents
       - quantity
       properties:
+        discountCents: {type: integer, minimum: 0, description: 整行优惠分值，按原单摊分，省略时为零}
         imageData: {type: string, maxLength: 32768}
         returnableQuantity: {type: integer, minimum: 0, description: 该行当前可申请的件数}
         productId:
@@ -4516,6 +4882,7 @@ components:
       - requiresPrivateConsent
       - requiresOtcConsent
       properties:
+        discountCents: {type: integer, minimum: 0, description: 已从商品小计中扣除的优惠分值}
         groups:
           type: array
           items:
@@ -4559,6 +4926,7 @@ components:
       - otcConsent
       - fromCart
       properties:
+        campaignId: {type: string, minLength: 1, maxLength: 64, description: 必须与报价时选择的活动一致}
         items:
           type: array
           items:
