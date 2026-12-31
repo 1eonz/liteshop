@@ -335,6 +335,13 @@
   font-size: var(--font-size-body);
   color: var(--band-note);
 }
+/* 复制与等待使用同一按钮宽度，避免触控目标在权限弹窗返回时移动。 */
+.brand-contact .brand-action {
+  min-inline-size: calc(6em + var(--size-icon) + var(--spacing-12));
+}
+.brand-contact .brand-action:disabled {
+  cursor: progress;
+}
 .brand-period {
   display: flex;
   gap: var(--spacing-4);

@@ -9,23 +9,25 @@ import { words } from './words'
 export function useDraft() {
   const [history, setHistory] = useState<History>()
   const [source, setSource] = useState<Draft>()
-  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
+  const busy = Boolean(progress)
   const [message, setMessage] = useState('')
   const locked = useRef(false)
-  const dirty = Boolean(history && JSON.stringify(source?.project) !== JSON.stringify(history.current.site))
+  let dirty = Boolean(history)
   let invalid = ''
   if (history) {
     try {
-      readProject(JSON.stringify(history.current.site))
+      const project = readProject(JSON.stringify(history.current.site))
+      dirty = JSON.stringify(source?.project) !== JSON.stringify(project)
     } catch (error) {
       invalid = error instanceof Error ? error.message : words.invalid
     }
   }
   /** 写锁同步生效。网络或版本错误后解除，允许先导出再重新读取。 */
-  function run(task: () => Promise<void>) {
+  function run(label: string, task: () => Promise<void>) {
     if (locked.current) return
     locked.current = true
-    setBusy(true)
+    setProgress(label)
     setMessage('')
     void task()
       .catch((error) =>
@@ -33,13 +35,13 @@ export function useDraft() {
       )
       .finally(() => {
         locked.current = false
-        setBusy(false)
+        setProgress('')
       })
   }
   /** 首次进入不需要二次确认，有修改时需明确放弃。 */
   function reload() {
-    if (dirty && !window.confirm(words.discard)) return
-    run(async () => {
+    if (locked.current || (dirty && !window.confirm(words.discard))) return
+    run(words.busy, async () => {
       const latest = await siteService.load()
       setSource(latest)
       setHistory(initial(latest.project))
@@ -47,30 +49,39 @@ export function useDraft() {
   }
   /** 导入放入撤销栈，绝不自动保存至磁盘。 */
   function importDraft(file: File) {
-    if (!history || !window.confirm(words.replace)) return
-    run(async () => {
+    if (locked.current || !history || !window.confirm(words.replace)) return
+    run(words.importing, async () => {
       const imported = initial(await siteService.importFile(file))
       setHistory({ ...imported, past: [...history.past.slice(-49), history.current] })
+      setMessage(words.imported)
     })
   }
   /** 持久化成功才更新修订号，保留撤销能力。 */
   function save() {
     if (!source || !history || invalid || !dirty) return
-    run(async () => {
-      const result = await siteService.save({ revision: source.revision, project: history.current.site })
+    run(words.saving, async () => {
+      let verified = false
+      const result = await siteService.save(
+        { revision: source.revision, project: history.current.site },
+        () => {
+          verified = true
+          setProgress(words.verifying)
+        },
+      )
       setSource(result)
+      if (verified) setMessage(words.confirmed)
     })
   }
   /** 固定的本机构建命令不会向任何环境发布。 */
   function build() {
     if (!source || dirty || invalid) return
-    run(async () => {
+    run(words.building, async () => {
       await siteService.build(source.revision)
       setMessage(words.ready)
     })
   }
   useEffect(() => {
-    run(async () => {
+    run(words.busy, async () => {
       const data = await siteService.load()
       setSource(data)
       setHistory(initial(data.project))
@@ -85,5 +96,18 @@ export function useDraft() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
-  return { history, setHistory, busy, message, setMessage, dirty, invalid, reload, importDraft, save, build }
+  return {
+    history,
+    setHistory,
+    busy,
+    progress,
+    message,
+    setMessage,
+    dirty,
+    invalid,
+    reload,
+    importDraft,
+    save,
+    build,
+  }
 }

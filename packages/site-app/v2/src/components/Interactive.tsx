@@ -1,6 +1,6 @@
 'use client'
 /** 局部交互只维护展示状态。访客咨询草稿不写本地存储，不请求或伪造第三方回执。 */
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Copy, Plus } from 'lucide-react'
 import type { Cell } from '../site/schema'
 import { words } from '../site/content'
@@ -75,22 +75,28 @@ export function Contact() {
   const [message, setMessage] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const locked = useRef(false)
+  const topic = useRef<HTMLTextAreaElement>(null)
+  const feedbackId = useId()
   const serial = useRef(0)
   const draft = [name.trim(), message.trim()].filter(Boolean).join('\n')
   /** 修改后立即撤销过期提示，使迟到的剪贴板结果不关联新内容。 */
   function clear() {
     serial.current++
     setNotice('')
-    setBusy(false)
   }
   /** 等待受浏览器权限控制的剪贴板，读取失败时不清空任何输入。 */
   async function copy() {
+    if (locked.current) return
     if (!message.trim()) {
       setNotice(words.required)
+      topic.current?.focus()
       return
     }
-    if (busy) return
+    // 编辑会使旧提示过期，但不能让第二次剪贴板写入越过尚未完成的第一次。
+    locked.current = true
     const request = ++serial.current
+    setNotice('')
     setBusy(true)
     try {
       await navigator.clipboard.writeText(draft)
@@ -98,7 +104,8 @@ export function Contact() {
     } catch {
       if (request === serial.current) setNotice(words.copyFail)
     } finally {
-      if (request === serial.current) setBusy(false)
+      locked.current = false
+      setBusy(false)
     }
   }
   return (
@@ -123,6 +130,9 @@ export function Contact() {
       <label>
         {words.topic}
         <textarea
+          ref={topic}
+          aria-invalid={notice === words.required}
+          aria-describedby={feedbackId}
           maxLength={500}
           rows={4}
           required
@@ -134,11 +144,13 @@ export function Contact() {
         />
       </label>
       <p>{words.privacy}</p>
-      <button type="submit" className="brand-action" disabled={busy}>
+      <button type="submit" className="brand-action" disabled={busy} aria-busy={busy}>
         <Copy aria-hidden />
-        {words.copy}
+        {busy ? words.copying : words.copy}
       </button>
-      <p role="status">{notice}</p>
+      <p id={feedbackId} role="status">
+        {notice}
+      </p>
       {notice === words.copyFail && (
         <textarea aria-label={words.note} readOnly value={draft} onFocus={(e) => e.target.select()} />
       )}

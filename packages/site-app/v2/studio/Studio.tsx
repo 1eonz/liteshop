@@ -1,66 +1,26 @@
 /** 编辑器根组件只协调页面、区块、撤销及 I/O。画布和属性通过内部 ID 共享当前选择。 */
-import { useState, useRef, type ReactNode } from 'react'
-import {
-  Undo2,
-  Redo2,
-  Eye,
-  EyeOff,
-  Monitor,
-  Smartphone,
-  Save,
-  Upload,
-  Download,
-  RotateCcw,
-  Copy,
-  ArrowUp,
-  ArrowDown,
-  Trash2,
-  Plus,
-  PackageCheck,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Copy, ArrowUp, ArrowDown, Trash2, Plus } from 'lucide-react'
 import { sections, type WebPage, type SiteBlock } from '../src/site/schema'
 import { useDraft } from './useDraft'
-import { siteService } from './service'
 import Canvas from './Canvas'
 import Properties from './Properties'
-import { change, travel, move, key, createBlock, createPage, type Frame } from './model'
+import { change, move, key, createBlock, createPage, type Frame } from './model'
 import { words, names } from './words'
 
-/** 仅使用图标的操作必须同时给出悬浮提示、名称和禁用原因对应的可操作状态。 */
-interface ToolProps {
-  title: string
-  children: ReactNode
-  disabled?: boolean
-  action: () => void
-  pressed?: boolean
-}
-/** 工具栏图标动作不触发表单默认提交。 */
-function Tool({ title, children, disabled, action, pressed }: ToolProps) {
-  return (
-    <button
-      type="button"
-      title={title}
-      aria-label={title}
-      aria-pressed={pressed}
-      disabled={disabled}
-      onClick={action}
-    >
-      {children}
-    </button>
-  )
-}
+import Toolbar, { Tool } from './Toolbar'
+
 /** 首次无法读取配置时仅允许重读，不用空模板覆盖损坏或正在恢复的文件。 */
 export default function Studio() {
   const draft = useDraft()
-  const { history, busy, dirty, invalid, setHistory } = draft
+  const { history, busy, invalid, setHistory } = draft
   const [mode, setMode] = useState<'global' | 'page' | 'content'>('content')
   const [preview, setPreview] = useState(false)
   const [mobile, setMobile] = useState(false)
-  const file = useRef<HTMLInputElement>(null)
   if (!history)
     return (
       <div className="studio-loading">
-        <strong>{busy ? words.busy : draft.message}</strong>
+        <strong role="status">{draft.progress || draft.message || words.busy}</strong>
         <button disabled={busy} onClick={draft.reload}>
           {words.load}
         </button>
@@ -121,74 +81,15 @@ export default function Studio() {
   }
   return (
     <div className="studio" data-preview={preview}>
-      <header className="studio-toolbar">
-        <strong>{words.title}</strong>
-        <div className="studio-tools">
-          <Tool
-            title={words.undo}
-            disabled={blocked || !history.past.length}
-            action={() => setHistory(travel(history))}
-          >
-            <Undo2 />
-          </Tool>
-          <Tool
-            title={words.redo}
-            disabled={blocked || !history.future.length}
-            action={() => setHistory(travel(history, true))}
-          >
-            <Redo2 />
-          </Tool>
-          <Tool title={words.load} disabled={blocked} action={draft.reload}>
-            <RotateCcw />
-          </Tool>
-          <Tool title={words.import} disabled={blocked} action={() => file.current?.click()}>
-            <Upload />
-          </Tool>
-          <input
-            hidden
-            type="file"
-            ref={file}
-            accept="application/json,.json"
-            aria-label={words.import}
-            onChange={(e) => {
-              const item = e.target.files?.[0]
-              e.target.value = ''
-              if (item) draft.importDraft(item)
-            }}
-          />
-          <Tool title={words.download} disabled={busy || !!invalid} action={() => siteService.download(site)}>
-            <Download />
-          </Tool>
-        </div>
-        <div className="studio-tools">
-          <Tool title={words.desktop} pressed={!mobile} action={() => setMobile(false)}>
-            <Monitor />
-          </Tool>
-          <Tool title={words.mobile} pressed={mobile} action={() => setMobile(true)}>
-            <Smartphone />
-          </Tool>
-          <button disabled={busy || (!!invalid && !preview)} onClick={() => setPreview(!preview)}>
-            {preview ? <EyeOff /> : <Eye />}
-            {preview ? words.exit : words.preview}
-          </button>
-        </div>
-        <div className="studio-tools">
-          <button disabled={blocked || !!invalid || !dirty} onClick={draft.save}>
-            <Save />
-            {words.save}
-          </button>
-          <button className="studio-primary" disabled={blocked || dirty || !!invalid} onClick={draft.build}>
-            <PackageCheck />
-            {words.build}
-          </button>
-        </div>
-      </header>
-      <div className="studio-status" role="status">
-        <span>
-          {page.name} · {busy ? words.busy : dirty ? words.dirty : words.saved}
-        </span>
-        <span>{invalid || draft.message}</span>
-      </div>
+      <Toolbar
+        draft={draft}
+        history={history}
+        pageName={page.name}
+        preview={preview}
+        setPreview={setPreview}
+        mobile={mobile}
+        setMobile={setMobile}
+      />
       <div className="studio-body">
         {!preview && (
           <fieldset className="studio-side" disabled={busy}>

@@ -15,6 +15,7 @@ export const words = {
   name: '称呼（选填）',
   topic: '咨询内容',
   copy: '复制咨询内容',
+  copying: '正在复制…',
   copied: '已复制，可发送给门店客服。',
   copyFail: '复制未成功，请选中下方内容手动复制。',
   privacy: '内容仅在此页整理。请勿填写证件、病历或支付信息。',
