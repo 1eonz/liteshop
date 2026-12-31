@@ -74,6 +74,7 @@ export declare const routes: {
   readonly "updateMembership": Readonly<{"method":"PUT","path":"/membership","bearer":true}>;
   readonly "createStorePreview": Readonly<{"method":"POST","path":"/admin/store-previews","bearer":true}>;
   readonly "revokeStorePreview": Readonly<{"method":"DELETE","path":"/admin/store-previews/{previewId}","bearer":true}>;
+  readonly "getPreviewWechatCode": Readonly<{"method":"GET","path":"/admin/store-previews/{previewId}/wechat-code","bearer":true}>;
   readonly "openStorePreview": Readonly<{"method":"POST","path":"/store-previews","bearer":false}>;
   readonly "getFreight": Readonly<{"method":"GET","path":"/admin/freight","bearer":true}>;
   readonly "updateFreight": Readonly<{"method":"PUT","path":"/admin/freight","bearer":true}>;

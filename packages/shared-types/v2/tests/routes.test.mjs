@@ -74,6 +74,7 @@ test('建店、商品、履约、对账和装修的新增操作均限运营端�
     'getSupply', 'updateSupply', 'listPurchases', 'createPurchase', 'updatePurchase',
     'listStockMoves', 'createStockMove', 'getProfitReport', 'updateOrderCosts',
     'listCampaigns', 'createCampaign', 'updateCampaign', 'createStorePreview', 'revokeStorePreview',
+    'getPreviewWechatCode',
   ];
   for (const id of operations) {
     const route = routes[id];
@@ -120,6 +121,26 @@ test('限时预览只公开指定快照，会员操作认证且保持旧报价�
     assert.equal(dto.required.includes('discountCents'), false);
     assert.equal(dto.properties.discountCents.minimum, 0);
   }
+});
+
+// 读取预览图不能泄漏明文短码或重签授权，图片上限按 512 KiB 编码后每三字节占四字符计算。
+test('体验版预览图仅凭签发记录编号读取，返回受限图片与原截止时间', () => {
+  const route = routes.getPreviewWechatCode;
+  assert.deepEqual(route, { method: 'GET', path: '/admin/store-previews/{previewId}/wechat-code', bearer: true });
+  const operation = contract.paths[route.path].get;
+  assert.equal(operation.requestBody, undefined);
+  assert.deepEqual(operation.parameters.map((param) => param.$ref ?? param.name), [
+    '#/components/parameters/Shop', 'previewId',
+  ]);
+  const response = operation.responses['200'].content['application/json'];
+  assert.equal(response.schema.properties.data.$ref, '#/components/schemas/PreviewImageResponse');
+  const model = schemas.PreviewImageResponse;
+  assert.deepEqual(Object.keys(model.properties).sort(), ['expiresAt', 'imageData']);
+  assert.deepEqual([...model.required].sort(), ['expiresAt', 'imageData']);
+  assert.equal(model.additionalProperties, false);
+  assert.equal(model.properties.imageData.minLength, 1);
+  assert.equal(model.properties.imageData.maxLength, 4 * Math.ceil(512 * 1024 / 3));
+  assert.equal(model.properties.expiresAt.format, 'date-time');
 });
 
 // 八个操作均要求店内身份。图片上传上限是原图的 Base64 长度，返回给买家的缩略图另用较小的上限。

@@ -1,5 +1,5 @@
 /** 由 docs/api-contracts/v2/openapi.yaml 自动生成。变更契约后请运行 pnpm generate，勿手改。 */
-/** 契约 SHA-256 75157909641005d2bf7d0b0c414d3e83acfe71fd2abc1e92fcd49670c8ed1ed6 */
+/** 契约 SHA-256 c3e4a0cc7d0ea97b0d2dd83253ecd2275988741c73257dc6f222a07ada1f98d0 */
 export interface paths {
     "/shop": {
         parameters: {
@@ -951,6 +951,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/store-previews/{previewId}/wechat-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 由原签发人在有效期内读取本店微信体验版预览图 */
+        get: operations["getPreviewWechatCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/store-previews": {
         parameters: {
             query?: never;
@@ -1541,6 +1558,13 @@ export interface components {
         PreviewResponse: {
             id: string;
             code: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @description 仅供原签发操作员在本次窗口显示，不可保存在共享缓存或审计记录。 */
+        PreviewImageResponse: {
+            /** @description 经核验的 JPEG Base64，不含 URL 前缀 */
+            imageData: string;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -2607,6 +2631,7 @@ export type MembershipResponse = components['schemas']['MembershipResponse'];
 export type MembershipUpdate = components['schemas']['MembershipUpdate'];
 export type PreviewCreate = components['schemas']['PreviewCreate'];
 export type PreviewResponse = components['schemas']['PreviewResponse'];
+export type PreviewImageResponse = components['schemas']['PreviewImageResponse'];
 export type PreviewOpen = components['schemas']['PreviewOpen'];
 export type StoreBanner = components['schemas']['StoreBanner'];
 export type StoreBlock = components['schemas']['StoreBlock'];
@@ -5244,6 +5269,39 @@ export interface operations {
                         code: 0;
                         message: string;
                         data: components["schemas"]["ResultResponse"];
+                        /** Format: uuid */
+                        requestId: string;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getPreviewWechatCode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 逻辑店铺，仅可选择服务端已有店铺。会话和数据必须绑定同一店铺。 */
+                "X-Shop-Code"?: components["parameters"]["Shop"];
+            };
+            path: {
+                previewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 场景码仅用于打开预览，二维码不能延长原授权时间。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        code: 0;
+                        message: string;
+                        data: components["schemas"]["PreviewImageResponse"];
                         /** Format: uuid */
                         requestId: string;
                     };

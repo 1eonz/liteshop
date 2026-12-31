@@ -74,6 +74,7 @@ export const routes = {
   "updateMembership": {"method":"PUT","path":"/membership","bearer":true},
   "createStorePreview": {"method":"POST","path":"/admin/store-previews","bearer":true},
   "revokeStorePreview": {"method":"DELETE","path":"/admin/store-previews/{previewId}","bearer":true},
+  "getPreviewWechatCode": {"method":"GET","path":"/admin/store-previews/{previewId}/wechat-code","bearer":true},
   "openStorePreview": {"method":"POST","path":"/store-previews","bearer":false},
   "getFreight": {"method":"GET","path":"/admin/freight","bearer":true},
   "updateFreight": {"method":"PUT","path":"/admin/freight","bearer":true},

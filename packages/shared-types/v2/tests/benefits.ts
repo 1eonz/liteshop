@@ -1,6 +1,7 @@
 /** 会员活动、原价交易和预览的编译用例。所有请求只核对类型，不执行资金或预览操作。 */
 import type {
-  ApiClient, MembershipResponse, OrderCreate, OrderLine, PreviewResponse, QuoteCreate, QuoteResponse, StoreHome,
+  ApiClient, MembershipResponse, OrderCreate, OrderLine, PreviewImageResponse, PreviewResponse,
+  QuoteCreate, QuoteResponse, StoreHome,
 } from '@liteshop/shared-types';
 
 declare const request: ApiClient;
@@ -36,3 +37,10 @@ const expiresAt: string | undefined = home.previewExpiresAt;
 request('revokeStorePreview', { header, path: { previewId: 'sample' } });
 // @ts-expect-error 预览通过正文提交短码，不能作为查询参数。
 request('openStorePreview', { header, query: { code } });
+
+// 体验版预览图与原手输流程分开。读取只传签发返回的记录编号，不接受出现在查询串的场景码。
+const image: Promise<PreviewImageResponse> = request('getPreviewWechatCode', { path: { previewId: 'sample' } });
+// @ts-expect-error 缺少预览记录编号时不能取图。
+request('getPreviewWechatCode', {});
+// @ts-expect-error 不能把场景码作为查询参数交给取图接口。
+request('getPreviewWechatCode', { path: { previewId: 'sample' }, query: { code } });

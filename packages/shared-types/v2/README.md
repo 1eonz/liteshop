@@ -39,6 +39,12 @@ export function productData(response: ApiResponse<'getProduct'>): ApiData<'getPr
 - `ApiResponse<K>` 为成功信封，`ApiData<K>` 为解包后的数据。泛型传输层可使用 `Envelope<T>`。非 2xx 处理 `ApiError`。`ClientOperation` 仅列业务 JSON 接口，平台通知 `wechatCallback` 只在完整 `OperationId` 和原始契约中使用。
 - 类型不会校验网络输入、数值范围或权限。金额为整数分，时间为带时区的 ISO 8601 字符串。授权与重试按[业务约束](../../../docs/api-contracts/v2/README.md)执行。
 
+## v2.8.0 微信体验版预览图
+
+仅新增运营端读取操作 `getPreviewWechatCode` 和 `PreviewImageResponse`。原签发人登录本店后使用 `path.previewId` 查询，场景码不进入路径或查询串。原有签发、手输和撤销流程不要求读取图片。
+
+`imageData` 只含 JPEG 的 Base64，不带 URL 前缀。图片沿用原授权的 `expiresAt`，只在当前窗口展示。到期、撤销、关闭或切店后应清除，不写入持久缓存、日志或布局。见[请求类型用例](tests/benefits.ts)和[授权及响应断言](tests/routes.test.mjs)。
+
 ## v2.7.0 会员活动与限时预览
 
 新增 8 个操作和 10 个模型。运营台管理本店活动和草稿预览，买家登录后使用会员接口。预览短码只随 `openStorePreview` 的正文提交，返回本店首页布局，不包含草稿列表和内部名称。有效期和撤销状态由服务端核验。
