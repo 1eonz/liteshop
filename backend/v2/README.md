@@ -31,9 +31,11 @@ uv pip install --python $py -r requirements.txt
 |---|---|
 | Compose | 固定项目 `qihe-v2`，只启动本目录 `compose.yaml`，不会拉取或发布镜像 |
 | PostgreSQL | `127.0.0.1:55460`，演示库 `qihe_v2`，测试库 `qihe_v2_test`，独立卷 `qihe_v2_postgres_16` |
-| Redis | `127.0.0.1:56380`，演示前缀 `qihe:v2:demo:`，测试前缀包含随机 schema，独立卷 `qihe_v2_redis_7` |
+| Redis | 默认 `127.0.0.1:56380`，演示前缀 `qihe:v2:demo:`，测试前缀包含随机 schema，独立卷 `qihe_v2_redis_7` |
 | 环境 | [配置入口](qihe/core/config.py) 只读取本目录 `.env`，不向上搜索，不从外部 URL 选择数据库 |
 | 迁移 | `alembic.ini` 只声明本目录迁移路径和 Ruff 生成后格式化钩子。连接仅由 [迁移入口](migrations/env.py) 提供。Windows 的 Alembic 按系统编码读取 ini，因此这里用中文解释其 ASCII 配置 |
+
+若 Windows 保留了 56380，先确认本机已有使用同一份 Redis 凭据的隔离服务。例如回环端口为 46380 时，在启动 API、pytest 或跨端验证的 PowerShell 会话中先执行 `$env:QIHE_LOCAL_REDIS_PORT = '46380'`。仅支持 1024 至 65535 的十进制端口。变量只改变 HOST 客户端连接的回环端口，不创建容器、不重写 .env 或 Compose 映射。关闭终端或执行 `Remove-Item Env:QIHE_LOCAL_REDIS_PORT` 后，新进程恢复默认。DRILL 和 RELEASE 始终连接容器内的 `redis:6379`。
 
 启动检查失败后先用 `docker compose -p qihe-v2 ps` 确认端口与健康状态。修复本机配置后可重复执行 `prepare`。已有门店的订单、库存、登录口令和营业开关不会被重置。若丢失 `.env`，应恢复与已有数据卷匹配的配置和字段密钥，不能靠重新生成口令解密历史数据。仅停用依赖可运行 `docker compose -p qihe-v2 stop`，保留全部数据卷。
 
