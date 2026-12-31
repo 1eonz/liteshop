@@ -275,6 +275,16 @@ try {
 - `test:templates` 另用腾讯离线编译器执行微信模板，检查抽屉与背景滚动状态。不能代替微信端真实渲染、触控或商户验签。
 - `test:coverage` 在独立临时目录构建带映射的浏览器副本。分端计算场景触达的可映射源码行，未加载块计入分母。此值与单测覆盖率分开记录。
 
+### 采购、营销、利润与限时预览
+
+在 `tests/e2e/v2` 执行 `pnpm test supply benefits preview`。沿用上方独立测试依赖、实际浏览器构建与回环 API，每条场景分配独立测试空间。
+
+- [supply](../tests/e2e/v2/scenarios/supply.browser.mjs) 验证放弃采购实收不会写入，确认实收八件，调拨三件后主仓和备货仓合计仍为八件。
+- [benefits](../tests/e2e/v2/scenarios/benefits.browser.mjs) 核对本人主动入会和领券，订单原报价 56.70 元，重新核价 55.69 元，收款后核销一份。成本与物流支出共 28 元，毛利 27.69 元。
+- [preview](../tests/e2e/v2/scenarios/preview.browser.mjs) 核对受限岗位、签发预览、H5 手输、店主撤销和公开页不变。[微信取图协议](../backend/v2/tests/test_preview_image.py)仅用离线响应，实际体验版扫码另验。
+
+品牌官网在独立目录按[官网手册](../packages/site-app/v2/README.md)进行静态构建与编辑器验收，尚未加入商城检查工作流。
+
 ### 商城首访与轮播
 
 在 `tests/e2e/v2` 执行 `pnpm test appearance`，使用已构建的本机 H5 和新分配的隔离实例。首次看到商品且网络空闲后，汇总实际请求过的所有 JS 文件逐一 gzip 后的字节数，包含异步脚本，必须大于零且不超过 204,800 字节。再检查四个 tab、发布样例、轮播拖动暂停、键盘切换和点图进入分类。示例配置来自[五组件首页](assets/plan-45/home-example.json)。微信原生滑动、浏览器触摸惯性和弱网首屏耗时在相应设备上另验。
