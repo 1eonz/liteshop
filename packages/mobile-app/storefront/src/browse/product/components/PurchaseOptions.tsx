@@ -1,12 +1,13 @@
 /** 商品正文只读摘要，选择、授权和最终提交在抽屉内分开处理。实际规格与数量由详情页持有。 */
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Image, Text, View } from '@tarojs/components';
 import type { LineInput, ProductResponse, ShopResponse, Sku } from '@liteshop/shared-types';
 import { quantityLimit } from '../../../features/catalog/model';
 import { LoginPanel } from '../../../features/store/Access';
 import StoreDisclosure from '../../../features/store/StoreDisclosure';
 import { useBuyer } from '../../../store/session';
-import { openCheckout, switchSection } from '../../../navigation';
+import { switchSection } from '../../../navigation';
+import { useCheckoutNavigation } from '../../../features/cart/useCheckoutNavigation';
 import { useDebounceAction } from '../../../hooks/useDebounceAction';
 import { usePageActive } from '../../../hooks/usePageActive';
 import { cartService } from '../../../services/cart';
@@ -49,14 +50,13 @@ export default function PurchaseOptions({
   const [drawer, setDrawer] = useState<'options' | 'login' | 'contact'>();
   const [authorizing, setAuthorizing] = useState(false);
   const [added, setAdded] = useState(false);
-  const [navigating, setNavigating] = useState(false);
-  const navigationLock = useRef(false);
+  const navigation = useCheckoutNavigation();
   const add = useDebounceAction((line: LineInput, id) =>
     cartService.set(line.skuId, { mode: 'ADD', quantity: line.quantity }, id), 300);
   const max = quantityLimit(product, sku, shop.pharmacistOnDuty);
   const offDuty = product.department === 'OTC' && !shop.pharmacistOnDuty;
   const reason = blockedReason(offDuty, product.available, sku.availableStock, quantity < 1 || quantity > max);
-  const busy = add.busy || authorizing || navigating || verifying;
+  const busy = add.busy || authorizing || navigation.navigating || verifying;
   const loggingIn = drawer === 'login' && !session;
   const contact = drawer === 'contact';
   const canShop = !offDuty && product.available && product.skus.some((item) => item.availableStock > 0);
@@ -76,7 +76,7 @@ export default function PurchaseOptions({
 
   /** 仅抽屉内的第二次主动操作允许加购或进入确认页。导航和请求互斥，连击不会重复压栈。 */
   function handlePurchase(direct: boolean) {
-    if (reason || busy || navigationLock.current || !drawer || contact) return;
+    if (reason || busy || navigation.blocked() || !drawer || contact) return;
     if (!session) {
       setDrawer('login');
       return;
@@ -84,13 +84,8 @@ export default function PurchaseOptions({
     const line = { skuId: sku.id, quantity };
     resetNotice();
     if (direct) {
-      navigationLock.current = true;
-      setNavigating(true);
       setDrawer(undefined);
-      void openCheckout({ items: [line], fromCart: false }).finally(() => {
-        navigationLock.current = false;
-        setNavigating(false);
-      });
+      navigation.checkout({ items: [line], fromCart: false });
       return;
     }
     void add.run(line).then((cart) => {

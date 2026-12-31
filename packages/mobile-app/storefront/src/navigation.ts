@@ -35,10 +35,17 @@ export function openCatalog(department?: Department) {
   return switchSection('catalog');
 }
 
-/** 新选择覆盖上一份未提交的意图，详情页直接购买不清空购物车。 */
-export function openCheckout(selection: Selection) {
+/** 返回平台是否受理跳转。明确失败时只清理此次选择，避免误清新会话的购买意图。 */
+export async function openCheckout(selection: Selection): Promise<boolean> {
   useBuyer.setState({ selection });
-  return openScene('checkout');
+  try {
+    await Taro.navigateTo({ url: sceneUrl('checkout') });
+    return true;
+  } catch {
+    if (useBuyer.getState().selection === selection) useBuyer.setState({ selection: undefined });
+    notifyNavigationFailure();
+    return false;
+  }
 }
 
 /** 二级页具有原生返回栈时返回原页，扫码和 H5 深链无上页时回首页。 */

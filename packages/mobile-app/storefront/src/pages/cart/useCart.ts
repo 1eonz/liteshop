@@ -5,7 +5,7 @@ import type { LineInput } from '@liteshop/shared-types';
 import { queryClient } from '../../api/query';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
 import { usePageActive, usePageReadable } from '../../hooks/usePageActive';
-import { openCheckout } from '../../navigation';
+import { useCheckoutNavigation } from '../../features/cart/useCheckoutNavigation';
 import { cartService } from '../../services/cart';
 import { useBuyer } from '../../store/session';
 import { cartWords } from '../../words/cart';
@@ -23,7 +23,8 @@ export function useCart() {
   const readable = usePageReadable();
   const active = usePageActive();
   const lock = useRef(false);
-  const [navigating, setNavigating] = useState(false);
+  const navigation = useCheckoutNavigation();
+  const { navigating } = navigation;
   const [excluded, setExcluded] = useState<string[]>([]);
   const key = ['buyer', scope, 'cart'];
   const cart = useQuery({ queryKey: key, queryFn: ({ signal }) => cartService.read(signal), enabled: readable });
@@ -38,7 +39,7 @@ export function useCart() {
 
   /** 同一份购物车只允许一个进行中的意图。授权变化后已排队的旧回调不能接管新身份。 */
   function enter(allowed: boolean) {
-    if (!allowed || lock.current || scope !== useBuyer.getState().scope) return false;
+    if (!allowed || lock.current || navigation.blocked() || scope !== useBuyer.getState().scope) return false;
     lock.current = true;
     return true;
   }
@@ -69,14 +70,10 @@ export function useCart() {
     }).finally(() => { lock.current = false; });
   }
 
-  /** 只接受已经过页面限购核对的选择。路由失败也要解除锁，让买家能从当前页再次发起。 */
+  /** 写请求和导航各自同步上锁，任何一侧先开始，都不能在下一帧之前触发另一侧。 */
   function checkout(items: LineInput[]) {
-    if (!items.length || !enter(!disabled)) return;
-    setNavigating(true);
-    void openCheckout({ items, fromCart: true }).finally(() => {
-      lock.current = false;
-      setNavigating(false);
-    });
+    if (!items.length || disabled || lock.current || scope !== useBuyer.getState().scope) return;
+    navigation.checkout({ items, fromCart: true });
   }
 
   const message = change.error ? change.error + ' ' + cartWords.review : '';

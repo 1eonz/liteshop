@@ -10,6 +10,25 @@ import { hasHiddenGroup, permitsRefund, permitsReturn, secondsLeft } from '../sr
 import { formatPrice, localTime } from '../src/utils/display.ts';
 import { checkQuoteItems } from '../src/services/checkout/checkQuoteItems.ts';
 import { StoreError } from '../src/api/protocol.ts';
+import { createCheckoutGate } from '../src/features/cart/checkoutGate.ts';
+
+/** H5 导航先受理再隐藏，微信返回可能重复派发显示事件，两种顺序都不能提前释放当前锁。 */
+test('结算只压栈一次，真实返回或明确失败后才允许再次购买', () => {
+  const gate = createCheckoutGate();
+  const first = gate.begin();
+  assert.ok(first);
+  assert.equal(gate.show(), false);
+  assert.equal(gate.begin(), undefined);
+  gate.hide();
+  assert.equal(gate.begin(), undefined);
+  assert.equal(gate.show(), true);
+  const second = gate.begin();
+  assert.ok(second);
+  assert.equal(gate.fail(first), false);
+  assert.equal(gate.blocked(), true);
+  assert.equal(gate.fail(second), true);
+  assert.ok(gate.begin());
+});
 
 /** 丢失改量回执后旧金额仍可见，此时只准重新查车，读取成功才重新开放操作。 */
 test('购物车在写入、跳转和结果待核期间不得继续结算', () => {
