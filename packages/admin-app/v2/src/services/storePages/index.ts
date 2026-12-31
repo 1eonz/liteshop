@@ -8,6 +8,13 @@ export const storePagesService = {
   read: () => request('getStorePages', {}).then(checkStorePages),
   /** 仅发送已保存页面的编号与修订号，预览码不会经过 URL。 */
   issue: (body: PreviewCreate, id: string) => request('createStorePreview', { body, header: writeHeader(id) }),
+  /** 只向本店 API 提交授权记录编号。查询离开后废弃回包，不解码过期图片。 */
+  wechatCode(previewId: string, signal: AbortSignal) {
+    return request('getPreviewWechatCode', { path: { previewId } }).then(image => {
+      signal.throwIfAborted()
+      return image
+    })
+  },
   /** 撤销只凭授权记录编号定位，不传场景码。 */
   revoke: (previewId: string, id: string) =>
     request('revokeStorePreview', { path: { previewId }, header: writeHeader(id) }),

@@ -9,6 +9,7 @@ import useDebounceAction from '../../../../hooks/useDebounceAction'
 import { storePagesService } from '../../../../services/storePages'
 import { formatTime } from '../../../../utils/format'
 import { editorCopy as copy } from '../copy'
+import TrialCode from './TrialCode'
 
 /** 页面未保存、仍在写入或只包含占位组件时禁止签发。 */
 interface PreviewAccessProps {
@@ -66,6 +67,10 @@ export default function PreviewAccess({ pageId, revision, disabled }: PreviewAcc
         <label className="field">{copy.code}<input readOnly autoComplete="off" value={value.code}
           onFocus={event => event.target.select()} /></label>
         <p>{copy.expires} {formatTime(value.expiresAt)}</p>
+        {/* 本机只允许手动输入。撤销时立即卸载取图查询，撤销失败也不会自动重新取图。 */}
+        {__LOCAL__ ? <p className="muted">{copy.manualPreview}</p> : (
+          !revoke.pending && <TrialCode key={value.id} preview={value} />
+        )}
         <Notice error={revoke.error} />
         <Button variant="outline-danger" disabled={revoke.disabled} busy={revoke.pending}
           onClick={() => revoke.run(value.id)}><Ban aria-hidden />{copy.revoke}</Button>
