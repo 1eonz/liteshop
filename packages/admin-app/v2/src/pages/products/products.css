@@ -1,14 +1,32 @@
-/* 关键词与操作在小屏自动换行。错误消息和订单标识允许长文本折行。 */
-.product-filters input[type="search"] { width: min(100%, var(--admin-sidebar-width)); }
+/* 选择条件即时生效，关键词和搜索按钮相邻。筛选按内容面宽度分栏，兼容桌面预览手机入口。 */
+.product-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 10rem)) auto minmax(0, 29rem);
+  justify-content: start;
+  align-items: end;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) var(--admin-panel-padding);
+}
+.product-filters select { width: 100%; }
+.product-options { display: flex; gap: var(--spacing-4); flex-wrap: wrap; }
+.product-keyword {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--spacing-2);
+}
+.product-name { min-width: var(--size-banner); max-width: 18rem; white-space: normal; }
+.product-name strong { font-size: var(--admin-font); }
+/* 表格已有末列跳转，在窄屏也让同行操作并排，避免不可见的操作列把商品名所在行撑高。 */
+.product-actions { flex-wrap: nowrap; min-width: max-content; }
+/* 长商品名与分类允许自然折行，保留完整信息。批次与发布动作仍保留自己的操作列。 */
 .product-error, .button.order-reference { white-space: normal; }
 .product-info summary {
   cursor: pointer;
   color: var(--color-accent);
   padding-block: var(--spacing-2);
 }
-/* 发布复核弹窗在表格内挂载，恢复正文换行，避免长说明和商品名造成整页横向滚动。 */
 .product-info .facts { margin-top: var(--spacing-3); }
-td dialog { white-space: normal; text-align: left; font-size: var(--font-size-body); }
 
 /* 类目内可选素材自适应分列。固定比例预留图位，加载或失败不会推移规格表单。 */
 .artwork-gallery {
@@ -27,8 +45,8 @@ td dialog { white-space: normal; text-align: left; font-size: var(--font-size-bo
 .artwork-gallery .artwork-preview { width: 100%; }
 .product-artwork {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-cover)), 1fr));
-  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--spacing-24)), var(--size-cover)));
+  gap: var(--spacing-2);
 }
 .product-artwork button {
   min-width: 0;
@@ -44,7 +62,7 @@ td dialog { white-space: normal; text-align: left; font-size: var(--font-size-bo
 }
 .product-artwork img, .product-artwork button > svg {
   width: 100%;
-  height: var(--size-cover);
+  height: var(--spacing-16);
   object-fit: contain;
   background-color: var(--color-background);
 }
@@ -53,12 +71,43 @@ td dialog { white-space: normal; text-align: left; font-size: var(--font-size-bo
   align-items: center;
   justify-content: center;
   gap: var(--spacing-1);
-  min-height: var(--size-touch);
+  font-size: var(--font-size-small);
+  min-height: var(--admin-control-height);
 }
-/* 大屏确保输入、查询与重置在同一行，避免把重置按钮单独挤到第二行。 */
-@media (min-width: 701px) {
-  .product-filters > div { display: grid; grid-template-columns: var(--admin-sidebar-width) auto auto; }
+/* 特定字段按可输入内容分配宽度，限购、小额、重量等数值无须占据半个对话框。 */
+.product-basics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.65fr); }
+.sku-fields { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+.product-draft textarea { min-height: var(--spacing-16); }
+.product-gallery-heading, .product-description-heading, .sku-editor {
+  padding-top: var(--spacing-4);
+  border-top: var(--border);
 }
-@media (max-width: 520px) {
-  .product-filters input[type="search"] { width: 100%; }
+.product-draft input[name="imageKey"] { max-width: var(--admin-dialog-width); }
+.product-draft .section { padding-block: var(--spacing-3); gap: var(--spacing-2); }
+.sku-editor { gap: var(--spacing-2); }
+.product-draft .sku-editor > .button { align-self: flex-start; }
+@media (max-width: 680px) {
+  .product-basics, .sku-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-basics .field:last-child { grid-column: 1 / -1; }
+  .product-basics input { max-width: var(--size-banner); }
+}
+@media (max-width: 960px) {
+  .product-filters { grid-template-columns: repeat(2, minmax(0, 10rem)) minmax(0, 1fr); }
+  .product-keyword { grid-column: 1 / -1; max-width: var(--admin-dialog-width); }
+}
+.merchant-phone .product-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.merchant-phone .product-options, .merchant-phone .product-keyword { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .product-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-1) var(--spacing-2);
+    padding-block: var(--spacing-3);
+  }
+  .product-options { grid-column: 1 / -1; gap: var(--spacing-3); }
+  .product-keyword .button[type="submit"] { background: var(--color-tint); color: var(--color-accent); }
+}
+/* 最窄屏只显示搜索图标，让出输入位置。保留文字节点给读屏，键盘回车仍提交同一表单。 */
+@media (max-width: 420px) {
+  .product-keyword .button[type="submit"] { width: var(--size-touch); padding: 0; }
+  .product-keyword .button[type="submit"] span { position: absolute; clip-path: inset(50%); }
 }

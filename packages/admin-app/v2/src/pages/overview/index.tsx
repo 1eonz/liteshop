@@ -67,8 +67,9 @@ export default function OverviewPage() {
       <div className="queues">
         {canOrder && <section className="surface">
           <header className="toolbar">
-            <div><h2>{copy.waiting}</h2><p className="muted">{copy.waitingHint}</p></div>
+            <h2>{copy.waiting}</h2>
             <Link className="text-link" to={destinations.orders}>{copy.allPaid}<ChevronRight aria-hidden /></Link>
+            <p className="muted">{copy.waitingHint}</p>
           </header>
           <LoadBoundary query={orders}>{({ rows, more }) => rows.length
             ? <OrderTable orders={rows} compact onOpen={setOrderId} />
@@ -76,8 +77,9 @@ export default function OverviewPage() {
         </section>}
         {canServe && <section className="surface">
           <header className="toolbar">
-            <div><h2>{copy.open}</h2><p className="muted">{copy.openHint}</p></div>
+            <h2>{copy.open}</h2>
             <Link className="text-link" to={destinations.tickets}>{copy.allTickets}<ChevronRight aria-hidden /></Link>
+            <p className="muted">{copy.openHint}</p>
           </header>
           <LoadBoundary query={tickets}>{result => result.list.length
             ? <TicketTable tickets={result.list} compact onOpen={({ id, orderId }) => setTicket({ id, orderId })} />

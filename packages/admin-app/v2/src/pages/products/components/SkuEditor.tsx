@@ -12,7 +12,7 @@ interface SkuEditorProps {
 /** 单品至少一个规格，最多五十个；缺失重量不设默认值，必须由运营核实。 */
 export default function SkuEditor({ rows, onChange }: SkuEditorProps) {
   return (
-    <section className="stack">
+    <section className="stack sku-editor">
       <h3>{copy.spec}</h3><p className="hint">{copy.skuHint}</p>
       {rows.map(({ key, source }, index) => (
         <div key={key} className="stack section">
@@ -21,7 +21,7 @@ export default function SkuEditor({ rows, onChange }: SkuEditorProps) {
             <Button variant="text" disabled={rows.length < 2 || !!source?.batches.length}
               onClick={() => onChange(rows.filter(row => row.key !== key))}>{copy.removeSku}</Button>
           </div>
-          <div className="form-grid">
+          <div className="form-grid sku-fields">
             <label className="field">{copy.skuLabel}
               <input name={key + '-label'} maxLength={80} required defaultValue={source?.label}
                 readOnly={!!source?.batches.length} />

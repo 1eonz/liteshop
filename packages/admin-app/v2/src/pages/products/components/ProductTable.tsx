@@ -70,27 +70,28 @@ function ProductRow(props: ProductRowProps) {
   return (
     <>
       <tr data-busy={publish.pending}>
-        <td>
+        <td className="product-name">
           <strong>{product.title}</strong>
           <p className="muted">{departmentName[product.department]}{group ? ' · ' + group.name : ''}</p>
         </td>
         <td><span className="badge" data-tone={product.published ? undefined : 'quiet'}>
           {product.archived ? copy.archived : state}
         </span></td>
-        <td>{product.available ? copy.open : copy.blocked}</td>
-        <td className="number">{formatPrice(product.priceCents)}</td>
+        <td className={product.available ? undefined : 'muted'}>{product.available ? copy.open : copy.blocked}</td>
+        <td className="number amount">{formatPrice(product.priceCents)}</td>
         <td className="number">{product.skus.length}</td>
         <td className="number">{stock}</td>
-        <td><div className="actions">
+        <td><div className="actions product-actions">
           <Button variant="text" disabled={blocked}
             onClick={() => onOpen(product.id)}>{copy.check}</Button>
           {canEdit && !product.published && <>
-            {!product.archived && <Button disabled={blocked || !props.groupsReady} onClick={() => onEdit(product)}>{copy.edit}</Button>}
-            <Button disabled={blocked} onClick={() => setConfirm(true)}>{archiveLabel}</Button>
+            {!product.archived && <Button variant="text" disabled={blocked || !props.groupsReady}
+              onClick={() => onEdit(product)}>{copy.edit}</Button>}
+            <Button variant="text" disabled={blocked} onClick={() => setConfirm(true)}>{archiveLabel}</Button>
           </>}
           {canPublish && !product.archived && (needsReviewer
             ? <span className="muted">{copy.reviewer}</span>
-            : <Button disabled={publish.disabled || blocked} busy={publish.pending}
+            : <Button variant="text" disabled={publish.disabled || blocked} busy={publish.pending}
                 onClick={changePublication}>{product.published ? copy.remove : copy.put}</Button>)}
           {review && canPublish && !needsReviewer && <PublishDialog product={review}
             onClose={() => setReview(undefined)} onPublished={value => {

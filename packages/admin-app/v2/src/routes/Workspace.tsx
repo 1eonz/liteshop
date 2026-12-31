@@ -1,5 +1,5 @@
 /** 运营端权限守卫之后的导航外壳。账号切换立即撤下页面，再核实旧会话注销。 */
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeftRight, LogOut, Store, UserRound } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -15,7 +15,7 @@ import PasswordDialog from '../features/session/PasswordDialog'
 import { accountCopy } from '../features/session/copy'
 import { roleName } from '../i18n/status'
 import { demoLabel } from '../pages/login/copy'
-import { areas } from './areas'
+import { areas, areaSections } from './areas'
 import MobileMenu from './MobileMenu'
 import './workspace.css'
 
@@ -100,9 +100,16 @@ export default function Workspace({ owner, mobile }: WorkspaceProps) {
         <AccessContext.Provider value={data}>
           {mobile ? <MobileMenu key={pathname} visible={visible} access={data}
             onPassword={() => setPassword(true)} onLeave={leave} /> : <nav aria-label={common.navigation} className="sidebar">
-            {visible.map(({ key, path, icon: Icon }) => (
-              <NavLink key={key} to={path} end><Icon aria-hidden />{common.routes[key]}</NavLink>
-            ))}
+            {visible.map(({ key, path, icon: Icon }, index) => {
+              // 只比较已授权的相邻入口，避免为缺席的业务组显示空标题。
+              const section = areaSections[key]
+              const previous = visible[index - 1]
+              const beginsSection = !previous || areaSections[previous.key] !== section
+              return <Fragment key={key}>
+                {beginsSection && <span className="nav-section">{common.sections[section]}</span>}
+                <NavLink to={path} end><Icon aria-hidden />{common.routes[key]}</NavLink>
+              </Fragment>
+            })}
           </nav>}
           <main id="main" tabIndex={-1} ref={main}>
             <div className="work-area">

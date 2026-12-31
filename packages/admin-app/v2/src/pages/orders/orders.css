@@ -1,0 +1,32 @@
+/* 桌面把常用状态放在同一条筛选栏。原生单选组保留方向键、焦点和选中语义。 */
+.order-filter > fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+}
+.order-filter > .row { display: none; }
+.order-filter fieldset label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--admin-control-height);
+  padding-inline: var(--spacing-3);
+  border-radius: var(--admin-control-radius);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.order-filter fieldset label:hover { background: var(--color-background); }
+.order-filter fieldset label:has(:checked) {
+  color: var(--color-accent);
+  background: var(--color-tint);
+  font-weight: var(--font-weight-heading);
+}
+.order-filter fieldset label:has(:focus-visible) { outline: var(--focus-line); outline-offset: var(--size-focus); }
+
+/* 手机入口和窄屏只保留原生下拉，防止把同一筛选项读两遍。 */
+.merchant-phone .order-filter > fieldset { display: none; }
+.merchant-phone .order-filter > .row { display: flex; }
+@media (max-width: 700px) {
+  .order-filter > fieldset { display: none; }
+  .order-filter > .row { display: flex; }
+}

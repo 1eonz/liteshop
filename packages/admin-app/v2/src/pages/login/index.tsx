@@ -51,15 +51,12 @@ export default function LoginPage({ mobile }: LoginPageProps) {
 
   return (
     <main className="login">
-      <section className="login-art">
-        <Brand />
-        <div>
-          <h1>{mobile ? common.mobile.app : common.app}</h1>
-          <StoreIllustration />
-        </div>
-        {demoNote && <p className="small">{demoNote}</p>}
-      </section>
       <section className="login-content">
+        {/* 门店插图只占桌面页头，手机和桌面始终显示当前入口名称。 */}
+        <header className="login-art">
+          <div className="row"><Brand /><h1>{mobile ? common.mobile.app : common.app}</h1></div>
+          <StoreIllustration />
+        </header>
         <form className="login-form" onSubmit={submit} autoComplete="off">
           <header>
             <div className="row"><h2>{copy.title}</h2>{demoLabel && <span className="badge">{demoLabel}</span>}</div>
@@ -104,8 +101,9 @@ export default function LoginPage({ mobile }: LoginPageProps) {
           <Button type="submit" variant="primary" disabled={login.disabled} busy={login.pending}>
             {login.pending ? copy.submitting : copy.submit}{!login.pending && <ArrowRight aria-hidden />}
           </Button>
-          <p className="small muted row"><LockKeyhole aria-hidden />{copy.private}</p>
+          <p className="login-note"><LockKeyhole aria-hidden />{copy.private}</p>
         </form>
+        {demoNote && <p className="caption muted login-demo">{demoNote}</p>}
       </section>
     </main>
   )

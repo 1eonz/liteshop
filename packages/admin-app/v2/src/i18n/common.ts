@@ -7,6 +7,7 @@ export const common = {
     labels: { overview: '工作台', products: '商品', orders: '订单', tickets: '工单' },
   },
   navigation: '运营导航',
+  sections: { operation: '店铺经营', trade: '交易与履约', system: '组织与管理' },
   skip: '跳到主内容',
   switchShop: '切换门店',
   logout: '退出',

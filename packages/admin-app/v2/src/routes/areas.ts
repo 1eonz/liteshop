@@ -15,6 +15,13 @@ export const areas = [
   { key: 'audit', right: 'AUDIT', path: '/audit', icon: ScrollText, view: lazy(() => import('../pages/audit')) },
 ] as const
 
+/** 侧栏按原有入口顺序分组，缺少某岗权限时仍以首个获权页为默认入口。 */
+export const areaSections = {
+  overview: 'operation', settings: 'operation', products: 'operation',
+  orders: 'trade', tickets: 'trade', ledger: 'trade', freight: 'trade', funds: 'trade',
+  team: 'system', audit: 'system',
+} as const satisfies Record<(typeof areas)[number]['key'], string>
+
 /** 概览只传递受契约支持的筛选条件，订单引用由当前弹窗在内存内持有。 */
 export const destinations = {
   orders: '/orders?status=PAID',

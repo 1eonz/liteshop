@@ -1,17 +1,17 @@
-/* 原生按钮、导航链接与表单控件共享触达区域，主次动作和不可逆操作颜色分开。 */
+/* 输入和操作共用高度。页面按设备切换命中范围，不能单独压缩纯图标及复选框的热区。 */
 .button, .text-link {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: var(--spacing-2);
-  min-height: var(--size-touch);
-  padding-inline: var(--spacing-4);
-  border-radius: var(--radius-sm);
+  min-height: var(--admin-control-height);
+  padding-inline: var(--spacing-3);
+  border-radius: var(--admin-control-radius);
   color: var(--color-text);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-heading);
   background: var(--color-paper);
-  border: var(--active-border);
+  border: var(--border);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -35,9 +35,22 @@
   color: var(--color-danger);
   border-color: var(--color-danger);
 }
-.button.icon-button { width: var(--size-touch); padding: 0; flex-shrink: 0; }
-.button:not(:disabled):hover, .text-link:hover {
-  box-shadow: inset 0 0 0 var(--size-focus) currentColor;
+.button.icon-button { width: var(--admin-control-height); padding: 0; flex-shrink: 0; }
+.button > .lucide, .text-link > .lucide {
+  width: var(--admin-control-icon);
+  height: var(--admin-control-icon);
+}
+/* 仅在可悬停设备上强调边界，避免触屏点完后停留在拟选中状态。 */
+@media (hover: hover) {
+  .button[data-variant="quiet"]:not(:disabled):hover { color: var(--color-accent); border-color: currentColor; }
+  .button[data-variant="text"]:not(:disabled):hover, .text-link:hover { background: var(--color-tint); }
+  .button[data-variant="primary"]:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-accent) 80%, var(--color-text));
+  }
+  .button[data-variant="danger"]:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-danger) 80%, var(--color-text));
+  }
+  .button[data-variant="outline-danger"]:not(:disabled):hover { background: var(--color-danger-soft); }
 }
 .button:not(:disabled):active { opacity: var(--opacity-pressed); }
 .button:disabled, input:disabled, select:disabled, textarea:disabled {
@@ -45,37 +58,46 @@
   opacity: var(--opacity-disabled);
 }
 
-/* 输入框轮廓采用辅助文字色，禁用、错误和键盘焦点均有独立语义。 */
-.field { display: grid; gap: var(--spacing-2); min-width: 0; }
+/* 限制表单标签和正文之间的距离。控件轮廓相对纸色仍有足够对比，焦点使用独立外框。 */
+.field { display: grid; gap: var(--spacing-1); min-width: 0; color: var(--color-muted); }
 input:not([type="radio"], [type="checkbox"]), select, textarea {
   width: 100%;
   min-width: 0;
-  min-height: var(--size-touch);
+  min-height: var(--admin-control-height);
+  font-size: var(--admin-control-font);
+  line-height: 1.4;
   color: var(--color-text);
+  caret-color: var(--color-accent);
   background: var(--color-paper);
-  border-radius: var(--radius-sm);
+  border-radius: var(--admin-control-radius);
   border: var(--active-border);
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-2);
 }
+input:not([type="radio"], [type="checkbox"]):is(:hover, :focus):enabled,
+select:is(:hover, :focus):enabled, textarea:is(:hover, :focus):enabled { border-color: var(--color-accent); }
 select { width: auto; max-width: 100%; }
-textarea { min-height: var(--spacing-24); resize: vertical; }
+textarea { min-height: var(--spacing-24); padding-block: var(--spacing-2); resize: vertical; }
+input[readonly] { background: var(--color-background); }
 input[type="radio"], input[type="checkbox"] { accent-color: var(--color-accent); }
 input::placeholder, textarea::placeholder { color: var(--color-muted); }
-input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--color-danger); }
+input[aria-invalid="true"]:enabled:not([type="radio"], [type="checkbox"]),
+textarea[aria-invalid="true"]:enabled { border-color: var(--color-danger); }
 fieldset { min-inline-size: 0; }
-label, legend { font-size: var(--font-size-small); }
-label input, label textarea { font-size: var(--font-size-body); }
+label, legend { font-size: var(--font-size-small); min-width: 0; }
+.field .hint { font-size: var(--font-size-caption); }
 
 /* 同一业务表单内的短字段自动换行，长说明和动作保持整行。 */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--admin-sidebar-width)), 1fr));
-  gap: var(--spacing-3);
+  gap: var(--spacing-3) var(--spacing-4);
   align-items: start;
 }
 .form-grid .field select { width: 100%; }
-.check-line { display: flex; gap: var(--spacing-2); align-items: center; min-height: var(--size-touch); }
-.check-line input { flex: none; }
+.check-line { display: flex; gap: var(--spacing-2); align-items: center; min-height: var(--admin-control-height); }
+.check-line input { flex: none; height: var(--size-chevron); width: var(--size-chevron); }
+.check-line:has(:enabled), .check-line input:enabled { cursor: pointer; }
+.check-line:has(:disabled) { color: var(--color-muted); }
 
 /* 状态标签始终有文字，风险说明保留到操作者明确处理或离开当前页面。 */
 .badge {
@@ -83,12 +105,12 @@ label input, label textarea { font-size: var(--font-size-body); }
   align-items: center;
   gap: var(--spacing-1);
   white-space: nowrap;
-  padding: var(--spacing-1) var(--spacing-2);
+  padding: var(--size-focus) var(--spacing-2);
   background: var(--color-tint);
   color: var(--color-accent);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-heading);
-  border-radius: var(--radius-sm);
+  border-radius: var(--admin-control-radius);
 }
 .badge[data-tone="quiet"] { color: var(--color-muted); background: var(--color-background); }
 .badge[data-tone="risk"], .notice[data-risk="true"] {

@@ -9,15 +9,22 @@
   --admin-header-height: 56px;
   --admin-sidebar-width: 200px;
   --admin-content-padding: var(--spacing-6);
-  --admin-max-width: 95rem;
-  --admin-dialog-width: 32rem;
-  --admin-dialog-wide: 49rem;
+  --admin-max-width: 88rem;
+  --admin-dialog-width: 30rem;
+  --admin-dialog-wide: 52rem;
   --admin-label: 8rem;
-  --admin-line-height: 1.55;
-  --admin-letter-tight: -.025em;
+  --admin-line-height: 1.5;
+  /* 桌面表格字号介于共享的说明和正文字号之间，表单与列表共用同一文本基线。 */
+  --admin-font: calc((var(--font-size-small) + var(--font-size-body)) / 2);
+  --admin-control-height: calc(var(--spacing-8) + var(--size-focus));
+  --admin-control-font: var(--admin-font);
+  --admin-control-radius: calc(var(--radius-sm) - var(--size-focus));
+  --admin-control-line: color-mix(in srgb, var(--color-muted) 80%, var(--color-paper));
+  --admin-control-icon: var(--size-chevron);
+  --admin-panel-padding: var(--spacing-5);
   --focus-line: var(--size-focus) solid var(--color-accent);
   --border: var(--size-stroke) solid var(--color-line);
-  --active-border: var(--size-stroke) solid var(--color-muted);
+  --active-border: var(--size-stroke) solid var(--admin-control-line);
   --admin-header-level: 2;
   --admin-dialog-header-level: 1;
   --admin-skip-level: 3;
@@ -31,11 +38,12 @@
 }
 
 /* 默认文字可缩放，长订单引用按可用空间折行，金额和页码使用等宽数字。 */
-body { min-width: 0; overflow-wrap: anywhere; }
+body { min-width: 0; overflow-wrap: anywhere; font-size: var(--admin-font); }
+::selection { background: var(--color-accent); color: var(--color-paper); }
 h1, h2, h3, h4, strong, b { font-weight: var(--font-weight-heading); }
-h1 { font-size: var(--font-size-feature); letter-spacing: var(--admin-letter-tight); }
-h2 { font-size: var(--font-size-title); }
-h3 { font-size: var(--font-size-label); }
+h1 { font-size: var(--font-size-brand); line-height: 1.25; }
+h2 { font-size: var(--font-size-label); }
+h3 { font-size: var(--font-size-body); }
 .small, .muted, .hint { font-size: var(--font-size-small); }
 .caption { font-size: var(--font-size-caption); }
 .muted, .hint { color: var(--color-muted); }
@@ -59,16 +67,16 @@ h3 { font-size: var(--font-size-label); }
 }
 .spread, .toolbar, .page-heading, .dialog-head { justify-content: space-between; }
 .actions, .pager { justify-content: flex-end; }
-.page-heading { margin-bottom: var(--spacing-5); gap: var(--spacing-4); }
+.page-heading { margin-bottom: var(--spacing-4); gap: var(--spacing-3); }
 .page-heading p { margin-top: var(--spacing-1); }
-.page-heading > div { flex: 1; min-width: min(100%, var(--admin-sidebar-width)); }
-.toolbar { padding: var(--spacing-4) var(--spacing-5); gap: var(--spacing-3); }
+.page-heading > div:first-child { flex: 1 1 var(--admin-sidebar-width); min-width: 0; }
+.page-heading .actions { justify-content: flex-start; }
+.toolbar { padding: var(--spacing-4) var(--admin-panel-padding); gap: var(--spacing-3); }
 .brand { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-accent); }
 .brand svg { width: var(--spacing-8); height: var(--spacing-8); }
 .brand span {
   color: var(--color-text);
   font-size: var(--font-size-title);
-  letter-spacing: var(--admin-letter-tight);
   font-weight: var(--font-weight-heading);
 }
 
@@ -77,8 +85,22 @@ h3 { font-size: var(--font-size-label); }
   .spin { animation: turn var(--admin-loop) linear infinite; }
   @keyframes turn { to { transform: rotate(1turn); } }
 }
+/* 窄屏和混合输入设备均优先保障触控。独立手机入口在桌面预览时也沿用手机尺寸。 */
+@media (max-width: 920px), (any-pointer: coarse) {
+  :root {
+    --admin-control-height: var(--size-touch);
+    --admin-control-font: var(--font-size-label);
+    --admin-control-icon: var(--size-icon);
+  }
+}
 @media (max-width: 640px) {
-  :root { --admin-content-padding: var(--spacing-4); }
+  :root { --admin-content-padding: var(--spacing-4); --admin-panel-padding: var(--spacing-4); }
   .page-heading { align-items: flex-start; }
-  .toolbar { padding: var(--spacing-4); }
+  .page-heading > div:first-child { flex-basis: var(--size-banner); }
+  .page-heading h1 { font-size: var(--font-size-title); }
+  .page-heading .actions { gap: var(--spacing-1); }
+  .toolbar { gap: var(--spacing-2); }
+}
+@media (max-width: 380px) {
+  :root { --admin-content-padding: var(--spacing-3); --admin-panel-padding: var(--spacing-3); }
 }

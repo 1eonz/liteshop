@@ -3,7 +3,7 @@ import { useContext, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { AdminProductResponse, RecallResponse } from '@liteshop/shared-types'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import Button from '../../components/Button'
 import EmptyState from '../../components/EmptyState'
 import LoadBoundary from '../../components/LoadBoundary'
@@ -79,35 +79,18 @@ export default function ProductsPage() {
   return (
     <>
       <PageHeader title={common.routes.products} description={copy.intro}
-        refreshing={query.isFetching || groups.isFetching} onRefresh={refresh} />
+        refreshing={query.isFetching || groups.isFetching} onRefresh={refresh}
+        actions={canEdit && <>
+          <Button disabled={!groups.isSuccess} onClick={() => setGroupsOpen(true)}>{copy.manage}</Button>
+          <Button variant="primary" disabled={!groups.isSuccess} onClick={() => setEditing('new')}>
+            <Plus aria-hidden />{copy.create}
+          </Button>
+        </>} />
       <section className="surface">
-        <div className="toolbar">
-          <div className="row">
-            <label className="row">{copy.category}
-              <select value={categoryId ?? ''} onChange={event => {
-                setCategory(event.target.value)
-                paging.setPage(1)
-              }}>
-                <option value="">{common.selectAll}</option>
-                {categories.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
-              </select>
-            </label>
-            <label className="check-line"><input type="checkbox" checked={lowStock} disabled={archived}
-              onChange={event => { setLowStock(event.target.checked); paging.setPage(1) }} />{copy.onlyLow}</label>
-            <label className="check-line"><input type="checkbox" checked={archived} onChange={event => {
-              setArchived(event.target.checked)
-              setLowStock(false)
-              paging.setPage(1)
-            }} />{copy.onlyArchived}</label>
-          </div>
-          {canEdit && <div className="actions">
-            <Button disabled={!groups.isSuccess} onClick={() => setGroupsOpen(true)}>{copy.manage}</Button>
-            <Button variant="primary" disabled={!groups.isSuccess} onClick={() => setEditing('new')}>{copy.create}</Button>
-          </div>}
-        </div>
         <Notice error={groups.error} />
-        <form className="toolbar product-filters" onSubmit={submitSearch} role="search" autoComplete="off">
-          <label className="row">{copy.department}
+        {/* 上级类目在前，切换时清空失效的下级分类。只有关键词需要按回车或点击搜索。 */}
+        <form className="product-filters" onSubmit={submitSearch} role="search" autoComplete="off">
+          <label className="field">{copy.department}
             <select value={department ?? ''} onChange={event => {
               paging.setPage(1)
               setUpdated(undefined)
@@ -118,13 +101,33 @@ export default function ProductsPage() {
               {Object.entries(departmentName).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
-          <div className="row">
-            <input type="search" maxLength={PRODUCT_KEYWORD_LIMIT} aria-label={copy.keyword} placeholder={copy.placeholder}
-              value={search.draft} onChange={event => search.setDraft(event.target.value)} />
-            <Button type="submit" variant="primary" busy={search.busy}>
-              {!search.busy && <Search aria-hidden />}{copy.search}
+          <label className="field">{copy.category}
+            <select value={categoryId ?? ''} onChange={event => {
+              setCategory(event.target.value)
+              paging.setPage(1)
+            }}>
+              <option value="">{common.selectAll}</option>
+              {categories.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+            </select>
+          </label>
+          <div className="product-options">
+            <label className="check-line"><input type="checkbox" checked={lowStock} disabled={archived}
+              onChange={event => { setLowStock(event.target.checked); paging.setPage(1) }} />{copy.onlyLow}</label>
+            <label className="check-line"><input type="checkbox" checked={archived} onChange={event => {
+              setArchived(event.target.checked)
+              setLowStock(false)
+              paging.setPage(1)
+            }} />{copy.onlyArchived}</label>
+          </div>
+          <div className="product-keyword">
+            <label className="field">{copy.keyword}
+              <input type="search" maxLength={PRODUCT_KEYWORD_LIMIT} placeholder={copy.placeholder}
+                value={search.draft} onChange={event => search.setDraft(event.target.value)} />
+            </label>
+            <Button type="submit" title={copy.search} busy={search.busy}>
+              {!search.busy && <Search aria-hidden />}<span>{copy.search}</span>
             </Button>
-            <Button onClick={clear} disabled={!search.draft && !filtered}>{common.reset}</Button>
+            <Button variant="text" onClick={clear} disabled={!search.draft && !filtered}>{common.reset}</Button>
           </div>
         </form>
         {updated && <Notice tone="success">{updated} · {copy.updated}</Notice>}

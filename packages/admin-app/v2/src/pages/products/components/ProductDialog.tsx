@@ -71,9 +71,10 @@ export default function ProductDialog(props: ProductDialogProps) {
 
   return (
     <Dialog title={product ? copy.edit : copy.create} locked={save.pending} onClose={onClose} wide>
-      <form className="stack" onSubmit={submit}>
+      <form className="stack product-draft" onSubmit={submit}>
         <fieldset disabled={save.pending} className="stack">
-          <div className="form-grid">
+          <h3>{copy.detail}</h3>
+          <div className="form-grid product-basics">
             <label className="field">{copy.department}
               <select disabled={!!product} value={department} onChange={event => {
                 setDepartment(event.target.value as Department)
@@ -89,31 +90,33 @@ export default function ProductDialog(props: ProductDialogProps) {
                 {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
               </select>
             </label>
-          </div>
-          <label className="field">{copy.name}<input name="title" maxLength={80} defaultValue={product?.title} required /></label>
-          <label className="field">{copy.subtitle}<input name="subtitle" maxLength={120} defaultValue={product?.subtitle} required /></label>
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="product-artwork-key">{copy.artwork}</label>
-              <input id="product-artwork-key" name="imageKey" maxLength={64} required autoComplete="off"
-                aria-describedby="product-artwork-help" aria-invalid={invalidArtwork}
-                value={imageKey} onChange={event => setImageKey(event.target.value)} />
-              <span id="product-artwork-help" className={invalidArtwork ? 'risk small' : 'hint'} aria-live="polite">
-                {invalidArtwork ? copy.invalidArtwork : copy.artworkHint}
-              </span>
-            </div>
             <label className="field">{copy.maximum}
               <input type="number" name="maxPerOrder" min={1} max={99} defaultValue={product?.maxPerOrder} required />
             </label>
           </div>
+          <div className="form-grid">
+            <label className="field">{copy.name}<input name="title" maxLength={80} defaultValue={product?.title} required /></label>
+            <label className="field">{copy.subtitle}<input name="subtitle" maxLength={120} defaultValue={product?.subtitle} required /></label>
+          </div>
+          <div className="spread product-gallery-heading">
+            <h3>{copy.preview}</h3>
+            <Button onClick={() => setGallery(true)}>{copy.gallery}</Button>
+          </div>
+          <div className="field">
+            <label htmlFor="product-artwork-key">{copy.artwork}</label>
+            <input id="product-artwork-key" name="imageKey" maxLength={64} required autoComplete="off"
+              aria-describedby="product-artwork-help" aria-invalid={invalidArtwork}
+              value={imageKey} onChange={event => setImageKey(event.target.value)} />
+            <span id="product-artwork-help" className={invalidArtwork ? 'risk small' : 'hint'} aria-live="polite">
+              {invalidArtwork ? copy.invalidArtwork : copy.artworkHint}
+            </span>
+          </div>
           {artwork && ArtworkChoices && <Suspense fallback={<p role="status">{copy.loadingArt}</p>}>
             <ArtworkChoices choices={artwork} selected={imageKey} onChange={setImageKey} />
           </Suspense>}
-          <div className="row">
-            {uploadedKey(imageKey) && !invalidArtwork &&
-              <ArtworkPreview imageKey={imageKey} imageData={uploaded?.imageData ?? product?.imageData} />}
-            <Button onClick={() => setGallery(true)}>{copy.gallery}</Button>
-          </div>
+          {uploadedKey(imageKey) && !invalidArtwork &&
+            <ArtworkPreview imageKey={imageKey} imageData={uploaded?.imageData ?? product?.imageData} />}
+          <h3 className="product-description-heading">{copy.instructions}</h3>
           <label className="field">{copy.description}
             <textarea name="description" maxLength={2000} defaultValue={product?.description} required />
           </label>
@@ -128,12 +131,14 @@ export default function ProductDialog(props: ProductDialogProps) {
               <textarea name="instructions" maxLength={6000} defaultValue={product?.instructions} required />
             </label>
           </>}
-          <label className="field">{copy.warning}
-            <textarea name="warning" maxLength={1000} required={department !== 'DAILY'} defaultValue={product?.warning} />
-          </label>
-          <label className="field">{copy.policy}
-            <textarea name="returnPolicy" maxLength={500} defaultValue={product?.returnPolicy} required />
-          </label>
+          <div className="form-grid">
+            <label className="field">{copy.warning}
+              <textarea name="warning" maxLength={1000} required={department !== 'DAILY'} defaultValue={product?.warning} />
+            </label>
+            <label className="field">{copy.policy}
+              <textarea name="returnPolicy" maxLength={500} defaultValue={product?.returnPolicy} required />
+            </label>
+          </div>
           <SkuEditor rows={rows} onChange={setRows} />
         </fieldset>
         <p className="hint">{copy.draftHint}</p>

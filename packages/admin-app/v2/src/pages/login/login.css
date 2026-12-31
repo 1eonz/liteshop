@@ -1,42 +1,69 @@
-/* 大屏以门店橱窗和登录表单平分画面；窄屏优先把表单放在首屏。 */
+/* 登录单列居中，宽度按账号表单限定。高度不锁定，错误、放大及软键盘出现后可自然滚动。 */
 .login {
-  --login-width: 25rem;
-  --login-art: 42rem;
+  --login-width: 30rem;
+  --login-gutter: var(--spacing-8);
   display: grid;
-  grid-template-columns: 1.08fr 1fr;
+  place-items: center;
   min-height: 100dvh;
+  padding: var(--spacing-6) var(--spacing-4);
+}
+.login-content {
+  width: min(100%, var(--login-width));
+  min-width: 0;
+  border-radius: var(--radius-sm);
   background: var(--color-paper);
+  box-shadow: 0 var(--spacing-2) var(--spacing-8) color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 .login-art {
-  background: var(--color-tint);
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-8);
-  padding: clamp(var(--spacing-6), 4vw, var(--spacing-16));
-  color: var(--color-accent);
+  gap: var(--spacing-3);
+  background: var(--color-tint);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: var(--spacing-3) var(--login-gutter);
 }
-.login-art h1 { font-size: calc(var(--font-size-brand) * 1.5); text-align: center; }
-.store-art { width: min(100%, var(--login-art)); margin-inline: auto; }
-.login-content { display: grid; place-items: center; padding: var(--spacing-8); }
-.login-form { display: grid; gap: var(--spacing-6); width: min(100%, var(--login-width)); }
-.login-form header p { margin-top: var(--spacing-2); }
-.login-form h2 { font-size: var(--font-size-brand); }
-.login-form > .button { min-height: var(--spacing-12); }
+.login-art .row { gap: var(--spacing-3); }
+.login-art h1 {
+  color: var(--color-accent);
+  padding-inline-start: var(--spacing-3);
+  border-inline-start: var(--size-stroke) solid var(--admin-control-line);
+  font-size: var(--font-size-label);
+}
+.store-art { flex: none; width: var(--spacing-24); }
+.login-form {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--spacing-6) var(--login-gutter);
+}
+.login-form header p { margin-top: var(--spacing-1); }
+.login-form h2 { font-size: var(--font-size-title); }
+.login-form > .button { min-height: max(var(--admin-control-height), calc(var(--spacing-8) + var(--spacing-2))); }
+.login-note {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+}
+.login-note .lucide { width: var(--size-chevron); height: var(--size-chevron); }
+.login-demo { padding: 0 var(--login-gutter) var(--spacing-4); text-align: center; }
 
-/* 门店卡保留原生单选行为及键盘方向键，选中和焦点均有清晰的边线。 */
-.shop-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-3); }
-.shop-choice legend { margin-bottom: var(--spacing-2); }
+/* 本机快捷选店保留原生单选框及键盘方向键，焦点与选中状态分开表示。 */
+.shop-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-3); }
+.shop-choice legend { color: var(--color-muted); margin-bottom: var(--spacing-1); }
 .shop-choice label {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-2);
-  min-height: var(--spacing-12);
-  border: var(--size-stroke) solid var(--color-muted);
-  border-radius: var(--radius-sm);
+  min-height: var(--admin-control-height);
+  border: var(--active-border);
+  border-radius: var(--admin-control-radius);
   cursor: pointer;
 }
+.shop-choice .lucide { width: var(--admin-control-icon); height: var(--admin-control-icon); }
 .shop-choice label:has(:checked) {
   color: var(--color-accent);
   border-color: var(--color-accent);
@@ -44,13 +71,17 @@
 }
 .shop-choice label:has(:focus-visible) { outline: var(--focus-line); outline-offset: var(--size-focus); }
 .password-field { position: relative; }
-.password-field input { padding-inline-end: var(--spacing-12); }
+.password-field input[type] { padding-inline-end: calc(var(--admin-control-height) + var(--spacing-2)); }
 .password-field .button { position: absolute; right: 0; top: 0; }
 
-@media (max-width: 800px) {
-  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .login-art { gap: var(--spacing-2); }
-  .login-art h1 { text-align: left; font-size: var(--font-size-title); }
+/* 手机避免头图占用表单高度，软键盘弹起后提交按钮可滚至安全区域。 */
+@media (max-width: 480px) {
+  .login {
+    --login-gutter: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-3) calc(var(--spacing-4) + env(safe-area-inset-bottom, 0px));
+  }
+  .login-art { padding-block: var(--spacing-4); }
+  .login-art .row { gap: var(--spacing-2); }
   .store-art { display: none; }
-  .login-content { padding: var(--spacing-6); }
+  .login-form { padding-block: var(--spacing-4); }
 }

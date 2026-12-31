@@ -1,7 +1,7 @@
 /** 账号与门店输入说明，禁止在页面或示例中提供可用口令。 */
 export const loginCopy = {
   title: '运营账号登录',
-  intro: '使用分配的店号和本店运营账号登录。',
+  intro: '请使用当前门店的运营账号。',
   store: '选择门店',
   username: '运营账号',
   usernameHint: '请输入账号',
@@ -13,7 +13,7 @@ export const loginCopy = {
   submitting: '正在登录…',
   private: '会话仅在当前页面有效，刷新后需重新登录。',
   code: '门店编号',
-  hint: '使用分配的店号，限小写字母、数字和短横线。',
+  hint: '仅限小写字母、数字和短横线。',
   missing: '请选择门店并填写有效的账号与密码。',
 } as const
 

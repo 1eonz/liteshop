@@ -4,18 +4,12 @@
   --phone-bar: calc(var(--size-touch) + var(--spacing-4));
   --phone-inset: env(safe-area-inset-bottom, 0px);
   --admin-content-padding: var(--spacing-4);
+  --admin-control-height: var(--size-touch);
+  --admin-control-font: var(--font-size-label);
+  --admin-control-icon: var(--size-icon);
   max-width: var(--phone-content);
   margin-inline: auto;
 }
-.merchant-phone .login {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-}
-.merchant-phone .login-art { padding: var(--spacing-4); gap: var(--spacing-2); }
-.merchant-phone .login-art h1 { font-size: var(--font-size-title); text-align: left; }
-.merchant-phone .login-content { padding: var(--spacing-4); }
-.merchant-phone .login-form { gap: var(--spacing-4); }
-.merchant-phone .store-art { display: none; }
 .merchant-heading {
   display: flex;
   align-items: center;
@@ -39,7 +33,7 @@
 .merchant-phone .page-heading h1 { font-size: var(--font-size-title); }
 .merchant-phone .toolbar { gap: var(--spacing-2); }
 .merchant-phone .table-guide { flex-wrap: wrap; }
-.merchant-phone .table-guide > span { flex-basis: auto; }
+.merchant-phone .table-guide > span { font-size: var(--font-size-caption); }
 .merchant-phone .pager { flex-wrap: wrap; }
 .merchant-phone dialog { max-height: calc(95dvh - var(--phone-inset)); }
 
