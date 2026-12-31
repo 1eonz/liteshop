@@ -1,7 +1,5 @@
 """本店日用品活动。报价复核与名额占用、核销和退款均在原有交易工作单元内完成。"""
 
-from typing import cast
-
 from qihe.core.errors import conflict, missing
 from qihe.core.publication import plain
 from qihe.repositories import marketing as repo
@@ -18,12 +16,8 @@ from qihe.schemas.marketing import (
     MembershipUpdate,
     OfferStatus,
 )
+from qihe.services import offer_rules
 from qihe.services.context import Work
-
-
-def _active(campaign: repo.Campaign) -> bool:
-    """活动以服务端时钟判断，结束时刻不再开放新领取或下单。"""
-    return campaign.active and campaign.starts_at <= now() < campaign.ends_at
 
 
 async def _campaign(work: Work, key: str, *, lock: bool = True) -> repo.Campaign:
@@ -98,15 +92,6 @@ async def update(work: Work, key: str, body: CampaignUpdate) -> CampaignResponse
     return _summary(row, await repo.counts(work.db, [row.id]))
 
 
-def _status(row: repo.Campaign, item: repo.Entitlement | None, claimed: int) -> OfferStatus:
-    """超过总数仍保留已领券的个人资格；暂停期间保留原单占用和核销记录。"""
-    if item and item.status in ("USED", "RESERVED"):
-        return cast(OfferStatus, item.status)
-    if not _active(row) or (not item and claimed >= row.limit):
-        return "ENDED"
-    return "CLAIMED" if item else "AVAILABLE"
-
-
 async def membership(work: Work) -> MembershipResponse:
     """本人主动查看会员权益。未加入不显示既往记录和积分，可先阅读有效活动条款。"""
     member = await repo.membership(work.db, work.store.code, work.actor)
@@ -114,11 +99,15 @@ async def membership(work: Work) -> MembershipResponse:
     points = await repo.points(work.db, member.id) if member and joined else 0
     rows = await repo.offers(work.db, work.store.code, work.actor)
     stats = await repo.counts(work.db, [row.id for row, _ in rows])
+    # 同一页使用同一核对时刻，避免跨过截止时刻后同一条活动出现矛盾的状态。
+    instant = now()
     offers = []
     for row, item in rows:
-        if not joined and not _active(row):
+        if not joined and not offer_rules.active(row, instant):
             continue
-        status = _status(row, item if joined else None, stats.get(row.id, (0, 0, 0))[0])
+        status = offer_rules.offer_status(
+            row, item if joined else None, stats.get(row.id, (0, 0, 0))[0], instant
+        )
         offers.append(
             MemberOffer.model_validate(
                 {
@@ -144,7 +133,7 @@ async def _eligible(
     row = await _campaign(work, key, lock=lock)
     held = await repo.entitlement(work.db, key, work.actor)
     stats = await repo.counts(work.db, [key])
-    return row, held, _status(row, held, stats.get(key, (0, 0, 0))[0])
+    return row, held, offer_rules.offer_status(row, held, stats.get(key, (0, 0, 0))[0], now())
 
 
 async def choose(work: Work, body: MembershipUpdate) -> MembershipResponse:
@@ -175,27 +164,16 @@ async def choose(work: Work, body: MembershipUpdate) -> MembershipResponse:
 async def discount(
     work: Work, key: str, groups: list[DeliveryGroup], subtotal: int, *, editing: bool
 ) -> tuple[int, int]:
-    """按各行原价累计比例向下分配优惠尾分，返回总减免和活动版本供报价指纹核对。"""
+    """仅对纯日用单回填行优惠分值，返回总优惠和活动修订号。下单复核时需锁定活动。"""
     if len(groups) != 1 or groups[0].department != "DAILY":
         raise conflict("仅纯日用品订单可选活动")
     row, _, status = await _eligible(work, key, lock=editing)
-    expected = "AVAILABLE" if row.kind == "FULL_REDUCTION" else "CLAIMED"
-    if status != expected or subtotal < row.threshold_cents:
-        raise conflict("未达到活动条件，请核对优惠选择")
-    # 折扣按应付万分比四舍五入到分，运费不参加计算。
-    amount = (
-        subtotal - (subtotal * row.value + 5000) // 10000 if row.kind == "PERCENT" else row.value
-    )
-    if not 0 < amount < subtotal:
-        raise conflict("优惠超出本单可用金额")
-    gross = allocated = 0
-    for line in groups[0].items:
-        gross += line.price_cents * line.quantity
-        through = gross * amount // subtotal
-        line.discount_cents = through - allocated
-        allocated = through
-        if line.price_cents * line.quantity - line.discount_cents < line.quantity:
-            raise conflict("优惠后每件实付至少一分")
+    amount = offer_rules.discount_cents(row, status, subtotal)
+    lines = groups[0].items
+    shares = offer_rules.line_discounts(lines, subtotal, amount)
+    # 所有商品校验通过后再回填本次报价的副本。活动名额仍由订单创建事务负责占用。
+    for line, share in zip(lines, shares, strict=True):
+        line.discount_cents = share
     return amount, row.revision
 
 
