@@ -14,7 +14,8 @@ async def published(db: AsyncSession, shop: str) -> dict[str, object] | None:
 
 async def current(db: AsyncSession, shop: str) -> StorePages | None:
     """管理端从主键读取完整记录。首次保存前由服务层表示为空页面集合。"""
-    return await db.get(StorePages, shop)
+    # 渠道等候期间可能保存了新稿，重入同一会话时也要获得最新修订。
+    return await db.get(StorePages, shop, populate_existing=True)
 
 
 def save(db: AsyncSession, shop: str, row: StorePages | None, state: StorePagesResponse) -> None:

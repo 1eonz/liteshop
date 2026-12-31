@@ -26,3 +26,11 @@ class PreviewResponse(Output):
     id: Reference
     code: str
     expires_at: datetime
+
+
+class PreviewImageResponse(Output):
+    """仅用于当前窗口的微信体验版预览图，截止时间沿用原授权。"""
+
+    # 512 KiB JPEG 按每三字节编码为四字符并补齐末尾，禁止在调试输出中展示内容。
+    image_data: str = Field(min_length=1, max_length=699052, repr=False)
+    expires_at: datetime

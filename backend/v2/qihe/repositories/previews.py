@@ -17,4 +17,6 @@ async def find(
         select(StorePreview)
         .where(StorePreview.shop == shop, match)
         .with_for_update(read=not writing)
+        # 获取小程序码会释放事务再回来。相同主键也必须重取撤销状态和截止时刻。
+        .execution_options(populate_existing=True)
     )

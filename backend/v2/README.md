@@ -212,6 +212,12 @@ python -m coverage report --precision=2
 
 本轮对同一版服务先运行当时全部 74 项，随后增加 [交易完整性回归](tests/test_trade_integrity.py) 并单独追加运行 3 项，均通过，联合覆盖率 98.29%（含分支）。后续全量命令也会收集单机部署与上报测试。仅复查实收异常回滚、在途或异常款改址拦截及缺失批次拒绝记账，可运行 `python -m pytest -q tests/test_trade_integrity.py --show-capture=no --tb=short`。这些结果仅验证本地服务端，微信真机、真实账单与商户联调需独立验收。
 
+### 微信体验版装修预览图
+
+运营人员先为本店已保存的页面签发预览授权，再由原登录会话请求 `getPreviewWechatCode`。当前门店须绑定已配置的微信应用和商户，权限、修订和有效期在取图前后分别核实。小程序路径固定为 `service/preview/index`，只请求体验版。图像沿用授权原有期限，不应转存、贴入日志或对外分享。
+
+本机演示模式取图返回 403，仍可手动输入短时场景码。使用 `python -m pytest -q tests/test_preview_image.py tests/test_previews.py tests/test_wechat_protocol.py --tb=short --show-capture=no` 验证回环服务与离线协议，包括取图期间撤销。真实微信扫码、体验版本和 AppID 的授权须单独核对。
+
 ### Plan 41 单机演练
 
 [单机演练手册](ops/README.md)说明本机开发、独立演练、拟正式预检的入口，以及备份、独立恢复、回退和停用操作。工作站默认 `HOST` 的 `python -m tools.local serve` 仍用 8110。对外微信配置只能进入单独的 `RELEASE`，本次以合成资料预检，未启动正式实例。

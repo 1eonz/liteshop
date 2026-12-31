@@ -38,6 +38,10 @@ class Delivery:
 class Channel(Protocol):
     """所有接口失败须抛出明确错误，业务服务不允许因渠道失败切到模拟结果。"""
 
+    async def trial_code(self, scene: str) -> bytes:
+        """返回体验版预览的小程序码字节，业务层再核验像素及原授权。"""
+        ...
+
     async def exchange(self, code: str) -> str:
         """用一次性登录凭据换取当前应用的 openid。"""
         ...

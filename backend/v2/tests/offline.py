@@ -51,6 +51,10 @@ class OfflineChannel:
         self.prepay_failure = False
         self.close_race = False
 
+    async def trial_code(self, scene: str) -> bytes:
+        """默认没有体验码渠道，只有专门注入离线协议的预览测试才能取图。"""
+        raise upstream()
+
     async def exchange(self, code: str) -> str:
         """固定同一个应用内主体；指定失败样例模拟平台不可用。"""
         self.exchanges += 1

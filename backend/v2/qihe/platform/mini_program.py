@@ -1,5 +1,6 @@
 """小程序身份交换与发货管理接口，固定使用微信官方主机，不共享微信支付 SDK 的凭据。"""
 
+import re
 from datetime import datetime
 from typing import Any
 
@@ -9,6 +10,10 @@ from qihe.core.errors import unauthorized, upstream
 from qihe.core.logistics import carrier_code, package_key
 from qihe.platform.channel import Delivery
 from qihe.schemas.orders import Shipment
+
+# 小程序码按固定正方形尺寸请求。限制响应上限，防止错误页或异常图片占用大量内存。
+TRIAL_SIDE = 430
+TRIAL_MAX_BYTES = 512 * 1024
 
 
 class MiniProgram:
@@ -66,7 +71,7 @@ class MiniProgram:
             raise upstream()
         return identity
 
-    async def _post(self, operation: str, payload: dict[str, object]) -> dict[str, Any]:
+    async def _token(self) -> str:
         """每次使用微信稳定令牌接口获取应用凭证，不向业务层或客户端暴露令牌。"""
         response = await self._request(
             "/cgi-bin/stable_token",
@@ -81,6 +86,45 @@ class MiniProgram:
         token = response.get("access_token")
         if not isinstance(token, str) or not token.strip():
             raise upstream()
+        return token
+
+    async def trial_code(self, scene: str) -> bytes:
+        """只允许固定体验版页面和短时场景码，拒绝非 JPEG、错误信封、重定向及超限数据。"""
+        if not re.fullmatch(r"[a-f0-9]{32}", scene):
+            raise upstream()
+        token = await self._token()
+        payload = {
+            "scene": scene,
+            "page": "service/preview/index",
+            "env_version": "trial",
+            # 体验版页面可能尚未随正式版发布，页面路径由本适配器固定。
+            "check_path": False,
+            "width": TRIAL_SIDE,
+        }
+        try:
+            async with self.client.stream(
+                "POST",
+                "https://api.weixin.qq.com/wxa/getwxacodeunlimit",
+                params={"access_token": token},
+                json=payload,
+                follow_redirects=False,
+            ) as response:
+                mime = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                if response.status_code != 200 or mime != "image/jpeg":
+                    raise upstream()
+                buffer = bytearray()
+                async for part in response.aiter_bytes():
+                    if len(buffer) + len(part) > TRIAL_MAX_BYTES:
+                        raise upstream()
+                    buffer.extend(part)
+                return bytes(buffer)
+        except HTTPError:
+            # 不回传带访问令牌的异常 URL 或上游原文。
+            raise upstream() from None
+
+    async def _post(self, operation: str, payload: dict[str, object]) -> dict[str, Any]:
+        """发货管理接口封装微信的 JSON 错误码，图片接口不经过此分支。"""
+        token = await self._token()
         result = await self._request(
             f"/wxa/sec/order/{operation}", {"access_token": token}, payload
         )

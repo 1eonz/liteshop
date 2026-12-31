@@ -1,16 +1,22 @@
 """预览授权只返回已保存草稿的受控内容，无法代表签发人员操作门店。"""
 
+import asyncio
+from base64 import b64encode
 from datetime import timedelta
+from io import BytesIO
 from secrets import token_hex
+from struct import error as StructError
 
+from PIL import Image
 from pydantic import ValidationError
 
-from qihe.core.errors import conflict, invalid, missing
+from qihe.core.errors import conflict, forbidden, invalid, missing, upstream
+from qihe.platform.mini_program import TRIAL_MAX_BYTES, TRIAL_SIDE
 from qihe.repositories import identity
 from qihe.repositories import previews as repo
 from qihe.repositories.base import insert, now
 from qihe.schemas.common import ResultResponse
-from qihe.schemas.previews import PreviewCreate, PreviewOpen, PreviewResponse
+from qihe.schemas.previews import PreviewCreate, PreviewImageResponse, PreviewOpen, PreviewResponse
 from qihe.schemas.store_pages import StoreHome
 from qihe.services import store_pages
 from qihe.services.access import permissions
@@ -100,3 +106,60 @@ async def read(work: Work, body: PreviewOpen) -> StoreHome:
     digest = work.security.digest("store-preview", body.code)
     row = await repo.find(work.db, work.store.code, digest=digest)
     return await _current(work, row)
+
+
+def _jpeg(data: bytes) -> str:
+    """在工作线程完整解码小程序码并仅保留像素。重新编码时不缩放图案或复制附加元数据。"""
+    if len(data) > TRIAL_MAX_BYTES or not data.endswith(b"\xff\xd9"):
+        raise upstream()
+    try:
+        with Image.open(BytesIO(data), formats=["JPEG"]) as source:
+            if source.size != (TRIAL_SIDE, TRIAL_SIDE) or getattr(source, "is_animated", False):
+                raise upstream()
+            source.load()
+            with BytesIO() as normalized:
+                source.convert("RGB").save(normalized, "JPEG", quality=95, subsampling=0)
+                if normalized.tell() > TRIAL_MAX_BYTES:
+                    raise upstream()
+                return b64encode(normalized.getvalue()).decode("ascii")
+    except (
+        OSError,
+        ValueError,
+        SyntaxError,
+        OverflowError,
+        StructError,
+        Image.DecompressionBombError,
+    ):
+        raise upstream() from None
+
+
+async def _issuer(work: Work, key: str) -> repo.StorePreview:
+    """取图比读取布局严格，必须是本店原签发会话，微信应用与商户绑定都已核准。"""
+    row = await repo.find(work.db, work.store.code, key=key)
+    if not work.login or not row or row.login_id != work.login.id:
+        raise missing()
+    await _current(work, row)
+    # 工作单元在入场及事务重入时已按配置比对绑定。此处连无绑定的离线旧店也不放行。
+    if (
+        work.runtime.config.mode != "WECHAT"
+        or work.store.demonstration
+        or not work.store.wechat_app_id
+        or not work.store.wechat_merchant_id
+    ):
+        raise forbidden()
+    return row
+
+
+async def trial_code(work: Work, key: str) -> PreviewImageResponse:
+    """只为已有授权取一次体验版图，不刷新期限；返回前重读授权，禁止复用已撤销的结果。"""
+    row = await _issuer(work, key)
+    scene = work.security.open(row.code_secret)
+    # 同一授权避免并发向微信取图。渠道与图片解码不持有数据库连接或行锁。
+    await work.reserve_channel("trial-code", row.id)
+    async with work.outside():
+        data = await work.channel.trial_code(scene)
+        async with work.runtime.image_slots:
+            image = await asyncio.to_thread(_jpeg, data)
+    current = await _issuer(work, key)
+    await work.audit("getPreviewWechatCode", current.id, "读取体验版装修预览图")
+    return PreviewImageResponse(image_data=image, expires_at=current.expires_at)
