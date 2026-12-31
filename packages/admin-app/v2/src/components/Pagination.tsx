@@ -15,7 +15,8 @@ interface PaginationProps {
 export default function Pagination({ total, paging }: PaginationProps) {
   const { page, size, setPage, changeSize } = paging
   const pages = Math.ceil(total / size)
-  if (!total) return null
+  // 末页记录被处理完时总数可能同步归零。即使没有筛选项也须能回第一页，避免刷新一直查空页。
+  if (!total && page === 1) return null
   if (page > pages) {
     return <Button onClick={() => setPage(1)}>{common.first}</Button>
   }

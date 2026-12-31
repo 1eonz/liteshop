@@ -17,7 +17,8 @@ export default function LoadBoundary<T>({ query, children }: LoadBoundaryProps<T
     return (
       <div className="state-block">
         <Notice error={query.error} />
-        <Button busy={query.isFetching} onClick={() => void query.refetch()}>{common.retry}</Button>
+        {/* 详情页和弹窗可能各自触发同一读取。同一帧内重试也只等待当前在途结果。 */}
+        <Button busy={query.isFetching} onClick={() => void query.refetch({ cancelRefetch: false })}>{common.retry}</Button>
       </div>
     )
   }

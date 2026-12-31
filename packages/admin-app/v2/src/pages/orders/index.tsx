@@ -1,6 +1,7 @@
 /** 订单工作区负责状态筛选和分页，详情留在当前页面，关闭后返回原列表。 */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import Button from '../../components/Button'
 import EmptyState from '../../components/EmptyState'
 import LoadBoundary from '../../components/LoadBoundary'
 import PageHeader from '../../components/PageHeader'
@@ -27,7 +28,7 @@ export default function OrdersPage() {
   return (
     <>
       <PageHeader title={common.routes.orders} description={copy.intro}
-        refreshing={query.isFetching} onRefresh={() => void query.refetch()} />
+        refreshing={query.isFetching} onRefresh={() => void query.refetch({ cancelRefetch: false })} />
       <section className="surface">
         <div className="toolbar">
           <label className="row">{copy.state}
@@ -43,7 +44,13 @@ export default function OrdersPage() {
         <LoadBoundary query={query}>{result => (
           <>
             {result.list.length ? <OrderTable orders={result.list} onOpen={setOrderId} />
-              : <EmptyState title={result.total ? common.overflow : copy.empty} />}
+              : <EmptyState title={result.total ? common.overflow : copy.empty}>
+                {/* 当前状态已无记录时一次恢复全部；越界但仍有记录时沿用分页器保留原状态。 */}
+                {!result.total && status && <Button onClick={() => {
+                  paging.setPage(1)
+                  select('')
+                }}>{common.clearFilters}</Button>}
+              </EmptyState>}
             <Pagination total={result.total} paging={paging} />
           </>
         )}</LoadBoundary>

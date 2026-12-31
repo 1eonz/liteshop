@@ -14,6 +14,7 @@ export const common = {
   back: '返回',
   cancel: '取消',
   reset: '重置',
+  clearFilters: '清除筛选',
   refresh: '刷新',
   retry: '重新加载',
   refreshing: '正在更新',

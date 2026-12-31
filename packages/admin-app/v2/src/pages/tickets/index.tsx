@@ -1,6 +1,7 @@
 /** 服务工作区只协调分页、状态筛选和工单入口，不从分页数据推断整单退款资格。 */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import Button from '../../components/Button'
 import type { TicketResponse } from '@liteshop/shared-types'
 import EmptyState from '../../components/EmptyState'
 import LoadBoundary from '../../components/LoadBoundary'
@@ -28,7 +29,7 @@ export default function TicketsPage() {
   return (
     <>
       <PageHeader title={common.routes.tickets} description={copy.intro}
-        refreshing={query.isFetching} onRefresh={() => void query.refetch()} />
+        refreshing={query.isFetching} onRefresh={() => void query.refetch({ cancelRefetch: false })} />
       <section className="surface">
         <div className="toolbar">
           <label className="row">{copy.status}
@@ -45,7 +46,13 @@ export default function TicketsPage() {
           <>
             {result.list.length ? (
               <TicketTable tickets={result.list} onOpen={({ id, orderId }) => setTicket({ id, orderId })} />
-            ) : <EmptyState title={result.total ? common.overflow : copy.empty} />}
+            ) : <EmptyState title={result.total ? common.overflow : copy.empty}>
+                {/* 当前状态已无记录时一次恢复全部；越界但仍有记录时沿用分页器保留原状态。 */}
+                {!result.total && status && <Button onClick={() => {
+                  paging.setPage(1)
+                  select('')
+                }}>{common.clearFilters}</Button>}
+              </EmptyState>}
             <Pagination total={result.total} paging={paging} />
           </>
         )}</LoadBoundary>
