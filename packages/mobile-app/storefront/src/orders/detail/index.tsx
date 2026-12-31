@@ -71,7 +71,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
   return (
     <View>
       <View className="order-overview-heading">
-        <View className="shop-row">
+        <View className="shop-row order-overview-heading__state">
           <Text className="shop-title">{orderWords.statuses[order.status]}</Text>
           <Text className="shop-pill">{orderWords.payments[order.paymentStatus]}</Text>
           <ShopButton variant="plain" loading={result.isFetching} onClick={reload}>{feedback.refresh}</ShopButton>
@@ -79,7 +79,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         <Text className="shop-note">{orderWords.number} {order.orderNo}</Text>
         <Text className="shop-note">{orderWords.created} {localTime(order.createdAt)}</Text>
         <Text className="shop-note">{orderWords.receiver} · {order.receiverSummary}</Text>
-        <View className="shop-row">
+        <View className="shop-row order-overview-heading__amount">
           <Text className="shop-subtitle">{orderWords.total}</Text>
           <Text className="shop-price">{formatPrice(order.totalCents)}</Text>
         </View>

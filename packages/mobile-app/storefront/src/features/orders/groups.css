@@ -1,5 +1,25 @@
-/* 缩略图与说明分列，商品名称和数量不截断。 */
-.order-line { display: flex; align-items: center; gap: var(--spacing-3); margin-top: var(--spacing-4); }
+/* 确认页和原订单按配送包裹分段。使用通栏留白分开费用和商品，隐藏分组时总额仍单独可读。 */
+.order-groups .shop-section {
+  border-top: var(--spacing-2) solid var(--color-background);
+  border-bottom: 0;
+  margin-inline: calc(-1 * var(--spacing-4));
+  padding: var(--spacing-4);
+}
+.order-groups__totals .shop-row:last-child {
+  padding-top: var(--spacing-2);
+  border-top: var(--size-stroke) solid var(--color-line);
+}
+/* 缩略图与名称、价格成行。重量和退换条款在下方完整显示，防止长条款把图片挤到文字中段。 */
+.order-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+.order-line + .order-line { padding-top: var(--spacing-4); border-top: var(--size-stroke) solid var(--color-line); }
+.order-line__unit { font-weight: var(--font-weight-heading); color: var(--color-accent); }
+.order-line__note { flex-basis: 100%; }
 .order-line__image {
   width: var(--spacing-16);
   height: var(--spacing-16);

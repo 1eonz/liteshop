@@ -13,6 +13,7 @@ import { messages } from '../../i18n';
 import { openScene, returnToStore, switchSection } from '../../navigation';
 import DeliveryForm from './components/DeliveryForm';
 import QuoteReview from './components/QuoteReview';
+import './index.css';
 
 /** 切回地址编辑时舍弃旧报价和确认，保留当前输入以便修改。 */
 function CheckoutSteps() {

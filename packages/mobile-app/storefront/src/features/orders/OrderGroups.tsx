@@ -18,7 +18,7 @@ interface OrderGroupsProps {
 /** 每个履约组单独列出运费、包装要求和件数。所有价格均从整数分格式化。 */
 export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
   return (
-    <View>
+    <View className="order-groups">
       {groups.map((group) => (
         <View className="shop-section" key={group.department}>
           <View className="shop-row">
@@ -35,7 +35,7 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
                 <View className="shop-grow">
                   <Text className="shop-subtitle">{item.title}</Text>
                   <Text className="shop-note">{item.skuLabel}</Text>
-                  <Text>{formatPrice(item.priceCents)} × {item.quantity}</Text>
+                  <Text className="order-line__unit">{formatPrice(item.priceCents)} × {item.quantity}</Text>
                   {/* 整行优惠只扣一次。分摊的分值直接读取服务端，不按件平均舍入。 */}
                   {Boolean(item.discountCents) && (
                     <View>
@@ -43,18 +43,18 @@ export default function OrderGroups({ groups, totals }: OrderGroupsProps) {
                       <Text>{memberWords.net} {formatPrice(item.priceCents * item.quantity - (item.discountCents ?? 0))}</Text>
                     </View>
                   )}
-                  {/* 历史原单可能未存单件重量和成交条款，不能使用今天的在售资料回填。 */}
-                  {item.weightGrams !== undefined && item.weightGrams > 0 && (
-                    <Text className="shop-note">{checkoutWords.perUnitWeight(item.weightGrams)}</Text>
-                  )}
-                  {item.returnPolicy && <Text className="shop-note">{catalogWords.returns} · {item.returnPolicy}</Text>}
                 </View>
+                {/* 历史原单可能未存单件重量和成交条款，不能使用今天的在售资料回填。长条款在图下占满一行。 */}
+                {item.weightGrams !== undefined && item.weightGrams > 0 && (
+                  <Text className="shop-note order-line__note">{checkoutWords.perUnitWeight(item.weightGrams)}</Text>
+                )}
+                {item.returnPolicy && <Text className="shop-note order-line__note">{catalogWords.returns} · {item.returnPolicy}</Text>}
               </View>
             );
           })}
         </View>
       ))}
-      <View className="shop-section shop-stack">
+      <View className="shop-section shop-stack order-groups__totals">
         {Boolean(totals.discountCents) && (
           <View className="shop-row"><Text>{memberWords.total}</Text><Text>{formatPrice(totals.discountCents ?? 0)}</Text></View>
         )}

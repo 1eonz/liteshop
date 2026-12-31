@@ -1,0 +1,55 @@
+/* 先读门店公示，再并排浏览监管类目和商品。类目宽度按四字标签加边距预留，右侧可独立换行。 */
+.catalog-layout {
+  display: flex;
+  margin: var(--spacing-3) calc(-1 * var(--spacing-4)) 0;
+  border-top: var(--size-stroke) solid var(--color-line);
+}
+.catalog-tabs {
+  flex: 0 0 calc(var(--spacing-16) + var(--spacing-5));
+  background: var(--color-background);
+}
+.catalog-tabs .catalog-tabs__item {
+  width: 100%;
+  min-height: calc(var(--size-touch) + var(--spacing-2));
+  padding: var(--spacing-2) var(--spacing-1);
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+  border-radius: 0;
+}
+.catalog-tabs__item.shop-button--soft {
+  color: var(--color-accent);
+  background: var(--color-paper);
+  font-weight: var(--font-weight-heading);
+}
+/* 选中类目同时改变字重、底色与指示线，在弱色感环境下仍能辨认。 */
+.catalog-tabs__item.shop-button--soft::before {
+  content: '';
+  position: absolute;
+  top: 25%;
+  left: 0;
+  width: var(--spacing-1);
+  height: 50%;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+}
+.catalog-layout__content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-4) var(--spacing-3) 0;
+}
+.catalog-layout__content .product-tile { padding: 0; }
+.catalog-layout__content .product-tile__image { min-height: 0; }
+.catalog-layout__content .product-tile__name { margin-top: var(--spacing-2); }
+.catalog-layout__content .product-tile__description { font-size: var(--font-size-caption); }
+.catalog-layout__content .product-tile__price { font-size: var(--font-size-label); }
+.catalog-layout__content .product-tile__price--long { font-size: var(--font-size-small); }
+.catalog-layout__content .product-grid { row-gap: var(--spacing-5); }
+.catalog-layout__content .shop-section { padding-top: 0; }
+
+/* 低于 360 逻辑像素时并排会压缩价签和分页。类目移到上方，依然保持 44 像素以上热区。 */
+@media (max-width: 359px) {
+  .catalog-layout { flex-direction: column; }
+  .catalog-tabs { display: flex; flex-wrap: wrap; flex-basis: auto; }
+  .catalog-tabs .catalog-tabs__item { width: auto; flex: 1 1 auto; }
+  .catalog-tabs__item.shop-button--soft::before { top: auto; bottom: 0; left: 25%; width: 50%; height: var(--size-focus); }
+}

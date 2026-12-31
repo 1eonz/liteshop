@@ -1,6 +1,6 @@
 /** 首页与分类页共用商品检索。可见性在服务器分页前裁剪，前端只展示当前有效身份返回的页面。 */
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, Text, View } from '@tarojs/components';
+import { ScrollView, Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { Department, ProductSummary, ProductsResponse, ShopResponse, StoreBlock } from '@liteshop/shared-types';
 import { useBuyer } from '../../store/session';
@@ -18,7 +18,6 @@ import { productArt } from './artwork';
 import { availableDepartments, catalogBatch, catalogRecovery } from './model';
 import CategoryFilter from './CategoryFilter';
 import CatalogImage from './CatalogImage';
-import next from '../../assets/icons/next.png';
 import './catalog.css';
 
 /** 每个商品卡只持有公开摘要，点击后重新发起详情授权与规格查询。 */
@@ -28,7 +27,7 @@ interface ProductTileProps {
 
 /** 价格显示服务端最低价。不可购买的合规商品仍可查看说明和药学咨询。 */
 function ProductTile({ product }: ProductTileProps) {
-  // 长价签改用正文字号并单独成行，避免货币符号和小数位被箭头挤开。
+  // 长价签改用正文字号并单独成行，避免货币符号和小数位被可售提示挤开。
   const price = formatPrice(product.priceCents);
   const priceClass = price.length > 8 ? 'product-tile__price product-tile__price--long' : 'product-tile__price';
   const art = productArt(product);
@@ -40,7 +39,6 @@ function ProductTile({ product }: ProductTileProps) {
       <View className="product-tile__meta">
         <Text className={priceClass}>{price}</Text>
         <Text className="product-tile__suffix">{product.available ? catalogWords.from : catalogWords.unavailable}</Text>
-        <Image className="shop-chevron product-tile__more" src={next} mode="aspectFit" aria-hidden />
       </View>
     </ShopButton>
   );
@@ -119,6 +117,8 @@ export default function Products({ tab, shop, search, onClearSearch, department,
     </>
   );
   const { list, total, missingArtwork } = results.data;
+  // 仅在完整列表或搜索里展示本次响应的商品总数。精选与横滑只读一批，不能误称它们是全店数量。
+  const heading = department ? catalogWords.department[department] : catalogWords.all;
   const tiles = list.map((item) => <ProductTile key={item.id} product={item} />);
   const single = grid?.type === 'PRODUCT_GRID' && grid.columns === 1;
   const recovery = !list.length && !missingArtwork ? catalogRecovery({
@@ -141,6 +141,12 @@ export default function Products({ tab, shop, search, onClearSearch, department,
   }
   return (
     <View>
+      {paginated && !missingArtwork && !!list.length && (
+        <View className="catalog-summary">
+          <Text className="shop-subtitle">{term ? catalogWords.results : heading}</Text>
+          <Text className="catalog-summary__count">{catalogWords.total(total)}</Text>
+        </View>
+      )}
       {tab === 'catalog' && department && (
         <CategoryFilter categories={results.data.categories ?? []} selected={categoryId} onChange={changeCategory} />
       )}

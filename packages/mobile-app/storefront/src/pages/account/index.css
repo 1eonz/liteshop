@@ -1,0 +1,40 @@
+/* “我的”以店铺身份开头，分开常用操作、经营公示与账号变更。底部延伸底色，保留 tab 上方留白。 */
+.account {
+  margin: 0 calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-8));
+  padding-bottom: var(--spacing-8);
+  background-color: var(--color-background);
+}
+.account > .shop-section, .account__identity {
+  padding: var(--spacing-6) var(--spacing-4);
+  background-color: var(--color-tint);
+}
+.account__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+/* 门店标识不代表买家头像，旁边明确写出本店名称和登录状态。 */
+.account__logo { flex-shrink: 0; width: var(--spacing-12); height: var(--spacing-12); }
+.account > .shop-section .shop-note, .account__identity .shop-note { color: var(--color-accent); }
+
+/* 入口组仅在项间加细分隔线。会员和通知展开后内容留在原组，保持当前阅读顺序。 */
+.account__menu, .account__store, .account .store-switcher {
+  margin-top: var(--spacing-3);
+  padding: 0 var(--spacing-4);
+  background-color: var(--color-paper);
+}
+.account__menu > .store-link, .account__menu > .shop-stack, .account__menu > .member-panel {
+  border-bottom: var(--size-stroke) solid var(--color-line);
+}
+.account__menu > .store-link:last-child { border-bottom: 0; }
+.account__menu > .shop-stack, .account__menu .member-panel > .shop-stack { padding-block: var(--spacing-3); }
+.account__store, .account .store-switcher { padding-block: var(--spacing-4); }
+.account__store .store-disclosure { margin-bottom: 0; }
+.account__logout {
+  width: 100%;
+  margin-top: var(--spacing-3);
+  padding: var(--spacing-3);
+  background-color: var(--color-paper);
+  color: var(--color-danger);
+  border-radius: 0;
+}

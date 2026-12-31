@@ -19,6 +19,8 @@ import { ActionBar, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
 import BottomDrawer from '../../../platform/BottomDrawer';
 import next from '../../../assets/icons/next.png';
+import help from '../../../assets/icons/help.png';
+import cartIcon from '../../../assets/tab/cart.png';
 import SkuPicker from './SkuPicker';
 
 /** 调用方提供当前选择和审核资料。登录后重新查商品期间只允许阅读，不以旧价格继续交易。 */
@@ -167,8 +169,15 @@ export default function PurchaseOptions({
       <ActionBar>
         {!drawer && <Notice text={added ? catalogWords.added : add.error} positive={added} />}
         <View className="product-detail__actions">
-          <ShopButton variant="plain" disabled={busy} onClick={() => setDrawer('contact')}>{catalogWords.contact}</ShopButton>
-          <ShopButton variant="plain" disabled={busy} onClick={() => switchSection('cart')}>{catalogWords.goCart}</ShopButton>
+          {/* 图标和可读名称保留在同一个按钮内，次要导航只占文字所需宽度。 */}
+          <ShopButton variant="plain" disabled={busy} onClick={() => setDrawer('contact')}>
+            <Image src={help} className="shop-icon" mode="aspectFit" aria-hidden />
+            <Text>{catalogWords.contact}</Text>
+          </ShopButton>
+          <ShopButton variant="plain" disabled={busy} onClick={() => switchSection('cart')}>
+            <Image src={cartIcon} className="shop-icon" mode="aspectFit" aria-hidden />
+            <Text>{catalogWords.goCart}</Text>
+          </ShopButton>
           <ShopButton disabled={busy || !canShop} loading={add.busy} variant="soft" onClick={openPurchase}>{catalogWords.add}</ShopButton>
           <ShopButton disabled={busy || !canShop} onClick={openPurchase}>{catalogWords.buy}</ShopButton>
         </View>

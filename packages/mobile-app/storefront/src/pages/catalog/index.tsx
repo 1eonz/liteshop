@@ -12,6 +12,7 @@ import Products from '../../features/catalog/Products';
 import { useBuyer } from '../../store/session';
 import { catalogWords } from '../../words/catalog';
 import { feedback } from '../../words/feedback';
+import './index.css';
 
 /** 当前店铺决定可用分类，页面只维护临时搜索词。 */
 interface CatalogContentProps {
@@ -27,28 +28,31 @@ function CatalogContent({ shop }: CatalogContentProps) {
   return (
     <View>
       {!gated && <SearchField value={query} onChange={setQuery} placeholder={catalogWords.search} />}
-      <View className="catalog-tabs">
-        {[undefined, ...departments].map((item) => (
-          <ShopButton
-            key={item ?? 'all'}
-            variant={department === item ? 'soft' : 'plain'}
-            pressed={department === item}
-            className="catalog-tabs__item"
-            onClick={() => {
-              setQuery('');
-              useBuyer.setState({ department: item });
-            }}
-          >
-            {item ? catalogWords.department[item] : feedback.all}
-          </ShopButton>
-        ))}
+      {!gated && <StoreDisclosure shop={shop} expanded={department === 'OTC'} />}
+      <View className="catalog-layout">
+        <View className="catalog-tabs">
+          {[undefined, ...departments].map((item) => (
+            <ShopButton
+              key={item ?? 'all'}
+              variant={department === item ? 'soft' : 'plain'}
+              pressed={department === item}
+              className="catalog-tabs__item"
+              onClick={() => {
+                setQuery('');
+                useBuyer.setState({ department: item });
+              }}
+            >
+              {item ? catalogWords.department[item] : feedback.all}
+            </ShopButton>
+          ))}
+        </View>
+        {/* 侧栏仅列可进入的类目。声明未通过时右侧只放条件说明，不创建商品列表或数量查询。 */}
+        <View className="catalog-layout__content">
+          {gated ? <AgePanel onDismiss={() => useBuyer.setState({ department: undefined })} /> : (
+            <Products tab="catalog" shop={shop} search={query} onClearSearch={() => setQuery('')} department={department} />
+          )}
+        </View>
       </View>
-      {gated ? <AgePanel onDismiss={() => useBuyer.setState({ department: undefined })} /> : (
-        <>
-          <StoreDisclosure shop={shop} expanded={department === 'OTC'} />
-          <Products tab="catalog" shop={shop} search={query} onClearSearch={() => setQuery('')} department={department} />
-        </>
-      )}
     </View>
   );
 }

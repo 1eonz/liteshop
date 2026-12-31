@@ -1,12 +1,14 @@
 /** 结算阶段只提交省份和选择来试算，手填内容不自动保存到地址簿。 */
 import { useState } from 'react';
-import { Text, View } from '@tarojs/components';
+import { Image, Text, View } from '@tarojs/components';
+import pin from '../../../assets/icons/address.png';
+import next from '../../../assets/icons/next.png';
 import type { Address, QuoteResponse } from '@liteshop/shared-types';
 import AddressFields from '../../../features/address/AddressFields';
 import { addressError, addressSummary, cleanAddress } from '../../../features/address/model';
 import { useAddresses } from '../../../features/address/useAddresses';
 import { useAddressChoice } from '../../../features/address/useAddressChoice';
-import { Notice } from '../../../components/Feedback';
+import { ActionBar, Notice } from '../../../components/Feedback';
 import ShopButton from '../../../components/ShopButton';
 import { checkoutService } from '../../../services/checkout';
 import { useDebounceAction } from '../../../hooks/useDebounceAction';
@@ -57,7 +59,7 @@ export default function DeliveryForm({ selection, value, campaignId, onChange, o
   }
 
   return (
-    <View>
+    <View className="checkout-delivery">
       {/* 地址簿较慢时允许手填。后到的清单仅供主动选择，绝不自动覆盖已输入的收件信息。 */}
       {addresses.isPending && <Text className="shop-note" aria-live="polite">{addressWords.loading}</Text>}
       {addresses.isError && (
@@ -66,11 +68,14 @@ export default function DeliveryForm({ selection, value, campaignId, onChange, o
       )}
       {/* 复核失败时仅保留本人的手填草稿，不能用上轮缓存重新列出旧地址簿。 */}
       {addresses.isSuccess && !!addresses.data.items.length && (
-        <View className="shop-section shop-stack">
+        <View className="shop-section">
           <Text className="shop-subtitle">{addressWords.saved}</Text>
           {addresses.data.items.map((address) => (
-            <ShopButton key={address.id} disabled={quote.busy || picker.choosing} variant="soft" onClick={() => edit(address)}>
-              {address.isDefault ? addressWords.standard + ' · ' : ''}{addressSummary(address)}
+            <ShopButton key={address.id} className="checkout-delivery__saved" disabled={quote.busy || picker.choosing}
+              variant="plain" onClick={() => edit(address)}>
+              <Image className="shop-icon" src={pin} mode="aspectFit" aria-hidden />
+              <Text className="shop-grow">{address.isDefault ? addressWords.standard + ' · ' : ''}{addressSummary(address)}</Text>
+              <Image className="shop-chevron" src={next} mode="aspectFit" aria-hidden />
             </ShopButton>
           ))}
         </View>
@@ -78,12 +83,14 @@ export default function DeliveryForm({ selection, value, campaignId, onChange, o
       <AddressFields value={value} disabled={quote.busy} picker={picker} onChange={edit} />
       <Text className="shop-note">{addressWords.transient}</Text>
       <Text className="shop-note">{checkoutWords.beforeQuote}</Text>
-      <Notice text={invalid || quote.error} />
-      <View className="shop-actions">
-        <ShopButton loading={quote.busy} disabled={picker.choosing || quote.cooling} onClick={estimate}>
+      {/* 核算与最终确认分步挂载，共用底部操作栏。长地址簿下，错误也要靠近刚刚点击的核算按钮。 */}
+      <ActionBar>
+        <Notice text={invalid || quote.error} />
+        <ShopButton className="checkout-delivery__estimate" loading={quote.busy}
+          disabled={picker.choosing || quote.cooling} onClick={estimate}>
           {checkoutWords.quote}
         </ShopButton>
-      </View>
+      </ActionBar>
     </View>
   );
 }

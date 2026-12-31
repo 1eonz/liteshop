@@ -4,6 +4,8 @@ import { Text, View } from '@tarojs/components';
 import { useQuery } from '@tanstack/react-query';
 import type { MembershipUpdate, QuoteResponse } from '@liteshop/shared-types';
 import ShopButton from '../../components/ShopButton';
+import coupon from '../../assets/icons/coupon.png';
+import StoreLink from '../store/StoreLink';
 import { Notice, Waiting } from '../../components/Feedback';
 import { usePageReadable } from '../../hooks/usePageActive';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
@@ -52,13 +54,17 @@ export default function MemberPanel({ quote, disabled = false, onPick }: MemberP
     });
   }
 
+  /** 切换可见性时清理上次未提交的退会确认和操作错误，避免重开面板仍停在确认步骤。 */
+  function togglePanel() {
+    setLeaving(false);
+    action.clearError();
+    setExpanded(!expanded);
+  }
+
   return (
-    <View className="shop-stack">
-      <ShopButton variant="soft" disabled={disabled || action.busy} onClick={() => {
-        setLeaving(false);
-        action.clearError();
-        setExpanded(!expanded);
-      }}>{expanded ? close : heading}</ShopButton>
+    <View className="member-panel">
+      <StoreLink icon={coupon} title={expanded ? close : heading}
+        disabled={disabled || action.busy} expanded={expanded} onClick={togglePanel} />
       {expanded && active && (
         <View className="shop-stack">
           {query.isFetching && <Waiting />}

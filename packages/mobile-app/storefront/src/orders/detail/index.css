@@ -4,9 +4,10 @@
   padding: var(--spacing-3) var(--spacing-4);
   margin-inline: calc(-1 * var(--spacing-4));
 }
-.order-overview-heading .shop-pill { background: var(--color-paper); }
+.order-overview-heading__state .shop-pill { background: var(--color-paper); margin-right: auto; }
 .order-overview-heading .shop-note { color: var(--color-text); }
-.order-overview-heading .shop-row + .shop-row { margin-top: var(--spacing-3); }
+/* 收货摘要和订单金额可各自换行。总额始终和原单核实的退款信息相邻。 */
+.order-overview-heading__amount { margin-top: var(--spacing-4); }
 .order-steps { display: flex; padding: var(--spacing-2) 0; }
 .order-step {
   flex: 1;

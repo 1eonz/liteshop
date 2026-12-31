@@ -1,0 +1,8 @@
+/* 地址摘要保留原有手机号遮罩。默认标记按内容宽度展示，长楼栋或房号可完整换行。 */
+.address-book { padding-top: var(--spacing-3); }
+.address-book .address-book__item { padding: var(--spacing-2) 0; }
+.address-book__summary { display: block; line-height: 1.7; overflow-wrap: anywhere; }
+.address-book__item .shop-pill { display: inline-block; margin-bottom: var(--spacing-2); }
+/* 将两个常用操作与二次确认分开。默认删除入口弱于编辑，确认时仍由原危险按钮警示。 */
+.address-book__actions { display: flex; justify-content: flex-end; gap: var(--spacing-5); }
+.address-book__delete { color: var(--color-muted); }

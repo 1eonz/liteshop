@@ -61,20 +61,20 @@ function PublicSpecifications({ product }: ItemInformationProps) {
 function ItemInformation({ product }: ItemInformationProps) {
   const otc = product.department === 'OTC';
   return (
-    <View className="shop-section shop-stack">
+    <View className="shop-section product-detail__info">
       {product.warning && <Notice text={product.warning} />}
       <Text className="shop-subtitle">{catalogWords.details}</Text>
-      <Text>{product.description}</Text>
+      <Text className="product-detail__description">{product.description}</Text>
       {otc && (
         <>
-          <Text>{catalogWords.approvalNo} · {product.approvalNo}</Text>
-          <Text>{catalogWords.manufacturer} · {product.manufacturer}</Text>
+          <Text className="product-detail__description">{catalogWords.approvalNo} · {product.approvalNo}</Text>
+          <Text className="product-detail__description">{catalogWords.manufacturer} · {product.manufacturer}</Text>
           <Text className="shop-subtitle">{catalogWords.instructions}</Text>
-          <Text>{product.instructions}</Text>
+          <Text className="product-detail__description">{product.instructions}</Text>
         </>
       )}
       <Text className="shop-subtitle">{catalogWords.returns}</Text>
-      <Text>{product.returnPolicy}</Text>
+      <Text className="product-detail__description">{product.returnPolicy}</Text>
     </View>
   );
 }

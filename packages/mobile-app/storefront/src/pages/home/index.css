@@ -95,3 +95,12 @@
   margin: var(--spacing-3) 0 var(--spacing-2);
 }
 .guide-heading__more { font-size: var(--font-size-small); gap: var(--spacing-1); }
+
+/* 双列与单列商品图铺满卡面。内文与价签保持同一左边线，间距不依赖副标题长度。 */
+.shop-page--home .product-tile__image {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.shop-page--home .product-tile__name,
+.shop-page--home .product-tile__description,
+.shop-page--home .product-tile__meta { margin-inline: var(--spacing-3); }
+.shop-page--home .catalog-summary { margin-top: var(--spacing-5); }

@@ -36,7 +36,7 @@ export default function StoreDisclosure({ shop, expanded }: StoreDisclosureProps
         )}
       </View>
       {(expanded || opened) && (
-        <View className="shop-stack">
+        <View className="store-disclosure__details">
           {shop.privateEnabled && shop.privateUntil && (
             <Text className="shop-note">{storeWords.privateUntil} {localTime(shop.privateUntil)}</Text>
           )}

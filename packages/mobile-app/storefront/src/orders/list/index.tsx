@@ -1,6 +1,7 @@
 /** 买家订单列表不显示商品名、图片、地址或服务正文。切换状态重新从第一页查询。 */
 import { useState } from 'react';
-import { Text, View } from '@tarojs/components';
+import { Image, Text, View } from '@tarojs/components';
+import next from '../../assets/icons/next.png';
 import { useQuery } from '@tanstack/react-query';
 import type { OrderStatus, OrderSummary } from '@liteshop/shared-types';
 import StoreScreen from '../../features/store/StoreScreen';
@@ -40,17 +41,19 @@ function OrderOverview({ summary }: OrderOverviewProps) {
         <Text>{orderWords.payments[summary.paymentStatus]}</Text>
         <Text>{pending ? orderWords.deadline : orderWords.created} {localTime(pending ? summary.expiresAt : summary.createdAt)}</Text>
       </View>
-      <View className="shop-row">
-        <Text className="shop-note">{feedback.count(summary.itemCount)}</Text>
-        <Text className="shop-price">{formatPrice(summary.totalCents)}</Text>
-      </View>
       {/* 部分退款仍为已支付，额外显示服务端已核实累计额，不能据此推断订单已全退。 */}
       {summary.refundedCents !== undefined && summary.refundedCents > 0 && (
         <Text className="shop-note">{orderWords.refunded} {formatPrice(summary.refundedCents)}</Text>
       )}
-      <View className="order-overview__actions">
-        <ShopButton variant={pending ? 'solid' : 'soft'} onClick={() => openScene('order', summary.id)}>
-          {orderWords.detail}
+      {/* 汇总金额与查看入口放在同一行。此处仅跳转，避免把查看误认为直接付款操作。 */}
+      <View className="shop-row">
+        <View className="order-overview__amount">
+          <Text className="shop-note">{feedback.count(summary.itemCount)}</Text>
+          <Text className="shop-price">{formatPrice(summary.totalCents)}</Text>
+        </View>
+        <ShopButton className="order-overview__detail" variant="plain" onClick={() => openScene('order', summary.id)}>
+          <Text>{orderWords.detail}</Text>
+          <Image className="shop-chevron" src={next} mode="aspectFit" aria-hidden />
         </ShopButton>
       </View>
     </View>

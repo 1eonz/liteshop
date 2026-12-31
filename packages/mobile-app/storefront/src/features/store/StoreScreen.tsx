@@ -20,6 +20,14 @@ import StoreSwitcher from './StoreSwitcher';
 import { useDeparture } from './useDeparture';
 import { useStoreReview } from './useStoreReview';
 
+// 四个 tab 使用各自的页面样式作用域。二级页只使用公共基线，避免套用购物车和首页的底色。
+const tabStyles = {
+  home: 'shop-page shop-page--home',
+  catalog: 'shop-page shop-page--catalog',
+  cart: 'shop-page shop-page--cart',
+  account: 'shop-page shop-page--account',
+};
+
 /** tab 决定使用一级抬头或二级返回入口。需要买家身份的场景在登录前不会挂载真实内容。 */
 interface StoreScreenProps {
   tab?: 'home' | 'catalog' | 'cart' | 'account';
@@ -64,7 +72,7 @@ export default function StoreScreen(props: StoreScreenProps) {
 
   // Taro H5 的自定义元素样式可能覆盖 hidden 属性。显式隐藏内容区，确保旧控件不能显示或聚焦。
   return (
-    <View className={tab === 'home' ? 'shop-page shop-page--home' : 'shop-page'} style={{ display: visible ? '' : 'none' }}>
+    <View className={tab ? tabStyles[tab] : 'shop-page'} style={{ display: visible ? '' : 'none' }}>
       {tab && <TabRefresh onRefresh={refresh} />}
       {/* 首页正常展示时由布局放置带搜索的店铺抬头，加载失败仍需保留服务与定位信息。 */}
       {tab && (tab !== 'home' || !revealed) && <ShopHeader title={tab === 'home' ? undefined : messages[tab]} name={store?.name} />}

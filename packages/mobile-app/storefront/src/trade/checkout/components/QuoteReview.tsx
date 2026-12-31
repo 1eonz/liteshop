@@ -1,6 +1,7 @@
 /** 确认环节持有报价、独立条款和一次提交。网络结果未知时冻结原意图，避免更换参数产生重复订单。 */
 import { useEffect, useState } from 'react';
-import { Text, View } from '@tarojs/components';
+import { Image, Text, View } from '@tarojs/components';
+import pin from '../../../assets/icons/address.png';
 import { useQuery } from '@tanstack/react-query';
 import type { Address, OrderCreate, QuoteResponse } from '@liteshop/shared-types';
 import { ActionBar, Choice, Notice } from '../../../components/Feedback';
@@ -105,16 +106,19 @@ export default function QuoteReview({ quote, address, selection, campaignId, onP
   }
 
   return (
-    <View>
-      <View className="shop-section">
-        <Text className="shop-subtitle">{addressWords.current}</Text>
-        <Text className="shop-note">{addressSummary(address)}</Text>
-        <ShopButton variant="plain" disabled={locked} onClick={onChange}>{checkoutWords.changeAddress}</ShopButton>
+    <View className="checkout-review">
+      <View className="shop-section checkout-review__address">
+        <View className="shop-row">
+          <Image className="shop-icon" src={pin} mode="aspectFit" aria-hidden />
+          <Text className="shop-subtitle shop-grow">{addressWords.current}</Text>
+          <ShopButton variant="plain" disabled={locked} onClick={onChange}>{checkoutWords.changeAddress}</ShopButton>
+        </View>
+        <Text>{addressSummary(address)}</Text>
         <Text className="shop-note">{checkoutWords.quoteUntil} {localTime(quote.expiresAt)}</Text>
       </View>
       <OrderGroups groups={quote.groups} totals={quote} />
       {dailyQuote(quote) && (
-        <View className="shop-section">
+        <View className="shop-section checkout-review__offers">
           <MemberPanel quote={quote} disabled={locked} onPick={onPick} />
           {campaignId && <ShopButton variant="plain" disabled={locked} onClick={() => onPick()}>{memberWords.remove}</ShopButton>}
         </View>
@@ -140,6 +144,7 @@ export default function QuoteReview({ quote, address, selection, campaignId, onP
         <Text className="shop-price">{checkoutWords.due} {formatPrice(quote.totalCents)}</Text>
         <ShopButton
           disabled={!allowed || submit.cooling || (!unknown && (expired || Boolean(submit.error)))}
+          className="checkout-review__submit"
           loading={submit.busy}
           onClick={placeOrder}
         >

@@ -14,6 +14,8 @@ import { feedback } from '../../words/feedback';
 import { addressWords } from '../../words/address';
 import { errorText } from '../../api/protocol';
 import { useDebounceAction } from '../../hooks/useDebounceAction';
+import { messages } from '../../i18n';
+import './index.css';
 
 /** 表单与目标编号一起保留，取消编辑时整份丢弃。 */
 interface Draft {
@@ -101,12 +103,13 @@ function AddressBook() {
   );
   if (addresses.isFetching) return <Waiting />;
   return (
-    <View className="shop-stack">
+    <View className="address-book shop-stack">
+      <Text className="shop-title">{messages.addresses}</Text>
       {addresses.data.items.length === 0 && <Text className="shop-note">{addressWords.empty}</Text>}
       {addresses.data.items.map((address) => (
-        <View key={address.id} className="shop-section">
+        <View key={address.id} className="shop-section address-book__item">
           {address.isDefault && <Text className="shop-pill">{addressWords.standard}</Text>}
-          <Text className="shop-subtitle">{addressSummary(address)}</Text>
+          <Text className="address-book__summary">{addressSummary(address)}</Text>
           {removing === address.id ? (
             <>
               <Text className="shop-note">{addressWords.deleteHint}</Text>
@@ -117,9 +120,10 @@ function AddressBook() {
               </View>
             </>
           ) : (
-            <View className="shop-actions">
+            <View className="address-book__actions">
               <ShopButton variant="plain" disabled={remove.busy} onClick={() => editAddress(address)}>{feedback.edit}</ShopButton>
-              <ShopButton variant="plain" disabled={remove.busy} onClick={() => setRemoving(address.id)}>{feedback.delete}</ShopButton>
+              <ShopButton variant="plain" className="address-book__delete"
+                disabled={remove.busy} onClick={() => setRemoving(address.id)}>{feedback.delete}</ShopButton>
             </View>
           )}
         </View>

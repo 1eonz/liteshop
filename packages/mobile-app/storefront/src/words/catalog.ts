@@ -1,5 +1,8 @@
 /** 商品选购与药品专用提示，具体描述、价格、库存和警示由本店审核资料返回。 */
 export const catalogWords = {
+  results: '搜索结果',
+  // 同一店铺当前可见分类与筛选下的商品总数，单位是商品条目，不代表库存。
+  total: (count: number) => '共 ' + count + ' 款',
   search: '搜索商品名称', featured: '精选商品', all: '全部商品', allGroups: '全部分组', none: '没有找到商品',
   noneHint: '试试其他关键词，或清空搜索继续浏览。', clearSearch: '清空搜索',
   groupEmpty: '这个分组暂时没有商品', groupHint: '可以查看当前分类下的其他商品。', showGroups: '查看全部分组',

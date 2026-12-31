@@ -19,7 +19,7 @@ export default function StoreSwitcher({ current, busy, onConfirm }: StoreSwitche
   const alternatives = __APPROVED_SHOPS__.filter(({ code }) => code !== current);
   const next = alternatives.find(({ code }) => pending === code);
   return (
-    <View className="shop-stack">
+    <View className="shop-stack store-switcher">
       <Text className="shop-note">{storeWords.switchHint}</Text>
       {next ? (
         <>
