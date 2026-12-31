@@ -1,7 +1,109 @@
-/* 将图片限制在可用宽度的一部分，为长规格、数量与移除保留可换行的区域。 */
-.cart-entry { display: flex; gap: var(--spacing-3); align-items: center; padding: var(--spacing-3) 0; }
-/* 同组条目间使用分割线，受阻组仍与可选购物车分开展示。 */
-.cart-entry + .cart-entry { border-top: var(--size-stroke) solid var(--color-line); }
-.cart-entry__art { width: var(--spacing-24); max-width: 28%; height: var(--spacing-24); border-radius: var(--radius-md); }
-.cart-entry__title { justify-content: flex-start; text-align: left; color: var(--color-text); font-weight: var(--font-weight-heading); }
+/* 标题与导航同为白底，清单区域用浅灰衬出每行商品，不为短列表人为增加滚动距离。 */
+.shop-page--cart { background: var(--color-background); }
+.shop-page--cart .shop-header {
+  background: var(--color-paper);
+  margin: calc(-1 * var(--spacing-2)) calc(-1 * var(--spacing-4)) 0;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-bottom: var(--size-stroke) solid var(--color-line);
+}
+.shop-page--cart .shop-header__name { font-size: var(--font-size-title); }
+
+/* 分区底色延伸到页面边缘，白底商品行在同一基线上排布。抬头和行勾选共享左侧触摸列。 */
+.cart-group {
+  margin: 0 calc(-1 * var(--spacing-4));
+  padding: 0 var(--spacing-3) var(--spacing-3);
+  background: var(--color-background);
+}
+.cart-group__heading {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding: var(--spacing-1) 0;
+}
+.cart-group__count { margin-left: var(--spacing-3); font-size: var(--font-size-small); color: var(--color-muted); }
+.cart-group--blocked .cart-group__heading { padding-left: var(--spacing-3); }
+
+/* 外层始终保证触摸尺寸。实心勾表示全选，横线表示部分选中，空心圈表示未选。 */
+.cart-choice { flex-shrink: 0; color: var(--color-text); font-weight: var(--font-weight-heading); }
+.cart-choice__target {
+  display: flex;
+  flex: 0 0 var(--size-touch);
+  height: var(--size-touch);
+  align-items: center;
+  justify-content: center;
+}
+.cart-choice__mark {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border: var(--size-stroke) solid var(--color-muted);
+  border-radius: var(--radius-pill);
+}
+.cart-choice__mark--active { background: var(--color-accent); border-color: var(--color-accent); }
+.cart-choice__symbol { width: var(--size-chevron); height: var(--size-chevron); }
+.cart-choice.shop-button--blocked .cart-choice__mark--active { background: var(--color-muted); border-color: var(--color-muted); }
+
+/* 缩略图靠左，规格与单价靠同一条纵线。用流式宽度照顾小屏，三位数以上的单价可独占一行。 */
+.cart-entry {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) 0;
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+}
+.cart-entry + .cart-entry { margin-top: var(--spacing-3); }
+.cart-entry__art {
+  flex-shrink: 0;
+  width: 24%;
+  max-width: calc(var(--size-touch) * 2);
+  height: auto;
+  aspect-ratio: 1;
+  margin-right: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+.cart-entry__heading, .cart-entry__amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.cart-entry__heading { align-items: flex-start; }
+.cart-entry__title {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-1);
+  color: var(--color-text);
+  text-align: left;
+}
+.cart-entry__name { font-weight: var(--font-weight-heading); }
+.cart-entry__sku { font-size: var(--font-size-small); color: var(--color-muted); }
+/* 图标靠近标题行末，向留白扩展点击范围，避免压缩标题。 */
+.cart-entry__remove {
+  flex-shrink: 0;
+  margin-right: calc(-1 * var(--spacing-3));
+  margin-top: calc(-1 * var(--spacing-2));
+}
+.cart-entry__remove.shop-button--blocked { opacity: var(--opacity-disabled); }
+.cart-entry__amount { flex-wrap: wrap; margin-top: var(--spacing-1); }
+.cart-entry__price { color: var(--color-accent); font-weight: var(--font-weight-heading); font-size: var(--font-size-label); }
+.cart-entry__amount .quantity-input { margin-left: auto; }
 .cart-entry__blocked { display: block; color: var(--color-danger); font-size: var(--font-size-small); }
+
+/* 小屏先收紧图片和边距。加减按钮仍保持原尺寸，长价格才换行。 */
+@media (max-width: 22em) {
+  .cart-group { padding-inline: var(--spacing-2); }
+  .cart-entry__art { width: var(--spacing-16); margin-right: var(--spacing-2); }
+  .cart-entry__amount .quantity-input { margin-right: calc(-1 * var(--spacing-2)); }
+}
+
+/* 费用和件数始终留在结算按钮旁，状态变化在同一个区域播报，保留大字换行能力。 */
+.cart-total { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-small); }
+.cart-total__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--spacing-2); }
+.cart-total__hint { display: block; color: var(--color-muted); font-size: var(--font-size-caption); }
+/* 文字放大导致金额与按钮拆行时，主操作仍停靠右侧。 */
+.cart-submit { flex: 0 0 auto; margin-left: auto; min-width: var(--size-cover); font-size: var(--font-size-label); }

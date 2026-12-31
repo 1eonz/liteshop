@@ -8,7 +8,7 @@ import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import { useBuyer } from '../../store/session';
 import { errorText } from '../../api/protocol';
-import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../../features/cart/model';
+import { cartCheckState, isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../../features/cart/model';
 import { messages } from '../../i18n';
 import { feedback } from '../../words/feedback';
 import { cartWords } from '../../words/cart';
@@ -16,6 +16,7 @@ import { storeWords } from '../../words/store';
 import { formatPrice } from '../../utils/display';
 import { switchSection } from '../../navigation';
 import CartEntry from './components/CartEntry';
+import CartChoice from './components/CartChoice';
 import { useCart } from './useCart';
 import './index.css';
 
@@ -68,7 +69,8 @@ function BuyerCart({ shop }: BuyerCartProps) {
   const usable = lines.filter((line) => !line.blockedReason);
   const blocked = lines.filter((line) => line.blockedReason);
   const { items, count, cents } = summarizeCart(lines, excluded);
-  const all = usable.length === items.length;
+  const selection = cartCheckState(items.length, usable.length);
+  const availableCount = usable.reduce((total, line) => total + line.quantity, 0);
   const tooMany = items.length > 50;
   const conflicts = productLimitConflicts(usable, excluded);
   const overLimit = conflicts.length > 0;
@@ -77,12 +79,16 @@ function BuyerCart({ shop }: BuyerCartProps) {
     <>
       <Notice text={message} onRetry={reload} retrying={cart.isFetching} />
       {!!usable.length && (
-        <View className="shop-section">
-          <View className="shop-row">
-            <Text className="shop-subtitle">{cartWords.allowed}</Text>
-            <ShopButton variant="plain" disabled={disabled} onClick={() => setExcluded(all ? usable.map((line) => line.skuId) : [])}>
-              {all ? cartWords.undoAll : cartWords.selectAll}
-            </ShopButton>
+        <View className="cart-group">
+          <View className="cart-group__heading">
+            <CartChoice
+              checked={selection}
+              disabled={disabled}
+              caption={cartWords.selectAll}
+              label={selection === true ? cartWords.undoAll : cartWords.selectAll}
+              onChange={(checked) => setExcluded(checked ? [] : usable.map((line) => line.skuId))}
+            />
+            <Text className="cart-group__count">{cartWords.allowed} · {feedback.count(availableCount)}</Text>
           </View>
           {conflicts.map((group) => (
             <Notice key={group.productId} text={cartWords.productLimit(group.title, group.count, group.limit)} />
@@ -91,24 +97,27 @@ function BuyerCart({ shop }: BuyerCartProps) {
         </View>
       )}
       {!!blocked.length && (
-        <View className="shop-section">
-          <Text className="shop-subtitle">{cartWords.blocked}</Text>
+        <View className="cart-group cart-group--blocked">
+          <Text className="cart-group__heading shop-subtitle">{cartWords.blocked}</Text>
           {blocked.map(renderLine)}
           {/* 旧声明可能提前失效。只为服务端已遮蔽的专区行提供重申，不把普通库存不足解释成撤权。 */}
           {shop.privateEnabled && blocked.some((line) => line.department === 'PRIVATE' && (!pass || !line.productId)) &&
             <AgePanel onDismiss={() => switchSection('home')} />}
         </View>
       )}
-      {tooMany && <Notice text={cartWords.overLimit} />}
       <ActionBar tab>
-        <View aria-live="polite">
-          {saving && <Text className="shop-note">{cartWords.saving}</Text>}
-          <Text>{cartWords.summary} </Text>
-          <Text className="shop-price">{formatPrice(cents)}</Text>
-          <Text className="shop-note">{feedback.count(count)} · {cartWords.shipping}</Text>
+        <View className="cart-total" aria-live="polite">
+          <View className="cart-total__price">
+            <Text>{cartWords.summary}</Text>
+            <Text className="shop-price">{formatPrice(cents)}</Text>
+          </View>
+          <Text className="cart-total__hint">
+            {saving ? cartWords.saving : cartWords.selected(count) + ' · ' + cartWords.shipping}
+          </Text>
+          {tooMany && <Text className="cart-entry__blocked">{cartWords.overLimit}</Text>}
           {overLimit && <Text className="cart-entry__blocked">{cartWords.adjust}</Text>}
         </View>
-        <ShopButton loading={navigating} disabled={!count || tooMany || overLimit || disabled} onClick={() => checkout(items)}>
+        <ShopButton className="cart-submit" loading={navigating} disabled={!count || tooMany || overLimit || disabled} onClick={() => checkout(items)}>
           {cartWords.checkout}
         </ShopButton>
       </ActionBar>

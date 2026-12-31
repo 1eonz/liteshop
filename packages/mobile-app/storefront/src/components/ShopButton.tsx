@@ -8,8 +8,8 @@ interface ShopButtonProps {
   onClick: () => void;
   variant?: 'solid' | 'plain' | 'soft' | 'danger';
   label?: string;
-  /** 只在切换型选项上提供按下状态，普通操作按钮不声明可切换。 */
-  pressed?: boolean;
+  /** 切换按钮用 mixed 表达部分勾选，普通操作按钮不声明选中状态。 */
+  pressed?: boolean | 'mixed';
   className?: string;
   disabled?: boolean;
   loading?: boolean;

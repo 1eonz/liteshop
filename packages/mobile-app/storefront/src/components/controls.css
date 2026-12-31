@@ -55,13 +55,21 @@
   border-radius: var(--radius-sm);
   padding: var(--spacing-1) var(--spacing-2);
 }
+/* 操作栏相对于页面可用区域吸底。层级低于系统抽屉，宽屏预览沿正文居中。 */
 .shop-bar {
-  position: sticky;
+  position: fixed;
+  z-index: 1;
   bottom: 0;
-  padding: var(--spacing-3) 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  max-width: var(--size-frame);
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-4);
   background-color: var(--color-paper);
   border-top: var(--size-stroke) solid var(--color-line);
 }
+/* 同一安全区只留一次。原生 tab 页的安全区由宿主导航占用。 */
 .shop-bar--safe { padding-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom)); }
 .shop-choice { width: 100%; justify-content: flex-start; font-size: var(--font-size-small); text-align: left; color: var(--color-text); }
 .shop-choice__mark {
@@ -73,6 +81,16 @@
   border-radius: var(--radius-sm);
 }
 .shop-choice__mark--checked { color: var(--color-paper); background-color: var(--color-accent); }
-.quantity-input { border-radius: var(--radius-md); background-color: var(--color-background); }
+/* 数量和按钮等高对齐，浅底只衬在数字背后，保留加减按钮各自完整的触控范围。 */
+.quantity-input { gap: 0; }
 .quantity-input .shop-button { font-size: var(--font-size-title); }
-.quantity-input__value { min-width: var(--spacing-5); text-align: center; font-weight: var(--font-weight-heading); }
+.quantity-input .shop-button--blocked { opacity: var(--opacity-disabled); }
+.quantity-input__value {
+  min-width: var(--spacing-8);
+  line-height: 2;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading);
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}

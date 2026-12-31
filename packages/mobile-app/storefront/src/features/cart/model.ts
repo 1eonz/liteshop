@@ -48,6 +48,12 @@ export function isOtcEditBlocked(line: Pick<CartLine, 'department'>, pharmacistO
   return line.department === 'OTC' && !pharmacistOnDuty;
 }
 
+/** 按不同规格数判断全选，不能用件数代替。已选两件同款不代表已选两种规格。 */
+export function cartCheckState(selected: number, available: number): boolean | 'mixed' {
+  if (!available || !selected) return false;
+  return selected === available || 'mixed';
+}
+
 /** 以排除集合记录用户取消的勾选，默认选中当前全部可结算行，清空或换店后重新生成。 */
 export function summarizeCart(lines: CartLine[], excluded: string[]) {
   const items: LineInput[] = [];

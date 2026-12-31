@@ -59,7 +59,10 @@
   width: 100%;
   max-width: var(--size-frame);
   margin-inline: auto;
+  margin-bottom: 0;
 }
+/* Taro 默认在外层 margin 和每一项都附加安全区。统一交给导航背景，避免叠加或遮住结算栏。 */
+.taro-tabbar__tabbar-bottom .weui-tabbar__item { padding-bottom: var(--spacing-1); }
 .taro-tabbar__tabbar-bottom .weui-tabbar {
   position: relative;
   height: auto;

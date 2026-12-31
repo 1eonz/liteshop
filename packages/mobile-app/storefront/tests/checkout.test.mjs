@@ -4,7 +4,7 @@ import test from 'node:test';
 import { availableDepartments, currentSku, quantityLimit } from '../src/features/catalog/model.ts';
 import { addressError, addressSummary, cleanAddress, fieldLimits } from '../src/features/address/model.ts';
 import { addressWords } from '../src/words/address.ts';
-import { cartAvailability, isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
+import { cartAvailability, cartCheckState, isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
 import { hasConsents, prepareOrder } from '../src/trade/checkout/model.ts';
 import { hasHiddenGroup, permitsRefund, permitsReturn, secondsLeft } from '../src/features/orders/model.ts';
 import { formatPrice, localTime } from '../src/utils/display.ts';
@@ -92,6 +92,20 @@ test('只传本单允许的六项收货信息，逐字段校验并在摘要隐�
   const label = addressSummary(address);
   assert.equal(label.includes(address.phone), false);
   assert.ok(label.includes('138****0000'));
+});
+
+test('购物车全选按可用规格判断，半选后取消全部与没有可选项都显示空圈', () => {
+  // 第一种规格有两件，恰好等于可选规格数。只按件数判断会误报全选。
+  const lines = [
+    { skuId: 'first', priceCents: 1999, quantity: 2 },
+    { skuId: 'second', priceCents: 100, quantity: 1 },
+    { skuId: 'blocked', blockedReason: '停售', priceCents: 999, quantity: 1 },
+  ];
+  const partial = summarizeCart(lines, ['second']);
+  assert.equal(cartCheckState(partial.items.length, 2), 'mixed');
+  assert.equal(cartCheckState(summarizeCart(lines, []).items.length, 2), true);
+  assert.equal(cartCheckState(summarizeCart(lines, ['first', 'second']).items.length, 2), false);
+  assert.equal(cartCheckState(0, 0), false);
 });
 
 test('购物车不计入受阻或取消的行，数量和价签均以服务端整数分计算', () => {

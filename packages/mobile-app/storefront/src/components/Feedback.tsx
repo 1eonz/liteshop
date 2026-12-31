@@ -3,6 +3,7 @@ import { Text, View } from '@tarojs/components';
 import type { ReactNode } from 'react';
 import { feedback } from '../words/feedback';
 import ShopButton from './ShopButton';
+import ActionDock from '../platform/ActionDock';
 
 /** 错误原因及可选恢复入口，未出现错误时不占据空间。 */
 interface NoticeProps {
@@ -35,16 +36,8 @@ export function Waiting() {
   );
 }
 
-/** 多步表单和交易页的按钮区随内容换行，避免挡住正文和系统底部手势区域。 */
-interface ActionBarProps {
-  children: ReactNode;
-  tab?: boolean;
-}
-
-/** tab 页安全区由系统处理，非 tab 页只补一次环境安全区。 */
-export function ActionBar({ children, tab }: ActionBarProps) {
-  return <View className={tab ? 'shop-bar' : 'shop-bar shop-bar--safe'}>{children}</View>;
-}
+/** 页面复用同一个底部操作区。平台负责吸底、测量并给滚动正文留出实际高度。 */
+export { ActionDock as ActionBar };
 
 /** 受控多选项，关联文本和状态可同时点击，不使用伪造的 div 点击区域。 */
 interface ChoiceProps {
