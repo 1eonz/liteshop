@@ -1,7 +1,5 @@
 /** 购物车页面以服务端回传清单为准。选中状态只在本次访问内生效，禁止对受阻项报价。 */
-import { useState } from 'react';
 import { Text, View } from '@tarojs/components';
-import { useQuery } from '@tanstack/react-query';
 import type { CartLine, ShopResponse } from '@liteshop/shared-types';
 import EmptyState from '../../components/EmptyState';
 import ShopButton from '../../components/ShopButton';
@@ -9,53 +7,29 @@ import { ActionBar, Notice, Waiting } from '../../components/Feedback';
 import StoreScreen from '../../features/store/StoreScreen';
 import { AgePanel } from '../../features/store/Access';
 import { useBuyer } from '../../store/session';
-import { usePageReadable } from '../../hooks/usePageActive';
-import { queryClient } from '../../api/query';
 import { errorText } from '../../api/protocol';
 import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../../features/cart/model';
-import { useDebounceAction } from '../../hooks/useDebounceAction';
-import { cartService } from '../../services/cart';
 import { messages } from '../../i18n';
 import { feedback } from '../../words/feedback';
 import { cartWords } from '../../words/cart';
 import { storeWords } from '../../words/store';
 import { formatPrice } from '../../utils/display';
-import { openCheckout, switchSection } from '../../navigation';
+import { switchSection } from '../../navigation';
 import CartEntry from './components/CartEntry';
+import { useCart } from './useCart';
 import './index.css';
-
-/** 前端操作意图，不带目标数量表示移除一行。 */
-interface CartChange {
-  skuId: string;
-  quantity?: number;
-}
 
 /** 门店开关仅决定是否展示重新声明，无销售资质时仍可移除受限行。 */
 interface BuyerCartProps {
   shop: ShopResponse;
 }
 
-/** 写入共用一把锁，避免多行同时操作时旧响应覆盖最新清单。 */
+/** 先按门店经营状态分组，再从已核实的清单派生可结算件数。 */
 function BuyerCart({ shop }: BuyerCartProps) {
-  const { scope, pass } = useBuyer();
-  const active = usePageReadable();
-  const [excluded, setExcluded] = useState<string[]>([]);
-  const key = ['buyer', scope, 'cart'];
-  const cart = useQuery({ queryKey: key, queryFn: ({ signal }) => cartService.read(signal), enabled: active });
-  const change = useDebounceAction(({ skuId, quantity }: CartChange, id) => {
-    if (quantity === undefined) return cartService.remove(skuId, id);
-    return cartService.set(skuId, { mode: 'SET', quantity }, id);
-  }, 500);
-
-  /** 写入成功后只用新清单，阻止旧查询覆盖；删除的规格再次加购时默认重新选中。 */
-  function apply(input: CartChange) {
-    void change.run(input).then((result) => {
-      if (!result) return;
-      void queryClient.cancelQueries({ queryKey: key });
-      queryClient.setQueryData(key, result);
-      if (input.quantity === undefined) setExcluded((previous) => previous.filter((id) => id !== input.skuId));
-    });
-  }
+  const pass = useBuyer((state) => state.pass);
+  const {
+    cart, excluded, setExcluded, apply, checkout, reload, disabled, changesDisabled, message, saving, navigating,
+  } = useCart();
 
   /** 每行的选择与数量回调只操作当前规格。 */
   function renderLine(line: CartLine) {
@@ -64,7 +38,8 @@ function BuyerCart({ shop }: BuyerCartProps) {
         key={line.skuId}
         line={line}
         checked={!excluded.includes(line.skuId)}
-        disabled={change.busy}
+        disabled={disabled}
+        changesDisabled={changesDisabled}
         quantityLocked={isOtcEditBlocked(line, shop.pharmacistOnDuty)}
         onQuantity={(quantity) => apply({ skuId: line.skuId, quantity })}
         onRemove={() => apply({ skuId: line.skuId })}
@@ -75,7 +50,7 @@ function BuyerCart({ shop }: BuyerCartProps) {
   }
 
   if (cart.isPending) return <Waiting />;
-  if (cart.isError) return <Notice text={errorText(cart.error)} onRetry={() => void cart.refetch()} />;
+  if (cart.isError) return <Notice text={errorText(cart.error)} onRetry={reload} retrying={cart.isFetching} />;
   // 公示与购物车响应可能错开。药师一旦离岗就收起勾选并禁用改量，保留服务端已有的受阻原因。
   const lines = cart.data.items.map((line) =>
     !line.blockedReason && isOtcEditBlocked(line, shop.pharmacistOnDuty)
@@ -100,12 +75,12 @@ function BuyerCart({ shop }: BuyerCartProps) {
 
   return (
     <>
-      <Notice text={change.error} onRetry={() => void cart.refetch()} />
+      <Notice text={message} onRetry={reload} retrying={cart.isFetching} />
       {!!usable.length && (
         <View className="shop-section">
           <View className="shop-row">
             <Text className="shop-subtitle">{cartWords.allowed}</Text>
-            <ShopButton variant="plain" onClick={() => setExcluded(all ? usable.map((line) => line.skuId) : [])}>
+            <ShopButton variant="plain" disabled={disabled} onClick={() => setExcluded(all ? usable.map((line) => line.skuId) : [])}>
               {all ? cartWords.undoAll : cartWords.selectAll}
             </ShopButton>
           </View>
@@ -126,13 +101,14 @@ function BuyerCart({ shop }: BuyerCartProps) {
       )}
       {tooMany && <Notice text={cartWords.overLimit} />}
       <ActionBar tab>
-        <View>
+        <View aria-live="polite">
+          {saving && <Text className="shop-note">{cartWords.saving}</Text>}
           <Text>{cartWords.summary} </Text>
           <Text className="shop-price">{formatPrice(cents)}</Text>
           <Text className="shop-note">{feedback.count(count)} · {cartWords.shipping}</Text>
           {overLimit && <Text className="cart-entry__blocked">{cartWords.adjust}</Text>}
         </View>
-        <ShopButton disabled={!count || tooMany || overLimit || change.busy} onClick={() => openCheckout({ items, fromCart: true })}>
+        <ShopButton loading={navigating} disabled={!count || tooMany || overLimit || disabled} onClick={() => checkout(items)}>
           {cartWords.checkout}
         </ShopButton>
       </ActionBar>

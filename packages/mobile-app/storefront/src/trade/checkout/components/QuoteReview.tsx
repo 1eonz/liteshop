@@ -89,12 +89,15 @@ export default function QuoteReview({ quote, address, selection, campaignId, onP
     // 复核失败时不能展示原明细。仅网络失败可以重试读取，提交结果未知时仍能主动核对原订单。
     return (
       <View className="shop-section">
-        {review.isError && <Notice text={errorText(review.error)} onRetry={() => void review.refetch()} />}
+        {review.isError && (
+          <Notice text={errorText(review.error)} retrying={review.isFetching}
+            onRetry={() => void review.refetch({ cancelRefetch: false })} />
+        )}
         {unknown && (
           <>
             <Notice text={checkoutWords.unknown} />
             <ShopButton variant="plain" onClick={() => openScene('orders')}>{checkoutWords.verify}</ShopButton>
-            <ShopButton loading={submit.busy} onClick={placeOrder}>{checkoutWords.retry}</ShopButton>
+            <ShopButton disabled={submit.cooling} loading={submit.busy} onClick={placeOrder}>{checkoutWords.retry}</ShopButton>
           </>
         )}
       </View>
@@ -135,7 +138,11 @@ export default function QuoteReview({ quote, address, selection, campaignId, onP
       )}
       <ActionBar>
         <Text className="shop-price">{checkoutWords.due} {formatPrice(quote.totalCents)}</Text>
-        <ShopButton disabled={!allowed || (!unknown && (expired || Boolean(submit.error)))} loading={submit.busy} onClick={placeOrder}>
+        <ShopButton
+          disabled={!allowed || submit.cooling || (!unknown && (expired || Boolean(submit.error)))}
+          loading={submit.busy}
+          onClick={placeOrder}
+        >
           {unknown ? checkoutWords.retry : checkoutWords.submit}
         </ShopButton>
       </ActionBar>

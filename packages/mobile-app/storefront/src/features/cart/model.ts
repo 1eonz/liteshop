@@ -1,6 +1,21 @@
 /** 购物车选中状态从服务端行派生。受阻项永远不参与预估价与后续报价。 */
 import type { CartLine, LineInput } from '@liteshop/shared-types';
 
+/** 可操作条件按当前页和当前会话计算。confirmed 要求读取成功且上次变更没有待核对错误。 */
+interface CartActivity {
+  active: boolean;
+  reading: boolean;
+  writing: boolean;
+  navigating: boolean;
+  confirmed: boolean;
+}
+
+/** 写入结果不明时只开放重新读取，不能按旧件数继续下单或发起其他写入。 */
+export function cartAvailability({ active, reading, writing, navigating, confirmed }: CartActivity) {
+  const idle = active && !reading && !writing && !navigating;
+  return { disabled: !idle || !confirmed, canReload: idle && !confirmed };
+}
+
 /** 同一商品跨规格按件数累计，不把名称相同的不同商品合并。只含当前能看见的行。 */
 interface ProductSelection {
   productId: string;

@@ -88,13 +88,18 @@ function AddressBook() {
         <Notice text={validation || save.error} />
         <View className="shop-actions">
           <ShopButton variant="plain" disabled={save.busy} onClick={() => setDraft(undefined)}>{feedback.cancel}</ShopButton>
-          <ShopButton loading={save.busy} disabled={picker.choosing} onClick={handleSave}>{feedback.save}</ShopButton>
+          <ShopButton loading={save.busy} disabled={picker.choosing || save.cooling} onClick={handleSave}>{feedback.save}</ShopButton>
         </View>
       </View>
     );
   }
   if (addresses.isPending) return <Waiting />;
-  if (addresses.isError) return <Notice text={errorText(addresses.error)} onRetry={() => void addresses.refetch()} />;
+  // 写入后要等地址簿重新读取，不能继续用旧清单重复删除或打开已失效地址。
+  if (addresses.isError) return (
+    <Notice text={errorText(addresses.error)} retrying={addresses.isFetching}
+      onRetry={() => void addresses.refetch({ cancelRefetch: false })} />
+  );
+  if (addresses.isFetching) return <Waiting />;
   return (
     <View className="shop-stack">
       {addresses.data.items.length === 0 && <Text className="shop-note">{addressWords.empty}</Text>}
@@ -108,7 +113,7 @@ function AddressBook() {
               <Notice text={remove.error} />
               <View className="shop-actions">
                 <ShopButton variant="plain" disabled={remove.busy} onClick={() => setRemoving('')}>{feedback.cancel}</ShopButton>
-                <ShopButton variant="danger" loading={remove.busy} onClick={handleRemove}>{addressWords.remove}</ShopButton>
+                <ShopButton variant="danger" disabled={remove.cooling} loading={remove.busy} onClick={handleRemove}>{addressWords.remove}</ShopButton>
               </View>
             </>
           ) : (

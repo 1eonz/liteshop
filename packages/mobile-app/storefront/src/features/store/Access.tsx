@@ -65,7 +65,7 @@ export function LoginPanel({ shop, onDismiss, onBusyChange }: LoginPanelProps) {
       <Notice text={login.error} />
       <View className="shop-actions">
         {canLogin(shop.paymentMode) && (
-          <ShopButton loading={login.busy} onClick={handleLogin}>
+          <ShopButton loading={login.busy} disabled={login.cooling} onClick={handleLogin}>
             {__LOCAL_SIMULATION__ ? storeWords.demoLogin : storeWords.login}
           </ShopButton>
         )}
@@ -100,7 +100,7 @@ export function AgePanel({ history, onDismiss }: AgePanelProps) {
       <Text className="shop-note">{history ? storeWords.historyBody : storeWords.privateBody}</Text>
       <Notice text={consent.error} />
       <View className="shop-actions">
-        <ShopButton loading={consent.busy} onClick={handleAccept}>{storeWords.accept}</ShopButton>
+        <ShopButton loading={consent.busy} disabled={consent.cooling} onClick={handleAccept}>{storeWords.accept}</ShopButton>
         <ShopButton disabled={consent.busy} variant="plain" onClick={onDismiss}>
           {history ? feedback.cancel : storeWords.decline}
         </ShopButton>

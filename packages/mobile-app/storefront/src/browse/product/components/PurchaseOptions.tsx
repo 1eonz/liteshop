@@ -138,7 +138,8 @@ export default function PurchaseOptions({
                 <>
                   <Notice text={add.error || (verifying ? feedback.loading : '')} positive={verifying} />
                   <View className="shop-actions">
-                    <ShopButton variant="soft" disabled={busy || !!reason} loading={add.busy} onClick={() => handlePurchase(false)}>
+                    {/* 再次加购遵守 300 毫秒冷却；买家仍可直接购买或返回选规格。 */}
+                    <ShopButton variant="soft" disabled={busy || add.cooling || !!reason} loading={add.busy} onClick={() => handlePurchase(false)}>
                       {catalogWords.add}
                     </ShopButton>
                     <ShopButton disabled={busy || !!reason} onClick={() => handlePurchase(true)}>{catalogWords.buy}</ShopButton>

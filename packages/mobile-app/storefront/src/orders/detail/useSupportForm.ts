@@ -32,6 +32,7 @@ export function useSupportForm(order: OrderResponse, refreshing: boolean, onRefr
   const returning = partial || (choice === 'REFUND' && permitsReturn(order));
   const blocked =
     ticket.busy ||
+    ticket.cooling ||
     refreshing ||
     !line ||
     (returning && !confirmed) ||

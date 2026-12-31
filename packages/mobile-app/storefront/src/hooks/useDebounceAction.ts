@@ -12,10 +12,11 @@ export function useDebounceAction<Input, Result>(
   delayMs = 1000,
 ) {
   const lock = useRef(false);
-  const last = useRef(0);
+  const cooldown = useRef<ReturnType<typeof setTimeout>>();
   const pending = useRef<Intent>();
   const mounted = useRef(true);
   const [busy, setBusy] = useState(false);
+  const [cooling, setCooling] = useState(false);
   const [error, setError] = useState('');
   const mutation = useMutation({
     retry: 0,
@@ -27,15 +28,34 @@ export function useDebounceAction<Input, Result>(
     return () => {
       mounted.current = false;
       pending.current = undefined;
+      clearTimeout(cooldown.current);
+      cooldown.current = undefined;
     };
   }, []);
 
-  /** 成功才释放重试标识。旧账号的异步回调不应跳转、显示资料或自动重放。 */
+  /** 仅在调用方已重新读回服务端结果后，结束失败意图。编辑字段时仅清提示，不能调用此方法。 */
+  function acknowledgeRead() {
+    if (!mounted.current || lock.current) return;
+    pending.current = undefined;
+    setError('');
+  }
+
+  /** 冷却从首次点击开始，网络耗时只占用原间隔。超出间隔的慢请求完成后无需再等。 */
+  function startCooldown() {
+    if (delayMs <= 0) return;
+    setCooling(true);
+    cooldown.current = setTimeout(() => {
+      cooldown.current = undefined;
+      setCooling(false);
+    }, delayMs);
+  }
+
+  /** 真正重试沿用标识。旧账号的异步回调不应跳转、显示资料或自动重放。 */
   async function run(input: Input): Promise<Result | undefined> {
-    if (lock.current || Date.now() - last.current < delayMs) return;
+    if (!mounted.current || lock.current || cooldown.current !== undefined) return;
     const scope = useBuyer.getState().scope;
     lock.current = true;
-    last.current = Date.now();
+    startCooldown();
     setBusy(true);
     setError('');
     try {
@@ -57,5 +77,6 @@ export function useDebounceAction<Input, Result>(
     }
   }
 
-  return { run, busy, error, clearError: () => setError('') };
+  // 业务可独立阻止连续同类提交，同时保留只读复核、关闭弹窗与撤销等不冲突的操作。
+  return { run, busy, cooling, error, acknowledgeRead, clearError: () => setError('') };
 }

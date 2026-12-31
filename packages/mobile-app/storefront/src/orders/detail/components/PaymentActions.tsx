@@ -148,17 +148,17 @@ export default function PaymentActions({ order, mode, onResult }: PaymentActions
           <Text className="shop-note">{orderWords.cancelHint}</Text>
           <View className="shop-actions">
             <ShopButton variant="plain" disabled={busy} onClick={() => setCancelling(false)}>{feedback.back}</ShopButton>
-            <ShopButton variant="danger" loading={cancel.busy} onClick={cancelOrder}>{orderWords.cancelConfirm}</ShopButton>
+            <ShopButton variant="danger" disabled={busy || cancel.cooling} loading={cancel.busy} onClick={cancelOrder}>{orderWords.cancelConfirm}</ShopButton>
           </View>
         </>
       ) : (
         <View className="shop-actions">
           {canPay && (
-            <ShopButton disabled={busy} loading={pay.busy} onClick={() => __LOCAL_SIMULATION__ ? setChoosing(true) : beginPayment()}>
+            <ShopButton disabled={busy || pay.cooling} loading={pay.busy} onClick={() => __LOCAL_SIMULATION__ ? setChoosing(true) : beginPayment()}>
               {cancelled ? orderWords.payAgain : __LOCAL_SIMULATION__ ? orderWords.demoPay : orderWords.pay}
             </ShopButton>
           )}
-          <ShopButton variant="soft" disabled={busy} loading={check.busy} onClick={checkOriginal}>{orderWords.check}</ShopButton>
+          <ShopButton variant="soft" disabled={busy || check.cooling} loading={check.busy} onClick={checkOriginal}>{orderWords.check}</ShopButton>
           {order.canCancel && !unresolved && (
             <ShopButton variant="plain" disabled={busy} onClick={() => setCancelling(true)}>{orderWords.cancel}</ShopButton>
           )}

@@ -113,7 +113,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
   if (term !== text || results.isPending) return <Waiting />;
   if (results.isError) return (
     <>
-      <Notice text={errorText(results.error)} onRetry={retryBatch} />
+      <Notice text={errorText(results.error)} onRetry={retryBatch} retrying={results.isFetching} />
       {page > 1 && <ShopButton variant="plain" onClick={() => setPage(1)}>{catalogWords.firstPage}</ShopButton>}
       {categoryId && <ShopButton variant="plain" onClick={() => changeCategory()}>{catalogWords.allGroups}</ShopButton>}
     </>
@@ -144,7 +144,7 @@ export default function Products({ tab, shop, search, onClearSearch, department,
       {tab === 'catalog' && department && (
         <CategoryFilter categories={results.data.categories ?? []} selected={categoryId} onChange={changeCategory} />
       )}
-      {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={retryBatch} />}
+      {missingArtwork && <Notice text={catalogWords.artworkPending} onRetry={retryBatch} retrying={results.isFetching} />}
       {recovery && (
         <EmptyState
           title={recovery.title}

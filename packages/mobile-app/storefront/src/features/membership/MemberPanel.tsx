@@ -36,13 +36,15 @@ export default function MemberPanel({ quote, disabled = false, onPick }: MemberP
   });
   const action = useDebounceAction(membershipService.update);
   const busy = disabled || action.busy || query.isFetching || !active;
+  // 加入、领券和退会共用表单冷却，但读取结果后可以立即选券或收起面板。
+  const writeDisabled = busy || action.cooling;
   const data = query.isSuccess && !query.isFetching ? query.data : undefined;
   const heading = quote ? words.pick : words.title;
   const close = quote ? words.close : words.hide;
 
   /** 提交后更新本人查询，旧门店响应绝不带回新会话。 */
   function update(body: MembershipUpdate) {
-    if (busy || scope !== useBuyer.getState().scope) return;
+    if (writeDisabled || scope !== useBuyer.getState().scope) return;
     void action.run(body).then((result) => {
       if (!result || scope !== useBuyer.getState().scope) return;
       setLeaving(false);
@@ -60,13 +62,14 @@ export default function MemberPanel({ quote, disabled = false, onPick }: MemberP
       {expanded && active && (
         <View className="shop-stack">
           {query.isFetching && <Waiting />}
+          {action.busy && <Text className="shop-note" aria-live="polite">{feedback.loading}</Text>}
           {query.isError && <Notice text={errorText(query.error)} onRetry={() => void query.refetch({ cancelRefetch: false })} />}
           <Notice text={action.error} />
           {data && (
             <>
               <Text className="shop-note">{words.rule}</Text>
               {data.joined ? <Text className="shop-subtitle">{words.points(data.points)}</Text> : (
-                <ShopButton onClick={() => update({ action: 'JOIN' })} disabled={busy}>{words.join}</ShopButton>
+                <ShopButton onClick={() => update({ action: 'JOIN' })} disabled={writeDisabled}>{words.join}</ShopButton>
               )}
               {!data.offers.length && <Text className="shop-note">{words.empty}</Text>}
               {data.offers.map((offer) => {
@@ -80,7 +83,7 @@ export default function MemberPanel({ quote, disabled = false, onPick }: MemberP
                     <Text className="shop-note">{words.since} {localTime(offer.startsAt)}</Text>
                     <Text className="shop-note">{words.until} {localTime(offer.endsAt)}</Text>
                     {canClaim && (
-                      <ShopButton disabled={busy} onClick={() => update({ action: 'CLAIM', campaignId: offer.id })}>
+                      <ShopButton disabled={writeDisabled} onClick={() => update({ action: 'CLAIM', campaignId: offer.id })}>
                         {words.claim}
                       </ShopButton>
                     )}
@@ -91,7 +94,7 @@ export default function MemberPanel({ quote, disabled = false, onPick }: MemberP
               {data.joined && !quote && (leaving ? (
                 <>
                   <Text className="shop-note">{words.leaveNote}</Text>
-                  <ShopButton disabled={busy} variant="danger" onClick={() => update({ action: 'LEAVE' })}>{words.leaveConfirm}</ShopButton>
+                  <ShopButton disabled={writeDisabled} variant="danger" onClick={() => update({ action: 'LEAVE' })}>{words.leaveConfirm}</ShopButton>
                   <ShopButton disabled={busy} variant="plain" onClick={() => setLeaving(false)}>{feedback.cancel}</ShopButton>
                 </>
               ) : <ShopButton disabled={busy} variant="plain" onClick={() => setLeaving(true)}>{words.leave}</ShopButton>)}

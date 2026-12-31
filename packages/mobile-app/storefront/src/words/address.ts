@@ -1,5 +1,6 @@
 /** 手填、微信地址和地址簿使用相同字段标签，联系方式仅为本次配送所需。 */
 export const addressWords = {
+  loading: '正在读取地址簿，也可直接填写收货信息。',
   labels: { name: '收货人', phone: '手机号码', province: '省份', city: '城市', district: '区县', detail: '详细地址' },
   hints: {
     name: '填写收货人姓名', phone: '11 位手机号码', province: '省、直辖市或自治区',

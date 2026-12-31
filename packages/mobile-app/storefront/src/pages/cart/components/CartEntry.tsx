@@ -16,6 +16,8 @@ interface CartEntryProps {
   line: CartLine;
   checked: boolean;
   disabled: boolean;
+  /** 写操作冷却只限制数量和移除，不延迟本地勾选。 */
+  changesDisabled: boolean;
   /** 药师离岗只禁用数量，不能因此阻止买家移除药品。 */
   quantityLocked: boolean;
   onToggle: (checked: boolean) => void;
@@ -24,7 +26,9 @@ interface CartEntryProps {
 }
 
 /** 受限项仅保留说明与删除。可见但超量的行仍能手动调整。 */
-export default function CartEntry({ line, checked, disabled, quantityLocked, onToggle, onQuantity, onRemove }: CartEntryProps) {
+export default function CartEntry({
+  line, checked, disabled, changesDisabled, quantityLocked, onToggle, onQuantity, onRemove,
+}: CartEntryProps) {
   const art = productArt(line);
   const visible = Boolean(line.productId && line.title);
   const max = Math.min(line.maxPerOrder, line.availableStock);
@@ -44,9 +48,9 @@ export default function CartEntry({ line, checked, disabled, quantityLocked, onT
         )}
         <View className="shop-row">
           {visible && max > 0 ? (
-            <QuantityInput value={line.quantity} max={max} disabled={disabled || quantityLocked} onChange={onQuantity} />
+            <QuantityInput value={line.quantity} max={max} disabled={changesDisabled || quantityLocked} onChange={onQuantity} />
           ) : <Text className="shop-note">{feedback.count(line.quantity)}</Text>}
-          <ShopButton variant="plain" disabled={disabled} onClick={onRemove}>{feedback.remove}</ShopButton>
+          <ShopButton variant="plain" disabled={changesDisabled} onClick={onRemove}>{feedback.remove}</ShopButton>
         </View>
       </View>
     </View>

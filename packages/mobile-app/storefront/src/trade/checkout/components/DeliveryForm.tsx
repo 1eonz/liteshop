@@ -58,7 +58,12 @@ export default function DeliveryForm({ selection, value, campaignId, onChange, o
 
   return (
     <View>
-      {addresses.isError && <Notice text={errorText(addresses.error)} onRetry={() => void addresses.refetch()} />}
+      {/* 地址簿较慢时允许手填。后到的清单仅供主动选择，绝不自动覆盖已输入的收件信息。 */}
+      {addresses.isPending && <Text className="shop-note" aria-live="polite">{addressWords.loading}</Text>}
+      {addresses.isError && (
+        <Notice text={errorText(addresses.error)} retrying={addresses.isFetching}
+          onRetry={() => void addresses.refetch({ cancelRefetch: false })} />
+      )}
       {/* 复核失败时仅保留本人的手填草稿，不能用上轮缓存重新列出旧地址簿。 */}
       {addresses.isSuccess && !!addresses.data.items.length && (
         <View className="shop-section shop-stack">
@@ -75,7 +80,9 @@ export default function DeliveryForm({ selection, value, campaignId, onChange, o
       <Text className="shop-note">{checkoutWords.beforeQuote}</Text>
       <Notice text={invalid || quote.error} />
       <View className="shop-actions">
-        <ShopButton loading={quote.busy} disabled={picker.choosing} onClick={estimate}>{checkoutWords.quote}</ShopButton>
+        <ShopButton loading={quote.busy} disabled={picker.choosing || quote.cooling} onClick={estimate}>
+          {checkoutWords.quote}
+        </ShopButton>
       </View>
     </View>
   );

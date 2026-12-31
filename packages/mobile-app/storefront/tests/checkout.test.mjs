@@ -4,12 +4,25 @@ import test from 'node:test';
 import { availableDepartments, currentSku, quantityLimit } from '../src/features/catalog/model.ts';
 import { addressError, addressSummary, cleanAddress, fieldLimits } from '../src/features/address/model.ts';
 import { addressWords } from '../src/words/address.ts';
-import { isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
+import { cartAvailability, isOtcEditBlocked, productLimitConflicts, summarizeCart } from '../src/features/cart/model.ts';
 import { hasConsents, prepareOrder } from '../src/trade/checkout/model.ts';
 import { hasHiddenGroup, permitsRefund, permitsReturn, secondsLeft } from '../src/features/orders/model.ts';
 import { formatPrice, localTime } from '../src/utils/display.ts';
 import { checkQuoteItems } from '../src/services/checkout/checkQuoteItems.ts';
 import { StoreError } from '../src/api/protocol.ts';
+
+/** 丢失改量回执后旧金额仍可见，此时只准重新查车，读取成功才重新开放操作。 */
+test('购物车在写入、跳转和结果待核期间不得继续结算', () => {
+  const idle = { active: true, reading: false, writing: false, navigating: false, confirmed: true };
+  assert.deepEqual(cartAvailability(idle), { disabled: false, canReload: false });
+  assert.deepEqual(cartAvailability({ ...idle, confirmed: false }), { disabled: true, canReload: true });
+  // 连点提交、切到后台、主动重试和页面切换中的回调均不得再开启一次读取或写入。
+  for (const pending of [{ reading: true }, { writing: true }, { navigating: true }, { active: false }]) {
+    for (const confirmed of [true, false]) {
+      assert.deepEqual(cartAvailability({ ...idle, ...pending, confirmed }), { disabled: true, canReload: false });
+    }
+  }
+});
 
 const address = {
   name: '演示收件人', phone: '13800000000', province: '浙江省', city: '演示市', district: '演示区', detail: '虚构路 1 号',

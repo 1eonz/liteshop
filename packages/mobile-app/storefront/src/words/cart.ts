@@ -4,6 +4,8 @@ export const cartWords = {
   summary: '商品合计', shipping: '运费在确认订单时计算', checkout: '去结算', selectAll: '全选',
   undoAll: '取消全选', overLimit: '每次最多结算 50 种规格，请分次选择。',
   adjust: '请先调整超限商品的数量或取消勾选。',
+  review: '请重新加载购物车，核对最新件数后再结算。',
+  saving: '正在更新购物车…',
   // 只调用于已经展示的商品，明确按同一商品合计，避免误解为单个规格的限制。
   productLimit: (title: string, count: number, limit: number) =>
     '「' + title + '」各规格已选 ' + count + ' 件，每单合计限 ' + limit + ' 件。请减少数量或取消勾选。',

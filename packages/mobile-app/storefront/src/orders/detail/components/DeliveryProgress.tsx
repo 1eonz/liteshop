@@ -84,7 +84,7 @@ export default function DeliveryProgress({ order, onResult }: DeliveryProgressPr
           {asking && <Text className="shop-note">{orderWords.receiptQuestion}</Text>}
           <View className="shop-actions">
             {asking && <ShopButton variant="plain" disabled={receipt.busy} onClick={() => setAsking(false)}>{feedback.cancel}</ShopButton>}
-            <ShopButton loading={receipt.busy} onClick={() => asking || native ? confirmReceipt() : setAsking(true)}>
+            <ShopButton loading={receipt.busy} disabled={receipt.cooling} onClick={() => asking || native ? confirmReceipt() : setAsking(true)}>
               {asking ? orderWords.confirmAgain : orderWords.confirm}
             </ShopButton>
           </View>

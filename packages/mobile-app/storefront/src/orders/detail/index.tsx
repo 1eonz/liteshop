@@ -58,9 +58,15 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
     void queryClient.invalidateQueries({ queryKey: ['buyer', scope, 'orders'] });
   }
 
+  /** 顶部刷新、断线重试和工单查进度只需一份原单响应。切店或隐藏后不再发起读取。 */
+  function reload() {
+    if (!id || !active || result.isFetching || scope !== useBuyer.getState().scope) return;
+    void result.refetch({ cancelRefetch: false });
+  }
+
   if (!id) return <Notice text={orderWords.missing} />;
   if (result.isPending) return <Waiting />;
-  if (result.isError) return <Notice text={errorText(result.error)} onRetry={() => void result.refetch()} />;
+  if (result.isError) return <Notice text={errorText(result.error)} onRetry={reload} retrying={result.isFetching} />;
   const order = result.data;
   return (
     <View>
@@ -68,7 +74,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
         <View className="shop-row">
           <Text className="shop-title">{orderWords.statuses[order.status]}</Text>
           <Text className="shop-pill">{orderWords.payments[order.paymentStatus]}</Text>
-          <ShopButton variant="plain" loading={result.isFetching} onClick={() => void result.refetch()}>{feedback.refresh}</ShopButton>
+          <ShopButton variant="plain" loading={result.isFetching} onClick={reload}>{feedback.refresh}</ShopButton>
         </View>
         <Text className="shop-note">{orderWords.number} {order.orderNo}</Text>
         <Text className="shop-note">{orderWords.created} {localTime(order.createdAt)}</Text>
@@ -102,7 +108,7 @@ function BuyerOrder({ id, shop }: OrderDetailProps) {
       <OrderSupport
         key={[order.id, order.status, order.paymentStatus, order.refundedCents, hidden].join(':')}
         order={order}
-        onRefresh={() => void result.refetch({ cancelRefetch: false })}
+        onRefresh={reload}
         refreshing={result.isFetching}
       />
       <StoreDisclosure shop={shop} expanded />
