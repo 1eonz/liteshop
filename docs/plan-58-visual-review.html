@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 离线设计评审页只读取同目录下的实测截图，两个设计原稿保持原样。 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>商城与运营台界面对照 · LiteShop</title>
+  <style>
+    /* 文档可独立从文件打开，采用商城松绿和中性灰，所有对照图保持原始比例。 */
+    :root {
+      --ink:#203236; --muted:#506763; --pine:#14665c; --soft:#e4f1ec;
+      --paper:#fff; --ground:#f4f7f6; --line:#d4e1dc; --radius:12px; --touch:44px;
+      --space:16px; --title:clamp(23px,2.4vw,32px); --small:13px;
+      font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--ink); background:var(--ground); font-variant-numeric:tabular-nums;
+    }
+    * {box-sizing:border-box}
+    body,h1,h2,figure,p {margin:0}
+    h1 {font-size:var(--title);line-height:1.35}
+    h2 {font-size:var(--small);font-weight:600;color:var(--muted);margin:0 0 6px}
+    button,a {font:inherit;color:var(--pine);touch-action:manipulation}
+    button {border:0;background:transparent;cursor:pointer;min-height:var(--touch);padding:0 13px}
+    a {text-underline-offset:4px}
+    :focus-visible {outline:3px solid var(--pine);outline-offset:3px}
+    header {border-bottom:1px solid var(--line);background:var(--paper)}
+    .top,.page {width:min(100%,1592px);margin-inline:auto;padding-inline:clamp(16px,3vw,48px)}
+    .top,.brand,.source,.tools,.modes,figcaption,.more {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .top,.tools,figcaption {justify-content:space-between}
+    .top {min-height:64px;padding-block:8px}
+    .brand strong {font-size:20px;color:var(--pine)}
+    .brand span {border-left:1px solid var(--line);padding-left:12px;font-size:14px}
+    .source,.more {font-size:var(--small)}
+    .source a,.more a,figcaption a {min-height:var(--touch);display:inline-flex;align-items:center}
+    .page {display:grid;grid-template-columns:175px minmax(0,1fr);gap:clamp(20px,3vw,48px);padding-block:28px}
+    nav {display:flex;flex-direction:column;gap:20px}
+    nav button {width:100%;text-align:left;color:var(--ink);border-radius:8px}
+    nav button:hover {background:var(--paper)}
+    nav button[aria-pressed="true"] {background:var(--soft);color:var(--pine);font-weight:650;box-shadow:inset 3px 0 var(--pine)}
+    .modes {gap:2px;border:1px solid var(--line);padding:3px;background:var(--paper);border-radius:var(--radius)}
+    .modes button {font-size:14px;border-radius:8px}
+    .modes button[aria-pressed="true"] {background:var(--pine);color:var(--paper)}
+    .summary {color:var(--muted);margin:10px 0 8px;max-width:62em}
+    /* 并排适合比较层次，单张模式适合看桌面控件细节。缩放时两张图高度一致。 */
+    .shots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);align-items:start}
+    .shots.single {grid-template-columns:minmax(0,1fr)}
+    figure {min-width:0;width:100%;max-width:1344px;margin:auto}
+    .phone figure {max-width:min(390px,calc((100dvh - 270px) * .4621));min-width:min(100%,245px)}
+    .phone .shots {max-width:816px;margin:auto}
+    .phone .shots:not(.single) figure:first-child {margin-right:0}
+    .phone .shots:not(.single) figure:last-child {margin-left:0}
+    figcaption {color:var(--muted);font-size:var(--small)}
+    figcaption strong {font-size:14px;color:var(--ink)}
+    figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+    .more {margin-top:18px;padding-top:6px;border-top:1px solid var(--line);gap:var(--space);color:var(--muted)}
+    [hidden] {display:none!important}
+    @media (max-width:960px) {
+      .page {grid-template-columns:minmax(0,1fr);gap:18px;padding-block:18px}
+      nav {flex-direction:row;gap:18px;flex-wrap:wrap}
+      nav section {flex:1 1 280px}
+      nav section div {display:flex;flex-wrap:wrap}
+      nav button {width:auto;padding-inline:10px}
+      .phone figure {max-width:390px}
+    }
+    @media (max-width:600px) {
+      .top {gap:4px}
+      .page {padding-top:12px}
+      nav {gap:8px}
+      nav section {display:grid;grid-template-columns:44px 1fr;gap:6px}
+      h2 {line-height:var(--touch)}
+      .tools {gap:6px}
+      .modes button {min-height:var(--touch)}
+      .shots {gap:8px}
+      .phone figure {min-width:0}
+      figcaption {gap:0}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><strong>LiteShop</strong><span>界面改版对照</span></div>
+      <div class="source"><a href="liteshop-h5-design.html">查看 H5 设计稿</a><a href="liteshop-admin-design.html">查看后台设计稿</a></div>
+    </div>
+  </header>
+  <main class="page">
+    <nav aria-label="选择对照页面">
+      <section><h2>商城</h2><div id="buyer"></div></section>
+      <section><h2>运营台</h2><div id="admin"></div></section>
+    </nav>
+    <section id="review" class="phone" aria-label="对比同尺寸实测截图">
+      <div class="tools">
+        <h1 id="topic">购物车</h1>
+        <div class="modes" role="group" aria-label="查看方式">
+          <button data-mode="pair">并排对照</button>
+          <button data-mode="before">改版前</button>
+          <button data-mode="after">改版后</button>
+        </div>
+      </div>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="shots" id="shots">
+        <figure id="before"><figcaption><strong>改版前</strong><a>查看原图</a></figcaption><img alt="改版前的实测页面"></figure>
+        <figure id="after"><figcaption><strong>改版后</strong><a>查看原图</a></figcaption><img alt="改版后的实测页面"></figure>
+      </div>
+      <div class="more" id="more"></div>
+      <noscript>请开启 JavaScript 切换截图，或直接查看<a href="assets/plan-58/cart.png">当前购物车</a>。</noscript>
+    </section>
+  </main>
+  <script>
+    // 截图来自独立演示店。前后两版的设计稿入口与截图分开，避免把真实实现和原稿混为一谈。
+    const entries = [
+      ['buyer','cart','购物车','逐件勾选移到商品图左侧，单价只显示一次。勾选改变合计，结算栏固定在底部导航上方。',
+        [['partial','部分选中'],['small','320 像素窄屏'],['safe','模拟底部安全区']]],
+      ['buyer','home','首页','商品图铺满卡片，名称、说明和价格共用左边线，减少与主图争抢注意力的装饰。'],
+      ['buyer','catalog','商品分类','常规手机采用左侧分类，窄于 360 像素时分类移到顶部，给商品名称与价格留出空间。'],
+      ['buyer','detail','商品详情','主图与价格优先，规格单独成行，咨询与购物车改用图标和简短文字。'],
+      ['buyer','confirm','确认订单','表单沿同一列对齐，核价和提交动作始终靠近屏幕下沿。'],
+      ['buyer','account','我的','常用服务改为带图标和箭头的列表，门店公示及账号操作分组放置。',[['empty','订单筛选无结果']]],
+      ['admin','products','商品与批次','桌面筛选框由 44 收至 34 像素。相同高度下能看完 9 行商品，原来为 6 行。手机保持 44 像素触控尺寸。',
+        [['mobile','手机入口'],['tablet','平板导航']]],
+      ['admin','editor','商品编辑','限购、商品名和副标题按内容长度分配宽度。选中图片后自动填写编号。改版前的样例截图中部分缩略图仍在加载。'],
+      ['admin','dashboard','工作台','门店经营、交易履约和组织管理分组导航。先看待办，继续向下查看近七日收退款与商品排行。'],
+      ['admin','login','商家登录','登录表单居中，门店标识和操作说明紧邻输入区，减少视线往返。'],
+    ]
+    const byId = id => document.getElementById(id)
+    const onPhone = window.matchMedia('(max-width: 600px)')
+    const modes = [...document.querySelectorAll('[data-mode]')]
+    const buttons = new Map()
+    let current
+    let mode
+
+    /** 模式只决定图像显隐。原图链接保持可访问，支持浏览器缩放和系统返回。 */
+    function showMode(value) {
+      mode = value
+      byId('before').hidden = value === 'after'
+      byId('after').hidden = value === 'before'
+      byId('shots').classList.toggle('single',value !== 'pair')
+      for (const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode === value))
+    }
+
+    /** 仅使用本页预先定义的相对资源，页面切换时更新标题、说明、图注和附加状态。 */
+    function showPage(entry) {
+      const [section,key,title,summary,extra = []] = entry
+      const phone = section === 'buyer'
+      const size = phone ? '390 × 844' : '1344 × 832'
+      const sameSection = current?.[0] === section
+      current = entry
+      byId('topic').textContent = title
+      byId('summary').textContent = summary
+      byId('review').classList.toggle('phone',phone)
+      for (const [name,button] of buttons) button.setAttribute('aria-pressed',String(name === key))
+      for (const side of ['before','after']) {
+        const figure = byId(side)
+        const label = side === 'before' ? '改版前' : '改版后'
+        const url = 'assets/plan-58/' + (side === 'before' ? 'before-' : '') + key + '.png'
+        const image = figure.querySelector('img')
+        image.alt = title + label + '，' + size + ' 像素'
+        image.src = url
+        const link = figure.querySelector('a')
+        link.href = url
+        link.setAttribute('aria-label','查看'+title+label+'原图')
+      }
+      const more = byId('more')
+      more.replaceChildren('本机演示 · '+size)
+      for (const [file,label] of extra) {
+        const link = document.createElement('a')
+        link.href = 'assets/plan-58/'+file+'.png'
+        link.textContent = label
+        more.append(link)
+      }
+      showMode(sameSection ? mode : (phone && !onPhone.matches ? 'pair' : 'after'))
+    }
+
+    // 使用原生按钮支持 Tab、回车与空格操作。本页不读写任何账户或本地存储。
+    for (const entry of entries) {
+      const [section,key,title] = entry
+      const button = document.createElement('button')
+      button.textContent = title
+      button.addEventListener('click',()=>showPage(entry))
+      byId(section).append(button)
+      buttons.set(key,button)
+    }
+    for (const button of modes) button.addEventListener('click',()=>showMode(button.dataset.mode))
+    showPage(entries[0])
+  </script>
+</body>
+</html>

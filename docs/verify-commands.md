@@ -277,6 +277,8 @@ try {
 
 ### 交互与重复操作
 
+在 `tests/e2e/v2` 执行 `pnpm test cart-layout operator-layout cart-recovery product-search`，使用当前 H5 与运营台本机构建。新增的[购物车布局](../tests/e2e/v2/scenarios/cart-layout.browser.mjs)核对勾选、金额、触控与键盘、固定底栏和末行；[运营台布局](../tests/e2e/v2/scenarios/operator-layout.browser.mjs)核对桌面密度、手机触达、末列与首列跳转、选图、弹窗焦点和订单筛选。这些场景一并进入普通回归与浏览器覆盖率模式。实际微信屏幕测量与系统安全区仍需真机验收。
+
 在 `tests/e2e/v2` 使用两端最新本机构建，运行 `pnpm test cart-recovery product-search`。覆盖购物车写入成功后回包丢失、重新核对时只读、双击结算只进一页、返回后可再次进入，以及运营商品检索重复回车、改词、乱序返回、清除筛选。等待、冷却及不同业务的处理依据见[交互文档](v2页面交互逻辑.md)。两项也随 `quality.mjs full` 运行。
 
 若 Windows 保留了默认 Redis 端口，先依[端口冲突说明](v2后端从零入门.md#windows-端口冲突)确认本机独立映射，再在启动 API、pytest 或跨端验证的同一终端指定 `$env:QIHE_LOCAL_REDIS_PORT = '46380'`。只在使用该备用实例时设置。不要对已经健康的备用环境重复启动默认 Redis。
