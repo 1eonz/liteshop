@@ -11,6 +11,9 @@ const examples = {
   OTC: ['vitamin', 'ointment', 'lozenge'],
 } as const
 
+/** 选图文案必须覆盖清单中每个本地编号，避免新增类目图片时直接把文件名显示给商家。 */
+export type SampleArtworkKey = (typeof examples)[Department][number]
+
 /** 仅演示构建中的两家样例店展示缩略图，切店或切类目必须重新计算。 */
 export function artworkChoices(local: boolean, shop: string, department: Department) {
   if (!local || (shop !== 'qihe' && shop !== 'songyu')) return

@@ -17,8 +17,23 @@
 }
 .product-name { min-width: var(--size-banner); max-width: 18rem; white-space: normal; }
 .product-name strong { font-size: var(--admin-font); }
-/* 表格已有末列跳转，在窄屏也让同行操作并排，避免不可见的操作列把商品名所在行撑高。 */
-.product-actions { flex-wrap: nowrap; min-width: max-content; }
+/* 常用的批次查询保留松绿色文字。改变销售状态的按钮有独立边框，留出距离减少触屏误按。
+   末列跳转时整组操作须落在屏幕内，只有操作较多的草稿行按实际宽度折行。 */
+td > .product-actions {
+  width: max-content;
+  max-width: calc(100vw - var(--spacing-16));
+  margin-left: auto;
+  gap: var(--spacing-2) var(--spacing-3);
+}
+.product-actions .product-publication { color: var(--color-accent); }
+.product-actions .product-publication[data-removal="true"] {
+  color: var(--color-muted);
+  font-weight: inherit;
+}
+.product-actions .product-publication[data-removal="true"]:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
 /* 长商品名与分类允许自然折行，保留完整信息。批次与发布动作仍保留自己的操作列。 */
 .product-error, .button.order-reference { white-space: normal; }
 .product-info summary {
@@ -55,6 +70,7 @@
   overflow: hidden;
   cursor: pointer;
 }
+.product-artwork button:hover { border-color: var(--color-accent); }
 .product-artwork button[aria-pressed="true"] {
   border-color: var(--color-accent);
   color: var(--color-accent);
@@ -82,11 +98,19 @@
   padding-top: var(--spacing-4);
   border-top: var(--border);
 }
-.product-draft input[name="imageKey"] { max-width: var(--admin-dialog-width); }
+/* 图片编号是自动回填后的核对项。宽屏与标签同排，提示跟随输入框，窄屏改为上下排列。 */
+.product-image-code {
+  grid-template-columns: auto minmax(0, var(--admin-dialog-width));
+  gap: var(--spacing-1) var(--spacing-3);
+  align-items: center;
+}
+.product-image-code > span { grid-column: 2; }
 .product-draft .section { padding-block: var(--spacing-3); gap: var(--spacing-2); }
 .sku-editor { gap: var(--spacing-2); }
 .product-draft .sku-editor > .button { align-self: flex-start; }
 @media (max-width: 680px) {
+  .product-image-code { grid-template-columns: minmax(0, 1fr); }
+  .product-image-code > span { grid-column: 1; }
   .product-basics, .sku-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-basics .field:last-child { grid-column: 1 / -1; }
   .product-basics input { max-width: var(--size-banner); }

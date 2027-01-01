@@ -91,7 +91,8 @@ function ProductRow(props: ProductRowProps) {
           </>}
           {canPublish && !product.archived && (needsReviewer
             ? <span className="muted">{copy.reviewer}</span>
-            : <Button variant="text" disabled={publish.disabled || blocked} busy={publish.pending}
+            : <Button className="product-publication" data-removal={product.published}
+                disabled={publish.disabled || blocked} busy={publish.pending}
                 onClick={changePublication}>{product.published ? copy.remove : copy.put}</Button>)}
           {review && canPublish && !needsReviewer && <PublishDialog product={review}
             onClose={() => setReview(undefined)} onPublished={value => {

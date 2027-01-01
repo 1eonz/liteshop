@@ -5,6 +5,7 @@ import type { OrderSummary } from '@liteshop/shared-types'
 import { waitingOrders } from '../src/pages/overview/queues.ts'
 import { summarizeReport } from '../src/pages/overview/report.ts'
 import { acceptedArtwork, artworkChoices } from '../src/pages/products/artwork.ts'
+import { sampleArtworkNames } from '../src/pages/products/artworkNames.ts'
 
 /** 最近一页全在退款时仍可能有更早待办。预览最多展示四条，保持原分页顺序。 */
 test('工作台区分无待办与空预览，不把退款中订单列入待办', () => {
@@ -43,4 +44,20 @@ test('选图按类目限制，正式构建无演示选项，素材键不能带�
   for (const key of ['', 'https://example.com/a', '../towel', 'A', 'a'.repeat(65), 'a\n']) {
     assert.equal(acceptedArtwork(key), false)
   }
+})
+
+/** 文件名只作图片引用。三类示例图均须有易辨识的中文名称，名称本身不可替代提交编号。 */
+test('商品选图以中文区分同类图片，提交仍保留原编号', () => {
+  for (const department of ['DAILY', 'PRIVATE', 'OTC'] as const) {
+    const keys = artworkChoices(true, 'qihe', department)
+    assert.ok(keys)
+    const labels = keys.map(key => sampleArtworkNames[key])
+    assert.equal(new Set(labels).size, keys.length)
+    for (const label of labels) {
+      assert.match(label, /\p{Script=Han}/u)
+      assert.equal(acceptedArtwork(label, keys), false)
+    }
+  }
+  assert.equal(sampleArtworkNames.towel, '洁面巾')
+  assert.equal(sampleArtworkNames.bottle, '净手液')
 })

@@ -16,7 +16,7 @@ import { productDraft, skuDrafts, validSkus } from '../draft'
 import type { SkuRow } from '../draft'
 import SkuEditor from './SkuEditor'
 
-/** 分块暂时不可用时保留已填写的商品资料，仍可手动输入核准素材键。 */
+/** 分块暂时不可用时保留已填写的商品资料，仍可选择本店图库或手动输入图片编号。 */
 function ArtworkUnavailable() {
   return <p role="status" className="hint">{copy.previewError}</p>
 }
@@ -102,20 +102,21 @@ export default function ProductDialog(props: ProductDialogProps) {
             <h3>{copy.preview}</h3>
             <Button onClick={() => setGallery(true)}>{copy.gallery}</Button>
           </div>
-          <div className="field">
+          {/* 先选图再核对编号，选取和手输都更新同一字段。上传图仅显示本店本分类已确认的内容。 */}
+          {artwork && ArtworkChoices && <Suspense fallback={<p role="status" className="hint">{copy.loadingArt}</p>}>
+            <ArtworkChoices choices={artwork} selected={imageKey} onChange={setImageKey} />
+          </Suspense>}
+          {uploadedKey(imageKey) && !invalidArtwork &&
+            <ArtworkPreview imageKey={imageKey} imageData={uploaded?.imageData ?? product?.imageData} />}
+          <div className="field product-image-code">
             <label htmlFor="product-artwork-key">{copy.artwork}</label>
             <input id="product-artwork-key" name="imageKey" maxLength={64} required autoComplete="off"
-              aria-describedby="product-artwork-help" aria-invalid={invalidArtwork}
+              placeholder={copy.artworkPlaceholder} aria-describedby="product-artwork-help" aria-invalid={invalidArtwork}
               value={imageKey} onChange={event => setImageKey(event.target.value)} />
             <span id="product-artwork-help" className={invalidArtwork ? 'risk small' : 'hint'} aria-live="polite">
               {invalidArtwork ? copy.invalidArtwork : copy.artworkHint}
             </span>
           </div>
-          {artwork && ArtworkChoices && <Suspense fallback={<p role="status">{copy.loadingArt}</p>}>
-            <ArtworkChoices choices={artwork} selected={imageKey} onChange={setImageKey} />
-          </Suspense>}
-          {uploadedKey(imageKey) && !invalidArtwork &&
-            <ArtworkPreview imageKey={imageKey} imageData={uploaded?.imageData ?? product?.imageData} />}
           <h3 className="product-description-heading">{copy.instructions}</h3>
           <label className="field">{copy.description}
             <textarea name="description" maxLength={2000} defaultValue={product?.description} required />
