@@ -95,6 +95,15 @@
   }
   #main { margin: 0; }
 }
+/* 店主的十项入口在平板上分两行。按链接数量判断，隐藏的分组标题不计入岗位菜单。 */
+@media (min-width: 550px) and (max-width: 1080px) {
+  .sidebar:has(a:nth-of-type(4)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+/* 每列最窄约 102px，缩小图标与间距，为五字菜单留足空间，文字和触控高度保持不变。 */
+@media (min-width: 550px) and (max-width: 699px) {
+  .sidebar a { gap: var(--spacing-1); }
+  .sidebar a .lucide { width: var(--size-chevron); height: var(--size-chevron); }
+}
 @media (max-width: 440px) { .sidebar a .lucide { display: none; } }
 @media (max-width: 700px) {
   .topbar { padding-block-start: var(--spacing-2); position: static; }
