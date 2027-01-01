@@ -26,27 +26,24 @@
 @media (min-width: 22.5em) {
   .order-filters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-/* 白色订单摘要之间由底色留白分隔。窄屏或长单号自动换行，不省略核对所需的字符。 */
-.orders-list {
-  background-color: var(--color-background);
-  margin-inline: calc(-1 * var(--spacing-4));
-  padding: var(--spacing-3) var(--spacing-4) var(--spacing-6);
-}
+/* 清单底色由页面统一铺满。无需再向两边延伸或在内容下方叠加第二次页尾留白。 */
+.orders-list { padding-top: var(--spacing-3); }
 .order-overview {
   margin-top: var(--spacing-4);
   padding: var(--spacing-4);
   background: var(--color-paper);
   border-radius: var(--radius-md);
 }
-/* 长单号在左列折行，右侧独立保留状态，窄屏也不会把状态挤到单号下方。 */
-.order-overview__header { display: flex; align-items: flex-start; gap: var(--spacing-2); }
-.order-overview__header .shop-pill { flex-shrink: 0; }
+/* 单号用完整行宽。窄屏或放大时优先均衡折行，浏览器支持时点选整个单号，微信交给原生文本。 */
+.order-overview__label { font-size: var(--font-size-small); color: var(--color-muted); }
 .order-overview__number {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--font-size-small);
+  display: block;
+  max-width: 100%;
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-caption);
   word-break: break-all;
-  color: var(--color-muted);
+  text-wrap: balance;
+  user-select: all;
 }
 .order-overview__status {
   padding-top: var(--spacing-3);

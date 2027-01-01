@@ -1,3 +1,12 @@
+/* 透过门店复核容器分配剩余高度。页尾留白移到右列，左栏背景才会一直延伸到导航上沿。
+   不给列表设置固定高度或额外滚动容器，公示展开、空分组和大字模式仍自然撑开页面。 */
+.shop-page--catalog, .shop-page--catalog .shop-page__content, .catalog-browser {
+  display: flex;
+  flex-direction: column;
+}
+.shop-page--catalog { padding-bottom: 0; }
+.shop-page--catalog .shop-page__content, .catalog-browser, .catalog-layout { flex: 1 0 auto; }
+
 /* 先读门店公示，再并排浏览监管类目和商品。类目宽度按四字标签加边距预留，右侧可独立换行。 */
 .catalog-layout {
   display: flex;
@@ -35,7 +44,7 @@
 .catalog-layout__content {
   flex: 1;
   min-width: 0;
-  padding: var(--spacing-4) var(--spacing-3) 0;
+  padding: var(--spacing-4) var(--spacing-3) var(--spacing-4);
 }
 .catalog-layout__content .product-tile { padding: 0; }
 .catalog-layout__content .product-tile__image { min-height: 0; }

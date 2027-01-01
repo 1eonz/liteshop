@@ -33,9 +33,13 @@ function OrderOverview({ summary }: OrderOverviewProps) {
   const pending = summary.status === 'PENDING_PAYMENT';
   return (
     <View className="order-overview shop-stack">
-      <View className="order-overview__header">
-        <Text className="order-overview__number">{orderWords.number} {summary.orderNo}</Text>
-        <Text className="shop-pill">{orderWords.statuses[summary.status]}</Text>
+      <View>
+        <View className="shop-row">
+          <Text className="order-overview__label">{orderWords.number}</Text>
+          <Text className="shop-pill">{orderWords.statuses[summary.status]}</Text>
+        </View>
+        {/* 将单号放在独立的原生文本中，长按选择时不夹带状态和标签，不在源串中插入断行符。 */}
+        <Text className="order-overview__number" userSelect>{summary.orderNo}</Text>
       </View>
       <View className="shop-row order-overview__status">
         <Text>{orderWords.payments[summary.paymentStatus]}</Text>
@@ -133,5 +137,5 @@ function BuyerOrders() {
 
 /** 未登录的直达入口只允许本人登录，不能利用订单号查看其他店铺。 */
 export default function OrdersListPage() {
-  return <StoreScreen buyerOnly>{() => <BuyerOrders />}</StoreScreen>;
+  return <StoreScreen buyerOnly listBackground>{() => <BuyerOrders />}</StoreScreen>;
 }

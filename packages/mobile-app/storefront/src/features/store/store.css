@@ -1,3 +1,13 @@
+/* 微信的窗口高度已排除原生导航。H5 由路由面板的 .taro_page .shop-page 使用 100%
+   覆盖此值，使用已扣除动态 tab 的可用高度。只设最小高度，让长列表仍随正文滚动。 */
+.shop-page--catalog, .shop-page--list { min-height: 100vh; }
+.shop-page--list { background-color: var(--color-background); }
+.shop-page--list .shop-page__navigation {
+  margin: calc(-1 * var(--spacing-2)) calc(-1 * var(--spacing-4)) 0;
+  padding: var(--spacing-2) var(--spacing-4) 0;
+  background: var(--color-paper);
+}
+
 /* 公示不省略、无悬停依赖，窄屏允许资质与服务入口分行。 */
 .store-disclosure { margin: var(--spacing-2) 0; font-size: var(--font-size-caption); }
 .store-disclosure__name { color: var(--color-muted); }

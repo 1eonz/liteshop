@@ -20,7 +20,7 @@ import StoreSwitcher from './StoreSwitcher';
 import { useDeparture } from './useDeparture';
 import { useStoreReview } from './useStoreReview';
 
-// 四个 tab 使用各自的页面样式作用域。二级页只使用公共基线，避免套用购物车和首页的底色。
+// 四个 tab 使用各自的页面样式作用域。二级页可按清单场景选择底色，不复用购物车的操作区样式。
 const tabStyles = {
   home: 'shop-page shop-page--home',
   catalog: 'shop-page shop-page--catalog',
@@ -31,6 +31,8 @@ const tabStyles = {
 /** tab 决定使用一级抬头或二级返回入口。需要买家身份的场景在登录前不会挂载真实内容。 */
 interface StoreScreenProps {
   tab?: 'home' | 'catalog' | 'cart' | 'account';
+  /** 二级清单页的底色随页面延伸，短清单和空态也能铺满导航以下的区域。 */
+  listBackground?: boolean;
   buyerOnly?: boolean;
   children: (shop: ShopResponse) => ReactNode;
 }
@@ -65,6 +67,7 @@ function StoreContent({ tab, buyerOnly, children, shop, signedIn }: StoreContent
 /** 隐藏和断网保留输入，撤权会重置整棵业务子树。恢复期允许读取本页数据，抽屉与交易动作继续关闭。 */
 export default function StoreScreen(props: StoreScreenProps) {
   const { tab } = props;
+  const subpageStyle = props.listBackground ? 'shop-page shop-page--list' : 'shop-page';
   const { shop, pass, session, wipe, logoutUnconfirmed } = useBuyer();
   const { busy, leaveShop } = useDeparture();
   const { visible, readable, revealed, store, error, refresh } = useStoreReview();
@@ -72,12 +75,12 @@ export default function StoreScreen(props: StoreScreenProps) {
 
   // Taro H5 的自定义元素样式可能覆盖 hidden 属性。显式隐藏内容区，确保旧控件不能显示或聚焦。
   return (
-    <View className={tab ? tabStyles[tab] : 'shop-page'} style={{ display: visible ? '' : 'none' }}>
+    <View className={tab ? tabStyles[tab] : subpageStyle} style={{ display: visible ? '' : 'none' }}>
       {tab && <TabRefresh onRefresh={refresh} />}
       {/* 首页正常展示时由布局放置带搜索的店铺抬头，加载失败仍需保留服务与定位信息。 */}
       {tab && (tab !== 'home' || !revealed) && <ShopHeader title={tab === 'home' ? undefined : messages[tab]} name={store?.name} />}
       {!tab && (
-        <View className="shop-row">
+        <View className="shop-row shop-page__navigation">
           {!supportsWeChat && <ShopButton variant="plain" onClick={returnToStore}>{feedback.back}</ShopButton>}
           {__LOCAL_SIMULATION__ && <Text className="shop-note">{messages.local}</Text>}
           <ShopButton variant="plain" onClick={() => switchSection('home')}>{messages.backHome}</ShopButton>
@@ -105,7 +108,7 @@ export default function StoreScreen(props: StoreScreenProps) {
       </View>
       {store && (
         <PageActivity.Provider key={wipe} value={activity}>
-          <View style={{ display: revealed ? '' : 'none' }}>
+          <View className="shop-page__content" style={{ display: revealed ? '' : 'none' }}>
             {__PUBLIC_BROWSE_ONLY__ && (tab === 'home' || tab === 'catalog') && (
               <Text className="shop-note">{storeWords.publicNotice}</Text>
             )}

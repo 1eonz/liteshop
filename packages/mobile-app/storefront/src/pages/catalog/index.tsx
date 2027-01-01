@@ -26,7 +26,7 @@ function CatalogContent({ shop }: CatalogContentProps) {
   const departments = availableDepartments(shop);
   const gated = department === 'PRIVATE' && shop.privateEnabled && !pass;
   return (
-    <View>
+    <View className="catalog-browser">
       {!gated && <SearchField value={query} onChange={setQuery} placeholder={catalogWords.search} />}
       {!gated && <StoreDisclosure shop={shop} expanded={department === 'OTC'} />}
       <View className="catalog-layout">
